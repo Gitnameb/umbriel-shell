@@ -11,7 +11,7 @@ ShellRoot {
     }
     Variants {
         model: Quickshell.screens
-        Bar { onLauncherRequested: tab => launcher.toggle(tab) }
+        Bar { launcherOpen: launcher.visible; onLauncherRequested: tab => launcher.toggle(tab) }
     }
     Launcher { id: launcher }
     NotificationPopups {}
@@ -20,5 +20,10 @@ ShellRoot {
     IpcHandler {
         target: "launcher"
         function toggle(): void { launcher.toggle(); }
+    }
+    // qs -p ~/shell ipc call wallpaper set /path/to/image
+    IpcHandler {
+        target: "wallpaper"
+        function set(path: string): void { Settings.wallpaper = path; }
     }
 }

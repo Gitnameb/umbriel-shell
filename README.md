@@ -8,8 +8,20 @@ Toggle the launcher, for example from a keybind:
 
     qs -p ~/shell ipc call launcher toggle
 
+## Settings
+
+In `~/.config/umbriel-edit/shell.json`; changes apply right away:
+
+    {
+        "wallpaper": "/path/to/image.png",
+        "autoHideBar": true
+    }
+
+The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /path/to/image.png`.
+
 ## Files
 
+- `Settings.qml`: reads and writes those settings.
 - `Bar.qml`: applications, workspaces, tray, layout, network, Bluetooth, sound, notifications and time.
 - `Clock.qml`: time and date; a click opens the calendar in the launcher.
 - `EthernetButton.qml`, `WifiButton.qml`, `BluetoothButton.qml`, `AudioButton.qml`: their buttons and menus.
