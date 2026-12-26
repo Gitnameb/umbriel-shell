@@ -86,15 +86,11 @@ PanelWindow {
                 }
             }
         }
-        Boton {
-            readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
-            PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
-            visible: audio !== null
-            texto: audio === null ? "" : audio.muted ? Textos.t.silencio : Textos.t.volumen.arg(Math.round(audio.volume * 100))
-            colorTexto: audio?.muted ? Tema.textoSuave : Tema.texto
-            onPulsado: audio.muted = !audio.muted
-            onRueda: pasos => audio.volume = Math.max(0, Math.min(1, audio.volume + pasos * 0.05))
-        }
+        BotonEthernet {}
+        BotonWifi {}
+        BotonBluetooth {}
+        BotonAudio { nodo: Pipewire.defaultAudioSource; entrada: true }
+        BotonAudio { nodo: Pipewire.defaultAudioSink }
         Boton {
             texto: Qt.locale().toString(reloj.date, Textos.t.fecha)
             SystemClock { id: reloj; precision: SystemClock.Minutes }

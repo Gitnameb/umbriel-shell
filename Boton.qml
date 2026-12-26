@@ -5,6 +5,8 @@ Rectangle {
     id: raiz
     property string texto: ""
     property string icono: ""
+    // Icono propio de Simbolo.qml, del color del texto.
+    property string simbolo: ""
     property bool activo: false
     property color colorTexto: Tema.texto
     property int anchoMaximo: 220
@@ -31,10 +33,16 @@ Rectangle {
             height: 18
             sourceSize: Qt.size(36, 36)
         }
+        Simbolo {
+            visible: raiz.simbolo !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            nombre: raiz.simbolo
+            color: raiz.colorTexto
+        }
         Text {
             visible: raiz.texto !== ""
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, raiz.anchoMaximo - (raiz.icono !== "" ? 41 : 16))
+            width: Math.min(implicitWidth, raiz.anchoMaximo - (raiz.icono !== "" || raiz.simbolo !== "" ? 41 : 16))
             text: raiz.texto
             textFormat: Text.PlainText
             elide: Text.ElideRight
