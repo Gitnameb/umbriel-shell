@@ -65,9 +65,11 @@ Rectangle {
                     id: zona
                     anchors.fill: parent
                     hoverEnabled: true
-                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     onClicked: evento => {
-                        if (evento.button === Qt.MiddleButton) {
+                        if (evento.button === Qt.RightButton) {
+                            Menus.alternar(menu);
+                        } else if (evento.button === Qt.MiddleButton) {
                             Umbriel.accion("window-close", { window: icono.modelData });
                         } else if (icono.ventana.active && icono.ventana.minimizable) {
                             Umbriel.accion("window-minimize", { window: icono.modelData });
@@ -78,8 +80,14 @@ Rectangle {
                 }
                 Etiqueta {
                     ancla: icono
-                    visible: zona.containsMouse
+                    visible: zona.containsMouse && !menu.visible
                     texto: icono.ventana.title || icono.appId
+                }
+                MenuVentana {
+                    id: menu
+                    ancla: icono
+                    ventana: icono.ventana
+                    app: icono.app
                 }
             }
         }

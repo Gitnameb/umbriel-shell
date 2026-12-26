@@ -16,4 +16,9 @@ PanelWindow {
             GradientStop { position: 1; color: "#101016" }
         }
     }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: Menus.cerrar()
+    }
 }

@@ -5,13 +5,22 @@ import Quickshell
 PopupWindow {
     id: raiz
     required property Item ancla
+    // Hacia dónde crece: a la izquierda para los botones del borde derecho.
+    property bool haciaLaDerecha: false
     default property alias contenido: columna.data
 
     anchor.item: ancla
-    anchor.edges: Edges.Top | Edges.Right
-    anchor.gravity: Edges.Top | Edges.Left
+    anchor.edges: Edges.Top | (haciaLaDerecha ? Edges.Left : Edges.Right)
+    anchor.gravity: Edges.Top | (haciaLaDerecha ? Edges.Right : Edges.Left)
     anchor.margins.top: -10
     grabFocus: true
+    onVisibleChanged: {
+        if (visible) {
+            Menus.abierto = raiz;
+        } else if (Menus.abierto === raiz) {
+            Menus.abierto = null;
+        }
+    }
     color: "transparent"
     implicitWidth: columna.implicitWidth + 12
     implicitHeight: columna.implicitHeight + 12

@@ -22,6 +22,16 @@ PanelWindow {
     color: Tema.fondo
     WlrLayershell.namespace: "shell-barra"
 
+    // Por encima de todo, pero deja pasar el clic a lo que haya debajo.
+    MouseArea {
+        z: 1
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: evento => {
+            Menus.cerrar();
+            evento.accepted = false;
+        }
+    }
     Row {
         id: izquierda
         anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
@@ -61,7 +71,7 @@ PanelWindow {
             readonly property int posicion: barra.modos.findIndex(m => m.id === barra.actual?.layout)
             texto: posicion >= 0 ? barra.modos[posicion].nombre : ""
             activo: menuModo.visible
-            onPulsado: menuModo.visible = !menuModo.visible
+            onPulsado: Menus.alternar(menuModo)
             MenuBarra {
                 id: menuModo
                 ancla: modo
@@ -97,7 +107,7 @@ PanelWindow {
             id: sesion
             texto: "Salir"
             activo: menuSesion.visible
-            onPulsado: menuSesion.visible = !menuSesion.visible
+            onPulsado: Menus.alternar(menuSesion)
             MenuBarra {
                 id: menuSesion
                 ancla: sesion
