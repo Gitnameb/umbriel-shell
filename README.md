@@ -45,7 +45,8 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
   `TileSwitch.qml` is the icon of both.
 - `Keyboard.qml`: keyboard layouts, applied through Umbriel; `KeyboardList.qml` and `KeyboardSearch.qml` are their pages.
 - `SettingsPanel.qml`: settings tab of the launcher, with a page for each section: `AppearancePage.qml`, `WindowsPage.qml`,
-  `WindowButtonsPage.qml`, `WorkspacesPage.qml`, `MousePage.qml`, `KeyboardPage.qml` and `AboutPage.qml`.
+  `WindowButtonsPage.qml`, `WorkspacesPage.qml`, `ScreenPage.qml` (with `ScreenModeList.qml`), `MousePage.qml`, `KeyboardPage.qml` and `AboutPage.qml`.
+- `Screens.qml`: scale and mode of the screens; `ScreenPrompt.qml` asks whether to keep a change, or it goes back.
 - `UmbrielSettings.qml`: options of Umbriel changed there; `ConfigSwitch.qml`, `ConfigChoice.qml` and `ConfigSlider.qml`
   change one by its key. To add another one, use one of them in a page and list its key in `SettingsPanel.qml`.
 - `Appearance.qml`, `AppearancePage.qml`, `ColorSwatch.qml`: accent color, also taken from the wallpaper and passed on to

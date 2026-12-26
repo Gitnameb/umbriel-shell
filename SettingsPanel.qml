@@ -18,6 +18,9 @@ FocusScope {
             keys: ["appearance.title_bar.mode", "appearance.title_bar.mod_held_blur", "appearance.title_bar.mod_held_delay_ms"]
         },
         workspaces: { title: Translations.t.workspaces, keys: ["layout.mode", "hot_corners.top_left.enabled"] },
+        screen: { title: Translations.t.screen, keys: Screens.keys },
+        resolution: { title: Translations.t.resolution, parent: "screen" },
+        refreshRate: { title: Translations.t.refreshRate, parent: "screen" },
         mouse: {
             title: Translations.t.mouse,
             keys: ["input.mouse.sensitivity", "input.mouse.accel_profile", "input.mouse.natural_scroll",
@@ -36,7 +39,11 @@ FocusScope {
         const byKeyboard = activeFocus;
         page = name;
         scroll.contentY = 0;
-        UmbrielSettings.read(current.keys ?? []);
+        if (name === "screen") {
+            Screens.read();
+        } else {
+            UmbrielSettings.read(current.keys ?? []);
+        }
         if (byKeyboard) {
             header.focusBack();
         }
@@ -92,7 +99,8 @@ FocusScope {
             visible: root.page === ""
             width: parent.width
             spacing: 2
-            Section { last: false; name: "mouse"; glyph: "mouse"; status: Translations.t.mouseSection }
+            Section { last: false; name: "screen"; glyph: "computer"; status: Translations.t.screenSection }
+            Section { first: false; last: false; name: "mouse"; glyph: "mouse"; status: Translations.t.mouseSection }
             Section { first: false; last: false; name: "keyboard"; glyph: "keyboard"; status: Translations.t.keyboardSection }
             Section { first: false; name: "about"; glyph: "info" }
         }
@@ -101,6 +109,9 @@ FocusScope {
         WindowsPage { visible: root.page === "windows"; width: parent.width }
         WindowButtonsPage { visible: root.page === "windowButtons"; width: parent.width }
         WorkspacesPage { visible: root.page === "workspaces"; width: parent.width }
+        ScreenPage { visible: root.page === "screen"; width: parent.width; onPageRequested: page => root.openPage(page) }
+        ScreenModeList { visible: root.page === "resolution"; width: parent.width }
+        ScreenModeList { visible: root.page === "refreshRate"; isRate: true; width: parent.width }
         MousePage { visible: root.page === "mouse"; width: parent.width }
         KeyboardPage { visible: root.page === "keyboard"; width: parent.width; onLayoutsRequested: root.openPage("layouts") }
         KeyboardSearch { visible: root.page === "layouts"; width: parent.width; height: scroll.maxHeight; onChosen: root.back() }
