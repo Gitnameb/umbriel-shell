@@ -28,6 +28,7 @@ Item {
         "wifi-off": [waves.join(" ") + slash],
         "ethernet": ["M3.5 5h17v14h-4v-3h-9v3h-4z M8 5v4 M12 5v4 M16 5v4"],
         "bluetooth": ["M7 7.5l10 9l-5 4.5v-18l5 4.5l-10 9"],
+        "apps": ["M4.5 4.5h5.5v5.5h-5.5z M14 4.5h5.5v5.5h-5.5z M4.5 14h5.5v5.5h-5.5z M14 14h5.5v5.5h-5.5z"],
         "bell": [bell],
         "bell-off": [bell + slash],
         "close": ["M7 7l10 10 M17 7l-10 10"],

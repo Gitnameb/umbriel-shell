@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// Launcher: applications on the left, quick settings on the right and session actions at the bottom.
+// Launcher: tabs on the left, quick settings always on the right and session actions at the bottom.
 PanelWindow {
     id: root
 
@@ -22,6 +22,12 @@ PanelWindow {
             .map(r => r.app);
     }
 
+    // "apps" or "notifications"
+    property string tab: "apps"
+    readonly property var tabs: [
+        { key: "apps", glyph: "apps", name: Translations.t.applications },
+        { key: "notifications", glyph: "bell", name: Translations.t.notifications }
+    ]
     // Restart and shut down ask for a second click.
     property string confirming: ""
     onVisibleChanged: {
@@ -32,15 +38,26 @@ PanelWindow {
             Brightness.read();
         }
     }
+    Binding {
+        target: Notifications
+        property: "listOpen"
+        value: root.visible && root.tab === "notifications"
+    }
     Connections {
         target: Wifi
         function onAboutToAskPassword() { root.visible = false; }
     }
 
-    function toggle() {
+    function toggle(initialTab) {
         searchField.text = "";
+        tab = initialTab ?? "apps";
         appList.currentIndex = 0;
         visible = !visible;
+    }
+    function showTab(key) {
+        tab = key;
+        searchField.text = "";
+        searchField.forceActiveFocus();
     }
     function launch(app) {
         if (!app) {
@@ -67,7 +84,7 @@ PanelWindow {
     Rectangle {
         // Above the button that opens it. The window covers the bar too.
         anchors { left: parent.left; leftMargin: 8; bottom: parent.bottom; bottomMargin: Theme.barHeight + 8 }
-        width: 860
+        width: 912
         height: 510
         radius: Theme.radius + 4
         color: Theme.background
@@ -75,18 +92,36 @@ PanelWindow {
         MouseArea { anchors.fill: parent }
         // Whatever the focused element does not handle.
         Keys.onEscapePressed: quickSettings.page !== "" ? quickSettings.back() : root.visible = false
+        Keys.onPressed: event => {
+            if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && event.modifiers & Qt.ControlModifier) {
+                const step = event.key === Qt.Key_Tab ? 1 : root.tabs.length - 1;
+                root.showTab(root.tabs[(root.tabs.findIndex(t => t.key === root.tab) + step) % root.tabs.length].key);
+                event.accepted = true;
+            }
+        }
 
+        // It keeps the keyboard in every tab: typing goes back to the applications.
         TextInput {
             id: searchField
-            anchors { top: parent.top; left: parent.left; right: divider.left; margins: 18 }
+            opacity: root.tab === "apps" ? 1 : 0
+            anchors { top: parent.top; left: rail.right; right: divider.left; margins: 18 }
             focus: true
             activeFocusOnTab: true
             color: Theme.text
             font { family: Theme.fontFamily; pixelSize: 17 }
-            onTextChanged: appList.currentIndex = 0
+            onTextChanged: {
+                appList.currentIndex = 0;
+                if (text !== "") {
+                    root.tab = "apps";
+                }
+            }
             Keys.onDownPressed: appList.incrementCurrentIndex()
             Keys.onUpPressed: appList.decrementCurrentIndex()
-            onAccepted: root.launch(root.results[appList.currentIndex])
+            onAccepted: {
+                if (root.tab === "apps") {
+                    root.launch(root.results[appList.currentIndex]);
+                }
+            }
             Text {
                 visible: searchField.text === ""
                 text: Translations.t.search
@@ -96,9 +131,10 @@ PanelWindow {
         }
         ListView {
             id: appList
+            visible: root.tab === "apps"
             anchors {
                 top: searchField.bottom; topMargin: 14
-                bottom: line.top; left: parent.left; right: divider.left; margins: 10
+                bottom: line.top; left: rail.right; right: divider.left; margins: 10
             }
             clip: true
             model: root.results
@@ -114,6 +150,12 @@ PanelWindow {
                 active: ListView.isCurrentItem
                 onClicked: root.launch(modelData)
             }
+        }
+
+        NotificationList {
+            visible: root.tab === "notifications"
+            anchors { top: parent.top; bottom: line.top; bottomMargin: 0; left: rail.right; right: divider.left; margins: 10 }
+            onOpened: root.visible = false
         }
 
         Rectangle {
@@ -163,6 +205,29 @@ PanelWindow {
                         } else {
                             root.confirming = modelData.command;
                         }
+                    }
+                }
+            }
+        }
+        // Last, so that Tab reaches the tiles first.
+        Item {
+            id: rail
+            anchors { top: parent.top; bottom: line.top; left: parent.left }
+            width: 52
+            Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.highlight }
+            Column {
+                x: 6
+                y: 10
+                spacing: 6
+                Repeater {
+                    model: root.tabs
+                    RailTab {
+                        required property var modelData
+                        glyph: modelData.glyph
+                        name: modelData.name
+                        active: root.tab === modelData.key
+                        count: modelData.key === "notifications" ? Notifications.unseen : 0
+                        onClicked: root.showTab(modelData.key)
                     }
                 }
             }

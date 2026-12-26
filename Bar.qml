@@ -7,7 +7,7 @@ import Quickshell.Services.SystemTray
 PanelWindow {
     id: bar
     required property var modelData
-    signal launcherRequested()
+    signal launcherRequested(string tab)
 
     readonly property var workspaces: Umbriel.workspaces.filter(e => e.output === modelData.name)
     readonly property var current: workspaces.find(e => e.active) ?? null
@@ -32,7 +32,7 @@ PanelWindow {
     Row {
         anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
         spacing: 4
-        ShellButton { icon: Distro.logo; text: Distro.logo === "" ? Translations.t.applications : ""; onClicked: bar.launcherRequested() }
+        ShellButton { icon: Distro.logo; text: Distro.logo === "" ? Translations.t.applications : ""; onClicked: bar.launcherRequested("apps") }
         Repeater {
             model: ScriptModel { values: bar.workspaces.map(e => e.id) }
             Workspace {}
@@ -107,6 +107,6 @@ PanelWindow {
         BluetoothButton {}
         AudioButton { node: Pipewire.defaultAudioSource; isInput: true }
         AudioButton { node: Pipewire.defaultAudioSink }
-        NotificationButton {}
+        NotificationButton { onClicked: bar.launcherRequested("notifications") }
     }
 }

@@ -10,12 +10,22 @@ Rectangle {
     readonly property bool hovered: mouse.containsMouse || closeButton.hovered
     readonly property string imageSource: notification.image || Quickshell.iconPath(notification.appIcon, true)
         || Quickshell.iconPath(DesktopEntries.heuristicLookup(notification.desktopEntry || notification.appName)?.icon ?? "", true)
+    // Whether Tab and the arrow keys can reach it.
+    property bool focusable: false
     signal opened()
+
+    function open() {
+        opened();
+        Notifications.activate(notification);
+    }
 
     implicitHeight: Math.max(content.implicitHeight, picture.visible ? 32 : 0) + 24
     radius: Theme.radius
     color: Theme.surface
-    border { width: 1; color: critical ? Theme.warning : Theme.highlight }
+    border { width: activeFocus ? 2 : 1; color: activeFocus ? Theme.accent : critical ? Theme.warning : Theme.highlight }
+    activeFocusOnTab: focusable
+    Keys.onDeletePressed: notification.dismiss()
+    Keys.onPressed: event => KeyNav.handle(root, event, () => root.open())
 
     MouseArea {
         id: mouse
@@ -26,8 +36,7 @@ Rectangle {
             if (event.button === Qt.RightButton) {
                 root.notification.dismiss();
             } else {
-                root.opened();
-                Notifications.activate(root.notification);
+                root.open();
             }
         }
     }

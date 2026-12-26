@@ -15,13 +15,13 @@ Toggle the launcher, for example from a keybind:
 - `EthernetButton.qml`, `WifiButton.qml`, `BluetoothButton.qml`, `AudioButton.qml`: their buttons and menus.
 - `Workspace.qml`: workspace number and the icons of its windows.
 - `WindowMenu.qml`: application and window options, on right click on a window icon.
-- `Launcher.qml`: applications, quick settings and session actions.
+- `Launcher.qml`: tabs with applications and notifications, quick settings and session actions; `RailTab.qml` is each tab.
 - `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml` and `QuickSlider.qml`.
 - `Wifi.qml`, `WifiList.qml`, `BluetoothList.qml`: shared by the bar and the launcher.
 - `WifiPassword.qml`: window that asks for a network password.
 - `Brightness.qml`: monitor brightness (needs `ddcutil`).
 - `Notifications.qml`: received notifications; `NotificationPopups.qml` shows the popups, `NotificationButton.qml` the
-  bell with the list and `NotificationCard.qml` each card.
+  bell, `NotificationList.qml` the list in the launcher and `NotificationCard.qml` each card.
 - `Wallpaper.qml`: background.
 - `Umbriel.qml`: state and actions through the Umbriel socket.
 - `BarMenu.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text above the bar.

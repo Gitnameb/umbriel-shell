@@ -11,7 +11,7 @@ ShellRoot {
     }
     Variants {
         model: Quickshell.screens
-        Bar { onLauncherRequested: launcher.toggle() }
+        Bar { onLauncherRequested: tab => launcher.toggle(tab) }
     }
     Launcher { id: launcher }
     NotificationPopups {}
