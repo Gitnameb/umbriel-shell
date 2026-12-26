@@ -43,6 +43,8 @@ FILE_INTERFACE = """
 """
 # Where distributions keep it.
 SERVICE_FOLDERS = ["/usr/libexec/bluetooth", "/usr/lib/bluetooth"]
+# The service only writes here. Files leave when they are complete.
+INCOMING = os.path.realpath(os.path.join(GLib.get_user_cache_dir(), "obexd"))
 OBJECT_PUSH = "00001105-0000-1000-8000-00805f9b34fb"
 # A device that has just been accepted may start its services; after that, only if it connects automatically.
 SERVICE_SECONDS = 60
@@ -181,7 +183,7 @@ class FileAgent(Agent):
             path = parameters.unpack()[0]
             try:
                 transfer = self.properties(path, "Transfer1")
-                address = self.properties(transfer["Session"], "Session1")["Destination"]
+                address = self.properties(transfer["Session"], "Session1").get("Destination", "")
             except (GLib.Error, KeyError) as error:
                 print(error, file=sys.stderr)
                 self.reject(invocation)
@@ -200,7 +202,7 @@ class FileAgent(Agent):
     def accept(self, _kind, source, invocation, _message):
         path, session, details = source
         self.accepted_sessions.add(session)
-        file = free_path(details["name"])
+        file = free_path(INCOMING, details["name"])
         self.transfers[path] = {**details, "path": file}
         invocation.return_value(GLib.Variant("(s)", (file,)))
 
@@ -213,7 +215,21 @@ class FileAgent(Agent):
             self.send(type="progress", address=transfer["address"], fraction=changed["Transferred"] / transfer["size"])
         if changed.get("Status") in ("complete", "error"):
             del self.transfers[path]
-            self.send(type="received" if changed["Status"] == "complete" else "receiveFailed", **transfer)
+            self.finish(transfer, changed["Status"] == "complete")
+
+    def finish(self, transfer, complete):
+        partial = transfer["path"]
+        try:
+            if complete:
+                folder = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD) or GLib.get_home_dir()
+                transfer["path"] = shutil.move(partial, free_path(folder, transfer["name"]))
+            elif os.path.exists(partial):
+                # The service usually removes it.
+                os.unlink(partial)
+        except OSError as error:
+            print(error, file=sys.stderr)
+            complete = False
+        self.send(type="received" if complete else "receiveFailed", **transfer)
 
     def register(self, _bus, _name, owner):
         self.owner = owner
@@ -228,7 +244,7 @@ class FileAgent(Agent):
     def unregister(self, bus, name):
         super().unregister(bus, name)
         for transfer in self.transfers.values():
-            self.send(type="receiveFailed", **transfer)
+            self.finish(transfer, False)
         self.transfers.clear()
         GLib.timeout_add_seconds(self.start_delay, self.start_service)
         self.start_delay = min(self.start_delay * 2, 300)
@@ -240,7 +256,8 @@ class FileAgent(Agent):
             return False
         command = shutil.which("obexd", path=os.pathsep.join([os.environ.get("PATH", ""), *SERVICE_FOLDERS]))
         if command:
-            self.service = subprocess.Popen([command, "--nodetach", "--plugin=bluetooth,filesystem,opp"],
+            os.makedirs(INCOMING, mode=0o700, exist_ok=True)
+            self.service = subprocess.Popen([command, "--nodetach", "--plugin=bluetooth,filesystem,opp", f"--root={INCOMING}"],
                                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                             stderr=subprocess.DEVNULL)
         else:
@@ -259,8 +276,7 @@ def safe_name(name):
     return stem[:100] + extension[:20] or "file"
 
 
-def free_path(name):
-    folder = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD) or GLib.get_home_dir()
+def free_path(folder, name):
     os.makedirs(folder, exist_ok=True)
     stem, extension = os.path.splitext(name)
     path = os.path.join(folder, name)
