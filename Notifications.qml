@@ -36,6 +36,23 @@ Singleton {
         live.unseen = [];
     }
 
+    // Entering a window of an application marks its notifications as seen. Coming back to the same window from the
+    // launcher does not count, and neither does the first one after loading.
+    readonly property var activeWindow: Umbriel.windows.find(w => w.active) ?? null
+    readonly property string activeId: activeWindow?.id ?? ""
+    property string lastActiveId: ""
+    onActiveIdChanged: {
+        if (activeId === "") {
+            return;
+        }
+        if (lastActiveId !== "" && lastActiveId !== activeId) {
+            const app = DesktopEntries.heuristicLookup(activeWindow.app_id)?.id;
+            const seen = unseenList.filter(a => app && appOf(a)?.id === app).map(a => a.id);
+            live.unseen = live.unseen.filter(id => !seen.includes(id));
+        }
+        lastActiveId = activeId;
+    }
+
     function time(notification) {
         const date = new Date(live.times[notification.id] ?? Date.now());
         const today = date.toDateString() === new Date().toDateString();
