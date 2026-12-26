@@ -19,6 +19,9 @@ In `~/.config/umbriel-edit/shell.json`; changes apply right away:
         "keyboardLayout": "es"
     }
 
+Most of them can be changed in the settings tab of the launcher. Options of Umbriel chosen there are kept in the same
+file, under `umbriel`, and applied over its configuration, which is never written.
+
 Without `keyboardLayouts`, the keyboard stays as Umbriel or the system configure it. Edited by hand, they apply
 on starting.
 
@@ -41,6 +44,10 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml` and `QuickSlider.qml`;
   `TileSwitch.qml` is the icon of both.
 - `Keyboard.qml`: keyboard layouts, applied through Umbriel; `KeyboardList.qml` and `KeyboardSearch.qml` are their pages.
+- `SettingsPanel.qml`: settings tab of the launcher, with a page for each section: `AppearancePage.qml`, `WindowsPage.qml`,
+  `WindowButtonsPage.qml`, `WorkspacesPage.qml`, `MousePage.qml`, `KeyboardPage.qml` and `AboutPage.qml`.
+- `UmbrielSettings.qml`: options of Umbriel changed there; `ConfigSwitch.qml`, `ConfigChoice.qml` and `ConfigSlider.qml`
+  change one by its key. To add another one, use one of them in a page and list its key in `SettingsPanel.qml`.
 - `Appearance.qml`, `AppearancePage.qml`, `ColorSwatch.qml`: accent color, also taken from the wallpaper and passed on to
   Umbriel, transparency, and blur, which is done by Umbriel. For menus to show only the wallpaper, Umbriel needs
   `appearance.blur.layer_popups_optimized`, which is not in the original.

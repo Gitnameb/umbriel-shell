@@ -31,15 +31,17 @@ Singleton {
     readonly property string socketPath: Quickshell.env("UMBRIEL_SOCKET")
         || `${Quickshell.env("XDG_RUNTIME_DIR")}/umbriel-${Quickshell.env("WAYLAND_DISPLAY")}.sock`
 
-    // Not for numbers with decimals. It lasts until Umbriel exits.
+    // It lasts until Umbriel exits.
     function setConfig(key, value) {
-        requests.pending.push(JSON.stringify({ cmd: "config-set", args: [key, JSON.stringify(value)] }));
-        requests.send();
+        request({ cmd: "config-set", args: [key, JSON.stringify(value)] });
+    }
+    // Calls reply(value) with what is in use; undefined when Umbriel does not have the option.
+    function getConfig(key, reply) {
+        request({ cmd: "config-get", args: [key] }, answer => reply(answer.ok?.value));
     }
     // Back to what the configuration says.
     function unsetConfig(key) {
-        requests.pending.push(JSON.stringify({ cmd: "config-unset", args: [key] }));
-        requests.send();
+        request({ cmd: "config-unset", args: [key] });
     }
     // A click on the application icon of a window: x and y are where its menu goes, in the coordinates of the screens.
     signal windowMenuRequested(string window, int x, int y)
@@ -65,7 +67,10 @@ Singleton {
     }
     // fields: those of the "action" request described in Umbriel's docs/user/ipc.md.
     function action(name, fields) {
-        requests.pending.push(JSON.stringify(Object.assign({ cmd: "action", action: name }, fields ?? {})));
+        request(Object.assign({ cmd: "action", action: name }, fields ?? {}));
+    }
+    function request(message, reply) {
+        requests.pending.push({ message, reply });
         requests.send();
     }
 
@@ -118,6 +123,7 @@ Singleton {
     Socket {
         id: requests
         property var pending: []
+        property var current: null
         path: root.socketPath
         function send() {
             if (!connected && pending.length > 0) {
@@ -126,7 +132,8 @@ Singleton {
         }
         onConnectedChanged: {
             if (connected) {
-                write(pending.shift() + "\n");
+                current = pending.shift();
+                write(JSON.stringify(current.message) + "\n");
                 flush();
             } else {
                 Qt.callLater(send);
@@ -134,9 +141,11 @@ Singleton {
         }
         parser: SplitParser {
             onRead: line => {
-                const reply = JSON.parse(line);
-                if (reply.err) {
-                    console.warn("Umbriel:", reply.err);
+                const answer = JSON.parse(line);
+                if (requests.current.reply) {
+                    requests.current.reply(answer);
+                } else if (answer.err) {
+                    console.warn("Umbriel:", answer.err);
                 }
                 requests.connected = false;
             }

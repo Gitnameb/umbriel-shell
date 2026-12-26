@@ -18,6 +18,7 @@ Singleton {
     property alias showWindowsBehind: values.showWindowsBehind
     property alias keyboardLayouts: values.keyboardLayouts
     property alias keyboardLayout: values.keyboardLayout
+    property alias umbriel: values.umbriel
     property alias nightLight: values.nightLight
     property alias nightLightWarmth: values.nightLightWarmth
     property alias nightLightSchedule: values.nightLightSchedule
@@ -63,6 +64,8 @@ Singleton {
             property list<string> keyboardLayouts: []
             // The one in use.
             property string keyboardLayout: ""
+            // Options of Umbriel by their key, over its own configuration.
+            property var umbriel: ({})
             property bool nightLight: false
             // From 0 to 1.
             property real nightLightWarmth: 0.5

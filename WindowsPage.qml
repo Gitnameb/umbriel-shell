@@ -1,0 +1,24 @@
+import QtQuick
+
+// Look and behavior of the windows.
+Column {
+    id: root
+    spacing: 8
+
+    ConfigSlider { width: parent.width; key: "layout.gap"; to: 40; suffix: " px"; glyph: "gap"; title: Translations.t.windowGap }
+    ConfigSlider { width: parent.width; key: "appearance.corner_radius"; to: 30; suffix: " px"; glyph: "corner"; title: Translations.t.roundedCorners }
+    ConfigSlider { width: parent.width; key: "appearance.border_width"; to: 8; suffix: " px"; glyph: "border"; title: Translations.t.border }
+    Column {
+        width: parent.width
+        spacing: 2
+        ConfigSwitch { width: parent.width; last: false; key: "appearance.shadow.enabled"; title: Translations.t.shadow }
+        ConfigSwitch { width: parent.width; first: false; last: false; key: "animation.enabled"; title: Translations.t.animations }
+        ConfigSwitch {
+            width: parent.width
+            first: false
+            key: "layout.stacking.drop_zones"
+            title: Translations.t.snapToEdges
+            status: Translations.t.snapToEdgesStatus
+        }
+    }
+}

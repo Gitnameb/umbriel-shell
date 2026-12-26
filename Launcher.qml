@@ -27,13 +27,15 @@ PanelWindow {
     readonly property var tabs: [
         { key: "apps", glyph: "apps", name: Translations.t.applications },
         { key: "notifications", glyph: "bell", name: Translations.t.notifications },
-        { key: "calendar", glyph: "calendar", name: Translations.t.calendar }
+        { key: "calendar", glyph: "calendar", name: Translations.t.calendar },
+        { key: "settings", glyph: "gear", name: Translations.t.settings }
     ]
     // Restart and shut down ask for a second click.
     property string confirming: ""
     onVisibleChanged: {
         confirming = "";
         quickSettings.page = "";
+        settings.page = "";
         calendar.reset();
         searchField.forceActiveFocus();
         if (visible) {
@@ -118,7 +120,7 @@ PanelWindow {
             });
         }
         // Whatever the focused element does not handle.
-        Keys.onEscapePressed: quickSettings.page !== "" ? quickSettings.back() : root.visible = false
+        Keys.onEscapePressed: root.tab === "settings" && settings.page !== "" ? settings.back() : quickSettings.page !== "" ? quickSettings.back() : root.visible = false
         Keys.onPressed: event => {
             if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && event.modifiers & Qt.ControlModifier) {
                 const step = event.key === Qt.Key_Tab ? 1 : root.tabs.length - 1;
@@ -198,6 +200,12 @@ PanelWindow {
             anchors { top: parent.top; bottom: line.top; left: rail.right; right: divider.left; margins: 10 }
         }
 
+        SettingsPanel {
+            id: settings
+            visible: root.tab === "settings"
+            anchors { top: parent.top; bottom: line.top; left: rail.right; right: divider.left; margins: 10; bottomMargin: 0 }
+        }
+
         Rectangle {
             id: divider
             anchors { top: parent.top; bottom: line.top; right: parent.right; rightMargin: quickSettings.width + 28 }
@@ -255,20 +263,19 @@ PanelWindow {
             anchors { top: parent.top; bottom: line.top; left: parent.left }
             width: 52
             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.highlight }
-            Column {
-                x: 6
-                y: 10
-                spacing: 6
-                Repeater {
-                    model: root.tabs
-                    RailTab {
-                        required property var modelData
-                        glyph: modelData.glyph
-                        name: modelData.name
-                        active: root.tab === modelData.key
-                        count: modelData.key === "notifications" ? Notifications.unseen : 0
-                        onClicked: root.showTab(modelData.key)
-                    }
+            Repeater {
+                model: root.tabs
+                RailTab {
+                    required property var modelData
+                    required property int index
+                    x: 6
+                    // The settings, apart at the bottom.
+                    y: modelData.key === "settings" ? rail.height - height - 10 : 10 + index * (height + 6)
+                    glyph: modelData.glyph
+                    name: modelData.name
+                    active: root.tab === modelData.key
+                    count: modelData.key === "notifications" ? Notifications.unseen : 0
+                    onClicked: root.showTab(modelData.key)
                 }
             }
         }

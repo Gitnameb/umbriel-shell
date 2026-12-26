@@ -7,6 +7,9 @@ Rectangle {
     property string glyph: ""
     property string title: ""
     property real value: 0
+    // How much each turn of the wheel or key moves it.
+    property real stepSize: 0.05
+    property string valueText: `${Math.round(value * 100)}%`
     property bool hasSwitch: false
     property bool active: true
     property bool hasDetails: false
@@ -16,7 +19,7 @@ Rectangle {
     signal expanded(bool byKeyboard)
 
     function step(steps) {
-        moved(Math.max(0, Math.min(1, value + steps * 0.05)));
+        moved(Math.max(0, Math.min(1, value + steps * stepSize)));
     }
     function focusDetails() {
         details.forceActiveFocus();
@@ -61,7 +64,7 @@ Rectangle {
         id: percentage
         anchors { right: parent.right; rightMargin: 12 }
         y: 12
-        text: `${Math.round(root.value * 100)}%`
+        text: root.valueText
         color: Theme.mutedText
         font { family: Theme.fontFamily; pixelSize: 11 }
     }
