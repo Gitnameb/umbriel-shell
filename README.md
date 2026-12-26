@@ -23,7 +23,7 @@ Toggle the launcher, for example from a keybind:
 - `Brightness.qml`: monitor brightness (needs `ddcutil`).
 - `Notifications.qml`: received notifications; `NotificationPopups.qml` shows the popups, `NotificationButton.qml` the
   bell, `NotificationList.qml` the list in the launcher, `NotificationGroup.qml` those of one application and
-  `NotificationCard.qml` each card.
+  `NotificationCard.qml` each card. `NotificationDot.qml` marks the applications with unseen ones.
 - `Wallpaper.qml`: background.
 - `Umbriel.qml`: state and actions through the Umbriel socket.
 - `BarMenu.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text above the bar.

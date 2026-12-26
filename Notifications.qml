@@ -10,7 +10,10 @@ Singleton {
     readonly property int maximum: 50
     readonly property var all: server.trackedNotifications.values
     readonly property var popups: all.filter(a => live.popups.includes(a.id))
-    readonly property int unseen: all.filter(a => live.unseen.includes(a.id)).length
+    readonly property var unseenList: all.filter(a => live.unseen.includes(a.id))
+    readonly property int unseen: unseenList.length
+    // Ids of the applications they come from.
+    readonly property var unseenApps: unseenList.map(a => appOf(a)?.id).filter(id => id)
     property alias doNotDisturb: saved.doNotDisturb
     // Newest first.
     readonly property var recent: [...all].sort((a, b) => (live.times[b.id] ?? 0) - (live.times[a.id] ?? 0) || b.id - a.id)
@@ -53,9 +56,11 @@ Singleton {
             notification.dismiss();
         }
     }
+    function appOf(notification) {
+        return DesktopEntries.heuristicLookup(notification.desktopEntry || notification.appName);
+    }
     function appIcon(notification) {
-        const app = DesktopEntries.heuristicLookup(notification.desktopEntry || notification.appName);
-        return Quickshell.iconPath(notification.appIcon, true) || Quickshell.iconPath(app?.icon ?? "", true);
+        return Quickshell.iconPath(notification.appIcon, true) || Quickshell.iconPath(appOf(notification)?.icon ?? "", true);
     }
     function dismissAll(notifications) {
         // A copy, because the list changes with each one.

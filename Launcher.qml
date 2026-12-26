@@ -166,6 +166,7 @@ PanelWindow {
                 height: 36
                 maxWidth: width
                 icon: Quickshell.iconPath(modelData.icon, "application-x-executable")
+                dot: Notifications.unseenApps.includes(modelData.id)
                 text: modelData.name
                 active: ListView.isCurrentItem
                 onClicked: root.launch(modelData)

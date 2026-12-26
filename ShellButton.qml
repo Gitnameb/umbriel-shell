@@ -5,6 +5,8 @@ Rectangle {
     id: root
     property string text: ""
     property string icon: ""
+    // Dot on the icon.
+    property bool dot: false
     // One of the icons in Glyph.qml, in the text color.
     property string glyph: ""
     property bool active: false
@@ -40,6 +42,10 @@ Rectangle {
             width: 18
             height: 18
             sourceSize: Qt.size(36, 36)
+            NotificationDot {
+                visible: root.dot
+                anchors { top: parent.top; right: parent.right; margins: -3 }
+            }
         }
         Glyph {
             visible: root.glyph !== ""

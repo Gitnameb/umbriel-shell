@@ -46,12 +46,17 @@ Rectangle {
                 height: 28
 
                 Image {
+                    id: picture
                     anchors.centerIn: parent
                     width: 18
                     height: 18
                     sourceSize: Qt.size(36, 36)
                     source: Quickshell.iconPath(icon.app?.icon ?? icon.appId, "application-x-executable")
                     opacity: icon.windowInfo.minimized ? 0.4 : 1
+                }
+                NotificationDot {
+                    visible: Notifications.unseenApps.includes(icon.app?.id)
+                    anchors { top: picture.top; right: picture.right; margins: -3 }
                 }
                 Rectangle {
                     visible: icon.windowInfo.active ?? false
