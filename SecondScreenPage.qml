@@ -49,6 +49,34 @@ Column {
     Column {
         width: parent.width
         spacing: 2
+        Caption { text: Translations.t.size }
+        Repeater {
+            model: SecondScreen.sizes
+            ListRow {
+                required property string modelData
+                required property int index
+                width: root.width
+                first: index === 0
+                last: false
+                title: modelData.replace("x", " × ")
+                active: SecondScreen.size === modelData
+                endGlyph: active ? "check" : ""
+                onClicked: Settings.secondScreenSize = modelData
+            }
+        }
+        EditRow {
+            width: parent.width
+            first: false
+            label: Translations.t.customSize
+            value: SecondScreen.customSize.replace("x", " × ")
+            placeholder: "1920 × 864"
+            pattern: ({ test: text => SecondScreen.parseSize(text) !== "" })
+            onEdited: text => SecondScreen.setCustomSize(text)
+        }
+    }
+    Column {
+        width: parent.width
+        spacing: 2
         Caption { text: Translations.t.place }
         component Side: ListRow {
             property bool isLeft: false
@@ -59,24 +87,5 @@ Column {
         }
         Side { last: false; isLeft: true; title: Translations.t.onTheLeft }
         Side { first: false; title: Translations.t.onTheRight }
-    }
-    Column {
-        width: parent.width
-        spacing: 2
-        Caption { text: Translations.t.size }
-        Repeater {
-            model: SecondScreen.sizes
-            ListRow {
-                required property string modelData
-                required property int index
-                width: root.width
-                first: index === 0
-                last: index === SecondScreen.sizes.length - 1
-                title: modelData.replace("x", " × ")
-                active: SecondScreen.size === modelData
-                endGlyph: active ? "check" : ""
-                onClicked: Settings.secondScreenSize = modelData
-            }
-        }
     }
 }

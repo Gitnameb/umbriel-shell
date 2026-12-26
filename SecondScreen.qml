@@ -27,11 +27,24 @@ Singleton {
     // Image with the link, as a URL.
     property string code: ""
 
-    readonly property var sizes: ["1280x720", "1280x800", "1600x900", "1920x1080"]
+    readonly property var usualSizes: ["1280x720", "1280x800", "1600x900", "1920x1080"]
+    readonly property string customSize: Settings.secondScreenCustomSize
+    readonly property var sizes: customSize === "" || usualSizes.includes(customSize) ? usualSizes : [...usualSizes, customSize]
     readonly property string size: Settings.secondScreenSize
     readonly property bool isOnLeft: Settings.secondScreenOnLeft
     readonly property real scale: UmbrielSettings.chosen[`output."${output}".scale`] ?? 1
 
+    // "1920x864" from what someone types, such as "1920 × 864"; empty when it is not a size.
+    function parseSize(text) {
+        const [, width, height] = text.match(/^\s*(\d+)\s*[x×*]\s*(\d+)\s*$/i) ?? [];
+        const fits = side => side >= 320 && side <= 4096;
+        return fits(width) && fits(height) ? `${Number(width)}x${Number(height)}` : "";
+    }
+    function setCustomSize(text) {
+        const size = parseSize(text);
+        Settings.secondScreenCustomSize = size;
+        Settings.secondScreenSize = size;
+    }
     function toggle() {
         if (isBusy) {
             return;
