@@ -15,6 +15,7 @@ ShellRoot {
     }
     Launcher { id: launcher }
     NotificationPopups {}
+    BatteryAlerts {}
 
     // qs -p ~/shell ipc call launcher toggle
     IpcHandler {

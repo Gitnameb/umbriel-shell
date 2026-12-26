@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Bluetooth
 
-// Bluetooth: with something connected, its color is the battery level, or the accent if the device does not tell it.
+// Bluetooth: dimmed with nothing connected, and colored when a connected device is running out of battery.
 ShellButton {
     id: root
     readonly property var adapter: Bluetooth.defaultAdapter
@@ -11,9 +11,7 @@ ShellButton {
 
     visible: adapter !== null
     glyph: "bluetooth"
-    textColor: !adapter?.enabled ? Theme.mutedText
-        : batteries.length > 0 ? Theme.batteryColor(Math.min(...batteries))
-        : connectedDevices.length > 0 ? Theme.accent : Theme.text
+    textColor: connectedDevices.length === 0 ? Theme.mutedText : Theme.batteryColor(Math.min(1, ...batteries))
     active: menu.visible
     onClicked: Menus.toggle(menu)
 
