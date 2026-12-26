@@ -27,7 +27,7 @@ Rectangle {
                 root.notification.dismiss();
             } else {
                 root.opened();
-                Notifications.launch(root.notification);
+                Notifications.activate(root.notification);
             }
         }
     }
