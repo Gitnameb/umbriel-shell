@@ -8,7 +8,7 @@ PopupWindow {
     required property Item anchorItem
     // Which way it grows: leftwards for buttons near the right edge.
     property bool growRight: false
-    default property alias content: column.data
+    default property alias content: panel.content
 
     anchor.item: anchorItem
     anchor.edges: Edges.Top | (growRight ? Edges.Left : Edges.Right)
@@ -25,20 +25,8 @@ PopupWindow {
     color: "transparent"
     BackgroundEffect.blurRegion: Appearance.hasBackdrop ? blurred : null
     Region { id: blurred; item: panel; radius: panel.radius }
-    implicitWidth: column.implicitWidth + 12
-    implicitHeight: column.implicitHeight + 12
+    implicitWidth: panel.implicitWidth
+    implicitHeight: panel.implicitHeight
 
-    Rectangle {
-        id: panel
-        anchors.fill: parent
-        radius: Theme.radius
-        color: Theme.panel
-        border { width: 1; color: Theme.panelBorder }
-        Column {
-            id: column
-            x: 6
-            y: 6
-            spacing: 2
-        }
-    }
+    MenuPanel { id: panel }
 }

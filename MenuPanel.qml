@@ -1,0 +1,18 @@
+import QtQuick
+
+// Background and column of every menu.
+Rectangle {
+    default property alias content: column.data
+
+    implicitWidth: column.implicitWidth + 12
+    implicitHeight: column.implicitHeight + 12
+    radius: Theme.radius
+    color: Theme.panel
+    border { width: 1; color: Theme.panelBorder }
+    Column {
+        id: column
+        x: 6
+        y: 6
+        spacing: 2
+    }
+}

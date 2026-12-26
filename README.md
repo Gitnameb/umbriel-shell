@@ -34,7 +34,8 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `HardwareButton.qml`, `StatRow.qml`: processor and graphics card, with their menu; `Hardware.qml` reads the sensors (the
   graphics card needs a driver of the kernel, such as amdgpu).
 - `Workspace.qml`: workspace number and the icons of its windows.
-- `WindowMenu.qml`: application and window options, on right click on a window icon.
+- `WindowMenu.qml`: menu on right click on a window icon; `TitleBarMenu.qml` is the one of the icon on the window itself,
+  which Umbriel draws with its `"app_menu"` button (not in the original). `WindowOptions.qml` has the options of both.
 - `Launcher.qml`: tabs with applications, notifications and `Calendar.qml`, quick settings and session actions; `RailTab.qml`
   is each tab.
 - `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml` and `QuickSlider.qml`;
@@ -61,7 +62,7 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `BatteryAlerts.qml`: warns when a Bluetooth device runs low.
 - `Wallpaper.qml`: background.
 - `Umbriel.qml`: state and actions through the Umbriel socket.
-- `BarMenu.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text above the bar.
+- `BarMenu.qml`, `MenuPanel.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text above the bar.
 - `ShellButton.qml`, `IconButton.qml`, `ToggleSwitch.qml`, `KeyNav.qml`: common controls and keyboard navigation.
 - `Glyph.qml`, `Distro.qml`: the shell's own icons and the distribution logo.
 - `Theme.qml`: colors and sizes.

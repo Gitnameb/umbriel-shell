@@ -41,6 +41,28 @@ Singleton {
         requests.pending.push(JSON.stringify({ cmd: "config-unset", args: [key] }));
         requests.send();
     }
+    // A click on the application icon of a window: x and y are where its menu goes, in the coordinates of the screens.
+    signal windowMenuRequested(string window, int x, int y)
+    // On its own because the original Umbriel does not have this event and closes the connection.
+    Socket {
+        path: root.socketPath
+        connected: true
+        onConnectedChanged: {
+            if (connected) {
+                write('{"cmd":"subscribe","events":["window_menu"]}\n');
+                flush();
+            }
+        }
+        parser: SplitParser {
+            onRead: line => {
+                // The first line is empty: there is nothing to know until a click.
+                const message = line ? JSON.parse(line) : {};
+                if (message.event === "window_menu") {
+                    root.windowMenuRequested(message.data.window, message.data.x, message.data.y);
+                }
+            }
+        }
+    }
     // fields: those of the "action" request described in Umbriel's docs/user/ipc.md.
     function action(name, fields) {
         requests.pending.push(JSON.stringify(Object.assign({ cmd: "action", action: name }, fields ?? {})));
