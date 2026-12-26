@@ -32,7 +32,7 @@ PanelWindow {
         interval: bar.launcherOpen ? 0 : bar.wanted ? 120 : 400
         onTriggered: bar.shown = bar.wanted
     }
-    BackgroundEffect.blurRegion: Appearance.isTransparent ? blurred : null
+    BackgroundEffect.blurRegion: Appearance.isBlurred ? blurred : null
     Region { id: blurred; y: panel.y; width: bar.width; height: Math.max(0, bar.height - y) }
     exclusionMode: Settings.autoHideBar ? ExclusionMode.Ignore : ExclusionMode.Auto
     mask: Region {

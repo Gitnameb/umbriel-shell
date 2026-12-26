@@ -31,7 +31,7 @@ Singleton {
     readonly property string socketPath: Quickshell.env("UMBRIEL_SOCKET")
         || `${Quickshell.env("XDG_RUNTIME_DIR")}/umbriel-${Quickshell.env("WAYLAND_DISPLAY")}.sock`
 
-    // Texts only. It lasts until Umbriel exits.
+    // Texts and whole numbers. It lasts until Umbriel exits.
     function setConfig(key, value) {
         requests.pending.push(JSON.stringify({ cmd: "config-set", args: [key, JSON.stringify(value)] }));
         requests.send();

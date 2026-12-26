@@ -13,6 +13,8 @@ Singleton {
     property alias accent: values.accent
     property alias transparency: values.transparency
     property alias transparencyLevel: values.transparencyLevel
+    property alias blur: values.blur
+    property alias blurLevel: values.blurLevel
     property alias keyboardLayouts: values.keyboardLayouts
     property alias keyboardLayout: values.keyboardLayout
     property alias nightLight: values.nightLight
@@ -50,6 +52,10 @@ Singleton {
             property bool transparency: false
             // From 0 to 1.
             property real transparencyLevel: 0.7
+            // Behind what is transparent.
+            property bool blur: true
+            // From 0 to 1.
+            property real blurLevel: 0.5
             // Empty to leave the keyboard as it is configured.
             property list<string> keyboardLayouts: []
             // The one in use.

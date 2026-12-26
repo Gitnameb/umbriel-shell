@@ -1,6 +1,6 @@
 import QtQuick
 
-// Accent color and transparency.
+// Accent color, transparency and blur.
 Column {
     id: root
     spacing: 10
@@ -50,5 +50,16 @@ Column {
         value: Appearance.transparency
         onMoved: newValue => Appearance.setTransparency(newValue)
         onToggled: Appearance.toggleTransparency()
+    }
+    QuickSlider {
+        visible: Appearance.isTransparent
+        width: parent.width
+        glyph: "blur"
+        title: Translations.t.blur
+        hasSwitch: true
+        active: Appearance.isBlurred
+        value: Appearance.blur
+        onMoved: newValue => Appearance.setBlur(newValue)
+        onToggled: Appearance.toggleBlur()
     }
 }

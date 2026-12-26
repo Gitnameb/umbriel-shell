@@ -23,7 +23,7 @@ PopupWindow {
         }
     }
     color: "transparent"
-    BackgroundEffect.blurRegion: Appearance.isTransparent ? blurred : null
+    BackgroundEffect.blurRegion: Appearance.isBlurred ? blurred : null
     Region { id: blurred; item: panel; radius: panel.radius }
     implicitWidth: column.implicitWidth + 12
     implicitHeight: column.implicitHeight + 12

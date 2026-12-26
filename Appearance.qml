@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Accent color and transparency, as chosen.
+// Accent color, transparency and blur, as chosen.
 Singleton {
     id: root
     // All of them as light as the default one, so that they read well on dark and dark text reads well on them. None is
@@ -18,8 +18,13 @@ Singleton {
     readonly property bool isTransparent: Settings.transparency
     // From 0 to 1. Kept here while it changes, and saved when it settles.
     property real transparency: Settings.transparencyLevel
-    // Enough is always left for the text to read well.
-    readonly property real opacity: isTransparent ? 0.95 - 0.33 * transparency : 1
+    // Enough is always left for the text to read well: more without blur, as what is behind is sharp.
+    readonly property real opacity: !isTransparent ? 1 : isBlurred ? 0.95 - 0.33 * transparency : 0.98 - 0.13 * transparency
+
+    readonly property bool isBlurred: isTransparent && Settings.blur
+    property real blur: Settings.blurLevel
+    // As Umbriel measures it.
+    readonly property int blurRadius: Math.round(1 + 14 * blur)
 
     function toggleTransparency() {
         Settings.transparency = !isTransparent;
@@ -29,6 +34,16 @@ Singleton {
         saveDelay.restart();
         if (!isTransparent) {
             toggleTransparency();
+        }
+    }
+    function toggleBlur() {
+        Settings.blur = !Settings.blur;
+    }
+    function setBlur(value) {
+        blur = value;
+        saveDelay.restart();
+        if (!Settings.blur) {
+            toggleBlur();
         }
     }
     // The most vivid of the main colors of the image, made as light as the ones of the palette.
@@ -65,12 +80,34 @@ Singleton {
         saved.sent = Settings.accent === "blue" ? "" : accent;
     }
 
+    function sendBlur() {
+        if (Umbriel.isReady && Settings.isLoaded && isBlurred) {
+            Umbriel.setConfig("appearance.blur.passes", 3);
+            Umbriel.setConfig("appearance.blur.radius", blurRadius);
+        }
+    }
+
+    readonly property string wantedBlur: `${Umbriel.isReady} ${Settings.isLoaded} ${isBlurred} ${blurRadius}`
+    // Not restarted, so that it also changes while the slider moves.
+    onWantedBlurChanged: blurDelay.start()
     readonly property string wanted: `${Umbriel.isReady} ${Settings.isLoaded} ${accent} ${Settings.accent === "blue"}`
     onWantedChanged: sendDelay.restart()
-    Component.onCompleted: sendDelay.restart()
+    Component.onCompleted: {
+        sendDelay.restart();
+        blurDelay.start();
+    }
     // Once, when everything it depends on has changed.
     Timer { id: sendDelay; interval: 50; onTriggered: root.sendAccent() }
-    Timer { id: saveDelay; interval: 500; onTriggered: Settings.transparencyLevel = root.transparency }
+    Timer { id: blurDelay; interval: 50; onTriggered: root.sendBlur() }
+    Timer {
+        id: saveDelay
+        interval: 500
+        onTriggered: {
+            const blur = root.blur;
+            Settings.transparencyLevel = root.transparency;
+            Settings.blurLevel = blur;
+        }
+    }
     PersistentProperties {
         id: saved
         reloadableId: "appearance"

@@ -20,7 +20,7 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    BackgroundEffect.blurRegion: Appearance.isTransparent ? blurred : null
+    BackgroundEffect.blurRegion: Appearance.isBlurred ? blurred : null
     Region { id: blurred; item: panel; radius: panel.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive

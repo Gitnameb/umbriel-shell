@@ -12,7 +12,7 @@ PanelWindow {
     implicitHeight: Math.max(1, column.implicitHeight)
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    BackgroundEffect.blurRegion: Appearance.isTransparent ? blurred : null
+    BackgroundEffect.blurRegion: Appearance.isBlurred ? blurred : null
     Region {
         id: blurred
         // Only the cards, not the gaps between them.
