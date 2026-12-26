@@ -8,7 +8,7 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Background
-    WlrLayershell.namespace: "shell-fondo"
+    WlrLayershell.namespace: "shell-wallpaper"
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
@@ -19,6 +19,6 @@ PanelWindow {
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
-        onPressed: Menus.cerrar()
+        onPressed: Menus.close()
     }
 }

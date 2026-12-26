@@ -1,0 +1,53 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+
+// The shell's own texts, in the system language (English when there is no translation). Application options are not
+// here: they are shown as each application provides them. To add a language, add another list with the same keys.
+Singleton {
+    readonly property var languages: ({
+        en: {
+            applications: "Applications", search: "Search applications",
+            stacking: "Stacking", dwindle: "Dwindle", master: "Master", scrolling: "Scrolling",
+            volume: "Volume", microphone: "Microphone", muted: "Muted",
+            logOut: "Log out", restart: "Restart", shutDown: "Shut down", confirm: "%1? Click again",
+            connect: "Connect", connected: "Connected", disconnect: "Disconnect", connecting: "Connecting…", notConnected: "Not connected",
+            turnWifiOn: "Turn Wi-Fi on", turnWifiOff: "Turn Wi-Fi off", searchingNetworks: "Searching for networks…",
+            password: "Password", connectionFailed: "Could not connect. Check the password.", cancel: "Cancel",
+            cableUnplugged: "Cable unplugged",
+            turnBluetoothOn: "Turn Bluetooth on", turnBluetoothOff: "Turn Bluetooth off",
+            searchDevices: "Search for devices", searchingDevices: "Searching for devices…",
+            today: "Today", on: "On", off: "Off", powerMode: "Power mode",
+            powerProfiles: ["Power saver", "Balanced", "Performance"],
+            notifications: "Notifications", noNotifications: "No notifications", doNotDisturb: "Do not disturb", clearAll: "Clear all",
+            openAgain: "Open again", restore: "Restore", minimize: "Minimize",
+            maximize: "Maximize", unmaximize: "Unmaximize",
+            fullscreen: "Fullscreen", exitFullscreen: "Exit fullscreen",
+            float: "Float", tile: "Tile",
+            fixedResolution: "Fixed resolution", turnOffFixedResolution: "Turn off fixed resolution",
+            moveToWorkspace: "Move to workspace", close: "Close"
+        },
+        es: {
+            applications: "Aplicaciones", search: "Buscar aplicaciones",
+            stacking: "Flotante", dwindle: "Mosaico", master: "Principal", scrolling: "Tira",
+            volume: "Volumen", microphone: "Micrófono", muted: "Silenciado",
+            logOut: "Cerrar sesión", restart: "Reiniciar", shutDown: "Apagar", confirm: "¿%1? Pulsa otra vez",
+            connect: "Conectar", connected: "Conectado", disconnect: "Desconectar", connecting: "Conectando…", notConnected: "Sin conexión",
+            turnWifiOn: "Encender wifi", turnWifiOff: "Apagar wifi", searchingNetworks: "Buscando redes…",
+            password: "Contraseña", connectionFailed: "No se pudo conectar. Revisa la contraseña.", cancel: "Cancelar",
+            cableUnplugged: "Cable desconectado",
+            turnBluetoothOn: "Encender Bluetooth", turnBluetoothOff: "Apagar Bluetooth",
+            searchDevices: "Buscar dispositivos", searchingDevices: "Buscando dispositivos…",
+            today: "Hoy", on: "Activado", off: "Desactivado", powerMode: "Energía",
+            powerProfiles: ["Ahorro", "Equilibrado", "Rendimiento"],
+            notifications: "Notificaciones", noNotifications: "No hay notificaciones", doNotDisturb: "No molestar", clearAll: "Borrar todo",
+            openAgain: "Abrir otra vez", restore: "Mostrar", minimize: "Minimizar",
+            maximize: "Maximizar", unmaximize: "Quitar maximizado",
+            fullscreen: "Pantalla completa", exitFullscreen: "Salir de pantalla completa",
+            float: "Flotar", tile: "Volver al mosaico",
+            fixedResolution: "Resolución fija", turnOffFixedResolution: "Quitar resolución fija",
+            moveToWorkspace: "Mover al escritorio", close: "Cerrar"
+        }
+    })
+    readonly property var t: languages[Qt.locale().name.split("_")[0]] ?? languages.en
+}

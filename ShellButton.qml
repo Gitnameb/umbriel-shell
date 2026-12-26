@@ -1,0 +1,67 @@
+import QtQuick
+
+// Common clickable element of the bar and the menus.
+Rectangle {
+    id: root
+    property string text: ""
+    property string icon: ""
+    // One of the icons in Glyph.qml, in the text color.
+    property string glyph: ""
+    property bool active: false
+    property color textColor: Theme.text
+    property int maxWidth: 220
+    property int padding: 8
+    property alias buttons: mouse.acceptedButtons
+    // Whether Tab and the arrow keys can reach it.
+    property bool focusable: false
+    readonly property bool hovered: mouse.containsMouse
+    signal clicked(var event)
+    signal scrolled(int steps)
+
+    implicitHeight: 28
+    implicitWidth: Math.min(maxWidth, row.implicitWidth + 2 * padding)
+    radius: Theme.radius
+    color: active || mouse.containsMouse ? Theme.highlight : "transparent"
+    border { width: activeFocus ? 2 : 0; color: Theme.accent }
+    activeFocusOnTab: focusable && enabled
+    Keys.onPressed: event => KeyNav.handle(root, event, () => root.clicked({ button: Qt.LeftButton }))
+
+    Row {
+        id: row
+        anchors.verticalCenter: parent.verticalCenter
+        x: root.padding
+        spacing: 7
+        Image {
+            visible: root.icon !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            source: root.icon
+            width: 18
+            height: 18
+            sourceSize: Qt.size(36, 36)
+        }
+        Glyph {
+            visible: root.glyph !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            name: root.glyph
+            color: root.textColor
+        }
+        Text {
+            visible: root.text !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, root.maxWidth - (root.icon !== "" || root.glyph !== "" ? 41 : 16))
+            text: root.text
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            color: root.textColor
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSize
+        }
+    }
+    MouseArea {
+        id: mouse
+        anchors.fill: parent
+        hoverEnabled: true
+        onClicked: event => root.clicked(event)
+        onWheel: event => root.scrolled(event.angleDelta.y > 0 ? 1 : -1)
+    }
+}

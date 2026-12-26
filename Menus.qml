@@ -1,23 +1,23 @@
 pragma Singleton
 import Quickshell
 
-// Lleva la cuenta del menú abierto. Umbriel cierra un menú al pulsar en otra aplicación, pero no al pulsar en el
-// fondo o la barra, que son de la propia shell: esos llaman a cerrar().
+// Tracks the open menu. Umbriel closes a menu on a click in another application, but not on a click in the wallpaper or
+// the bar, which belong to the shell itself: those call close().
 Singleton {
-    property var abierto: null
-    property var recienCerrado: null
+    property var open: null
+    property var justClosed: null
 
-    function cerrar() {
-        recienCerrado = abierto;
-        if (abierto) {
-            abierto.visible = false;
+    function close() {
+        justClosed = open;
+        if (open) {
+            open.visible = false;
         }
     }
-    // Para botones: el segundo clic cierra, y ya lo hizo al pulsar.
-    function alternar(menu) {
-        if (recienCerrado !== menu) {
+    // For buttons: the second click closes the menu, and the press already did.
+    function toggle(menu) {
+        if (justClosed !== menu) {
             menu.visible = true;
         }
-        recienCerrado = null;
+        justClosed = null;
     }
 }

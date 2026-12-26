@@ -1,26 +1,36 @@
 # shell
 
-Shell básica para Umbriel, hecha con Quickshell. Se amplía según haga falta.
+A basic desktop shell for Umbriel, built with Quickshell. It grows as needs come up.
 
     qs -p ~/shell
 
-- `Barra.qml`: aplicaciones, escritorios, bandeja, modo, red, Bluetooth, sonido, avisos y hora.
-- `Reloj.qml`: hora y fecha; al pulsarlo abre `Calendario.qml`.
-- `BotonEthernet.qml`, `BotonWifi.qml`, `BotonBluetooth.qml`, `BotonAudio.qml`: sus botones y menús.
-- `ClaveWifi.qml`: ventana que pide la contraseña de una red.
-- `Simbolo.qml`: iconos propios de la barra.
-- `Distro.qml`: logo de la distribución, para el botón de aplicaciones.
-- `Escritorio.qml`: número de escritorio e iconos de sus ventanas.
-- `MenuVentana.qml`: opciones de la aplicación y de la ventana al hacer clic derecho en su icono.
-- `Ajustes.qml`: ajustes rápidos del cajón, con `Mosaico.qml` y `Deslizador.qml`.
-- `Wifi.qml`, `ListaWifi.qml`, `ListaBluetooth.qml`: comunes a la barra y al cajón.
-- `Brillo.qml`: brillo del monitor (necesita `ddcutil`).
-- `Teclas.qml`: moverse con el teclado entre botones.
-- `Lanzador.qml`: cajón con las aplicaciones, los ajustes rápidos y el cierre de sesión (`qs -p ~/shell ipc call lanzador alternar`).
-- `Avisos.qml`: avisos recibidos; `Notificaciones.qml` muestra los emergentes, `BotonAvisos.qml` la campana con la
-  lista y `Aviso.qml` cada tarjeta.
-- `Fondo.qml`: fondo de pantalla.
-- `Umbriel.qml`: estado y acciones por el socket de Umbriel.
-- `Menus.qml`: qué menú está abierto, para cerrarlo al pulsar fuera.
-- `Textos.qml`: textos de la shell, según el idioma del sistema.
-- `Tema.qml`: colores y medidas.
+Toggle the launcher, for example from a keybind:
+
+    qs -p ~/shell ipc call launcher toggle
+
+## Files
+
+- `Bar.qml`: applications, workspaces, tray, layout, network, Bluetooth, sound, notifications and time.
+- `Clock.qml`: time and date; a click opens `Calendar.qml`.
+- `EthernetButton.qml`, `WifiButton.qml`, `BluetoothButton.qml`, `AudioButton.qml`: their buttons and menus.
+- `Workspace.qml`: workspace number and the icons of its windows.
+- `WindowMenu.qml`: application and window options, on right click on a window icon.
+- `Launcher.qml`: applications, quick settings and session actions.
+- `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml` and `QuickSlider.qml`.
+- `Wifi.qml`, `WifiList.qml`, `BluetoothList.qml`: shared by the bar and the launcher.
+- `WifiPassword.qml`: window that asks for a network password.
+- `Brightness.qml`: monitor brightness (needs `ddcutil`).
+- `Notifications.qml`: received notifications; `NotificationPopups.qml` shows the popups, `NotificationButton.qml` the
+  bell with the list and `NotificationCard.qml` each card.
+- `Wallpaper.qml`: background.
+- `Umbriel.qml`: state and actions through the Umbriel socket.
+- `BarMenu.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text above the bar.
+- `ShellButton.qml`, `KeyNav.qml`: common button and keyboard navigation.
+- `Glyph.qml`, `Distro.qml`: the shell's own icons and the distribution logo.
+- `Theme.qml`: colors and sizes.
+- `Translations.qml`: the shell's texts, in English and Spanish.
+
+## Contributing
+
+Code, comments and commit messages are in English. Every visible text goes in `Translations.qml`, never in the other
+files. To add a language, copy the `en` list there and translate its values.

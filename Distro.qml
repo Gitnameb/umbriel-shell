@@ -3,23 +3,23 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Logo de la distribución: el que declare os-release o, si no lo hace, el instalado con el nombre habitual.
+// Distribution logo: the one os-release declares or, failing that, the one installed under the usual name.
 Singleton {
     readonly property string logo: {
-        const datos = archivo.text();
-        const valor = clave => datos.match(new RegExp(`^${clave}="?([^"\\n]*)`, "m"))?.[1] ?? "";
-        const id = valor("ID");
-        for (const nombre of [valor("LOGO"), `${id}-logo`, `distributor-logo-${id}`, "distributor-logo"]) {
-            const ruta = nombre === "" ? "" : Quickshell.iconPath(nombre, true);
-            if (ruta !== "") {
-                return ruta;
+        const info = file.text();
+        const value = key => info.match(new RegExp(`^${key}="?([^"\\n]*)`, "m"))?.[1] ?? "";
+        const id = value("ID");
+        for (const name of [value("LOGO"), `${id}-logo`, `distributor-logo-${id}`, "distributor-logo"]) {
+            const path = name === "" ? "" : Quickshell.iconPath(name, true);
+            if (path !== "") {
+                return path;
             }
         }
         return "";
     }
 
     FileView {
-        id: archivo
+        id: file
         path: "/etc/os-release"
         blockLoading: true
     }

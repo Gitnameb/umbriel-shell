@@ -1,24 +1,24 @@
 //@ pragma UseQApplication
 //@ pragma IconTheme breeze-dark
-// Shell básica para Umbriel. Cada pieza vive en su archivo; aquí solo se juntan.
+// Basic shell for Umbriel. Each piece lives in its own file; this one only puts them together.
 import Quickshell
 import Quickshell.Io
 
 ShellRoot {
     Variants {
         model: Quickshell.screens
-        Fondo {}
+        Wallpaper {}
     }
     Variants {
         model: Quickshell.screens
-        Barra { onAbrirLanzador: lanzador.alternar() }
+        Bar { onLauncherRequested: launcher.toggle() }
     }
-    Lanzador { id: lanzador }
-    Notificaciones {}
+    Launcher { id: launcher }
+    NotificationPopups {}
 
-    // qs -p ~/shell ipc call lanzador alternar
+    // qs -p ~/shell ipc call launcher toggle
     IpcHandler {
-        target: "lanzador"
-        function alternar(): void { lanzador.alternar(); }
+        target: "launcher"
+        function toggle(): void { launcher.toggle(); }
     }
 }

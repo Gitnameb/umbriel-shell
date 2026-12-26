@@ -3,25 +3,25 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Estado de Umbriel en vivo y envío de acciones, por su socket oficial.
+// Live Umbriel state and actions, through its official socket.
 Singleton {
-    id: raiz
+    id: root
 
-    property var ventanas: []
-    property var escritorios: []
-    // Umbriel lista las ventanas por uso reciente; aquí conservan el orden en que aparecieron.
-    property var orden: []
-    readonly property string ruta: Quickshell.env("UMBRIEL_SOCKET")
+    property var windows: []
+    property var workspaces: []
+    // Umbriel lists windows by recent use; here they keep the order in which they appeared.
+    property var order: []
+    readonly property string socketPath: Quickshell.env("UMBRIEL_SOCKET")
         || `${Quickshell.env("XDG_RUNTIME_DIR")}/umbriel-${Quickshell.env("WAYLAND_DISPLAY")}.sock`
 
-    // campos: los de la petición "action" descrita en docs/user/ipc.md.
-    function accion(nombre, campos) {
-        ordenes.pendientes.push(JSON.stringify(Object.assign({ cmd: "action", action: nombre }, campos ?? {})));
-        ordenes.enviar();
+    // fields: those of the "action" request described in Umbriel's docs/user/ipc.md.
+    function action(name, fields) {
+        requests.pending.push(JSON.stringify(Object.assign({ cmd: "action", action: name }, fields ?? {})));
+        requests.send();
     }
 
     Socket {
-        path: raiz.ruta
+        path: root.socketPath
         connected: true
         onConnectedChanged: {
             if (connected) {
@@ -30,45 +30,45 @@ Singleton {
             }
         }
         parser: SplitParser {
-            onRead: linea => {
-                const mensaje = JSON.parse(linea);
-                if (mensaje.event === "windows") {
-                    const ids = mensaje.data.map(v => v.id);
-                    const conocidas = raiz.orden.filter(id => ids.includes(id));
-                    raiz.orden = conocidas.concat(ids.filter(id => !conocidas.includes(id)).reverse());
-                    raiz.ventanas = mensaje.data;
-                } else if (mensaje.event === "workspaces") {
-                    raiz.escritorios = mensaje.data;
+            onRead: line => {
+                const message = JSON.parse(line);
+                if (message.event === "windows") {
+                    const ids = message.data.map(v => v.id);
+                    const known = root.order.filter(id => ids.includes(id));
+                    root.order = known.concat(ids.filter(id => !known.includes(id)).reverse());
+                    root.windows = message.data;
+                } else if (message.event === "workspaces") {
+                    root.workspaces = message.data;
                 }
             }
         }
     }
 
-    // Umbriel atiende una petición por conexión: se envían de una en una.
+    // Umbriel serves one request per connection, so they are sent one by one.
     Socket {
-        id: ordenes
-        property var pendientes: []
-        path: raiz.ruta
-        function enviar() {
-            if (!connected && pendientes.length > 0) {
+        id: requests
+        property var pending: []
+        path: root.socketPath
+        function send() {
+            if (!connected && pending.length > 0) {
                 connected = true;
             }
         }
         onConnectedChanged: {
             if (connected) {
-                write(pendientes.shift() + "\n");
+                write(pending.shift() + "\n");
                 flush();
             } else {
-                Qt.callLater(enviar);
+                Qt.callLater(send);
             }
         }
         parser: SplitParser {
-            onRead: linea => {
-                const respuesta = JSON.parse(linea);
-                if (respuesta.err) {
-                    console.warn("Umbriel:", respuesta.err);
+            onRead: line => {
+                const reply = JSON.parse(line);
+                if (reply.err) {
+                    console.warn("Umbriel:", reply.err);
                 }
-                ordenes.connected = false;
+                requests.connected = false;
             }
         }
     }

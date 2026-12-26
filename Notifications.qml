@@ -1,0 +1,116 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Services.Notifications
+
+// Received notifications. Popups go away on their own but stay in the list until they are opened or dismissed, or until
+// the application that sent them withdraws them.
+Singleton {
+    id: root
+    readonly property int maximum: 50
+    readonly property var all: server.trackedNotifications.values
+    readonly property var popups: all.filter(a => live.popups.includes(a.id))
+    readonly property int unseen: all.filter(a => live.unseen.includes(a.id)).length
+    property alias doNotDisturb: saved.doNotDisturb
+    // Newest first.
+    readonly property var recent: [...all].sort((a, b) => (live.times[b.id] ?? 0) - (live.times[a.id] ?? 0) || b.id - a.id)
+    // No popup is needed while the list is on screen.
+    property bool listOpen: false
+
+    onListOpenChanged: {
+        live.popups = [];
+        live.unseen = [];
+    }
+
+    function time(notification) {
+        const date = new Date(live.times[notification.id] ?? Date.now());
+        const today = date.toDateString() === new Date().toDateString();
+        return Qt.locale().toString(date, today ? "HH:mm" : "ddd HH:mm");
+    }
+    function hide(notification) {
+        live.popups = live.popups.filter(id => id !== notification.id);
+        if (notification.transient) {
+            notification.expire();
+        }
+    }
+    function activate(notification) {
+        const action = notification.actions.find(a => a.identifier === "default");
+        const staysOpen = notification.resident;
+        // Invoking an action already closes the notification, unless it asks to stay.
+        action?.invoke();
+        if (!action || staysOpen) {
+            notification.dismiss();
+        }
+    }
+    function clearAll() {
+        for (const notification of [...all]) {
+            notification.dismiss();
+        }
+    }
+    function record(notification) {
+        const alive = all.map(a => a.id);
+        const append = ids => [...ids.filter(id => id !== notification.id && alive.includes(id)), notification.id];
+        const times = { [notification.id]: Date.now() };
+        for (const id of alive) {
+            times[id] = times[id] ?? live.times[id];
+        }
+        live.times = times;
+        if (listOpen) {
+            return;
+        }
+        live.unseen = append(live.unseen);
+        if (!doNotDisturb || notification.urgency === NotificationUrgency.Critical) {
+            live.popups = append(live.popups);
+        }
+    }
+
+    QtObject {
+        id: live
+        property var popups: []
+        property var unseen: []
+        property var times: ({})
+        onPopupsChanged: saved.popups = JSON.stringify(popups)
+        onUnseenChanged: saved.unseen = JSON.stringify(unseen)
+        onTimesChanged: saved.times = JSON.stringify(times)
+    }
+    // What must survive a shell reload. Stored as text because lists are not kept.
+    PersistentProperties {
+        id: saved
+        reloadableId: "notifications"
+        property bool doNotDisturb: false
+        property string popups: "[]"
+        property string unseen: "[]"
+        property string times: "{}"
+        onReloaded: {
+            const [e, s, h] = [popups, unseen, times].map(t => JSON.parse(t));
+            live.popups = e;
+            live.unseen = s;
+            live.times = h;
+        }
+    }
+    NotificationServer {
+        id: server
+        actionsSupported: true
+        imageSupported: true
+        persistenceSupported: true
+        onNotification: notification => {
+            notification.tracked = true;
+            if (!notification.lastGeneration) {
+                root.record(notification);
+                if (root.all.length > root.maximum) {
+                    root.all[0].dismiss();
+                }
+            }
+        }
+    }
+    // An application can change a notification it already sent: that counts as a new one.
+    Instantiator {
+        model: server.trackedNotifications
+        Connections {
+            required property var modelData
+            target: modelData
+            function onSummaryChanged() { root.record(modelData); }
+            function onBodyChanged() { root.record(modelData); }
+        }
+    }
+}
