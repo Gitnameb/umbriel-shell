@@ -44,32 +44,32 @@ MenuBarra {
     }
     Opcion {
         visible: raiz.app !== null && !raiz.app.actions.some(a => a.id === "new-window")
-        texto: "Abrir otra vez"
+        texto: Textos.t.abrirOtra
         onPulsado: raiz.app.execute()
     }
     Linea { visible: raiz.app !== null }
 
     Opcion {
         visible: (raiz.ventana.minimizable || raiz.ventana.minimized) ?? false
-        texto: raiz.ventana.minimized ? "Mostrar" : "Minimizar"
+        texto: raiz.ventana.minimized ? Textos.t.mostrar : Textos.t.minimizar
         onPulsado: raiz.conId(raiz.ventana.minimized ? "window-focus" : "window-minimize")
     }
     Opcion {
-        texto: raiz.ventana.maximized ? "Quitar maximizado" : "Maximizar"
+        texto: raiz.ventana.maximized ? Textos.t.desmaximizar : Textos.t.maximizar
         onPulsado: raiz.conFoco(raiz.ventana.maximized_to_edges
             ? "window-toggle-maximize-to-edges" : "window-toggle-maximize")
     }
     Opcion {
-        texto: raiz.ventana.fullscreen ? "Salir de pantalla completa" : "Pantalla completa"
+        texto: raiz.ventana.fullscreen ? Textos.t.salirPantallaCompleta : Textos.t.pantallaCompleta
         onPulsado: raiz.conFoco("window-toggle-fullscreen")
     }
     Opcion {
         visible: raiz.escritorio !== null && raiz.escritorio.layout !== "stacking"
-        texto: raiz.ventana.floating ? "Volver al mosaico" : "Flotar"
+        texto: raiz.ventana.floating ? Textos.t.mosaico : Textos.t.flotar
         onPulsado: raiz.conId("window-toggle-floating")
     }
     Opcion {
-        texto: raiz.ventana.fixed_resolution ? "Quitar resolución fija" : "Resolución fija"
+        texto: raiz.ventana.fixed_resolution ? Textos.t.quitarResolucionFija : Textos.t.resolucionFija
         onPulsado: raiz.conFoco("window-toggle-fixed-resolution")
     }
     Linea {}
@@ -77,7 +77,7 @@ MenuBarra {
         x: 8
         height: 22
         verticalAlignment: Text.AlignVCenter
-        text: "Mover al escritorio"
+        text: Textos.t.moverEscritorio
         color: Tema.textoSuave
         font { family: Tema.letra; pixelSize: Tema.tamano }
     }
@@ -99,7 +99,7 @@ MenuBarra {
     }
     Linea {}
     Opcion {
-        texto: "Cerrar"
+        texto: Textos.t.cerrar
         colorTexto: Tema.aviso
         onPulsado: raiz.conId("window-close")
     }

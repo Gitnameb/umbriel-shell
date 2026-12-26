@@ -70,7 +70,7 @@ PanelWindow {
             onAccepted: raiz.abrir(raiz.resultados[lista.currentIndex])
             Text {
                 visible: campo.text === ""
-                text: "Buscar aplicación"
+                text: Textos.t.buscar
                 color: Tema.textoSuave
                 font: campo.font
             }

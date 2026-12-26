@@ -11,10 +11,7 @@ PanelWindow {
 
     readonly property var escritorios: Umbriel.escritorios.filter(e => e.output === modelData.name)
     readonly property var actual: escritorios.find(e => e.active) ?? null
-    readonly property var modos: [
-        { id: "stacking", nombre: "Flotante" }, { id: "dwindle", nombre: "Mosaico" },
-        { id: "master", nombre: "Principal" }, { id: "scrolling", nombre: "Tira" }
-    ]
+    readonly property var modos: ["stacking", "dwindle", "master", "scrolling"]
 
     screen: modelData
     anchors { bottom: true; left: true; right: true }
@@ -36,7 +33,7 @@ PanelWindow {
         id: izquierda
         anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
         spacing: 4
-        Boton { texto: "Aplicaciones"; onPulsado: barra.abrirLanzador() }
+        Boton { texto: Textos.t.aplicaciones; onPulsado: barra.abrirLanzador() }
         Repeater {
             model: ScriptModel { values: barra.escritorios.map(e => e.id) }
             Escritorio {}
@@ -68,8 +65,7 @@ PanelWindow {
         }
         Boton {
             id: modo
-            readonly property int posicion: barra.modos.findIndex(m => m.id === barra.actual?.layout)
-            texto: posicion >= 0 ? barra.modos[posicion].nombre : ""
+            texto: Textos.t[barra.actual?.layout] ?? ""
             activo: menuModo.visible
             onPulsado: Menus.alternar(menuModo)
             MenuBarra {
@@ -78,12 +74,12 @@ PanelWindow {
                 Repeater {
                     model: barra.modos
                     Boton {
-                        required property var modelData
+                        required property string modelData
                         width: 150
-                        texto: modelData.nombre
-                        colorTexto: modelData.id === barra.actual?.layout ? Tema.acento : Tema.texto
+                        texto: Textos.t[modelData]
+                        colorTexto: modelData === barra.actual?.layout ? Tema.acento : Tema.texto
                         onPulsado: {
-                            Umbriel.accion("workspace-set-layout", { layout: modelData.id });
+                            Umbriel.accion("workspace-set-layout", { layout: modelData });
                             menuModo.visible = false;
                         }
                     }
@@ -94,18 +90,18 @@ PanelWindow {
             readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
             PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
             visible: audio !== null
-            texto: audio === null ? "" : audio.muted ? "Silencio" : `Vol ${Math.round(audio.volume * 100)}%`
+            texto: audio === null ? "" : audio.muted ? Textos.t.silencio : Textos.t.volumen.arg(Math.round(audio.volume * 100))
             colorTexto: audio?.muted ? Tema.textoSuave : Tema.texto
             onPulsado: audio.muted = !audio.muted
             onRueda: pasos => audio.volume = Math.max(0, Math.min(1, audio.volume + pasos * 0.05))
         }
         Boton {
-            texto: Qt.locale("es").toString(reloj.date, "ddd d MMM  HH:mm")
+            texto: Qt.locale().toString(reloj.date, Textos.t.fecha)
             SystemClock { id: reloj; precision: SystemClock.Minutes }
         }
         Boton {
             id: sesion
-            texto: "Salir"
+            texto: Textos.t.salir
             activo: menuSesion.visible
             onPulsado: Menus.alternar(menuSesion)
             MenuBarra {
@@ -116,16 +112,16 @@ PanelWindow {
                 onVisibleChanged: confirmar = ""
                 Boton {
                     width: 180
-                    texto: "Cerrar sesión"
+                    texto: Textos.t.cerrarSesion
                     onPulsado: { menuSesion.visible = false; Umbriel.accion("session-quit"); }
                 }
                 Repeater {
-                    model: [{ orden: "reboot", nombre: "Reiniciar" }, { orden: "poweroff", nombre: "Apagar" }]
+                    model: [{ orden: "reboot", nombre: Textos.t.reiniciar }, { orden: "poweroff", nombre: Textos.t.apagar }]
                     Boton {
                         required property var modelData
                         readonly property bool pendiente: menuSesion.confirmar === modelData.orden
                         width: 180
-                        texto: pendiente ? `¿${modelData.nombre}? Pulsa otra vez` : modelData.nombre
+                        texto: pendiente ? Textos.t.confirmar.arg(modelData.nombre) : modelData.nombre
                         colorTexto: pendiente ? Tema.aviso : Tema.texto
                         onPulsado: {
                             if (pendiente) {

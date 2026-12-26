@@ -11,4 +11,5 @@ Shell básica para Umbriel, hecha con Quickshell. Se amplía según haga falta.
 - `Notificaciones.qml`, `Fondo.qml`: avisos y fondo de pantalla.
 - `Umbriel.qml`: estado y acciones por el socket de Umbriel.
 - `Menus.qml`: qué menú está abierto, para cerrarlo al pulsar fuera.
+- `Textos.qml`: textos de la shell, según el idioma del sistema.
 - `Tema.qml`: colores y medidas.
