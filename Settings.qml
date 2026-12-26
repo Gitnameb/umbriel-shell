@@ -21,6 +21,7 @@ Singleton {
     property alias umbriel: values.umbriel
     property alias virtualScreenSize: values.virtualScreenSize
     property alias virtualScreenCustomSize: values.virtualScreenCustomSize
+    property alias virtualScreenForGames: values.virtualScreenForGames
     property alias virtualScreenOnLeft: values.virtualScreenOnLeft
     property alias nightLight: values.nightLight
     property alias nightLightWarmth: values.nightLightWarmth
@@ -73,6 +74,7 @@ Singleton {
             // One typed by hand, to choose it again; empty without any.
             property string virtualScreenCustomSize: ""
             property bool virtualScreenOnLeft: false
+            property bool virtualScreenForGames: false
             property bool nightLight: false
             // From 0 to 1.
             property real nightLightWarmth: 0.5

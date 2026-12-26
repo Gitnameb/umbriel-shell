@@ -33,7 +33,17 @@ Singleton {
 
     // It lasts until Umbriel exits.
     function setConfig(key, value) {
-        request({ cmd: "config-set", args: [key, JSON.stringify(value)] });
+        request({ cmd: "config-set", args: [key, toToml(value)] });
+    }
+    // The same as JSON except for the tables.
+    function toToml(value) {
+        if (Array.isArray(value)) {
+            return `[${value.map(v => toToml(v)).join(", ")}]`;
+        }
+        if (value !== null && typeof value === "object") {
+            return `{${Object.keys(value).map(key => `${JSON.stringify(key)} = ${toToml(value[key])}`).join(", ")}}`;
+        }
+        return JSON.stringify(value);
     }
     // Calls reply(value) with what is in use; undefined when Umbriel does not have the option.
     function getConfig(key, reply) {

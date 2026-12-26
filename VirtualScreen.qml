@@ -75,6 +75,29 @@ Singleton {
             Umbriel.request({ cmd: "config-unset", args: [`output."${output}".position`] }, () => {});
         }
     }
+    // Steam in Big Picture and the games open there, for Steam Link. The rules are only in Umbriel while the screen is on.
+    readonly property bool hasGames: isOn && Settings.isLoaded && Umbriel.isReady && Settings.virtualScreenForGames
+    readonly property var gameRules: [
+        { match: { app_id: ["^steam_app_", "^gamescope$"] } },
+        { match: { content_type: "game" } },
+        { match: { app_id: "^steam$", title: "Big Picture" } }
+    ].map(rule => Object.assign(rule, { default_output: output, default_fullscreen: true, default_focused: true }))
+    onHasGamesChanged: {
+        const quiet = () => {};
+        Umbriel.request({ cmd: "config-unset", args: ["window_rule"] }, quiet);
+        if (hasGames) {
+            // A list replaces the one of the configuration, so these go after the ones that are there.
+            Umbriel.getConfig("window_rule", rules => {
+                if (hasGames) {
+                    Umbriel.setConfig("window_rule", [...(rules ?? []), ...gameRules]);
+                }
+            });
+            // Where games look for the resolution.
+            Umbriel.setConfig("general.xwayland_primary_output", output);
+        } else {
+            Umbriel.request({ cmd: "config-unset", args: ["general.xwayland_primary_output"] }, quiet);
+        }
+    }
     function check() {
         finder.running = true;
     }

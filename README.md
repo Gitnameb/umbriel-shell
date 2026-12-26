@@ -56,7 +56,8 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
   screens (needs `python3`).
 - `Hotspot.qml`, `HotspotPage.qml`: shares the connection over Wi-Fi (needs NetworkManager and `dnsmasq-base`).
 - `VirtualScreen.qml`, `VirtualScreenPage.qml`: a phone or a tablet as one more monitor, over VNC with a password and
-  encryption (needs `wayvnc` and `openssl`, and `qrencode` for the code); `virtual-screen.sh` prepares the keys.
+  encryption (needs `wayvnc` and `openssl`, and `qrencode` for the code); `virtual-screen.sh` prepares the keys. With "Open games here", it adds rules to
+  Umbriel, while it is on, for Steam and its games.
 - `screen-picker.py`: makes the applications that ask for a screen, such as Steam for Steam Link, get the virtual one while it
   is on. It is used by putting its path in `chooser_cmd`, in `[screencast]` of `~/.config/xdg-desktop-portal-umbriel/config.toml`.
 - `Wifi.qml`, `WifiList.qml`, `BluetoothDevices.qml`, `BluetoothList.qml`: networks and devices, shared by the bar and the

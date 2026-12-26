@@ -46,6 +46,14 @@ Column {
             StatRow { width: parent.width; first: false; label: Translations.t.password; value: VirtualScreen.password }
         }
     }
+    ListRow {
+        width: parent.width
+        title: Translations.t.openGamesHere
+        status: Translations.t.openGamesHereAbout
+        hasSwitch: true
+        checked: Settings.virtualScreenForGames
+        onClicked: Settings.virtualScreenForGames = !checked
+    }
     Column {
         width: parent.width
         spacing: 2
