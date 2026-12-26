@@ -10,8 +10,8 @@ Item {
     // Key of the open page; empty for the tiles.
     property string page: ""
     readonly property var pages: ({
-        wifi: { tile: wifiTile, title: "Wi-Fi" },
-        bluetooth: { tile: bluetoothTile, title: "Bluetooth" },
+        wifi: { tile: wifiTile, title: "Wi-Fi", hasSwitch: true },
+        bluetooth: { tile: bluetoothTile, title: "Bluetooth", hasSwitch: true },
         output: { tile: outputTile, title: Translations.t.audioOutput },
         input: { tile: inputTile, title: Translations.t.audioInput }
     })
@@ -130,19 +130,32 @@ Item {
             text: root.pages[root.page]?.title ?? ""
             onClicked: root.back()
         }
+        ToggleSwitch {
+            readonly property var tile: root.pages[root.page]?.tile ?? null
+            visible: root.pages[root.page]?.hasSwitch ?? false
+            anchors { right: parent.right; rightMargin: 8; verticalCenter: backButton.verticalCenter }
+            checked: tile?.active ?? false
+            onToggled: tile.toggled()
+        }
         WifiList {
             y: 36
             visible: root.page === "wifi"
             active: visible && root.open
             contentWidth: root.width
-            maxListHeight: 350
+            maxListHeight: 390
+            showHeader: false
         }
         BluetoothList {
             y: 36
             visible: root.page === "bluetooth"
             active: visible && root.open
             contentWidth: root.width
-            maxListHeight: 320
+            maxListHeight: 230
+            showHeader: false
+            BluetoothComputer {
+                visible: parent.isOn
+                width: parent.width
+            }
         }
         AudioList {
             y: 36
