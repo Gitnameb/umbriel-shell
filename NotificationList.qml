@@ -1,13 +1,18 @@
 import QtQuick
 import Quickshell
 
-// Every notification still kept, newest first.
+// Every notification still kept, grouped by application and newest first.
 Item {
     id: root
     signal opened()
 
-    function reveal(card) {
-        list.contentY = Math.max(0, Math.min(Math.max(list.contentY, card.y + card.height - list.height), card.y));
+    // Groups showing all their notifications. They close with the list.
+    property var expanded: []
+    onVisibleChanged: expanded = []
+
+    function reveal(item) {
+        const y = item.mapToItem(groups, 0, 0).y;
+        list.contentY = Math.max(0, Math.min(Math.max(list.contentY, y + item.height - list.height), y));
     }
 
     Text {
@@ -24,7 +29,7 @@ Item {
         anchors.right: parent.right
         focusable: true
         text: Translations.t.clearAll
-        onClicked: Notifications.clearAll()
+        onClicked: Notifications.dismissAll(Notifications.all)
     }
     Text {
         visible: Notifications.all.length === 0
@@ -36,27 +41,23 @@ Item {
     Flickable {
         id: list
         anchors { top: title.bottom; topMargin: 10; bottom: parent.bottom; left: parent.left; right: parent.right }
-        contentHeight: cards.implicitHeight
+        contentHeight: groups.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         Column {
-            id: cards
+            id: groups
             width: parent.width
             spacing: 6
             bottomPadding: 6
             Repeater {
-                model: ScriptModel { values: Notifications.recent }
-                NotificationCard {
-                    id: card
-                    required property var modelData
-                    notification: modelData
-                    width: cards.width
-                    focusable: true
-                    onActiveFocusChanged: {
-                        if (activeFocus) {
-                            root.reveal(card);
-                        }
-                    }
+                model: ScriptModel { values: Object.keys(Notifications.byApp) }
+                NotificationGroup {
+                    required property string modelData
+                    notifications: Notifications.byApp[modelData] ?? []
+                    expanded: root.expanded.includes(modelData)
+                    width: groups.width
+                    onToggled: root.expanded = expanded ? root.expanded.filter(k => k !== modelData) : [...root.expanded, modelData]
+                    onFocused: item => root.reveal(item)
                     onOpened: root.opened()
                 }
             }

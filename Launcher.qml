@@ -96,9 +96,12 @@ PanelWindow {
         readonly property Item focusedItem: Window.activeFocusItem
         readonly property bool focusLost: !focusedItem || focusedItem === Window.contentItem || !focusedItem.visible
         onFocusLostChanged: {
-            if (focusLost && root.visible) {
-                Qt.callLater(() => searchField.forceActiveFocus());
-            }
+            // Without the keyboard there is no focused element either, but it comes back on its own.
+            Qt.callLater(() => {
+                if (focusLost && Window.active) {
+                    searchField.forceActiveFocus();
+                }
+            });
         }
         // Whatever the focused element does not handle.
         Keys.onEscapePressed: quickSettings.page !== "" ? quickSettings.back() : root.visible = false

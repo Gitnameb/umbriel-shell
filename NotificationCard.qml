@@ -8,8 +8,9 @@ Rectangle {
     required property var notification
     readonly property bool critical: notification.urgency === NotificationUrgency.Critical
     readonly property bool hovered: mouse.containsMouse || closeButton.hovered
-    readonly property string imageSource: notification.image || Quickshell.iconPath(notification.appIcon, true)
-        || Quickshell.iconPath(DesktopEntries.heuristicLookup(notification.desktopEntry || notification.appName)?.icon ?? "", true)
+    // Inside a group, which already shows the application.
+    property bool grouped: false
+    readonly property string imageSource: notification.image || (grouped ? "" : Notifications.appIcon(notification))
     // Whether Tab and the arrow keys can reach it.
     property bool focusable: false
     signal opened()
@@ -59,7 +60,7 @@ Rectangle {
         spacing: 4
         Text {
             width: parent.width - 22
-            text: `${root.notification.appName}${root.notification.appName ? " · " : ""}${Notifications.time(root.notification)}`
+            text: [root.grouped ? "" : root.notification.appName, Notifications.time(root.notification)].filter(t => t).join(" · ")
             textFormat: Text.PlainText
             elide: Text.ElideRight
             color: Theme.mutedText

@@ -22,7 +22,8 @@ Toggle the launcher, for example from a keybind:
 - `WifiPassword.qml`: window that asks for a network password.
 - `Brightness.qml`: monitor brightness (needs `ddcutil`).
 - `Notifications.qml`: received notifications; `NotificationPopups.qml` shows the popups, `NotificationButton.qml` the
-  bell, `NotificationList.qml` the list in the launcher and `NotificationCard.qml` each card.
+  bell, `NotificationList.qml` the list in the launcher, `NotificationGroup.qml` those of one application and
+  `NotificationCard.qml` each card.
 - `Wallpaper.qml`: background.
 - `Umbriel.qml`: state and actions through the Umbriel socket.
 - `BarMenu.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text above the bar.

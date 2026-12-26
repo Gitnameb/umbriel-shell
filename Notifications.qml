@@ -14,6 +14,17 @@ Singleton {
     property alias doNotDisturb: saved.doNotDisturb
     // Newest first.
     readonly property var recent: [...all].sort((a, b) => (live.times[b.id] ?? 0) - (live.times[a.id] ?? 0) || b.id - a.id)
+    // The same ones by application, and the applications from the newest notification to the oldest.
+    readonly property var byApp: {
+        const groups = {};
+        for (const notification of recent) {
+            const app = notification.desktopEntry || notification.appName;
+            // The prefix keeps the order: keys that look like numbers would go first.
+            const key = app ? `app:${app}` : `id:${notification.id}`;
+            groups[key] = [...(groups[key] ?? []), notification];
+        }
+        return groups;
+    }
     // No popup is needed while the list is on screen.
     property bool listOpen: false
 
@@ -42,8 +53,13 @@ Singleton {
             notification.dismiss();
         }
     }
-    function clearAll() {
-        for (const notification of [...all]) {
+    function appIcon(notification) {
+        const app = DesktopEntries.heuristicLookup(notification.desktopEntry || notification.appName);
+        return Quickshell.iconPath(notification.appIcon, true) || Quickshell.iconPath(app?.icon ?? "", true);
+    }
+    function dismissAll(notifications) {
+        // A copy, because the list changes with each one.
+        for (const notification of [...notifications]) {
             notification.dismiss();
         }
     }
