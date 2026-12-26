@@ -107,6 +107,7 @@ Rectangle {
         IconButton {
             visible: root.hasOptions
             glyph: "gear"
+            quiet: true
             onClicked: root.optionsRequested()
         }
     }
