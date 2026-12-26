@@ -12,6 +12,12 @@ PanelWindow {
     implicitHeight: Math.max(1, column.implicitHeight)
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
+    BackgroundEffect.blurRegion: Appearance.isTransparent ? blurred : null
+    Region {
+        id: blurred
+        // Only the cards, not the gaps between them.
+        regions: Array.from({ length: cards.count }, (_, i) => cards.itemAt(i)?.blurred).filter(r => r)
+    }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "shell-notifications"
 
@@ -20,12 +26,15 @@ PanelWindow {
         width: parent.width
         spacing: 8
         Repeater {
+            id: cards
             model: ScriptModel { values: Notifications.popups }
             NotificationCard {
                 id: card
                 required property var modelData
                 notification: modelData
                 width: column.width
+                floating: true
+                readonly property Region blurred: Region { item: card; radius: card.radius }
 
                 // Critical ones wait to be closed by hand.
                 Timer {

@@ -5,11 +5,18 @@ import Quickshell
 // Colors and sizes for the whole shell. The colors follow Umbriel's.
 Singleton {
     readonly property color background: "#141419"
-    readonly property color surface: "#1f1f27"
-    readonly property color highlight: "#32323e"
+    // Of the panels: the background, that lets what is behind through when there is transparency.
+    readonly property color panel: Qt.alpha(background, Appearance.opacity)
+    readonly property color panelBorder: Qt.alpha("#32323e", Appearance.opacity)
+    // Over a panel: with transparency they lighten whatever shows through.
+    readonly property color surface: Appearance.isTransparent ? Qt.rgba(0.6, 0.6, 0.64, 0.09) : solidSurface
+    readonly property color highlight: Appearance.isTransparent ? Qt.rgba(0.6, 0.6, 0.64, 0.23) : "#32323e"
+    // For what has no panel behind.
+    readonly property color solidSurface: "#1f1f27"
     readonly property color text: "#e8e8ea"
-    readonly property color mutedText: "#8a8a92"
-    readonly property color accent: "#7aa3ff"
+    readonly property color mutedText: Appearance.isTransparent ? "#b4b4bd" : "#8a8a92"
+    property color accent: Appearance.accent
+    Behavior on accent { ColorAnimation { duration: 200 } }
     readonly property color warning: "#ff6b6b"
     readonly property color caution: "#f2c14e"
     readonly property string fontFamily: "Inter Variable"

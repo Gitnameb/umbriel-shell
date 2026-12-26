@@ -158,7 +158,7 @@ Rectangle {
                 notification: modelData
                 grouped: root.several
                 width: cards.width
-                color: root.several ? Theme.background : Theme.surface
+                color: root.several ? Theme.panel : Theme.surface
                 focusable: true
                 onActiveFocusChanged: {
                     if (activeFocus) {

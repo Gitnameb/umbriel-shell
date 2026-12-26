@@ -20,6 +20,8 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
+    BackgroundEffect.blurRegion: Appearance.isTransparent ? blurred : null
+    Region { id: blurred; item: panel; radius: panel.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "shell-wifi-password"
@@ -27,12 +29,13 @@ PanelWindow {
     MouseArea { anchors.fill: parent; onClicked: root.network = null }
 
     Rectangle {
+        id: panel
         anchors.centerIn: parent
         width: 360
         height: content.implicitHeight + 36
         radius: Theme.radius + 4
-        color: Theme.background
-        border { width: 1; color: Theme.highlight }
+        color: Theme.panel
+        border { width: 1; color: Theme.panelBorder }
         MouseArea { anchors.fill: parent }
 
         Column {

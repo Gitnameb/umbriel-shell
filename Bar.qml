@@ -32,6 +32,8 @@ PanelWindow {
         interval: bar.launcherOpen ? 0 : bar.wanted ? 120 : 400
         onTriggered: bar.shown = bar.wanted
     }
+    BackgroundEffect.blurRegion: Appearance.isTransparent ? blurred : null
+    Region { id: blurred; y: panel.y; width: bar.width; height: Math.max(0, bar.height - y) }
     exclusionMode: Settings.autoHideBar ? ExclusionMode.Ignore : ExclusionMode.Auto
     mask: Region {
         y: bar.height - height
@@ -45,12 +47,13 @@ PanelWindow {
         HoverHandler { id: hover }
 
         Rectangle {
+            id: panel
             width: parent.width
             height: parent.height
             y: bar.shown ? 0 : height
             // Out of sight it must not keep any button hovered, or its tooltip would stay.
             visible: y < height
-            color: Theme.background
+            color: Theme.panel
             Behavior on y { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
             // Above everything, but lets the click through to whatever is below.

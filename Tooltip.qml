@@ -20,7 +20,7 @@ PopupWindow {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radius
-        color: Theme.surface
+        color: Theme.solidSurface
         border { width: 1; color: Theme.highlight }
         Text {
             id: label

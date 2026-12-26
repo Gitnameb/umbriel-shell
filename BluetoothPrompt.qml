@@ -139,6 +139,8 @@ Scope {
         implicitHeight: content.implicitHeight + 40
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
+        BackgroundEffect.blurRegion: Appearance.isTransparent ? blurred : null
+        Region { id: blurred; item: panel; radius: panel.radius }
         WlrLayershell.layer: WlrLayer.Overlay
         // A request from another device must not take what is being typed elsewhere.
         WlrLayershell.keyboardFocus: root.startedHere || root.needsText ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
@@ -149,10 +151,11 @@ Scope {
             focus: true
             Keys.onEscapePressed: root.dismiss()
             Rectangle {
+                id: panel
                 anchors.fill: parent
                 radius: Theme.radius + 8
-                color: Theme.background
-                border { width: 1; color: Theme.highlight }
+                color: Theme.panel
+                border { width: 1; color: Theme.panelBorder }
             }
             Column {
                 id: content

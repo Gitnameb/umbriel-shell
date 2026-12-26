@@ -8,6 +8,8 @@ Rectangle {
     required property var notification
     readonly property bool critical: notification.urgency === NotificationUrgency.Critical
     readonly property bool hovered: mouse.containsMouse || closeButton.hovered
+    // On its own, without a panel behind.
+    property bool floating: false
     // Inside a group, which already shows the application.
     property bool grouped: false
     readonly property string imageSource: notification.image || (grouped ? "" : Notifications.appIcon(notification))
@@ -22,8 +24,8 @@ Rectangle {
 
     implicitHeight: Math.max(content.implicitHeight, picture.visible ? 32 : 0) + 24
     radius: Theme.radius
-    color: Theme.surface
-    border { width: activeFocus ? 2 : 1; color: activeFocus ? Theme.accent : critical ? Theme.warning : Theme.highlight }
+    color: floating ? Theme.panel : Theme.surface
+    border { width: activeFocus ? 2 : 1; color: activeFocus ? Theme.accent : critical ? Theme.warning : floating ? Theme.panelBorder : Theme.highlight }
     activeFocusOnTab: focusable
     Keys.onDeletePressed: notification.dismiss()
     Keys.onPressed: event => KeyNav.handle(root, event, () => root.open())

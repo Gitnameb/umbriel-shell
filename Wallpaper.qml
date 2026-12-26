@@ -20,7 +20,7 @@ PanelWindow {
     }
     Image {
         anchors.fill: parent
-        source: Settings.wallpaper === "" ? "" : `file://${Settings.wallpaper.split("/").map(encodeURIComponent).join("/")}`
+        source: Settings.wallpaperUrl
         // Loaded at the size of the screen: a large image would only take up memory.
         sourceSize: Qt.size(root.width * root.devicePixelRatio, root.height * root.devicePixelRatio)
         fillMode: Image.PreserveAspectCrop

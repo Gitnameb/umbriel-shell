@@ -36,6 +36,11 @@ Singleton {
         requests.pending.push(JSON.stringify({ cmd: "config-set", args: [key, JSON.stringify(value)] }));
         requests.send();
     }
+    // Back to what the configuration says.
+    function unsetConfig(key) {
+        requests.pending.push(JSON.stringify({ cmd: "config-unset", args: [key] }));
+        requests.send();
+    }
     // fields: those of the "action" request described in Umbriel's docs/user/ipc.md.
     function action(name, fields) {
         requests.pending.push(JSON.stringify(Object.assign({ cmd: "action", action: name }, fields ?? {})));

@@ -1,0 +1,86 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+
+// Accent color and transparency, as chosen.
+Singleton {
+    id: root
+    // All of them as light as the default one, so that they read well on dark and dark text reads well on them. None is
+    // close to the yellow and red of the warnings.
+    readonly property var palette: ({
+        blue: "#7aa3ff", violet: "#b497ff", pink: "#f28cc8", orange: "#f59b6c",
+        green: "#79c98a", teal: "#4fc7b5", sky: "#5dbcec", gray: "#b4b8c4"
+    })
+    readonly property bool isAutomatic: Settings.accent === "automatic"
+    readonly property string accent: isAutomatic ? fromWallpaper : palette[Settings.accent] ?? palette.blue
+    readonly property string fromWallpaper: Settings.wallpaper === "" ? palette.blue : pick(quantizer.colors)
+
+    readonly property bool isTransparent: Settings.transparency
+    // From 0 to 1. Kept here while it changes, and saved when it settles.
+    property real transparency: Settings.transparencyLevel
+    // Enough is always left for the text to read well.
+    readonly property real opacity: isTransparent ? 0.95 - 0.33 * transparency : 1
+
+    function toggleTransparency() {
+        Settings.transparency = !isTransparent;
+    }
+    function setTransparency(value) {
+        transparency = value;
+        saveDelay.restart();
+        if (!isTransparent) {
+            toggleTransparency();
+        }
+    }
+    // The most vivid of the main colors of the image, made as light as the ones of the palette.
+    function pick(colors) {
+        const chroma = c => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b);
+        const best = [...colors].sort((a, b) => chroma(b) - chroma(a))[0];
+        if (!best || chroma(best) < 0.08) {
+            return best ? palette.gray : palette.blue;
+        }
+        const linear = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        const luminance = c => 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b);
+        const saturation = Math.max(0.5, Math.min(0.9, best.hslSaturation));
+        let result = best;
+        for (let lightness = 0.66; lightness < 0.9; lightness += 0.01) {
+            result = Qt.hsla(best.hslHue, saturation, lightness, 1);
+            if (luminance(result) >= 0.4) {
+                break;
+            }
+        }
+        return result.toString();
+    }
+    // Umbriel's own color is the default one, so that one leaves its configuration alone.
+    function sendAccent() {
+        if (!Umbriel.isReady || !Settings.isLoaded) {
+            return;
+        }
+        for (const key of ["border.focused", "accent_primary", "overview.badge", "tab_bar.active"]) {
+            if (Settings.accent !== "blue") {
+                Umbriel.setConfig(`colors.${key}`, accent);
+            } else if (saved.sent !== "") {
+                Umbriel.unsetConfig(`colors.${key}`);
+            }
+        }
+        saved.sent = Settings.accent === "blue" ? "" : accent;
+    }
+
+    readonly property string wanted: `${Umbriel.isReady} ${Settings.isLoaded} ${accent} ${Settings.accent === "blue"}`
+    onWantedChanged: sendDelay.restart()
+    Component.onCompleted: sendDelay.restart()
+    // Once, when everything it depends on has changed.
+    Timer { id: sendDelay; interval: 50; onTriggered: root.sendAccent() }
+    Timer { id: saveDelay; interval: 500; onTriggered: Settings.transparencyLevel = root.transparency }
+    PersistentProperties {
+        id: saved
+        reloadableId: "appearance"
+        // The accent Umbriel has from here; empty for its own.
+        property string sent: ""
+    }
+    ColorQuantizer {
+        id: quantizer
+        source: Settings.wallpaperUrl
+        depth: 4
+        rescaleSize: 64
+    }
+}

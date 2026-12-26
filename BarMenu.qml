@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 
 // Small menu above a bar button; clicking outside closes it.
 PopupWindow {
@@ -22,14 +23,17 @@ PopupWindow {
         }
     }
     color: "transparent"
+    BackgroundEffect.blurRegion: Appearance.isTransparent ? blurred : null
+    Region { id: blurred; item: panel; radius: panel.radius }
     implicitWidth: column.implicitWidth + 12
     implicitHeight: column.implicitHeight + 12
 
     Rectangle {
+        id: panel
         anchors.fill: parent
         radius: Theme.radius
-        color: Theme.background
-        border { width: 1; color: Theme.highlight }
+        color: Theme.panel
+        border { width: 1; color: Theme.panelBorder }
         Column {
             id: column
             x: 6

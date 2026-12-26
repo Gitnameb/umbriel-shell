@@ -8,7 +8,11 @@ Singleton {
     // The file has been read, or there is none.
     property bool isLoaded: false
     property alias wallpaper: values.wallpaper
+    readonly property string wallpaperUrl: wallpaper === "" ? "" : `file://${wallpaper.split("/").map(encodeURIComponent).join("/")}`
     property alias autoHideBar: values.autoHideBar
+    property alias accent: values.accent
+    property alias transparency: values.transparency
+    property alias transparencyLevel: values.transparencyLevel
     property alias keyboardLayouts: values.keyboardLayouts
     property alias keyboardLayout: values.keyboardLayout
     property alias nightLight: values.nightLight
@@ -41,6 +45,11 @@ Singleton {
             // Path of an image; empty for the plain background.
             property string wallpaper: ""
             property bool autoHideBar: false
+            // One of the names in Appearance.qml, or "automatic" for the one of the wallpaper.
+            property string accent: "blue"
+            property bool transparency: false
+            // From 0 to 1.
+            property real transparencyLevel: 0.7
             // Empty to leave the keyboard as it is configured.
             property list<string> keyboardLayouts: []
             // The one in use.

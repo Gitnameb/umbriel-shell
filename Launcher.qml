@@ -88,6 +88,8 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
+    BackgroundEffect.blurRegion: Appearance.isTransparent ? blurred : null
+    Region { id: blurred; item: panel; radius: panel.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "shell-launcher"
@@ -95,13 +97,14 @@ PanelWindow {
     MouseArea { anchors.fill: parent; onClicked: root.visible = false }
 
     Rectangle {
+        id: panel
         // Above the button that opens it. The window covers the bar too.
         anchors { left: parent.left; leftMargin: 8; bottom: parent.bottom; bottomMargin: Theme.barHeight + 8 }
         width: 912
         height: 540
         radius: Theme.radius + 4
-        color: Theme.background
-        border { width: 1; color: Theme.highlight }
+        color: Theme.panel
+        border { width: 1; color: Theme.panelBorder }
         MouseArea { anchors.fill: parent }
         // When the focused element goes away or hides, the keyboard returns to the search.
         readonly property Item focusedItem: Window.activeFocusItem

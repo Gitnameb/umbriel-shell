@@ -1,0 +1,54 @@
+import QtQuick
+
+// Accent color and transparency.
+Column {
+    id: root
+    spacing: 10
+
+    Column {
+        width: parent.width
+        spacing: 2
+        ListRow {
+            width: parent.width
+            last: false
+            title: Translations.t.accentFromWallpaper
+            active: Appearance.isAutomatic
+            hasSwitch: true
+            checked: Appearance.isAutomatic
+            // Turned off, it stays with the closest thing: the default color.
+            onClicked: Settings.accent = Appearance.isAutomatic ? "blue" : "automatic"
+        }
+        Rectangle {
+            width: parent.width
+            height: 56
+            color: Theme.surface
+            topLeftRadius: 4
+            topRightRadius: 4
+            bottomLeftRadius: 14
+            bottomRightRadius: 14
+            Row {
+                anchors.centerIn: parent
+                spacing: 6
+                Repeater {
+                    model: Object.keys(Appearance.palette)
+                    ColorSwatch {
+                        required property string modelData
+                        swatch: Appearance.palette[modelData]
+                        chosen: Settings.accent === modelData
+                        onClicked: Settings.accent = modelData
+                    }
+                }
+            }
+        }
+    }
+    QuickSlider {
+        width: parent.width
+        glyph: "transparency"
+        title: Translations.t.transparency
+        hasSwitch: true
+        active: Appearance.isTransparent
+        value: Appearance.transparency
+        onMoved: newValue => Appearance.setTransparency(newValue)
+        onToggled: Appearance.toggleTransparency()
+    }
+}
