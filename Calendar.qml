@@ -1,10 +1,13 @@
 import QtQuick
+import Quickshell
 
-// Month calendar, in the system language and with its first day of the week.
+// Month calendar, in the system language and with its first day of the week. It fills the space it is given.
 Column {
     id: root
-    required property date today
-    readonly property int cellSize: 36
+    readonly property date today: clock.date
+    readonly property real cellWidth: width / 7
+    // What is left below the title and the weekdays, in six weeks.
+    readonly property real cellHeight: (height - 28 - 22 - spacing * 2) / 6
     readonly property int firstDay: Qt.locale().firstDayOfWeek % 7
     // First day of the month on display.
     property date month: new Date(today.getFullYear(), today.getMonth(), 1)
@@ -17,8 +20,9 @@ Column {
         month = new Date(today.getFullYear(), today.getMonth(), 1);
     }
 
-    width: cellSize * 7
     spacing: 4
+
+    SystemClock { id: clock; precision: SystemClock.Hours }
 
     component Label: Text {
         horizontalAlignment: Text.AlignHCenter
@@ -31,19 +35,19 @@ Column {
         width: parent.width
         height: 28
         Label {
-            x: 10
+            x: 8
             height: parent.height
             text: {
                 const name = Qt.locale().toString(root.month, "MMMM yyyy");
                 return name[0].toUpperCase() + name.slice(1);
             }
-            font { pixelSize: 15; weight: Font.DemiBold }
+            font.pixelSize: 17
         }
         Row {
             anchors.right: parent.right
-            ShellButton { visible: !root.isCurrentMonth; text: Translations.t.today; textColor: Theme.accent; onClicked: root.reset() }
-            ShellButton { glyph: "chevron-left"; padding: 5; onClicked: root.move(-1) }
-            ShellButton { glyph: "chevron-right"; padding: 5; onClicked: root.move(1) }
+            ShellButton { focusable: true; visible: !root.isCurrentMonth; text: Translations.t.today; textColor: Theme.accent; onClicked: root.reset() }
+            ShellButton { focusable: true; glyph: "chevron-left"; padding: 5; onClicked: root.move(-1) }
+            ShellButton { focusable: true; glyph: "chevron-right"; padding: 5; onClicked: root.move(1) }
         }
     }
     Row {
@@ -51,7 +55,7 @@ Column {
             model: 7
             Label {
                 required property int index
-                width: root.cellSize
+                width: root.cellWidth
                 height: 22
                 text: Qt.locale().standaloneDayName((root.firstDay + index) % 7, Locale.ShortFormat)
                 color: Theme.mutedText
@@ -61,10 +65,10 @@ Column {
     }
     Grid {
         columns: 7
-        // Always six weeks, so the panel keeps its height.
+        // Always six weeks, so the days keep their size.
         Repeater {
             model: 42
-            Rectangle {
+            Item {
                 id: cell
                 required property int index
                 readonly property date day: {
@@ -72,10 +76,16 @@ Column {
                     return new Date(root.month.getFullYear(), root.month.getMonth(), 1 - offset + index);
                 }
                 readonly property bool isToday: day.toDateString() === root.today.toDateString()
-                width: root.cellSize
-                height: 32
-                radius: Theme.radius
-                color: isToday ? Theme.accent : "transparent"
+                width: root.cellWidth
+                height: root.cellHeight
+                Rectangle {
+                    visible: cell.isToday
+                    anchors.centerIn: parent
+                    width: 36
+                    height: 36
+                    radius: 18
+                    color: Theme.accent
+                }
                 Label {
                     anchors.fill: parent
                     text: cell.day.getDate()

@@ -1,13 +1,15 @@
 import QtQuick
 import Quickshell
 
-// Bar clock: time and weekday on one side; day, month and year on the other. Click it to open the calendar.
+// Bar clock: time and weekday on one side; day, month and year on the other. The calendar is in the launcher.
 Rectangle {
     id: root
+    signal clicked()
+
     implicitWidth: row.implicitWidth + 16
     implicitHeight: 34
     radius: Theme.radius
-    color: menu.visible || mouse.containsMouse ? Theme.highlight : "transparent"
+    color: mouse.containsMouse ? Theme.highlight : "transparent"
 
     function part(format) {
         return Qt.locale().toString(clock.date, format).replace(".", "").toUpperCase();
@@ -30,13 +32,7 @@ Rectangle {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        onClicked: Menus.toggle(menu)
-    }
-    BarMenu {
-        id: menu
-        anchorItem: root
-        onVisibleChanged: calendar.reset()
-        Calendar { id: calendar; today: clock.date }
+        onClicked: root.clicked()
     }
     Row {
         id: row

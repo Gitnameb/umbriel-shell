@@ -40,6 +40,7 @@ PanelWindow {
     }
 
     Clock {
+        onClicked: bar.launcherRequested("calendar")
         id: clock
         anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
     }

@@ -22,17 +22,19 @@ PanelWindow {
             .map(r => r.app);
     }
 
-    // "apps" or "notifications"
+    // Key of the tab on display.
     property string tab: "apps"
     readonly property var tabs: [
         { key: "apps", glyph: "apps", name: Translations.t.applications },
-        { key: "notifications", glyph: "bell", name: Translations.t.notifications }
+        { key: "notifications", glyph: "bell", name: Translations.t.notifications },
+        { key: "calendar", glyph: "calendar", name: Translations.t.calendar }
     ]
     // Restart and shut down ask for a second click.
     property string confirming: ""
     onVisibleChanged: {
         confirming = "";
         quickSettings.page = "";
+        calendar.reset();
         searchField.forceActiveFocus();
         if (visible) {
             Brightness.read();
@@ -90,6 +92,14 @@ PanelWindow {
         color: Theme.background
         border { width: 1; color: Theme.highlight }
         MouseArea { anchors.fill: parent }
+        // When the focused element goes away or hides, the keyboard returns to the search.
+        readonly property Item focusedItem: Window.activeFocusItem
+        readonly property bool focusLost: !focusedItem || focusedItem === Window.contentItem || !focusedItem.visible
+        onFocusLostChanged: {
+            if (focusLost && root.visible) {
+                Qt.callLater(() => searchField.forceActiveFocus());
+            }
+        }
         // Whatever the focused element does not handle.
         Keys.onEscapePressed: quickSettings.page !== "" ? quickSettings.back() : root.visible = false
         Keys.onPressed: event => {
@@ -113,6 +123,13 @@ PanelWindow {
                 appList.currentIndex = 0;
                 if (text !== "") {
                     root.tab = "apps";
+                }
+            }
+            Keys.onPressed: event => {
+                const step = { [Qt.Key_Left]: -1, [Qt.Key_PageUp]: -1, [Qt.Key_Right]: 1, [Qt.Key_PageDown]: 1 }[event.key];
+                if (root.tab === "calendar" && step) {
+                    calendar.move(step);
+                    event.accepted = true;
                 }
             }
             Keys.onDownPressed: appList.incrementCurrentIndex()
@@ -156,6 +173,11 @@ PanelWindow {
             visible: root.tab === "notifications"
             anchors { top: parent.top; bottom: line.top; bottomMargin: 0; left: rail.right; right: divider.left; margins: 10 }
             onOpened: root.visible = false
+        }
+        Calendar {
+            id: calendar
+            visible: root.tab === "calendar"
+            anchors { top: parent.top; bottom: line.top; left: rail.right; right: divider.left; margins: 10 }
         }
 
         Rectangle {
