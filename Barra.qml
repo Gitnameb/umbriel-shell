@@ -33,7 +33,7 @@ PanelWindow {
         id: izquierda
         anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
         spacing: 4
-        Boton { texto: Textos.t.aplicaciones; onPulsado: barra.abrirLanzador() }
+        Boton { icono: Distro.logo; texto: Textos.t.aplicaciones; onPulsado: barra.abrirLanzador() }
         Repeater {
             model: ScriptModel { values: barra.escritorios.map(e => e.id) }
             Escritorio {}

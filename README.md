@@ -5,6 +5,7 @@ Shell básica para Umbriel, hecha con Quickshell. Se amplía según haga falta.
     qs -p ~/shell
 
 - `Barra.qml`: aplicaciones, escritorios, bandeja, modo, volumen, hora y sesión.
+- `Distro.qml`: logo de la distribución, para el botón de aplicaciones.
 - `Escritorio.qml`: número de escritorio e iconos de sus ventanas.
 - `MenuVentana.qml`: opciones de la aplicación y de la ventana al hacer clic derecho en su icono.
 - `Lanzador.qml`: buscador de aplicaciones (`qs -p ~/shell ipc call lanzador alternar`).
