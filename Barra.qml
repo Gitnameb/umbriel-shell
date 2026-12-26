@@ -112,6 +112,7 @@ PanelWindow {
         BotonBluetooth {}
         BotonAudio { nodo: Pipewire.defaultAudioSource; entrada: true }
         BotonAudio { nodo: Pipewire.defaultAudioSink }
+        BotonAvisos {}
         Boton {
             id: sesion
             texto: Textos.t.salir

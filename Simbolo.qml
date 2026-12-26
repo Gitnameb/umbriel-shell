@@ -10,6 +10,7 @@ Item {
 
     readonly property string altavoz: "M3.5 9.5h3.5l5-4.5v14l-5-4.5h-3.5z"
     readonly property string microfono: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z M6 11a6 6 0 0 0 12 0 M12 17v4"
+    readonly property string campana: "M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5h-16s2 -1.5 2 -6.5z M10 20.2a2.3 2.3 0 0 0 4 0"
     readonly property string raya: " M4 4l16 16"
     readonly property var ondas: ["M12 19h0.01", "M8.8 15.4a4.5 4.5 0 0 1 6.4 0", "M5.8 12a8.8 8.8 0 0 1 12.4 0", "M2.8 8.6a13 13 0 0 1 18.4 0"]
     // Cada icono: lo que va a pleno color y, si acaso, lo que va atenuado.
@@ -27,6 +28,9 @@ Item {
         "wifi-no": [ondas.join(" ") + raya],
         "ethernet": ["M3.5 5h17v14h-4v-3h-9v3h-4z M8 5v4 M12 5v4 M16 5v4"],
         "bluetooth": ["M7 7.5l10 9l-5 4.5v-18l5 4.5l-10 9"],
+        "campana": [campana],
+        "campana-no": [campana + raya],
+        "cerrar": ["M7 7l10 10 M17 7l-10 10"],
         "candado": ["M6 11h12v9h-12z M8.5 11v-3a3.5 3.5 0 0 1 7 0v3"]
     })
     readonly property var dibujo: dibujos[nombre] ?? []

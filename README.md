@@ -13,7 +13,9 @@ Shell básica para Umbriel, hecha con Quickshell. Se amplía según haga falta.
 - `Escritorio.qml`: número de escritorio e iconos de sus ventanas.
 - `MenuVentana.qml`: opciones de la aplicación y de la ventana al hacer clic derecho en su icono.
 - `Lanzador.qml`: buscador de aplicaciones (`qs -p ~/shell ipc call lanzador alternar`).
-- `Notificaciones.qml`, `Fondo.qml`: avisos y fondo de pantalla.
+- `Avisos.qml`: avisos recibidos; `Notificaciones.qml` muestra los emergentes, `BotonAvisos.qml` la campana con la
+  lista y `Aviso.qml` cada tarjeta.
+- `Fondo.qml`: fondo de pantalla.
 - `Umbriel.qml`: estado y acciones por el socket de Umbriel.
 - `Menus.qml`: qué menú está abierto, para cerrarlo al pulsar fuera.
 - `Textos.qml`: textos de la shell, según el idioma del sistema.
