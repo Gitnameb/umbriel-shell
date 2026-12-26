@@ -31,6 +31,9 @@ Item {
         "campana": [campana],
         "campana-no": [campana + raya],
         "cerrar": ["M7 7l10 10 M17 7l-10 10"],
+        "salir": ["M14 4h-8v16h8 M10.5 12h9.5 M16.5 8.5l3.5 3.5l-3.5 3.5"],
+        "reiniciar": ["M19.5 12a7.5 7.5 0 1 1 -2.2 -5.3l2.2 2.2 M19.5 4v4.9h-4.9"],
+        "apagar": ["M12 3v8 M7 6.2a8 8 0 1 0 10 0"],
         "candado": ["M6 11h12v9h-12z M8.5 11v-3a3.5 3.5 0 0 1 7 0v3"]
     })
     readonly property var dibujo: dibujos[nombre] ?? []

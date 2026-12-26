@@ -21,6 +21,10 @@ PanelWindow {
             .map(r => r.app);
     }
 
+    // Reiniciar y apagar piden un segundo clic.
+    property string confirmar: ""
+    onVisibleChanged: confirmar = ""
+
     function alternar() {
         campo.text = "";
         lista.currentIndex = 0;
@@ -51,7 +55,7 @@ PanelWindow {
     Rectangle {
         anchors.centerIn: parent
         width: 520
-        height: 460
+        height: 510
         radius: Tema.radio + 4
         color: Tema.fondo
         border { width: 1; color: Tema.resaltado }
@@ -79,7 +83,7 @@ PanelWindow {
             id: lista
             anchors {
                 top: campo.bottom; topMargin: 14
-                bottom: parent.bottom; left: parent.left; right: parent.right; margins: 10
+                bottom: linea.top; left: parent.left; right: parent.right; margins: 10
             }
             clip: true
             model: raiz.resultados
@@ -94,6 +98,44 @@ PanelWindow {
                 texto: modelData.name
                 activo: ListView.isCurrentItem
                 onPulsado: raiz.abrir(modelData)
+            }
+        }
+
+        Rectangle {
+            id: linea
+            anchors { bottom: sesion.top; bottomMargin: 8; left: parent.left; right: parent.right }
+            height: 1
+            color: Tema.resaltado
+        }
+        Row {
+            id: sesion
+            anchors { bottom: parent.bottom; bottomMargin: 8; right: parent.right; rightMargin: 10 }
+            spacing: 4
+            Boton {
+                simbolo: "salir"
+                texto: Textos.t.cerrarSesion
+                // Umbriel ya pide confirmación.
+                onPulsado: { raiz.visible = false; Umbriel.accion("session-quit"); }
+            }
+            Repeater {
+                model: [
+                    { orden: "reboot", simbolo: "reiniciar", nombre: Textos.t.reiniciar },
+                    { orden: "poweroff", simbolo: "apagar", nombre: Textos.t.apagar }
+                ]
+                Boton {
+                    required property var modelData
+                    readonly property bool pendiente: raiz.confirmar === modelData.orden
+                    simbolo: modelData.simbolo
+                    texto: pendiente ? Textos.t.confirmar.arg(modelData.nombre) : modelData.nombre
+                    colorTexto: pendiente ? Tema.aviso : Tema.texto
+                    onPulsado: {
+                        if (pendiente) {
+                            Quickshell.execDetached(["systemctl", modelData.orden]);
+                        } else {
+                            raiz.confirmar = modelData.orden;
+                        }
+                    }
+                }
             }
         }
     }

@@ -30,7 +30,6 @@ PanelWindow {
         }
     }
     Row {
-        id: izquierda
         anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
         spacing: 4
         Boton { icono: Distro.logo; texto: Distro.logo === "" ? Textos.t.aplicaciones : ""; onPulsado: barra.abrirLanzador() }
@@ -40,16 +39,12 @@ PanelWindow {
         }
     }
 
-    // En el centro de la pantalla; solo se aparta si los lados llegan hasta él.
     Reloj {
-        anchors.verticalCenter: parent.verticalCenter
-        x: Math.round(Math.max(izquierda.x + izquierda.width + 12,
-            Math.min((parent.width - width) / 2, derecha.x - width - 12)))
+        id: reloj
+        anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
     }
-
     Row {
-        id: derecha
-        anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+        anchors { right: reloj.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
         spacing: 4
         // Bandeja: las aplicaciones en segundo plano, agrupadas como las ventanas de un escritorio.
         Rectangle {
@@ -113,40 +108,5 @@ PanelWindow {
         BotonAudio { nodo: Pipewire.defaultAudioSource; entrada: true }
         BotonAudio { nodo: Pipewire.defaultAudioSink }
         BotonAvisos {}
-        Boton {
-            id: sesion
-            texto: Textos.t.salir
-            activo: menuSesion.visible
-            onPulsado: Menus.alternar(menuSesion)
-            MenuBarra {
-                id: menuSesion
-                ancla: sesion
-                // Umbriel ya pide confirmación al cerrar sesión; el resto pide un segundo clic.
-                property string confirmar: ""
-                onVisibleChanged: confirmar = ""
-                Boton {
-                    width: 180
-                    texto: Textos.t.cerrarSesion
-                    onPulsado: { menuSesion.visible = false; Umbriel.accion("session-quit"); }
-                }
-                Repeater {
-                    model: [{ orden: "reboot", nombre: Textos.t.reiniciar }, { orden: "poweroff", nombre: Textos.t.apagar }]
-                    Boton {
-                        required property var modelData
-                        readonly property bool pendiente: menuSesion.confirmar === modelData.orden
-                        width: 180
-                        texto: pendiente ? Textos.t.confirmar.arg(modelData.nombre) : modelData.nombre
-                        colorTexto: pendiente ? Tema.aviso : Tema.texto
-                        onPulsado: {
-                            if (pendiente) {
-                                Quickshell.execDetached(["systemctl", modelData.orden]);
-                            } else {
-                                menuSesion.confirmar = modelData.orden;
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 }
