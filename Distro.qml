@@ -3,8 +3,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Distribution logo: the one os-release declares or, failing that, the one installed under the usual name.
+// Name of the computer and distribution logo: the one os-release declares or, failing that, the one installed under the usual name.
 Singleton {
+    readonly property string hostName: hostFile.text().trim()
     readonly property string logo: {
         const info = file.text();
         const value = key => info.match(new RegExp(`^${key}="?([^"\\n]*)`, "m"))?.[1] ?? "";
@@ -18,6 +19,7 @@ Singleton {
         return "";
     }
 
+    FileView { id: hostFile; path: "/etc/hostname"; blockLoading: true }
     FileView {
         id: file
         path: "/etc/os-release"

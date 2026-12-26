@@ -14,8 +14,13 @@ In `~/.config/umbriel-edit/shell.json`; changes apply right away:
 
     {
         "wallpaper": "/path/to/image.png",
-        "autoHideBar": true
+        "autoHideBar": true,
+        "keyboardLayouts": ["es", "us"],
+        "keyboardLayout": "es"
     }
+
+Without `keyboardLayouts`, the keyboard stays as Umbriel or the system configure it. Edited by hand, they apply
+on starting.
 
 The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /path/to/image.png`.
 
@@ -31,9 +36,11 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
   is each tab.
 - `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml` and `QuickSlider.qml`;
   `TileSwitch.qml` is the icon of both.
+- `Keyboard.qml`: keyboard layouts, applied through Umbriel; `KeyboardList.qml` and `KeyboardSearch.qml` are their pages.
+- `Hotspot.qml`, `HotspotPage.qml`: shares the connection over Wi-Fi (needs NetworkManager and `dnsmasq-base`).
 - `Wifi.qml`, `WifiList.qml`, `BluetoothDevices.qml`, `BluetoothList.qml`: networks and devices, shared by the bar and the
   launcher.
-- `PageHeader.qml`, `ListRow.qml`, `ItemPage.qml`, `PageButton.qml`, `ScrollColumn.qml`, `Hint.qml`: what the pages of the
+- `PageHeader.qml`, `ListRow.qml`, `EditRow.qml`, `ItemPage.qml`, `PageButton.qml`, `ScrollColumn.qml`, `Hint.qml`: what the pages of the
   quick settings are made of. `BluetoothPairing.qml` and `BluetoothComputer.qml` are pages of their own.
 - `AudioList.qml`: choice of sound output or input.
 - `WifiPassword.qml`: window that asks for a network password.

@@ -19,6 +19,9 @@ Item {
         device: { title: Translations.t.deviceOptions, parent: "bluetooth" },
         pairing: { title: Translations.t.pairDevice, parent: "bluetooth" },
         computer: { title: Translations.t.thisComputer, parent: "bluetooth" },
+        hotspot: { title: Translations.t.hotspot, tile: hotspotTile, hasSwitch: true, toggle: Hotspot.toggle },
+        keyboard: { title: Translations.t.keyboard, tile: keyboardTile },
+        layouts: { title: Translations.t.addLayout, parent: "keyboard" },
         output: { title: Translations.t.audioOutput, tile: outputTile },
         input: { title: Translations.t.audioInput, tile: inputTile }
     })
@@ -122,6 +125,28 @@ Item {
                 active: PowerProfiles.profile !== PowerProfile.Balanced
                 onToggled: PowerProfiles.profile = root.profiles[(current + 1) % (PowerProfiles.hasPerformanceProfile ? 3 : 2)]
             }
+            QuickTile {
+                id: hotspotTile
+                visible: Hotspot.available
+                glyph: "hotspot"
+                title: Translations.t.hotspot
+                status: Hotspot.isBusy ? Translations.t.connecting : active ? Hotspot.name : Translations.t.off
+                active: Hotspot.isOn
+                hasDetails: true
+                // Not without warning when it takes the internet away.
+                onToggled: Hotspot.cutsWifi ? root.openPage("hotspot", false) : Hotspot.toggle()
+                onExpanded: byKeyboard => root.openPage("hotspot", byKeyboard)
+            }
+            QuickTile {
+                id: keyboardTile
+                visible: Keyboard.currentName !== ""
+                glyph: "keyboard"
+                title: Translations.t.keyboard
+                status: Keyboard.currentName
+                hasDetails: true
+                onToggled: Keyboard.chosen.length > 1 ? Keyboard.next() : root.openPage("keyboard", false)
+                onExpanded: byKeyboard => root.openPage("keyboard", byKeyboard)
+            }
         }
         QuickSlider {
             visible: Brightness.available
@@ -158,7 +183,7 @@ Item {
             checked: root.current.tile?.active ?? false
             onBack: root.back()
             onOptionsRequested: root.openPage(root.current.options, listPage.activeFocus)
-            onToggled: root.current.tile.toggled()
+            onToggled: (root.current.toggle ?? root.current.tile.toggled)()
         }
         ScrollColumn {
             id: scroll
@@ -224,6 +249,27 @@ Item {
             BluetoothComputer {
                 visible: root.page === "computer"
                 width: parent.width
+            }
+            HotspotPage {
+                visible: root.page === "hotspot"
+                width: parent.width
+            }
+            KeyboardList {
+                visible: root.page === "keyboard"
+                width: parent.width
+            }
+            ListRow {
+                visible: root.page === "keyboard"
+                width: parent.width
+                glyph: "plus"
+                title: Translations.t.addLayout
+                onClicked: root.openPage("layouts", listPage.activeFocus)
+            }
+            KeyboardSearch {
+                visible: root.page === "layouts"
+                width: parent.width
+                height: scroll.maxHeight
+                onChosen: root.back()
             }
             AudioList {
                 visible: root.page === "output" || root.page === "input"

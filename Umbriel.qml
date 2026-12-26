@@ -9,6 +9,9 @@ Singleton {
 
     property var windows: []
     property var workspaces: []
+    // { names, current_index }
+    property var keyboardLayouts: null
+    property bool isReady: false
     // Window ids as they are placed: tiled ones from left to right and from top to bottom; then the loose ones, in the
     // order in which they were opened, so that dragging one does not move its icon.
     readonly property var order: {
@@ -28,6 +31,11 @@ Singleton {
     readonly property string socketPath: Quickshell.env("UMBRIEL_SOCKET")
         || `${Quickshell.env("XDG_RUNTIME_DIR")}/umbriel-${Quickshell.env("WAYLAND_DISPLAY")}.sock`
 
+    // Texts only. It lasts until Umbriel exits.
+    function setConfig(key, value) {
+        requests.pending.push(JSON.stringify({ cmd: "config-set", args: [key, JSON.stringify(value)] }));
+        requests.send();
+    }
     // fields: those of the "action" request described in Umbriel's docs/user/ipc.md.
     function action(name, fields) {
         requests.pending.push(JSON.stringify(Object.assign({ cmd: "action", action: name }, fields ?? {})));
@@ -39,9 +47,10 @@ Singleton {
         connected: true
         onConnectedChanged: {
             if (connected) {
-                write('{"cmd":"subscribe","events":["workspaces","windows"]}\n');
+                write('{"cmd":"subscribe","events":["workspaces","windows","keyboard_layout"]}\n');
                 flush();
             }
+            root.isReady = connected;
         }
         parser: SplitParser {
             onRead: line => {
@@ -59,6 +68,8 @@ Singleton {
                     root.windows = message.data;
                 } else if (message.event === "workspaces") {
                     root.workspaces = message.data;
+                } else if (message.event === "keyboard_layout") {
+                    root.keyboardLayouts = message.data;
                 }
             }
         }

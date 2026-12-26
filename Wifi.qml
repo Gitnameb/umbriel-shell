@@ -7,7 +7,8 @@ import Quickshell.Networking
 Singleton {
     id: root
     readonly property var device: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
-    readonly property var network: device?.networks.values.find(r => r.connected) ?? null
+    readonly property var network: device?.mode === WifiDeviceMode.AccessPoint ? null
+        : device?.networks.values.find(r => r.connected) ?? null
     readonly property bool isOn: Networking.wifiEnabled && Networking.wifiHardwareEnabled
     readonly property string glyph: !isOn ? "wifi-off" : network ? `wifi-${level(network)}` : "wifi-0"
     // By level, so the list does not jump on every small signal change.
@@ -59,7 +60,7 @@ Singleton {
         when: root.device !== null
         target: root.device
         property: "scannerEnabled"
-        value: root.openLists > 0 && root.isOn
+        value: root.openLists > 0 && root.isOn && root.device.mode !== WifiDeviceMode.AccessPoint
     }
     Connections {
         target: root.attempt

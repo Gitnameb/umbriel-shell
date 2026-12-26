@@ -14,6 +14,7 @@ Rectangle {
     property string endText: ""
     // A gear that opens the options of this row.
     property bool hasOptions: false
+    property string optionsGlyph: "gear"
     property bool hasSwitch: false
     property bool checked: false
     // Connected or chosen.
@@ -106,7 +107,7 @@ Rectangle {
         }
         IconButton {
             visible: root.hasOptions
-            glyph: "gear"
+            glyph: root.optionsGlyph
             quiet: true
             onClicked: root.optionsRequested()
         }

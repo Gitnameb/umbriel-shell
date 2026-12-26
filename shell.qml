@@ -18,6 +18,9 @@ ShellRoot {
     BatteryAlerts {}
     BluetoothPrompt {}
 
+    // Singletons only start when something uses them, and the keyboard cannot wait for the launcher.
+    readonly property string keyboardLayout: Keyboard.current
+
     // qs -p ~/shell ipc call launcher toggle
     IpcHandler {
         target: "launcher"
