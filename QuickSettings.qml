@@ -20,7 +20,7 @@ Item {
         pairing: { title: Translations.t.pairDevice, parent: "bluetooth" },
         computer: { title: Translations.t.thisComputer, parent: "bluetooth" },
         hotspot: { title: Translations.t.hotspot, tile: hotspotTile, hasSwitch: true, toggle: Hotspot.toggle },
-        secondScreen: { title: Translations.t.secondScreen, tile: secondScreenTile, hasSwitch: true, toggle: SecondScreen.toggle },
+        virtualScreen: { title: Translations.t.virtualScreen, tile: virtualScreenTile, hasSwitch: true, toggle: VirtualScreen.toggle },
         nightLight: { title: Translations.t.nightLight, tile: nightLightTile, hasSwitch: true },
         keyboard: { title: Translations.t.keyboard, tile: keyboardTile },
         layouts: { title: Translations.t.addLayout, parent: "keyboard" },
@@ -151,24 +151,24 @@ Item {
                 onExpanded: byKeyboard => root.openPage("hotspot", byKeyboard)
             }
             QuickTile {
-                id: secondScreenTile
-                glyph: "second-screen"
-                title: Translations.t.secondScreenShort
-                status: !SecondScreen.isInstalled ? Translations.t.notInstalled
-                    : SecondScreen.failed ? Translations.t.failed
-                    : SecondScreen.isBusy ? Translations.t.connecting
-                    : SecondScreen.viewers > 0 ? Translations.t.connected
+                id: virtualScreenTile
+                glyph: "virtual-screen"
+                title: Translations.t.virtualScreen
+                status: !VirtualScreen.isInstalled ? Translations.t.notInstalled
+                    : VirtualScreen.failed ? Translations.t.failed
+                    : VirtualScreen.isBusy ? Translations.t.connecting
+                    : VirtualScreen.viewers > 0 ? Translations.t.connected
                     : active ? Translations.t.waitingDevice : Translations.t.off
-                active: SecondScreen.isOn
+                active: VirtualScreen.isOn
                 hasDetails: true
                 // With what is needed to connect at sight.
                 onToggled: {
                     if (!active) {
-                        root.openPage("secondScreen", false);
+                        root.openPage("virtualScreen", false);
                     }
-                    SecondScreen.toggle();
+                    VirtualScreen.toggle();
                 }
-                onExpanded: byKeyboard => root.openPage("secondScreen", byKeyboard)
+                onExpanded: byKeyboard => root.openPage("virtualScreen", byKeyboard)
             }
             QuickTile {
                 id: keyboardTile
@@ -287,8 +287,8 @@ Item {
                 visible: root.page === "nightLight"
                 width: parent.width
             }
-            SecondScreenPage {
-                visible: root.page === "secondScreen"
+            VirtualScreenPage {
+                visible: root.page === "virtualScreen"
                 width: parent.width
             }
             HotspotPage {

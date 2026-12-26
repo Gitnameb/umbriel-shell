@@ -21,6 +21,7 @@ FocusScope {
         screen: { title: Translations.t.screen, keys: Screens.keys },
         resolution: { title: Translations.t.resolution, parent: "screen" },
         refreshRate: { title: Translations.t.refreshRate, parent: "screen" },
+        rotation: { title: Translations.t.rotation, parent: "screen" },
         mouse: {
             title: Translations.t.mouse,
             keys: ["input.mouse.sensitivity", "input.mouse.accel_profile", "input.mouse.natural_scroll",
@@ -112,6 +113,7 @@ FocusScope {
         ScreenPage { visible: root.page === "screen"; width: parent.width; onPageRequested: page => root.openPage(page) }
         ScreenModeList { visible: root.page === "resolution"; width: parent.width }
         ScreenModeList { visible: root.page === "refreshRate"; isRate: true; width: parent.width }
+        ScreenRotationList { visible: root.page === "rotation"; width: parent.width }
         MousePage { visible: root.page === "mouse"; width: parent.width }
         KeyboardPage { visible: root.page === "keyboard"; width: parent.width; onLayoutsRequested: root.openPage("layouts") }
         KeyboardSearch { visible: root.page === "layouts"; width: parent.width; height: scroll.maxHeight; onChosen: root.back() }

@@ -1,30 +1,30 @@
 import QtQuick
 
-// How to connect to the second screen, and its size and place.
+// How to connect to the virtual screen, and its size and place.
 Column {
     id: root
     spacing: 10
     onVisibleChanged: {
         if (visible) {
-            SecondScreen.check();
+            VirtualScreen.check();
         }
     }
 
     Hint {
-        visible: !SecondScreen.isOn
+        visible: !VirtualScreen.isOn
         width: parent.width
         height: implicitHeight + 16
-        color: SecondScreen.failed ? Theme.warning : Theme.mutedText
-        text: !SecondScreen.isInstalled ? Translations.t.secondScreenMissing
-            : SecondScreen.failed ? Translations.t.secondScreenFailed
-            : SecondScreen.isBusy ? Translations.t.connecting : Translations.t.secondScreenAbout
+        color: VirtualScreen.failed ? Theme.warning : Theme.mutedText
+        text: !VirtualScreen.isInstalled ? Translations.t.virtualScreenMissing
+            : VirtualScreen.failed ? Translations.t.virtualScreenFailed
+            : VirtualScreen.isBusy ? Translations.t.connecting : Translations.t.virtualScreenAbout
     }
     Column {
-        visible: SecondScreen.isOn
+        visible: VirtualScreen.isOn
         width: parent.width
         spacing: 10
         Rectangle {
-            visible: SecondScreen.code !== ""
+            visible: VirtualScreen.code !== ""
             anchors.horizontalCenter: parent.horizontalCenter
             width: 156
             height: 156
@@ -32,18 +32,18 @@ Column {
             color: "white"
             Image {
                 anchors { fill: parent; margins: 8 }
-                source: SecondScreen.code
+                source: VirtualScreen.code
                 smooth: false
                 fillMode: Image.PreserveAspectFit
             }
         }
-        Hint { width: parent.width; height: implicitHeight; text: Translations.t.secondScreenConnect }
+        Hint { width: parent.width; height: implicitHeight; text: Translations.t.virtualScreenConnect }
         Column {
             width: parent.width
             spacing: 2
-            StatRow { width: parent.width; last: false; label: Translations.t.address; value: SecondScreen.addresses.join(", ") || Translations.t.notConnected }
-            StatRow { width: parent.width; first: false; last: false; label: Translations.t.user; value: SecondScreen.user }
-            StatRow { width: parent.width; first: false; label: Translations.t.password; value: SecondScreen.password }
+            StatRow { width: parent.width; last: false; label: Translations.t.address; value: VirtualScreen.addresses.join(", ") || Translations.t.notConnected }
+            StatRow { width: parent.width; first: false; last: false; label: Translations.t.user; value: VirtualScreen.user }
+            StatRow { width: parent.width; first: false; label: Translations.t.password; value: VirtualScreen.password }
         }
     }
     Column {
@@ -51,7 +51,7 @@ Column {
         spacing: 2
         Caption { text: Translations.t.size }
         Repeater {
-            model: SecondScreen.sizes
+            model: VirtualScreen.sizes
             ListRow {
                 required property string modelData
                 required property int index
@@ -59,19 +59,19 @@ Column {
                 first: index === 0
                 last: false
                 title: modelData.replace("x", " × ")
-                active: SecondScreen.size === modelData
+                active: VirtualScreen.size === modelData
                 endGlyph: active ? "check" : ""
-                onClicked: Settings.secondScreenSize = modelData
+                onClicked: Settings.virtualScreenSize = modelData
             }
         }
         EditRow {
             width: parent.width
             first: false
             label: Translations.t.customSize
-            value: SecondScreen.customSize.replace("x", " × ")
+            value: VirtualScreen.customSize.replace("x", " × ")
             placeholder: "1920 × 864"
-            pattern: ({ test: text => SecondScreen.parseSize(text) !== "" })
-            onEdited: text => SecondScreen.setCustomSize(text)
+            pattern: ({ test: text => VirtualScreen.parseSize(text) !== "" })
+            onEdited: text => VirtualScreen.setCustomSize(text)
         }
     }
     Column {
@@ -81,9 +81,9 @@ Column {
         component Side: ListRow {
             property bool isLeft: false
             width: parent.width
-            active: SecondScreen.isOnLeft === isLeft
+            active: VirtualScreen.isOnLeft === isLeft
             endGlyph: active ? "check" : ""
-            onClicked: Settings.secondScreenOnLeft = isLeft
+            onClicked: Settings.virtualScreenOnLeft = isLeft
         }
         Side { last: false; isLeft: true; title: Translations.t.onTheLeft }
         Side { first: false; title: Translations.t.onTheRight }

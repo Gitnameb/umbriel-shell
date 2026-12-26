@@ -45,8 +45,8 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
   `TileSwitch.qml` is the icon of both.
 - `Keyboard.qml`: keyboard layouts, applied through Umbriel; `KeyboardList.qml` and `KeyboardSearch.qml` are their pages.
 - `SettingsPanel.qml`: settings tab of the launcher, with a page for each section: `AppearancePage.qml`, `WindowsPage.qml`,
-  `WindowButtonsPage.qml`, `WorkspacesPage.qml`, `ScreenPage.qml` (with `ScreenModeList.qml`), `MousePage.qml`, `KeyboardPage.qml` and `AboutPage.qml`.
-- `Screens.qml`: scale and mode of the screens; `ScreenPrompt.qml` asks whether to keep a change, or it goes back.
+  `WindowButtonsPage.qml`, `WorkspacesPage.qml`, `ScreenPage.qml` (with `ScreenModeList.qml` and `ScreenRotationList.qml`), `MousePage.qml`, `KeyboardPage.qml` and `AboutPage.qml`.
+- `Screens.qml`: place, scale, mode and rotation of the screens; `ScreenMap.qml` is where they are dragged; `ScreenPrompt.qml` asks whether to keep a change, or it goes back.
 - `UmbrielSettings.qml`: options of Umbriel changed there; `ConfigSwitch.qml`, `ConfigChoice.qml` and `ConfigSlider.qml`
   change one by its key. To add another one, use one of them in a page and list its key in `SettingsPanel.qml`.
 - `Appearance.qml`, `AppearancePage.qml`, `ColorSwatch.qml`: accent color, also taken from the wallpaper and passed on to
@@ -55,8 +55,8 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `NightLight.qml`, `NightLightPage.qml`: warmer colors at night, by hand or on a schedule; `night-light.py` changes the
   screens (needs `python3`).
 - `Hotspot.qml`, `HotspotPage.qml`: shares the connection over Wi-Fi (needs NetworkManager and `dnsmasq-base`).
-- `SecondScreen.qml`, `SecondScreenPage.qml`: a phone or a tablet as one more monitor, over VNC with a password and
-  encryption (needs `wayvnc` and `openssl`, and `qrencode` for the code); `second-screen.sh` prepares the keys.
+- `VirtualScreen.qml`, `VirtualScreenPage.qml`: a phone or a tablet as one more monitor, over VNC with a password and
+  encryption (needs `wayvnc` and `openssl`, and `qrencode` for the code); `virtual-screen.sh` prepares the keys.
 - `Wifi.qml`, `WifiList.qml`, `BluetoothDevices.qml`, `BluetoothList.qml`: networks and devices, shared by the bar and the
   launcher.
 - `PageHeader.qml`, `ListRow.qml`, `EditRow.qml`, `ItemPage.qml`, `PageButton.qml`, `ScrollColumn.qml`, `Hint.qml`: what the pages of the

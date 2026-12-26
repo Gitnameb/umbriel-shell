@@ -18,6 +18,10 @@ Singleton {
     function set(key, value) {
         Settings.umbriel = Object.assign({}, chosen, { [key]: value });
     }
+    // Several at once: { key: value }.
+    function setAll(values) {
+        Settings.umbriel = Object.assign({}, chosen, values);
+    }
     function reset(keys) {
         const others = Object.assign({}, chosen);
         keys.forEach(key => delete others[key]);

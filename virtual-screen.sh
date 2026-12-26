@@ -1,5 +1,5 @@
 #!/bin/sh
-# Prepares wayvnc for the second screen: password, keys and configuration, in the folder $1. $2 is the port and $3 the
+# Prepares wayvnc for the virtual screen: password, keys and configuration, in the folder $1. $2 is the port and $3 the
 # keyboard layout. Prints the password and then the addresses of this computer, the one of the internet first.
 set -eu
 umask 077

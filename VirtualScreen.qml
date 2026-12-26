@@ -7,11 +7,11 @@ import Quickshell.Io
 // has the password can use it; everything goes encrypted.
 Singleton {
     id: root
-    readonly property string output: "second-screen"
+    readonly property string output: "virtual-screen"
     readonly property int port: 5900
     readonly property string user: "screen"
-    readonly property string folder: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/umbriel-edit/second-screen`
-    readonly property string controlSocket: `${Quickshell.env("XDG_RUNTIME_DIR")}/shell-second-screen-${Quickshell.env("WAYLAND_DISPLAY")}`
+    readonly property string folder: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/umbriel-edit/virtual-screen`
+    readonly property string controlSocket: `${Quickshell.env("XDG_RUNTIME_DIR")}/shell-virtual-screen-${Quickshell.env("WAYLAND_DISPLAY")}`
     property bool isInstalled: false
     readonly property bool isOn: Quickshell.screens.some(s => s.name === output)
     property bool isBusy: false
@@ -28,10 +28,10 @@ Singleton {
     property string code: ""
 
     readonly property var usualSizes: ["1280x720", "1280x800", "1600x900", "1920x1080"]
-    readonly property string customSize: Settings.secondScreenCustomSize
+    readonly property string customSize: Settings.virtualScreenCustomSize
     readonly property var sizes: customSize === "" || usualSizes.includes(customSize) ? usualSizes : [...usualSizes, customSize]
-    readonly property string size: Settings.secondScreenSize
-    readonly property bool isOnLeft: Settings.secondScreenOnLeft
+    readonly property string size: Settings.virtualScreenSize
+    readonly property bool isOnLeft: Settings.virtualScreenOnLeft
     readonly property real scale: UmbrielSettings.chosen[`output."${output}".scale`] ?? 1
 
     // "1920x864" from what someone types, such as "1920 × 864"; empty when it is not a size.
@@ -42,8 +42,8 @@ Singleton {
     }
     function setCustomSize(text) {
         const size = parseSize(text);
-        Settings.secondScreenCustomSize = size;
-        Settings.secondScreenSize = size;
+        Settings.virtualScreenCustomSize = size;
+        Settings.virtualScreenSize = size;
     }
     function toggle() {
         if (isBusy) {
@@ -69,7 +69,7 @@ Singleton {
     function place() {
         Umbriel.setConfig(`output."${output}".mode`, `${size}@60`);
         if (isOnLeft) {
-            Umbriel.setConfig(`output."${output}".position`, [-Math.ceil(size.split("x")[0] / scale), 0]);
+            Umbriel.setConfig(`output."${output}".position`, [leftEdge - Math.ceil(size.split("x")[0] / scale), 0]);
         } else {
             // Without a warning when there was none.
             Umbriel.request({ cmd: "config-unset", args: [`output."${output}".position`] }, () => {});
@@ -79,6 +79,16 @@ Singleton {
         finder.running = true;
     }
 
+    // Where the real screens start.
+    readonly property int leftEdge: {
+        const real = Screens.all.filter(s => s.name !== output);
+        return real.length > 0 ? Math.min(...real.map(s => s.position.x)) : 0;
+    }
+    onLeftEdgeChanged: {
+        if (isOn && isOnLeft) {
+            place();
+        }
+    }
     readonly property string wantedPlace: `${size} ${isOnLeft} ${scale}`
     onWantedPlaceChanged: {
         if (isOn) {
@@ -111,7 +121,7 @@ Singleton {
     }
     Process {
         id: prepare
-        command: ["sh", Quickshell.shellPath("second-screen.sh"), root.folder, `${root.port}`, Keyboard.current]
+        command: ["sh", Quickshell.shellPath("virtual-screen.sh"), root.folder, `${root.port}`, Keyboard.current]
         stdout: StdioCollector {
             onStreamFinished: {
                 const [password, ...addresses] = text.trim().split("\n");
@@ -119,7 +129,7 @@ Singleton {
                 root.addresses = addresses.filter(a => a);
             }
         }
-        stderr: SplitParser { onRead: line => console.warn("second-screen:", line) }
+        stderr: SplitParser { onRead: line => console.warn("virtual-screen:", line) }
         onExited: code => {
             root.isBusy = false;
             if (code !== 0) {
@@ -133,7 +143,7 @@ Singleton {
             root.place();
             Umbriel.request({ cmd: "output-create", args: [root.output, `${root.size}@60`] }, answer => {
                 if (answer.err) {
-                    console.warn("second-screen:", answer.err);
+                    console.warn("virtual-screen:", answer.err);
                     root.failed = true;
                 } else {
                     server.running = true;
