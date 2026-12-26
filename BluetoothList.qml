@@ -46,10 +46,9 @@ Column {
             property bool isPairing: false
             readonly property bool busy: modelData.pairing || modelData.state === BluetoothDeviceState.Connecting
             width: root.contentWidth
-            maxWidth: root.contentWidth
+            maxWidth: root.contentWidth - (battery.visible ? battery.width + 8 : 0)
             focusable: true
-            text: modelData.name + (busy ? ` · ${Translations.t.connecting}`
-                : modelData.connected && modelData.batteryAvailable ? ` · ${Math.round(modelData.battery * 100)}%` : "")
+            text: modelData.name + (busy ? ` · ${Translations.t.connecting}` : "")
             textColor: modelData.connected ? Theme.accent : modelData.paired ? Theme.text : Theme.mutedText
             onClicked: {
                 if (modelData.connected) {
@@ -60,6 +59,14 @@ Column {
                     isPairing = true;
                     modelData.pair();
                 }
+            }
+            Text {
+                id: battery
+                visible: row.modelData.connected && row.modelData.batteryAvailable
+                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                text: `${Math.round(row.modelData.battery * 100)}%`
+                color: Theme.batteryColor(row.modelData.battery)
+                font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
             }
             Connections {
                 target: row.modelData
