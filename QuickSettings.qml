@@ -21,7 +21,6 @@ Item {
         computer: { title: Translations.t.thisComputer, parent: "bluetooth" },
         hotspot: { title: Translations.t.hotspot, tile: hotspotTile, hasSwitch: true, toggle: Hotspot.toggle },
         nightLight: { title: Translations.t.nightLight, tile: nightLightTile, hasSwitch: true },
-        appearance: { title: Translations.t.appearance, tile: appearanceTile },
         keyboard: { title: Translations.t.keyboard, tile: keyboardTile },
         layouts: { title: Translations.t.addLayout, parent: "keyboard" },
         output: { title: Translations.t.audioOutput, tile: outputTile },
@@ -160,15 +159,6 @@ Item {
                 onToggled: Keyboard.chosen.length > 1 ? Keyboard.next() : root.openPage("keyboard", false)
                 onExpanded: byKeyboard => root.openPage("keyboard", byKeyboard)
             }
-            QuickTile {
-                id: appearanceTile
-                glyph: "palette"
-                title: Translations.t.appearance
-                status: Translations.t.appearanceStatus
-                hasDetails: true
-                onToggled: root.openPage("appearance", false)
-                onExpanded: byKeyboard => root.openPage("appearance", byKeyboard)
-            }
         }
         QuickSlider {
             visible: Brightness.available
@@ -274,10 +264,6 @@ Item {
             }
             NightLightPage {
                 visible: root.page === "nightLight"
-                width: parent.width
-            }
-            AppearancePage {
-                visible: root.page === "appearance"
                 width: parent.width
             }
             HotspotPage {
