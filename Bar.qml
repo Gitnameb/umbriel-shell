@@ -30,6 +30,7 @@ PanelWindow {
         }
     }
     Row {
+        id: leftSide
         anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
         spacing: 4
         ShellButton { icon: Distro.logo; text: Distro.logo === "" ? Translations.t.applications : ""; onClicked: bar.launcherRequested("apps") }
@@ -39,13 +40,16 @@ PanelWindow {
         }
     }
 
+    // In the center of the screen; it only moves aside if one of the sides reaches it.
     Clock {
+        anchors.verticalCenter: parent.verticalCenter
+        x: Math.round(Math.max(leftSide.x + leftSide.width + 12,
+            Math.min((parent.width - width) / 2, rightSide.x - width - 12)))
         onClicked: bar.launcherRequested("calendar")
-        id: clock
-        anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
     }
     Row {
-        anchors { right: clock.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
+        id: rightSide
+        anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
         spacing: 4
         // System tray: background applications, grouped like the windows of a workspace.
         Rectangle {
