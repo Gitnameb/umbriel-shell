@@ -30,6 +30,8 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `Bar.qml`: applications, workspaces, tray, layout, network, Bluetooth, sound, notifications and time.
 - `Clock.qml`: time and date; a click opens the calendar in the launcher.
 - `EthernetButton.qml`, `WifiButton.qml`, `BluetoothButton.qml`, `AudioButton.qml`: their buttons and menus.
+- `HardwareButton.qml`, `StatRow.qml`: processor and graphics card, with their menu; `Hardware.qml` reads the sensors (the
+  graphics card needs a driver of the kernel, such as amdgpu).
 - `Workspace.qml`: workspace number and the icons of its windows.
 - `WindowMenu.qml`: application and window options, on right click on a window icon.
 - `Launcher.qml`: tabs with applications, notifications and `Calendar.qml`, quick settings and session actions; `RailTab.qml`

@@ -141,6 +141,8 @@ PanelWindow {
                         }
                     }
                 }
+                HardwareButton { part: Hardware.processor; glyph: "cpu"; title: Translations.t.processor; shown: bar.shown }
+                HardwareButton { part: Hardware.graphics; glyph: "gpu"; title: Translations.t.graphics; shown: bar.shown }
                 EthernetButton {}
                 WifiButton {}
                 BluetoothButton {}

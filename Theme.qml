@@ -22,4 +22,8 @@ Singleton {
     function batteryColor(level) {
         return level <= lowBattery ? warning : level <= 0.3 ? caution : text;
     }
+    // Heat, where 1 is the limit of the hardware. Working hard is normal: only what comes close has a color.
+    function heatColor(level) {
+        return level >= 0.94 ? warning : level >= 0.85 ? caution : text;
+    }
 }
