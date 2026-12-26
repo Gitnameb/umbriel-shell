@@ -29,8 +29,10 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `WindowMenu.qml`: application and window options, on right click on a window icon.
 - `Launcher.qml`: tabs with applications, notifications and `Calendar.qml`, quick settings and session actions; `RailTab.qml`
   is each tab.
-- `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml` and `QuickSlider.qml`.
+- `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml` and `QuickSlider.qml`;
+  `TileSwitch.qml` is the icon of both.
 - `Wifi.qml`, `WifiList.qml`, `BluetoothList.qml`: shared by the bar and the launcher.
+- `AudioList.qml`: choice of sound output or input.
 - `WifiPassword.qml`: window that asks for a network password.
 - `Brightness.qml`: monitor brightness (needs `ddcutil`).
 - `Notifications.qml`: received notifications; `NotificationPopups.qml` shows the popups, `NotificationButton.qml` the

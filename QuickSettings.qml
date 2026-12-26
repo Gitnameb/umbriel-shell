@@ -3,12 +3,18 @@ import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 
-// Quick settings: tiles, brightness and sound. Wi-Fi and Bluetooth tiles open the list of networks or devices.
+// Quick settings: tiles, brightness and sound. Some of them open a page with a list of networks or devices.
 Item {
     id: root
     property bool open: false
-    // "", "wifi" or "bluetooth"
+    // Key of the open page; empty for the tiles.
     property string page: ""
+    readonly property var pages: ({
+        wifi: { tile: wifiTile, title: "Wi-Fi" },
+        bluetooth: { tile: bluetoothTile, title: "Bluetooth" },
+        output: { tile: outputTile, title: Translations.t.audioOutput },
+        input: { tile: inputTile, title: Translations.t.audioInput }
+    })
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var connectedDevices: (adapter?.devices.values ?? []).filter(d => d.connected)
     // In the same order as Translations.t.powerProfiles.
@@ -21,12 +27,27 @@ Item {
         }
     }
     function back() {
-        const tile = page === "wifi" ? wifiTile : bluetoothTile;
+        const tile = pages[page].tile;
         const byKeyboard = listPage.activeFocus;
         page = "";
         if (byKeyboard) {
             tile.focusDetails();
         }
+    }
+
+    // Named after the device, and the icon mutes it.
+    component AudioSlider: QuickSlider {
+        required property var node
+        readonly property var audio: node?.audio ?? null
+        PwObjectTracker { objects: [node] }
+        visible: audio !== null
+        title: node?.description || node?.nickname || ""
+        hasSwitch: true
+        active: !(audio?.muted ?? false)
+        hasDetails: true
+        value: Math.min(1, audio?.volume ?? 0)
+        onMoved: newValue => audio.volume = newValue
+        onToggled: audio.muted = !audio.muted
     }
 
     width: 320
@@ -77,31 +98,25 @@ Item {
                 onToggled: PowerProfiles.profile = root.profiles[(current + 1) % (PowerProfiles.hasPerformanceProfile ? 3 : 2)]
             }
         }
-        Column {
-            width: parent.width
-            QuickSlider {
-                visible: Brightness.available
-                glyph: "sun"
-                value: Math.max(0, Brightness.value)
-                onMoved: newValue => Brightness.setValue(newValue)
-            }
-            Repeater {
-                model: [
-                    { node: Pipewire.defaultAudioSink, glyph: "volume-2", muted: "volume-off" },
-                    { node: Pipewire.defaultAudioSource, glyph: "microphone", muted: "microphone-off" }
-                ]
-                QuickSlider {
-                    required property var modelData
-                    readonly property var audio: modelData.node?.audio ?? null
-                    PwObjectTracker { objects: [modelData.node] }
-                    visible: audio !== null
-                    dimmed: audio?.muted ?? false
-                    glyph: dimmed ? modelData.muted : modelData.glyph
-                    value: Math.min(1, audio?.volume ?? 0)
-                    onMoved: newValue => audio.volume = newValue
-                    onIconClicked: audio.muted = !audio.muted
-                }
-            }
+        QuickSlider {
+            visible: Brightness.available
+            glyph: "sun"
+            title: Translations.t.brightness
+            value: Math.max(0, Brightness.value)
+            onMoved: newValue => Brightness.setValue(newValue)
+        }
+        AudioSlider {
+            id: outputTile
+            node: Pipewire.defaultAudioSink
+            glyph: active ? "volume-2" : "volume-off"
+            onExpanded: byKeyboard => root.openPage("output", byKeyboard)
+        }
+        AudioSlider {
+            id: inputTile
+            // Without a microphone the default source is what an output plays.
+            node: Pipewire.defaultAudioSource?.isSink ? null : Pipewire.defaultAudioSource
+            glyph: active ? "microphone" : "microphone-off"
+            onExpanded: byKeyboard => root.openPage("input", byKeyboard)
         }
     }
     FocusScope {
@@ -112,7 +127,7 @@ Item {
             id: backButton
             focusable: true
             glyph: "chevron-left"
-            text: root.page === "wifi" ? "Wi-Fi" : "Bluetooth"
+            text: root.pages[root.page]?.title ?? ""
             onClicked: root.back()
         }
         WifiList {
@@ -128,6 +143,13 @@ Item {
             active: visible && root.open
             contentWidth: root.width
             maxListHeight: 320
+        }
+        AudioList {
+            y: 36
+            visible: root.page === "output" || root.page === "input"
+            isInput: root.page === "input"
+            width: root.width
+            height: Math.min(implicitHeight, 390)
         }
     }
 }

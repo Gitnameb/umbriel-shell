@@ -51,32 +51,15 @@ Rectangle {
         color: "transparent"
         border { width: 2; color: root.filled ? Theme.text : Theme.accent }
     }
-    Rectangle {
+    TileSwitch {
         id: iconSwitch
         x: 7
         anchors.verticalCenter: parent.verticalCenter
-        width: 42
-        height: 42
-        radius: 12
-        color: !root.hasDetails ? "transparent"
-            : root.active ? (iconArea.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent)
-            : Qt.lighter(Theme.highlight, iconArea.containsMouse ? 1.6 : 1.2)
-        border { width: activeFocus && root.hasDetails ? 2 : 0; color: root.active ? Theme.text : Theme.accent }
         activeFocusOnTab: true
-        Keys.onPressed: event => KeyNav.handle(iconSwitch, event, () => root.toggled())
-        Glyph {
-            anchors.centerIn: parent
-            size: 20
-            name: root.glyph
-            color: root.active ? Theme.background : Theme.text
-        }
-        MouseArea {
-            id: iconArea
-            enabled: root.hasDetails
-            anchors.fill: parent
-            hoverEnabled: true
-            onClicked: root.toggled()
-        }
+        glyph: root.glyph
+        isSwitch: root.hasDetails
+        active: root.active
+        onToggled: root.toggled()
     }
     Rectangle {
         id: details
