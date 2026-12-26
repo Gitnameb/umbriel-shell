@@ -9,8 +9,22 @@ Singleton {
 
     property var windows: []
     property var workspaces: []
-    // Umbriel lists windows by recent use; here they keep the order in which they appeared.
-    property var order: []
+    // Window ids as they are placed: tiled ones from left to right and from top to bottom; then the loose ones, in the
+    // order in which they were opened, so that dragging one does not move its icon.
+    readonly property var order: {
+        const stacking = workspaces.filter(e => e.layout === "stacking").map(e => e.id);
+        const rank = w => w.floating || stacking.includes(w.workspace) ? [1, opened.indexOf(w.id)]
+            : [0, w.column, ...(places[w.id] ?? [0, 0]), w.tab_index];
+        const compare = (a, b) => {
+            const i = a.rank.findIndex((value, n) => value !== b.rank[n]);
+            return i < 0 ? 0 : a.rank[i] - b.rank[i];
+        };
+        return windows.map(w => ({ id: w.id, rank: rank(w) })).sort(compare).map(e => e.id);
+    }
+    // Umbriel lists windows by recent use, so the order in which they were opened is kept here.
+    property var opened: []
+    // Position of each window. One that covers the screen keeps the one it had.
+    property var places: ({})
     readonly property string socketPath: Quickshell.env("UMBRIEL_SOCKET")
         || `${Quickshell.env("XDG_RUNTIME_DIR")}/umbriel-${Quickshell.env("WAYLAND_DISPLAY")}.sock`
 
@@ -34,13 +48,31 @@ Singleton {
                 const message = JSON.parse(line);
                 if (message.event === "windows") {
                     const ids = message.data.map(v => v.id);
-                    const known = root.order.filter(id => ids.includes(id));
-                    root.order = known.concat(ids.filter(id => !known.includes(id)).reverse());
+                    const known = root.opened.filter(id => ids.includes(id));
+                    const covers = w => w.fullscreen || w.maximized || w.maximized_to_edges;
+                    const places = {};
+                    for (const w of message.data) {
+                        places[w.id] = covers(w) && root.places[w.id] || [w.x, w.y];
+                    }
+                    root.places = places;
+                    root.opened = known.concat(ids.filter(id => !known.includes(id)).reverse());
                     root.windows = message.data;
                 } else if (message.event === "workspaces") {
                     root.workspaces = message.data;
                 }
             }
+        }
+    }
+
+    // Survives a shell reload. Stored as text because lists are not kept.
+    onOpenedChanged: saved.opened = JSON.stringify(opened)
+    PersistentProperties {
+        id: saved
+        reloadableId: "umbriel"
+        property string opened: "[]"
+        onReloaded: {
+            const before = JSON.parse(opened);
+            root.opened = before.concat(root.opened.filter(id => !before.includes(id)));
         }
     }
 
