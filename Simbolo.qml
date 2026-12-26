@@ -36,6 +36,8 @@ Item {
         "apagar": ["M12 3v8 M7 6.2a8 8 0 1 0 10 0"],
         "atras": ["M14.5 6l-6 6l6 6"],
         "adelante": ["M9.5 6l6 6l-6 6"],
+        "sol": ["M12 8a4 4 0 1 1 0 8a4 4 0 0 1 0 -8 M12 2.5v2 M12 19.5v2 M2.5 12h2 M19.5 12h2 M5.3 5.3l1.4 1.4 M17.3 17.3l1.4 1.4 M5.3 18.7l1.4 -1.4 M17.3 6.7l1.4 -1.4"],
+        "energia": ["M13 3l-8 11h6l-1 7l8 -11h-6z"],
         "candado": ["M6 11h12v9h-12z M8.5 11v-3a3.5 3.5 0 0 1 7 0v3"]
     })
     readonly property var dibujo: dibujos[nombre] ?? []

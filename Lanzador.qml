@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
+// Cajón: aplicaciones a la izquierda, ajustes rápidos a la derecha y cierre de sesión abajo.
 PanelWindow {
     id: raiz
 
@@ -23,7 +24,18 @@ PanelWindow {
 
     // Reiniciar y apagar piden un segundo clic.
     property string confirmar: ""
-    onVisibleChanged: confirmar = ""
+    onVisibleChanged: {
+        confirmar = "";
+        ajustes.pagina = "";
+        campo.forceActiveFocus();
+        if (visible) {
+            Brillo.leer();
+        }
+    }
+    Connections {
+        target: Wifi
+        function onVaAPedirClave() { raiz.visible = false; }
+    }
 
     function alternar() {
         campo.text = "";
@@ -54,21 +66,23 @@ PanelWindow {
 
     Rectangle {
         anchors.centerIn: parent
-        width: 520
+        width: 860
         height: 510
         radius: Tema.radio + 4
         color: Tema.fondo
         border { width: 1; color: Tema.resaltado }
         MouseArea { anchors.fill: parent }
+        // Lo que no use la pieza enfocada.
+        Keys.onEscapePressed: ajustes.pagina !== "" ? ajustes.volver() : raiz.visible = false
 
         TextInput {
             id: campo
-            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 18 }
+            anchors { top: parent.top; left: parent.left; right: separador.left; margins: 18 }
             focus: true
+            activeFocusOnTab: true
             color: Tema.texto
             font { family: Tema.letra; pixelSize: 17 }
             onTextChanged: lista.currentIndex = 0
-            Keys.onEscapePressed: raiz.visible = false
             Keys.onDownPressed: lista.incrementCurrentIndex()
             Keys.onUpPressed: lista.decrementCurrentIndex()
             onAccepted: raiz.abrir(raiz.resultados[lista.currentIndex])
@@ -83,7 +97,7 @@ PanelWindow {
             id: lista
             anchors {
                 top: campo.bottom; topMargin: 14
-                bottom: linea.top; left: parent.left; right: parent.right; margins: 10
+                bottom: linea.top; left: parent.left; right: separador.left; margins: 10
             }
             clip: true
             model: raiz.resultados
@@ -102,6 +116,18 @@ PanelWindow {
         }
 
         Rectangle {
+            id: separador
+            anchors { top: parent.top; bottom: linea.top; right: parent.right; rightMargin: ajustes.width + 28 }
+            width: 1
+            color: Tema.resaltado
+        }
+        Ajustes {
+            id: ajustes
+            anchors { top: parent.top; topMargin: 14; right: parent.right; rightMargin: 14 }
+            abierto: raiz.visible
+        }
+
+        Rectangle {
             id: linea
             anchors { bottom: sesion.top; bottomMargin: 8; left: parent.left; right: parent.right }
             height: 1
@@ -112,6 +138,7 @@ PanelWindow {
             anchors { bottom: parent.bottom; bottomMargin: 8; right: parent.right; rightMargin: 10 }
             spacing: 4
             Boton {
+                enfocable: true
                 simbolo: "salir"
                 texto: Textos.t.cerrarSesion
                 // Umbriel ya pide confirmación.
@@ -125,6 +152,7 @@ PanelWindow {
                 Boton {
                     required property var modelData
                     readonly property bool pendiente: raiz.confirmar === modelData.orden
+                    enfocable: true
                     simbolo: modelData.simbolo
                     texto: pendiente ? Textos.t.confirmar.arg(modelData.nombre) : modelData.nombre
                     colorTexto: pendiente ? Tema.aviso : Tema.texto

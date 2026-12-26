@@ -12,6 +12,8 @@ Rectangle {
     property int anchoMaximo: 220
     property int margen: 8
     property alias botones: raton.acceptedButtons
+    // Si se puede llegar con Tab o las flechas.
+    property bool enfocable: false
     readonly property bool encima: raton.containsMouse
     signal pulsado(var evento)
     signal rueda(int pasos)
@@ -20,6 +22,9 @@ Rectangle {
     implicitWidth: Math.min(anchoMaximo, fila.implicitWidth + 2 * margen)
     radius: Tema.radio
     color: activo || raton.containsMouse ? Tema.resaltado : "transparent"
+    border { width: activeFocus ? 2 : 0; color: Tema.acento }
+    activeFocusOnTab: enfocable && enabled
+    Keys.onPressed: evento => Teclas.mover(raiz, evento, () => raiz.pulsado({ button: Qt.LeftButton }))
 
     Row {
         id: fila

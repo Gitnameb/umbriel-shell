@@ -12,7 +12,11 @@ Shell básica para Umbriel, hecha con Quickshell. Se amplía según haga falta.
 - `Distro.qml`: logo de la distribución, para el botón de aplicaciones.
 - `Escritorio.qml`: número de escritorio e iconos de sus ventanas.
 - `MenuVentana.qml`: opciones de la aplicación y de la ventana al hacer clic derecho en su icono.
-- `Lanzador.qml`: buscador de aplicaciones y cierre de sesión (`qs -p ~/shell ipc call lanzador alternar`).
+- `Ajustes.qml`: ajustes rápidos del cajón, con `Mosaico.qml` y `Deslizador.qml`.
+- `Wifi.qml`, `ListaWifi.qml`, `ListaBluetooth.qml`: comunes a la barra y al cajón.
+- `Brillo.qml`: brillo del monitor (necesita `ddcutil`).
+- `Teclas.qml`: moverse con el teclado entre botones.
+- `Lanzador.qml`: cajón con las aplicaciones, los ajustes rápidos y el cierre de sesión (`qs -p ~/shell ipc call lanzador alternar`).
 - `Avisos.qml`: avisos recibidos; `Notificaciones.qml` muestra los emergentes, `BotonAvisos.qml` la campana con la
   lista y `Aviso.qml` cada tarjeta.
 - `Fondo.qml`: fondo de pantalla.
