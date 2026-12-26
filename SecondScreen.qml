@@ -1,0 +1,172 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// A screen that only exists in Umbriel, seen and touched from a phone or a tablet through wayvnc. While it is on, whoever
+// has the password can use it; everything goes encrypted.
+Singleton {
+    id: root
+    readonly property string output: "second-screen"
+    readonly property int port: 5900
+    readonly property string user: "screen"
+    readonly property string folder: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/umbriel-edit/second-screen`
+    readonly property string controlSocket: `${Quickshell.env("XDG_RUNTIME_DIR")}/shell-second-screen-${Quickshell.env("WAYLAND_DISPLAY")}`
+    property bool isInstalled: false
+    readonly property bool isOn: Quickshell.screens.some(s => s.name === output)
+    property bool isBusy: false
+    property bool failed: false
+    // How many devices are looking at it.
+    property int viewers: 0
+
+    property string password: ""
+    property var addresses: []
+    readonly property string address: addresses[0] ?? ""
+    // As described in RFC 7869, for the applications that open it.
+    readonly property string link: `vnc://${address}:${port}?ConnectionName=${encodeURIComponent(Distro.hostName)}&VncUsername=${user}&VncPassword=${password}`
+    // Image with the link, as a URL.
+    property string code: ""
+
+    readonly property var sizes: ["1280x720", "1280x800", "1600x900", "1920x1080"]
+    readonly property string size: Settings.secondScreenSize
+    readonly property bool isOnLeft: Settings.secondScreenOnLeft
+    readonly property real scale: UmbrielSettings.chosen[`output."${output}".scale`] ?? 1
+
+    function toggle() {
+        if (isBusy) {
+            return;
+        }
+        failed = false;
+        if (isOn) {
+            turnOff();
+        } else if (isInstalled) {
+            isBusy = true;
+            prepare.running = true;
+        }
+    }
+    function turnOff() {
+        stop();
+        Umbriel.request({ cmd: "output-destroy", args: [output] });
+    }
+    function stop() {
+        server.isStopping = server.running;
+        server.running = false;
+    }
+    // Umbriel puts it on the right by itself.
+    function place() {
+        Umbriel.setConfig(`output."${output}".mode`, `${size}@60`);
+        if (isOnLeft) {
+            Umbriel.setConfig(`output."${output}".position`, [-Math.ceil(size.split("x")[0] / scale), 0]);
+        } else {
+            // Without a warning when there was none.
+            Umbriel.request({ cmd: "config-unset", args: [`output."${output}".position`] }, () => {});
+        }
+    }
+    function check() {
+        finder.running = true;
+    }
+
+    readonly property string wantedPlace: `${size} ${isOnLeft} ${scale}`
+    onWantedPlaceChanged: {
+        if (isOn) {
+            place();
+            // It sends a broken image after a change of size, so it starts again once that is done.
+            stop();
+            restart.restart();
+        }
+    }
+    onIsOnChanged: {
+        if (!isOn) {
+            stop();
+            viewers = 0;
+        }
+    }
+    // It stays when the shell reloads, and only wayvnc has to start again.
+    Component.onCompleted: {
+        check();
+        if (isOn) {
+            isBusy = true;
+            prepare.running = true;
+        }
+    }
+
+    Timer { id: restart; interval: 700; onTriggered: server.running = root.isOn }
+    Process {
+        id: finder
+        command: ["sh", "-c", "command -v wayvnc && command -v openssl"]
+        onExited: code => root.isInstalled = code === 0
+    }
+    Process {
+        id: prepare
+        command: ["sh", Quickshell.shellPath("second-screen.sh"), root.folder, `${root.port}`, Keyboard.current]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const [password, ...addresses] = text.trim().split("\n");
+                root.password = password;
+                root.addresses = addresses.filter(a => a);
+            }
+        }
+        stderr: SplitParser { onRead: line => console.warn("second-screen:", line) }
+        onExited: code => {
+            root.isBusy = false;
+            if (code !== 0) {
+                root.failed = true;
+                return;
+            }
+            if (root.isOn) {
+                server.running = true;
+                return;
+            }
+            root.place();
+            Umbriel.request({ cmd: "output-create", args: [root.output, `${root.size}@60`] }, answer => {
+                if (answer.err) {
+                    console.warn("second-screen:", answer.err);
+                    root.failed = true;
+                } else {
+                    server.running = true;
+                }
+            });
+        }
+    }
+    Process {
+        id: server
+        // From here, and not because something went wrong.
+        property bool isStopping: false
+        command: ["wayvnc", "-C", `${root.folder}/config`, "-o", root.output, "-f", "60", "--disable-resizing", "-S", root.controlSocket]
+        stderr: SplitParser { onRead: line => console.warn("wayvnc:", line) }
+        // On its own when, for example, another program has the port.
+        onExited: code => {
+            root.viewers = 0;
+            const failed = !isStopping;
+            isStopping = false;
+            if (failed && root.isOn) {
+                root.failed = true;
+                root.turnOff();
+            }
+        }
+    }
+    Process {
+        running: server.running
+        command: ["wayvncctl", "-S", root.controlSocket, "--wait", "--reconnect", "--json", "event-receive"]
+        stdout: SplitParser {
+            onRead: line => {
+                const event = JSON.parse(line);
+                if (event.method.startsWith("client-")) {
+                    root.viewers = event.params.connection_count;
+                }
+            }
+        }
+    }
+    Process {
+        id: qrencode
+        running: root.address !== "" && root.password !== ""
+        stdinEnabled: true
+        // The link goes through the input: anyone can read the arguments of a program.
+        command: ["sh", "-c", "qrencode -t PNG -s 8 -m 2 -o - | base64 -w 0"]
+        stdout: StdioCollector { onStreamFinished: root.code = text === "" ? "" : `data:image/png;base64,${text}` }
+        onStarted: {
+            write(root.link);
+            stdinEnabled = false;
+        }
+    }
+}

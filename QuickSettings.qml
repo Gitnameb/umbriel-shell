@@ -20,6 +20,7 @@ Item {
         pairing: { title: Translations.t.pairDevice, parent: "bluetooth" },
         computer: { title: Translations.t.thisComputer, parent: "bluetooth" },
         hotspot: { title: Translations.t.hotspot, tile: hotspotTile, hasSwitch: true, toggle: Hotspot.toggle },
+        secondScreen: { title: Translations.t.secondScreen, tile: secondScreenTile, hasSwitch: true, toggle: SecondScreen.toggle },
         nightLight: { title: Translations.t.nightLight, tile: nightLightTile, hasSwitch: true },
         keyboard: { title: Translations.t.keyboard, tile: keyboardTile },
         layouts: { title: Translations.t.addLayout, parent: "keyboard" },
@@ -150,6 +151,26 @@ Item {
                 onExpanded: byKeyboard => root.openPage("hotspot", byKeyboard)
             }
             QuickTile {
+                id: secondScreenTile
+                glyph: "second-screen"
+                title: Translations.t.secondScreenShort
+                status: !SecondScreen.isInstalled ? Translations.t.notInstalled
+                    : SecondScreen.failed ? Translations.t.failed
+                    : SecondScreen.isBusy ? Translations.t.connecting
+                    : SecondScreen.viewers > 0 ? Translations.t.connected
+                    : active ? Translations.t.waitingDevice : Translations.t.off
+                active: SecondScreen.isOn
+                hasDetails: true
+                // With what is needed to connect at sight.
+                onToggled: {
+                    if (!active) {
+                        root.openPage("secondScreen", false);
+                    }
+                    SecondScreen.toggle();
+                }
+                onExpanded: byKeyboard => root.openPage("secondScreen", byKeyboard)
+            }
+            QuickTile {
                 id: keyboardTile
                 visible: Keyboard.currentName !== ""
                 glyph: "keyboard"
@@ -264,6 +285,10 @@ Item {
             }
             NightLightPage {
                 visible: root.page === "nightLight"
+                width: parent.width
+            }
+            SecondScreenPage {
+                visible: root.page === "secondScreen"
                 width: parent.width
             }
             HotspotPage {

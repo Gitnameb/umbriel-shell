@@ -19,6 +19,8 @@ Singleton {
     property alias keyboardLayouts: values.keyboardLayouts
     property alias keyboardLayout: values.keyboardLayout
     property alias umbriel: values.umbriel
+    property alias secondScreenSize: values.secondScreenSize
+    property alias secondScreenOnLeft: values.secondScreenOnLeft
     property alias nightLight: values.nightLight
     property alias nightLightWarmth: values.nightLightWarmth
     property alias nightLightSchedule: values.nightLightSchedule
@@ -66,6 +68,8 @@ Singleton {
             property string keyboardLayout: ""
             // Options of Umbriel by their key, over its own configuration.
             property var umbriel: ({})
+            property string secondScreenSize: "1280x720"
+            property bool secondScreenOnLeft: false
             property bool nightLight: false
             // From 0 to 1.
             property real nightLightWarmth: 0.5

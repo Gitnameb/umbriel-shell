@@ -22,7 +22,7 @@ ShellRoot {
     ScreenPrompt {}
 
     // Singletons only start when something uses them, and these cannot wait for the launcher.
-    readonly property var started: [Keyboard.current, NightLight.isOn, Appearance.accent, UmbrielSettings.chosen]
+    readonly property var started: [Keyboard.current, NightLight.isOn, Appearance.accent, UmbrielSettings.chosen, SecondScreen.isOn]
 
     // qs -p ~/shell ipc call launcher toggle
     IpcHandler {
