@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Services.Pipewire
 
 // Choose where the sound goes to, or comes from.
-ListView {
+Column {
     id: root
     property bool isInput: false
     readonly property var current: isInput ? Pipewire.defaultAudioSource : Pipewire.defaultAudioSink
@@ -14,23 +14,26 @@ ListView {
         return node?.description || node?.nickname || node?.name || "";
     }
 
-    implicitHeight: contentHeight
-    clip: true
     spacing: 2
-    boundsBehavior: Flickable.StopAtBounds
-    model: ScriptModel { values: root.devices }
-    delegate: ShellButton {
-        required property var modelData
-        width: root.width
-        maxWidth: root.width
-        focusable: true
-        text: root.label(modelData)
-        textColor: modelData === root.current ? Theme.accent : Theme.text
-        onClicked: {
-            if (root.isInput) {
-                Pipewire.preferredDefaultAudioSource = modelData;
-            } else {
-                Pipewire.preferredDefaultAudioSink = modelData;
+
+    Repeater {
+        model: ScriptModel { values: root.devices }
+        ListRow {
+            required property var modelData
+            required property int index
+            width: root.width
+            first: index === 0
+            last: index === root.devices.length - 1
+            glyph: root.isInput ? "microphone" : "speaker"
+            title: root.label(modelData)
+            active: modelData === root.current
+            endGlyph: active ? "check" : ""
+            onClicked: {
+                if (root.isInput) {
+                    Pipewire.preferredDefaultAudioSource = modelData;
+                } else {
+                    Pipewire.preferredDefaultAudioSink = modelData;
+                }
             }
         }
     }

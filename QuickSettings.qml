@@ -9,30 +9,55 @@ Item {
     property bool open: false
     // Key of the open page; empty for the tiles.
     property string page: ""
+    // The device or network of the page about a single one.
+    property var item: null
+    // "parent" is where the way back leads; without it, to the tile that opened the page.
     readonly property var pages: ({
-        wifi: { tile: wifiTile, title: "Wi-Fi", hasSwitch: true },
-        bluetooth: { tile: bluetoothTile, title: "Bluetooth", hasSwitch: true },
-        output: { tile: outputTile, title: Translations.t.audioOutput },
-        input: { tile: inputTile, title: Translations.t.audioInput }
+        wifi: { title: "Wi-Fi", tile: wifiTile, hasSwitch: true },
+        network: { title: Translations.t.networkOptions, parent: "wifi" },
+        bluetooth: { title: "Bluetooth", tile: bluetoothTile, hasSwitch: true, options: "computer" },
+        device: { title: Translations.t.deviceOptions, parent: "bluetooth" },
+        pairing: { title: Translations.t.pairDevice, parent: "bluetooth" },
+        computer: { title: Translations.t.thisComputer, parent: "bluetooth" },
+        output: { title: Translations.t.audioOutput, tile: outputTile },
+        input: { title: Translations.t.audioInput, tile: inputTile }
     })
+    readonly property var current: pages[page] ?? {}
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var connectedDevices: (adapter?.devices.values ?? []).filter(d => d.connected)
     // In the same order as Translations.t.powerProfiles.
     readonly property var profiles: [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
 
-    function openPage(name, byKeyboard) {
+    function openPage(name, byKeyboard, newItem) {
+        item = newItem ?? null;
         page = name;
+        scroll.contentY = 0;
         if (byKeyboard) {
-            backButton.forceActiveFocus();
+            header.focusBack();
         }
     }
     function back() {
-        const tile = pages[page].tile;
         const byKeyboard = listPage.activeFocus;
+        const { parent, tile } = current;
+        if (parent) {
+            openPage(parent, byKeyboard);
+            return;
+        }
         page = "";
         if (byKeyboard) {
             tile.focusDetails();
         }
+    }
+    // A forgotten or lost device leaves nothing to show.
+    readonly property bool itemGone: page === "device" && !BluetoothDevices.paired.includes(item)
+        || page === "network" && !(item?.known && Wifi.networks.includes(item))
+    onItemGoneChanged: {
+        // Later: going back changes what this depends on.
+        Qt.callLater(() => {
+            if (itemGone) {
+                back();
+            }
+        });
     }
 
     // Named after the device, and the icon mutes it.
@@ -123,46 +148,88 @@ Item {
         id: listPage
         visible: root.page !== ""
         anchors.fill: parent
-        ShellButton {
-            id: backButton
-            focusable: true
-            glyph: "chevron-left"
-            text: root.pages[root.page]?.title ?? ""
-            onClicked: root.back()
+        PageHeader {
+            id: header
+            width: parent.width
+            title: root.current.title ?? ""
+            canGoBack: true
+            hasOptions: root.current.options !== undefined && (root.current.tile?.active ?? false)
+            hasSwitch: root.current.hasSwitch ?? false
+            checked: root.current.tile?.active ?? false
+            onBack: root.back()
+            onOptionsRequested: root.openPage(root.current.options, listPage.activeFocus)
+            onToggled: root.current.tile.toggled()
         }
-        ToggleSwitch {
-            readonly property var tile: root.pages[root.page]?.tile ?? null
-            visible: root.pages[root.page]?.hasSwitch ?? false
-            anchors { right: parent.right; rightMargin: 8; verticalCenter: backButton.verticalCenter }
-            checked: tile?.active ?? false
-            onToggled: tile.toggled()
-        }
-        WifiList {
-            y: 36
-            visible: root.page === "wifi"
-            active: visible && root.open
-            contentWidth: root.width
-            maxListHeight: 390
-            showHeader: false
-        }
-        BluetoothList {
-            y: 36
-            visible: root.page === "bluetooth"
-            active: visible && root.open
-            contentWidth: root.width
-            maxListHeight: 230
-            showHeader: false
+        ScrollColumn {
+            id: scroll
+            y: 48
+            width: parent.width
+            maxHeight: parent.height - y
+            WifiList {
+                visible: root.page === "wifi"
+                active: visible && root.open
+                width: parent.width
+                hasOptions: true
+                onOptionsRequested: network => root.openPage("network", listPage.activeFocus, network)
+            }
+            ItemPage {
+                visible: root.page === "network"
+                width: parent.width
+                glyph: visible && root.item ? `wifi-${Wifi.level(root.item)}` : ""
+                name: visible ? root.item?.name ?? "" : ""
+                status: visible && root.item ? Wifi.status(root.item) : ""
+                connected: visible && (root.item?.connected ?? false)
+                onConnectionToggled: Wifi.toggleConnection(root.item)
+                onForgotten: root.item.forget()
+            }
+            BluetoothList {
+                visible: root.page === "bluetooth"
+                width: parent.width
+                hasOptions: true
+                onOptionsRequested: device => root.openPage("device", listPage.activeFocus, device)
+            }
+            ListRow {
+                visible: root.page === "bluetooth" && BluetoothDevices.isOn
+                width: parent.width
+                glyph: "plus"
+                title: Translations.t.pairDevice
+                onClicked: root.openPage("pairing", listPage.activeFocus)
+            }
+            ItemPage {
+                readonly property var device: visible ? root.item : null
+                visible: root.page === "device"
+                width: parent.width
+                glyph: device ? BluetoothDevices.glyph(device) : ""
+                name: device?.name ?? ""
+                status: device ? BluetoothDevices.status(device) : ""
+                detail: device ? BluetoothDevices.battery(device) : ""
+                detailColor: Theme.batteryColor(device?.battery ?? 1)
+                connected: device?.connected ?? false
+                onConnectionToggled: BluetoothDevices.toggleConnection(root.item)
+                onForgotten: root.item.forget()
+                ListRow {
+                    width: parent.width
+                    title: Translations.t.connectAutomatically
+                    hasSwitch: true
+                    checked: root.page === "device" && (root.item?.trusted ?? false)
+                    onClicked: root.item.trusted = !checked
+                }
+            }
+            BluetoothPairing {
+                visible: root.page === "pairing"
+                active: visible && root.open
+                width: parent.width
+                onPaired: root.back()
+            }
             BluetoothComputer {
-                visible: parent.isOn
+                visible: root.page === "computer"
                 width: parent.width
             }
-        }
-        AudioList {
-            y: 36
-            visible: root.page === "output" || root.page === "input"
-            isInput: root.page === "input"
-            width: root.width
-            height: Math.min(implicitHeight, 390)
+            AudioList {
+                visible: root.page === "output" || root.page === "input"
+                isInput: root.page === "input"
+                width: parent.width
+            }
         }
     }
 }

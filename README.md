@@ -31,8 +31,10 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
   is each tab.
 - `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml` and `QuickSlider.qml`;
   `TileSwitch.qml` is the icon of both.
-- `Wifi.qml`, `WifiList.qml`, `BluetoothList.qml`: shared by the bar and the launcher. `ListHeader.qml` and
-  `OptionsRow.qml` are their title and rows; `BluetoothComputer.qml`, the options of this computer.
+- `Wifi.qml`, `WifiList.qml`, `BluetoothDevices.qml`, `BluetoothList.qml`: networks and devices, shared by the bar and the
+  launcher.
+- `PageHeader.qml`, `ListRow.qml`, `ItemPage.qml`, `PageButton.qml`, `ScrollColumn.qml`, `Hint.qml`: what the pages of the
+  quick settings are made of. `BluetoothPairing.qml` and `BluetoothComputer.qml` are pages of their own.
 - `AudioList.qml`: choice of sound output or input.
 - `WifiPassword.qml`: window that asks for a network password.
 - `Brightness.qml`: monitor brightness (needs `ddcutil`).
@@ -43,8 +45,7 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `Wallpaper.qml`: background.
 - `Umbriel.qml`: state and actions through the Umbriel socket.
 - `BarMenu.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text above the bar.
-- `ShellButton.qml`, `ConfirmButton.qml`, `ToggleSwitch.qml`, `SwitchRow.qml`, `KeyNav.qml`: common controls and keyboard
-  navigation.
+- `ShellButton.qml`, `IconButton.qml`, `ToggleSwitch.qml`, `KeyNav.qml`: common controls and keyboard navigation.
 - `Glyph.qml`, `Distro.qml`: the shell's own icons and the distribution logo.
 - `Theme.qml`: colors and sizes.
 - `Translations.qml`: the shell's texts, in English and Spanish.

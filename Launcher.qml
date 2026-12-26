@@ -46,6 +46,13 @@ PanelWindow {
         value: root.visible && root.tab === "notifications"
     }
     Connections {
+        target: Menus
+        function onPageRequested(page) {
+            root.toggle("apps");
+            quickSettings.openPage(page, false);
+        }
+    }
+    Connections {
         target: Wifi
         function onAboutToAskPassword() { root.visible = false; }
     }

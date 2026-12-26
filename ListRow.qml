@@ -1,0 +1,113 @@
+import QtQuick
+
+// Row of a page: icon, name with its status below, and something at the end. Rows that follow each other form a group:
+// only the first and the last have round corners.
+Rectangle {
+    id: root
+    property string glyph: ""
+    property string title: ""
+    property string status: ""
+    // Short text after the status, with its own color.
+    property string detail: ""
+    property color detailColor: Theme.mutedText
+    property string endGlyph: ""
+    property string endText: ""
+    // A gear that opens the options of this row.
+    property bool hasOptions: false
+    property bool hasSwitch: false
+    property bool checked: false
+    // Connected or chosen.
+    property bool active: false
+    property bool first: true
+    property bool last: true
+    signal clicked()
+    signal optionsRequested()
+
+    implicitHeight: 50
+    color: mouse.containsMouse ? Theme.highlight : Theme.surface
+    topLeftRadius: first ? 14 : 4
+    topRightRadius: topLeftRadius
+    bottomLeftRadius: last ? 14 : 4
+    bottomRightRadius: bottomLeftRadius
+    border { width: activeFocus ? 2 : 0; color: Theme.accent }
+    activeFocusOnTab: enabled
+    Keys.onPressed: event => KeyNav.handle(root, event, () => root.clicked())
+
+    MouseArea {
+        id: mouse
+        anchors.fill: parent
+        hoverEnabled: true
+        onClicked: root.clicked()
+    }
+    Glyph {
+        id: icon
+        visible: root.glyph !== ""
+        x: 14
+        anchors.verticalCenter: parent.verticalCenter
+        size: 20
+        name: root.glyph
+        color: root.active ? Theme.accent : root.enabled ? Theme.text : Theme.mutedText
+    }
+    Column {
+        anchors {
+            left: parent.left; leftMargin: icon.visible ? 46 : 16
+            right: end.left; rightMargin: 8
+            verticalCenter: parent.verticalCenter
+        }
+        spacing: 1
+        Text {
+            width: parent.width
+            text: root.title
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            color: root.enabled ? Theme.text : Theme.mutedText
+            font { family: Theme.fontFamily; pixelSize: Theme.fontSize; weight: root.active ? Font.DemiBold : Font.Normal }
+        }
+        Row {
+            visible: root.status !== "" || root.detail !== ""
+            spacing: 6
+            Text {
+                visible: text !== ""
+                text: root.status
+                color: Theme.mutedText
+                font { family: Theme.fontFamily; pixelSize: 11 }
+            }
+            Text {
+                visible: text !== ""
+                text: root.detail
+                color: root.detailColor
+                font { family: Theme.fontFamily; pixelSize: 11 }
+            }
+        }
+    }
+    Row {
+        id: end
+        anchors { right: parent.right; rightMargin: root.hasOptions ? 8 : 14; verticalCenter: parent.verticalCenter }
+        spacing: 8
+        Text {
+            visible: root.endText !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.endText
+            color: Theme.accent
+            font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
+        }
+        Glyph {
+            visible: root.endGlyph !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            size: 16
+            name: root.endGlyph
+            color: Theme.mutedText
+        }
+        ToggleSwitch {
+            // Only shows the state: the row takes the mouse and the keyboard.
+            visible: root.hasSwitch
+            enabled: false
+            checked: root.checked
+        }
+        IconButton {
+            visible: root.hasOptions
+            glyph: "gear"
+            onClicked: root.optionsRequested()
+        }
+    }
+}

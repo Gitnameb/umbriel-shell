@@ -6,7 +6,13 @@ import Quickshell
 Singleton {
     property var open: null
     property var justClosed: null
+    // A menu asks the launcher for the page with all the options.
+    signal pageRequested(string page)
 
+    function openPage(page) {
+        close();
+        pageRequested(page);
+    }
     function close() {
         justClosed = open;
         if (open) {

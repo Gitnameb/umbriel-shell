@@ -13,7 +13,20 @@ ShellButton {
     BarMenu {
         id: menu
         anchorItem: root
-        WifiList { active: menu.visible }
+        PageHeader {
+            width: 300
+            title: "Wi-Fi"
+            hasOptions: true
+            hasSwitch: true
+            checked: Wifi.isOn
+            onToggled: Wifi.toggle()
+            onOptionsRequested: Menus.openPage("wifi")
+        }
+        ScrollColumn {
+            width: 300
+            maxHeight: 370
+            WifiList { width: parent.width; active: menu.visible }
+        }
     }
     Connections {
         target: Wifi

@@ -27,28 +27,29 @@ Column {
     spacing: 2
 
     FileView { id: hostFile; path: "/etc/hostname"; blockLoading: true }
-    Text {
-        x: 8
-        height: 26
-        verticalAlignment: Text.AlignVCenter
-        text: Translations.t.thisComputer
-        color: Theme.mutedText
-        font { family: Theme.fontFamily; pixelSize: 11 }
-    }
+    // The first row of the group: the name, which can be edited in place.
     Rectangle {
-        x: 4
-        width: root.width - 8
-        height: 30
-        radius: Theme.radius
+        width: root.width
+        height: 60
+        topLeftRadius: 14
+        topRightRadius: 14
+        bottomLeftRadius: 4
+        bottomRightRadius: 4
         color: Theme.surface
-        border { width: nameField.activeFocus ? 2 : 1; color: nameField.activeFocus ? Theme.accent : Theme.highlight }
+        border { width: nameField.activeFocus ? 2 : 0; color: Theme.accent }
+        Text {
+            x: 16
+            y: 11
+            text: Translations.t.name
+            color: Theme.mutedText
+            font { family: Theme.fontFamily; pixelSize: 11 }
+        }
         TextInput {
             id: nameField
             function reset() {
                 text = Qt.binding(() => root.adapter?.name || root.hostName);
             }
-            anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
-            verticalAlignment: TextInput.AlignVCenter
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 16; rightMargin: 16; bottomMargin: 11 }
             activeFocusOnTab: true
             clip: true
             selectByMouse: true
@@ -74,29 +75,26 @@ Column {
             }
         }
     }
-    SwitchRow {
+    ListRow {
         width: root.width
-        text: Translations.t.visibleToOthers
+        first: false
+        last: false
+        title: Translations.t.visibleToOthers
+        hasSwitch: true
         checked: root.adapter?.discoverable ?? false
-        onToggled: {
+        onClicked: {
             const visibleNow = !checked;
             // Being seen is of no use if nothing can pair.
             root.adapter.pairable = visibleNow;
             root.adapter.discoverable = visibleNow;
         }
     }
-    ShellButton {
+    ListRow {
+        readonly property int seconds: root.adapter?.discoverableTimeout ?? 0
         width: root.width
-        maxWidth: root.width - 100
-        focusable: true
-        text: Translations.t.visibleFor
+        first: false
+        title: Translations.t.visibleFor
+        endText: seconds === 0 ? Translations.t.always : `${Math.round(seconds / 60)} min`
         onClicked: root.nextTimeout()
-        Text {
-            anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-            readonly property int seconds: root.adapter?.discoverableTimeout ?? 0
-            text: seconds === 0 ? Translations.t.always : `${Math.round(seconds / 60)} min`
-            color: Theme.accent
-            font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
-        }
     }
 }

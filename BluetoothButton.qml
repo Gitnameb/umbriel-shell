@@ -26,6 +26,19 @@ ShellButton {
     BarMenu {
         id: menu
         anchorItem: root
-        BluetoothList { active: menu.visible }
+        PageHeader {
+            width: 300
+            title: "Bluetooth"
+            hasOptions: true
+            hasSwitch: true
+            checked: BluetoothDevices.isOn
+            onToggled: BluetoothDevices.toggle()
+            onOptionsRequested: Menus.openPage("bluetooth")
+        }
+        ScrollColumn {
+            width: 300
+            maxHeight: 370
+            BluetoothList { width: parent.width }
+        }
     }
 }

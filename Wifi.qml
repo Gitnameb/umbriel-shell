@@ -29,6 +29,10 @@ Singleton {
     function usesPassword(r) {
         return [WifiSecurityType.WpaPsk, WifiSecurityType.Wpa2Psk, WifiSecurityType.Sae].includes(r.security);
     }
+    function status(r) {
+        return r.state === ConnectionState.Connecting ? Translations.t.connecting
+            : r.connected ? Translations.t.connected : r.known ? Translations.t.saved : "";
+    }
     function toggle() {
         Networking.wifiEnabled = !Networking.wifiEnabled;
     }

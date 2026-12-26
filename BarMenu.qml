@@ -28,7 +28,7 @@ PopupWindow {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radius
-        color: Theme.surface
+        color: Theme.background
         border { width: 1; color: Theme.highlight }
         Column {
             id: column
