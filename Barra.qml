@@ -25,7 +25,7 @@ PanelWindow {
     anchors { bottom: true; left: true; right: true }
     implicitHeight: Tema.altoBarra
     color: Tema.fondo
-    WlrLayershell.namespace: "umbriel-shell-barra"
+    WlrLayershell.namespace: "shell-barra"
 
     Row {
         id: izquierda

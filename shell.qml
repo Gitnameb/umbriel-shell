@@ -16,7 +16,7 @@ ShellRoot {
     Lanzador { id: lanzador }
     Notificaciones {}
 
-    // qs -p ~/umbriel-shell ipc call lanzador alternar
+    // qs -p ~/shell ipc call lanzador alternar
     IpcHandler {
         target: "lanzador"
         function alternar(): void { lanzador.alternar(); }

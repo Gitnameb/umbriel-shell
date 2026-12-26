@@ -44,7 +44,7 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-    WlrLayershell.namespace: "umbriel-shell-lanzador"
+    WlrLayershell.namespace: "shell-lanzador"
 
     MouseArea { anchors.fill: parent; onClicked: raiz.visible = false }
 

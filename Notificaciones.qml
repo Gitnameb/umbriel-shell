@@ -13,7 +13,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "umbriel-shell-notificaciones"
+    WlrLayershell.namespace: "shell-notificaciones"
 
     NotificationServer {
         id: servidor

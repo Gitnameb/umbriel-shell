@@ -8,7 +8,7 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Background
-    WlrLayershell.namespace: "umbriel-shell-fondo"
+    WlrLayershell.namespace: "shell-fondo"
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
