@@ -40,6 +40,13 @@ PanelWindow {
         }
     }
 
+    // En el centro de la pantalla; solo se aparta si los lados llegan hasta él.
+    Reloj {
+        anchors.verticalCenter: parent.verticalCenter
+        x: Math.round(Math.max(izquierda.x + izquierda.width + 12,
+            Math.min((parent.width - width) / 2, derecha.x - width - 12)))
+    }
+
     Row {
         id: derecha
         anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
@@ -105,10 +112,6 @@ PanelWindow {
         BotonBluetooth {}
         BotonAudio { nodo: Pipewire.defaultAudioSource; entrada: true }
         BotonAudio { nodo: Pipewire.defaultAudioSink }
-        Boton {
-            texto: Qt.locale().toString(reloj.date, Textos.t.fecha)
-            SystemClock { id: reloj; precision: SystemClock.Minutes }
-        }
         Boton {
             id: sesion
             texto: Textos.t.salir

@@ -9,7 +9,7 @@ Singleton {
         en: {
             aplicaciones: "Applications", buscar: "Search applications",
             stacking: "Stacking", dwindle: "Dwindle", master: "Master", scrolling: "Scrolling",
-            volumen: "Volume", microfono: "Microphone", silencio: "Muted", fecha: "ddd MMM d  HH:mm",
+            volumen: "Volume", microfono: "Microphone", silencio: "Muted",
             salir: "Quit", cerrarSesion: "Log out", reiniciar: "Restart", apagar: "Shut down", confirmar: "%1? Click again",
             conectar: "Connect", conectado: "Connected", desconectar: "Disconnect", conectando: "Connecting…", sinConexion: "Not connected",
             encenderWifi: "Turn Wi-Fi on", apagarWifi: "Turn Wi-Fi off", buscandoRedes: "Searching for networks…",
@@ -27,7 +27,7 @@ Singleton {
         es: {
             aplicaciones: "Aplicaciones", buscar: "Buscar aplicaciones",
             stacking: "Flotante", dwindle: "Mosaico", master: "Principal", scrolling: "Tira",
-            volumen: "Volumen", microfono: "Micrófono", silencio: "Silenciado", fecha: "ddd d MMM  HH:mm",
+            volumen: "Volumen", microfono: "Micrófono", silencio: "Silenciado",
             salir: "Salir", cerrarSesion: "Cerrar sesión", reiniciar: "Reiniciar", apagar: "Apagar", confirmar: "¿%1? Pulsa otra vez",
             conectar: "Conectar", conectado: "Conectado", desconectar: "Desconectar", conectando: "Conectando…", sinConexion: "Sin conexión",
             encenderWifi: "Encender wifi", apagarWifi: "Apagar wifi", buscandoRedes: "Buscando redes…",
