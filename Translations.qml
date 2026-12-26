@@ -17,7 +17,13 @@ Singleton {
             password: "Password", connectionFailed: "Could not connect. Check the password.", cancel: "Cancel",
             cableUnplugged: "Cable unplugged",
             forget: "Forget", clickAgain: "Click again", saved: "Saved", deviceOptions: "Device",
-            pairDevice: "Pair new device", pairing: "Pairing…", noDevices: "No saved devices", connectAutomatically: "Connect automatically", name: "Name",
+            pairDevice: "Pair new device", pair: "Pair", pairing: "Pairing…",
+            pairingPrompts: {
+                confirm: "Does the device show this same code?", display: "Type this code on the device and press Enter",
+                pin: "Type the PIN of the device. It is often 0000 or 1234.", passkey: "Type the code shown on the device",
+                authorize: "Wants to pair with this computer", done: "Paired", failed: "Could not pair"
+            },
+            noDevices: "No saved devices", connectAutomatically: "Connect automatically", name: "Name",
             thisComputer: "This computer", visibleToOthers: "Visible to other devices", visibleFor: "Visible for", always: "Always",
             searchingDevices: "Searching for devices…",
             today: "Today", on: "On", off: "Off", powerMode: "Power mode",
@@ -41,7 +47,13 @@ Singleton {
             password: "Contraseña", connectionFailed: "No se pudo conectar. Revisa la contraseña.", cancel: "Cancelar",
             cableUnplugged: "Cable desconectado",
             forget: "Olvidar", clickAgain: "Pulsa otra vez", saved: "Guardado", deviceOptions: "Dispositivo",
-            pairDevice: "Vincular dispositivo", pairing: "Vinculando…", noDevices: "No hay dispositivos guardados", connectAutomatically: "Conectar automáticamente", name: "Nombre",
+            pairDevice: "Vincular dispositivo", pair: "Vincular", pairing: "Vinculando…",
+            pairingPrompts: {
+                confirm: "¿El dispositivo muestra este mismo código?", display: "Escribe este código en el dispositivo y pulsa Enter",
+                pin: "Escribe el PIN del dispositivo. Suele ser 0000 o 1234.", passkey: "Escribe el código que muestra el dispositivo",
+                authorize: "Quiere vincularse con este equipo", done: "Vinculado", failed: "No se pudo vincular"
+            },
+            noDevices: "No hay dispositivos guardados", connectAutomatically: "Conectar automáticamente", name: "Nombre",
             thisComputer: "Este equipo", visibleToOthers: "Visible para otros dispositivos", visibleFor: "Visible durante", always: "Siempre",
             searchingDevices: "Buscando dispositivos…",
             today: "Hoy", on: "Activado", off: "Desactivado", powerMode: "Energía",

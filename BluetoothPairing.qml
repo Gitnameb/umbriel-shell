@@ -27,30 +27,23 @@ Column {
     Repeater {
         model: ScriptModel { values: root.active ? BluetoothDevices.nearby : [] }
         ListRow {
-            id: row
             required property var modelData
             required property int index
-            property bool isPairing: false
             width: root.width
             first: index === 0
             last: index === BluetoothDevices.nearby.length - 1
             glyph: BluetoothDevices.glyph(modelData)
             title: modelData.name
-            status: modelData.pairing ? Translations.t.pairing : ""
-            onClicked: {
-                isPairing = true;
-                modelData.pair();
-            }
-            Connections {
-                target: row.modelData
-                function onPairedChanged() {
-                    if (row.isPairing && row.modelData.paired) {
-                        row.isPairing = false;
-                        row.modelData.trusted = true;
-                        row.modelData.connect();
-                        root.paired();
-                    }
-                }
+            status: modelData.pairing ? Translations.t.pairing
+                : modelData.address === BluetoothDevices.failedAddress ? Translations.t.pairingPrompts.failed : ""
+            onClicked: BluetoothDevices.pair(modelData)
+        }
+    }
+    Connections {
+        target: BluetoothDevices
+        function onPairingFinished(success) {
+            if (success && root.active) {
+                root.paired();
             }
         }
     }

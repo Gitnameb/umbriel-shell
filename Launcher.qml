@@ -46,6 +46,10 @@ PanelWindow {
         value: root.visible && root.tab === "notifications"
     }
     Connections {
+        target: BluetoothDevices
+        function onAboutToAsk() { root.visible = false; }
+    }
+    Connections {
         target: Menus
         function onPageRequested(page) {
             root.toggle("apps");
