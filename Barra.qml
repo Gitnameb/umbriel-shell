@@ -11,11 +11,6 @@ PanelWindow {
 
     readonly property var escritorios: Umbriel.escritorios.filter(e => e.output === modelData.name)
     readonly property var actual: escritorios.find(e => e.active) ?? null
-    // Solo los identificadores: así un cambio de título o posición no rehace los botones.
-    readonly property var ventanas: Umbriel.orden.filter(id => {
-        const v = Umbriel.ventanas.find(w => w.id === id);
-        return v && actual !== null && v.workspace === actual.id && !v.scratchpad;
-    })
     readonly property var modos: [
         { id: "stacking", nombre: "Flotante" }, { id: "dwindle", nombre: "Mosaico" },
         { id: "master", nombre: "Principal" }, { id: "scrolling", nombre: "Tira" }
@@ -33,48 +28,8 @@ PanelWindow {
         spacing: 4
         Boton { texto: "Aplicaciones"; onPulsado: barra.abrirLanzador() }
         Repeater {
-            model: barra.escritorios
-            Boton {
-                required property var modelData
-                texto: modelData.name
-                activo: modelData.active
-                colorTexto: modelData.active ? Tema.acento : modelData.occupied ? Tema.texto : Tema.textoSuave
-                onPulsado: Umbriel.accion("workspace-switch", { workspace: modelData.index, output: modelData.output })
-            }
-        }
-    }
-
-    Row {
-        anchors {
-            left: izquierda.right; leftMargin: 12
-            right: derecha.left; rightMargin: 12
-            verticalCenter: parent.verticalCenter
-        }
-        spacing: 4
-        clip: true
-        Repeater {
-            model: ScriptModel { values: barra.ventanas }
-            Boton {
-                required property string modelData
-                readonly property var ventana: Umbriel.ventanas.find(v => v.id === modelData) ?? {}
-                readonly property string appId: ventana.app_id ?? ""
-                readonly property var app: DesktopEntries.heuristicLookup(appId)
-                anchoMaximo: Math.max(44, Math.min(200, parent.width / Math.max(1, barra.ventanas.length) - 4))
-                icono: Quickshell.iconPath(app?.icon ?? appId, "application-x-executable")
-                texto: ventana.title || appId
-                activo: ventana.active ?? false
-                colorTexto: ventana.minimized ? Tema.textoSuave : Tema.texto
-                botones: Qt.LeftButton | Qt.MiddleButton
-                onPulsado: evento => {
-                    if (evento.button === Qt.MiddleButton) {
-                        Umbriel.accion("window-close", { window: modelData });
-                    } else if (ventana.active && ventana.minimizable) {
-                        Umbriel.accion("window-minimize", { window: modelData });
-                    } else {
-                        Umbriel.accion("window-focus", { window: modelData });
-                    }
-                }
-            }
+            model: ScriptModel { values: barra.escritorios.map(e => e.id) }
+            Escritorio {}
         }
     }
 
