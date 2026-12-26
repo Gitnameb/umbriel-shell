@@ -1,10 +1,13 @@
 import QtQuick
 import Quickshell
 
-// Reloj de la barra: hora y día de la semana a un lado; día, mes y año al otro.
-Row {
+// Reloj de la barra: hora y día de la semana a un lado; día, mes y año al otro. Al pulsarlo se abre el calendario.
+Rectangle {
     id: raiz
-    spacing: 8
+    implicitWidth: fila.implicitWidth + 16
+    implicitHeight: 34
+    radius: Tema.radio
+    color: menu.visible || raton.containsMouse ? Tema.resaltado : "transparent"
 
     function parte(formato) {
         return Qt.locale().toString(reloj.date, formato).replace(".", "").toUpperCase();
@@ -23,30 +26,48 @@ Row {
 
     SystemClock { id: reloj; precision: SystemClock.Minutes }
 
-    Column {
-        anchors.verticalCenter: parent.verticalCenter
-        Letrero {
-            anchors.right: parent.right
-            text: raiz.parte("HH:mm")
-            lineHeight: 21
-            font.pixelSize: 21
-        }
-        Pequeno { anchors.right: parent.right; text: raiz.parte("dddd") }
+    MouseArea {
+        id: raton
+        anchors.fill: parent
+        hoverEnabled: true
+        onClicked: Menus.alternar(menu)
     }
-    Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
-        width: 1
-        height: 28
-        color: Tema.resaltado
+    MenuBarra {
+        id: menu
+        ancla: raiz
+        onVisibleChanged: calendario.volver()
+        Calendario { id: calendario; hoy: reloj.date }
     }
-    Column {
-        anchors.verticalCenter: parent.verticalCenter
-        Letrero {
-            text: raiz.parte("d")
-            lineHeight: 13
-            font.pixelSize: 13
+    Row {
+        id: fila
+        anchors.centerIn: parent
+        spacing: 8
+
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            Letrero {
+                anchors.right: parent.right
+                text: raiz.parte("HH:mm")
+                lineHeight: 21
+                font.pixelSize: 21
+            }
+            Pequeno { anchors.right: parent.right; text: raiz.parte("dddd") }
         }
-        Pequeno { text: raiz.parte("MMM") }
-        Pequeno { text: raiz.parte("yyyy") }
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 1
+            height: 28
+            color: Qt.lighter(Tema.resaltado, 1.4)
+        }
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            Letrero {
+                text: raiz.parte("d")
+                lineHeight: 13
+                font.pixelSize: 13
+            }
+            Pequeno { text: raiz.parte("MMM") }
+            Pequeno { text: raiz.parte("yyyy") }
+        }
     }
 }

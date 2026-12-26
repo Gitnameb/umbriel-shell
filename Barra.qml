@@ -41,10 +41,10 @@ PanelWindow {
 
     Reloj {
         id: reloj
-        anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+        anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
     }
     Row {
-        anchors { right: reloj.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+        anchors { right: reloj.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
         spacing: 4
         // Bandeja: las aplicaciones en segundo plano, agrupadas como las ventanas de un escritorio.
         Rectangle {

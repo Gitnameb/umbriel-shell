@@ -5,7 +5,7 @@ Shell básica para Umbriel, hecha con Quickshell. Se amplía según haga falta.
     qs -p ~/shell
 
 - `Barra.qml`: aplicaciones, escritorios, bandeja, modo, red, Bluetooth, sonido, avisos y hora.
-- `Reloj.qml`: hora y fecha.
+- `Reloj.qml`: hora y fecha; al pulsarlo abre `Calendario.qml`.
 - `BotonEthernet.qml`, `BotonWifi.qml`, `BotonBluetooth.qml`, `BotonAudio.qml`: sus botones y menús.
 - `ClaveWifi.qml`: ventana que pide la contraseña de una red.
 - `Simbolo.qml`: iconos propios de la barra.
