@@ -3,8 +3,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// Codes and permissions to pair Bluetooth devices, such as the code to type on a new keyboard. BlueZ asks for them
-// through bluetooth-agent.py.
+// Codes and permissions to pair Bluetooth devices, such as the code to type on a new keyboard, and to
+// receive files. BlueZ asks for them through bluetooth-agent.py.
 Scope {
     id: root
     // What is being asked, as the agent sends it, or the result: "done" or "failed".
@@ -13,7 +13,7 @@ Scope {
     property string glyph: ""
     readonly property string type: request?.type ?? ""
     readonly property bool needsText: type === "pin" || type === "passkey"
-    readonly property bool isQuestion: needsText || type === "confirm" || type === "authorize"
+    readonly property bool isQuestion: needsText || type === "confirm" || type === "authorize" || type === "file"
     readonly property bool canAccept: type === "pin" ? input.text !== "" : type === "passkey" ? /^\d{1,6}$/.test(input.text) : true
     // Whether the pairing was started here, and not by the other device.
     property bool startedHere: false
@@ -25,12 +25,22 @@ Scope {
     }
     function receive(message) {
         if (message.type === "cancel") {
-            if (type !== "done" && type !== "failed") {
+            if (type !== "done" && type !== "failed" && (type === "file") === (message.subject === "file")) {
                 request = null;
             }
             return;
         }
-        const device = find(message.device);
+        if (message.type === "progress") {
+            BluetoothDevices.receiving = message;
+            return;
+        }
+        if (message.type === "received" || message.type === "receiveFailed") {
+            BluetoothDevices.receiving = null;
+            notify(message);
+            return;
+        }
+        const device = message.type === "file" ? BluetoothDevices.all.find(d => d.address === message.address) ?? null
+            : find(message.device);
         startedHere = device !== null && device === BluetoothDevices.pairingDevice;
         if (message.type === "authorize" && startedHere) {
             reply(message.id, true);
@@ -50,6 +60,16 @@ Scope {
             input.forceActiveFocus();
         }
     }
+    function notify(message) {
+        const received = message.type === "received";
+        const command = ["notify-send", "-a", "Bluetooth", "-i", "bluetooth"];
+        const texts = [received ? Translations.t.fileReceived : Translations.t.fileNotReceived, message.name];
+        // A click on the notification opens the file.
+        Quickshell.execDetached(received
+            ? ["sh", "-c", 'file=$1; shift; [ "$("$@")" = default ] && xdg-open "$file"', "sh", message.path,
+                ...command, "-A", `default=${Translations.t.open}`, "--", ...texts]
+            : [...command, "--", ...texts]);
+    }
     function reply(id, accept, value) {
         agent.write(JSON.stringify({ id, accept, value }) + "\n");
     }
@@ -57,7 +77,7 @@ Scope {
         if (!canAccept) {
             return;
         }
-        if (!startedHere) {
+        if (!startedHere && type !== "file") {
             accepted = find(request.device);
         }
         reply(request.id, true, input.text);
@@ -192,6 +212,16 @@ Scope {
                         }
                     }
                 }
+                Text {
+                    visible: root.type === "file"
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: [root.request?.name ?? "", Translations.size(root.request?.size ?? 0)].filter(t => t !== "").join(" · ")
+                    textFormat: Text.PlainText
+                    elide: Text.ElideMiddle
+                    color: Theme.text
+                    font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
+                }
                 Rectangle {
                     visible: root.needsText
                     width: parent.width
@@ -229,7 +259,7 @@ Scope {
                         visible: root.isQuestion
                         width: buttons.buttonWidth
                         glyph: "check"
-                        label: Translations.t.pair
+                        label: root.type === "file" ? Translations.t.receive : Translations.t.pair
                         opacity: root.canAccept ? 1 : 0.5
                         onClicked: root.accept()
                     }

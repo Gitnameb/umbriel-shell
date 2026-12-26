@@ -1,18 +1,21 @@
 #!/usr/bin/python3
-"""Bluetooth pairing agent: BlueZ asks it for codes and permissions, and it passes them on to the shell.
+"""Bluetooth agent: BlueZ asks it for pairing codes and for permission to receive files, and it asks the shell.
 
 Quickshell cannot offer D-Bus objects, so BluetoothPrompt.qml runs this. It writes one JSON object per line for each
 request and reads the answers the same way:
     {"id": 1, "type": "confirm", "device": "/org/bluez/hci0/dev_…", "code": "123456"}
     {"id": 1, "accept": true}
+Received files go to the downloads folder.
 """
 import json
+import os
 import sys
 import time
 
 from gi.repository import Gio, GLib
 
 AGENT_PATH = "/org/umbriel_edit/bluetooth_agent"
+FILE_AGENT_PATH = "/org/umbriel_edit/bluetooth_file_agent"
 INTERFACE = """
 <node><interface name="org.bluez.Agent1">
   <method name="Release"/>
@@ -28,29 +31,73 @@ INTERFACE = """
   <method name="AuthorizeService"><arg type="o" direction="in"/><arg type="s" direction="in"/></method>
 </interface></node>
 """
+FILE_INTERFACE = """
+<node><interface name="org.bluez.obex.Agent1">
+  <method name="Release"/>
+  <method name="Cancel"/>
+  <method name="AuthorizePush"><arg type="o" direction="in"/><arg type="s" direction="out"/></method>
+</interface></node>
+"""
+OBJECT_PUSH = "00001105-0000-1000-8000-00805f9b34fb"
 # A device that has just been accepted may start its services; after that, only if it connects automatically.
 SERVICE_SECONDS = 60
 
 
 class Agent:
+    """What both agents share: questions to the shell and their answers."""
+    last_id = 0
+    # Goes in the "cancel" message, to tell which questions are gone.
+    subject = ""
+    error_prefix = "org.bluez.Error"
+
     def __init__(self, bus):
         self.bus = bus
         self.owner = None
         self.waiting = {}
-        self.accepted = {}
-        self.last_id = 0
 
     def send(self, **message):
         print(json.dumps(message), flush=True)
 
-    def ask(self, kind, device, invocation=None, **details):
-        self.last_id += 1
+    def ask(self, kind, source, invocation=None, **details):
+        Agent.last_id += 1
         if invocation:
-            self.waiting[self.last_id] = (kind, device, invocation)
-        self.send(id=self.last_id, type=kind, device=device, **details)
+            self.waiting[Agent.last_id] = (kind, source, invocation)
+        self.send(id=Agent.last_id, type=kind, **details)
 
     def reject(self, invocation, reason="Rejected"):
-        invocation.return_dbus_error(f"org.bluez.Error.{reason}", reason)
+        invocation.return_dbus_error(f"{self.error_prefix}.{reason}", reason)
+
+    def cancel(self):
+        for _kind, _source, invocation in self.waiting.values():
+            self.reject(invocation, "Canceled")
+        self.waiting.clear()
+        self.send(type="cancel", subject=self.subject)
+
+    def answer(self, message):
+        # It may have been canceled in the meantime.
+        kind, source, invocation = self.waiting.pop(message.get("id"), (None, None, None))
+        if not invocation:
+            return
+        if message.get("accept"):
+            self.accept(kind, source, invocation, message)
+        else:
+            self.reject(invocation)
+
+    def call(self, name, path, interface, method, parameters):
+        return self.bus.call_sync(name, path, interface, method, parameters, None, Gio.DBusCallFlags.NONE, 5000, None)
+
+    def unregister(self, _bus, _name):
+        self.owner = None
+        self.waiting.clear()
+        self.send(type="cancel", subject=self.subject)
+
+
+class PairingAgent(Agent):
+    subject = "pairing"
+
+    def __init__(self, bus):
+        super().__init__(bus)
+        self.accepted = {}
 
     def on_call(self, _bus, sender, _path, _interface, method, parameters, invocation):
         if sender != self.owner:
@@ -59,41 +106,29 @@ class Agent:
         arguments = parameters.unpack()
         device = arguments[0] if arguments else ""
         if method == "RequestPinCode":
-            self.ask("pin", device, invocation)
+            self.ask("pin", device, invocation, device=device)
         elif method == "RequestPasskey":
-            self.ask("passkey", device, invocation)
+            self.ask("passkey", device, invocation, device=device)
         elif method == "RequestConfirmation":
-            self.ask("confirm", device, invocation, code=f"{arguments[1]:06}")
+            self.ask("confirm", device, invocation, device=device, code=f"{arguments[1]:06}")
         elif method == "RequestAuthorization":
-            self.ask("authorize", device, invocation)
+            self.ask("authorize", device, invocation, device=device)
         elif method == "AuthorizeService":
-            if time.monotonic() - self.accepted.get(device, -SERVICE_SECONDS) < SERVICE_SECONDS:
+            # Each file is asked about on its own.
+            if arguments[1].lower() == OBJECT_PUSH or time.monotonic() - self.accepted.get(device, -SERVICE_SECONDS) < SERVICE_SECONDS:
                 invocation.return_value(None)
             else:
                 self.reject(invocation)
         else:
             if method == "DisplayPasskey":
-                self.ask("display", device, code=f"{arguments[1]:06}", entered=arguments[2])
+                self.ask("display", device, device=device, code=f"{arguments[1]:06}", entered=arguments[2])
             elif method == "DisplayPinCode":
-                self.ask("display", device, code=arguments[1], entered=0)
+                self.ask("display", device, device=device, code=arguments[1], entered=0)
             else:
                 self.cancel()
             invocation.return_value(None)
 
-    def cancel(self):
-        for _kind, _device, invocation in self.waiting.values():
-            self.reject(invocation, "Canceled")
-        self.waiting.clear()
-        self.send(type="cancel")
-
-    def answer(self, message):
-        # It may have been canceled in the meantime.
-        kind, device, invocation = self.waiting.pop(message.get("id"), (None, None, None))
-        if not invocation:
-            return
-        if not message.get("accept"):
-            self.reject(invocation)
-            return
+    def accept(self, kind, device, invocation, message):
         value = None
         if kind == "pin":
             value = GLib.Variant("(s)", (message["value"],))
@@ -106,27 +141,120 @@ class Agent:
         self.owner = owner
 
         def call(method, parameters):
-            self.bus.call_sync("org.bluez", "/org/bluez", "org.bluez.AgentManager1", method, parameters, None,
-                               Gio.DBusCallFlags.NONE, -1, None)
+            self.call("org.bluez", "/org/bluez", "org.bluez.AgentManager1", method, parameters)
         try:
             call("RegisterAgent", GLib.Variant("(os)", (AGENT_PATH, "KeyboardDisplay")))
             call("RequestDefaultAgent", GLib.Variant("(o)", (AGENT_PATH,)))
         except GLib.Error as error:
             print(error.message, file=sys.stderr)
 
-    def unregister(self, _bus, _name):
-        self.owner = None
-        self.waiting.clear()
-        self.send(type="cancel")
+
+class FileAgent(Agent):
+    """Files that other devices send. The first one of each connection is asked about; the rest come with it."""
+    subject = "file"
+    error_prefix = "org.bluez.obex.Error"
+
+    def __init__(self, bus):
+        super().__init__(bus)
+        self.accepted_sessions = set()
+        # What is being received, by transfer path.
+        self.transfers = {}
+        bus.signal_subscribe("org.bluez.obex", "org.freedesktop.DBus.Properties", "PropertiesChanged", None,
+                             "org.bluez.obex.Transfer1", Gio.DBusSignalFlags.NONE, self.on_change)
+
+    def properties(self, path, interface):
+        reply = self.call("org.bluez.obex", path, "org.freedesktop.DBus.Properties", "GetAll",
+                          GLib.Variant("(s)", (f"org.bluez.obex.{interface}",)))
+        return reply.unpack()[0]
+
+    def on_call(self, _bus, sender, _path, _interface, method, parameters, invocation):
+        if sender != self.owner:
+            self.reject(invocation)
+        elif method == "AuthorizePush":
+            path = parameters.unpack()[0]
+            try:
+                transfer = self.properties(path, "Transfer1")
+                address = self.properties(transfer["Session"], "Session1")["Destination"]
+            except (GLib.Error, KeyError) as error:
+                print(error, file=sys.stderr)
+                self.reject(invocation)
+                return
+            details = {"address": address, "name": safe_name(transfer.get("Name", "")), "size": transfer.get("Size", 0)}
+            source = (path, transfer["Session"], details)
+            if transfer["Session"] in self.accepted_sessions:
+                self.accept("file", source, invocation, None)
+            else:
+                self.ask("file", source, invocation, **details)
+        else:
+            if method == "Cancel":
+                self.cancel()
+            invocation.return_value(None)
+
+    def accept(self, _kind, source, invocation, _message):
+        path, session, details = source
+        self.accepted_sessions.add(session)
+        file = free_path(details["name"])
+        self.transfers[path] = {**details, "path": file}
+        invocation.return_value(GLib.Variant("(s)", (file,)))
+
+    def on_change(self, _bus, _sender, path, _interface, _signal, parameters):
+        transfer = self.transfers.get(path)
+        if not transfer:
+            return
+        changed = parameters.unpack()[1]
+        if "Transferred" in changed and transfer["size"]:
+            self.send(type="progress", address=transfer["address"], fraction=changed["Transferred"] / transfer["size"])
+        if changed.get("Status") in ("complete", "error"):
+            del self.transfers[path]
+            self.send(type="received" if changed["Status"] == "complete" else "receiveFailed", **transfer)
+
+    def register(self, _bus, _name, owner):
+        self.owner = owner
+        self.accepted_sessions.clear()
+        try:
+            self.call("org.bluez.obex", "/org/bluez/obex", "org.bluez.obex.AgentManager1", "RegisterAgent",
+                      GLib.Variant("(o)", (FILE_AGENT_PATH,)))
+        except GLib.Error as error:
+            print(error.message, file=sys.stderr)
+
+    def unregister(self, bus, name):
+        super().unregister(bus, name)
+        for transfer in self.transfers.values():
+            self.send(type="receiveFailed", **transfer)
+        self.transfers.clear()
+
+
+def safe_name(name):
+    """The name comes from the other device: without folders, hidden files or strange characters."""
+    name = "".join(c for c in name.replace("\\", "/").split("/")[-1] if c.isprintable()).strip().lstrip(".")
+    stem, extension = os.path.splitext(name)
+    return stem[:100] + extension[:20] or "file"
+
+
+def free_path(name):
+    folder = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD) or GLib.get_home_dir()
+    os.makedirs(folder, exist_ok=True)
+    stem, extension = os.path.splitext(name)
+    path = os.path.join(folder, name)
+    number = 1
+    while os.path.lexists(path):
+        path = os.path.join(folder, f"{stem} ({number}){extension}")
+        number += 1
+    return path
 
 
 def main():
     loop = GLib.MainLoop()
-    bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
-    agent = Agent(bus)
-    bus.register_object(AGENT_PATH, Gio.DBusNodeInfo.new_for_xml(INTERFACE).interfaces[0], agent.on_call, None, None)
-    # Also registers again if the Bluetooth service restarts.
-    Gio.bus_watch_name_on_connection(bus, "org.bluez", Gio.BusNameWatcherFlags.NONE, agent.register, agent.unregister)
+    system = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+    session = Gio.bus_get_sync(Gio.BusType.SESSION)
+    pairing = PairingAgent(system)
+    files = FileAgent(session)
+    # Watching the names also registers the agents again if a service restarts. The one for files only runs on request.
+    for agent, bus, path, interface, name, flags in (
+            (pairing, system, AGENT_PATH, INTERFACE, "org.bluez", Gio.BusNameWatcherFlags.NONE),
+            (files, session, FILE_AGENT_PATH, FILE_INTERFACE, "org.bluez.obex", Gio.BusNameWatcherFlags.AUTO_START)):
+        bus.register_object(path, Gio.DBusNodeInfo.new_for_xml(interface).interfaces[0], agent.on_call, None, None)
+        Gio.bus_watch_name_on_connection(bus, name, flags, agent.register, agent.unregister)
 
     def on_input(*_):
         line = sys.stdin.readline()
@@ -134,7 +262,9 @@ def main():
             # The shell is gone.
             loop.quit()
             return False
-        agent.answer(json.loads(line))
+        message = json.loads(line)
+        pairing.answer(message)
+        files.answer(message)
         return True
     GLib.io_add_watch(sys.stdin, GLib.PRIORITY_DEFAULT, GLib.IO_IN | GLib.IO_HUP, on_input)
     loop.run()

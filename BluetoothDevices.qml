@@ -20,6 +20,8 @@ Singleton {
     // Address of the last one that could not be paired.
     property string failedAddress: ""
     property bool wasPairable: false
+    // Address and fraction of the file being received.
+    property var receiving: null
     signal pairingFinished(bool success)
     // A code is about to be shown or asked for: whatever is open should close.
     signal aboutToAsk()
@@ -87,6 +89,9 @@ Singleton {
         }
     }
     function status(device) {
+        if (receiving?.address === device.address) {
+            return Translations.t.receiving.arg(Math.round(receiving.fraction * 100));
+        }
         return device.pairing ? Translations.t.pairing
             : device.state === BluetoothDeviceState.Connecting ? Translations.t.connecting
             : device.connected ? Translations.t.connected : Translations.t.saved;

@@ -37,8 +37,8 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
   quick settings are made of. `BluetoothPairing.qml` and `BluetoothComputer.qml` are pages of their own.
 - `AudioList.qml`: choice of sound output or input.
 - `WifiPassword.qml`: window that asks for a network password.
-- `BluetoothPrompt.qml`: window with the codes and permissions to pair Bluetooth devices. `bluetooth-agent.py` receives
-  them from BlueZ (needs `python3-gi`).
+- `BluetoothPrompt.qml`: window to pair Bluetooth devices, with their codes, and to receive files.
+  `bluetooth-agent.py` talks to BlueZ (needs `python3-gi`, and `bluez-obexd` for files).
 - `Brightness.qml`: monitor brightness (needs `ddcutil`).
 - `Notifications.qml`: received notifications; `NotificationPopups.qml` shows the popups, `NotificationButton.qml` the
   bell, `NotificationList.qml` the list in the launcher, `NotificationGroup.qml` those of one application and

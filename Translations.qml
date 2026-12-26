@@ -17,11 +17,12 @@ Singleton {
             password: "Password", connectionFailed: "Could not connect. Check the password.", cancel: "Cancel",
             cableUnplugged: "Cable unplugged",
             forget: "Forget", clickAgain: "Click again", saved: "Saved", deviceOptions: "Device",
-            pairDevice: "Pair new device", pair: "Pair", pairing: "Pairing…",
+            pairDevice: "Pair new device", receive: "Receive", receiving: "Receiving %1%", open: "Open", fileReceived: "File received", fileNotReceived: "File not received",
+            pair: "Pair", pairing: "Pairing…",
             pairingPrompts: {
                 confirm: "Does the device show this same code?", display: "Type this code on the device and press Enter",
                 pin: "Type the PIN of the device. It is often 0000 or 1234.", passkey: "Type the code shown on the device",
-                authorize: "Wants to pair with this computer", done: "Paired", failed: "Could not pair"
+                authorize: "Wants to pair with this computer", file: "Wants to send you a file", done: "Paired", failed: "Could not pair"
             },
             noDevices: "No saved devices", connectAutomatically: "Connect automatically", name: "Name",
             thisComputer: "This computer", visibleToOthers: "Visible to other devices", visibleFor: "Visible for", always: "Always",
@@ -47,11 +48,12 @@ Singleton {
             password: "Contraseña", connectionFailed: "No se pudo conectar. Revisa la contraseña.", cancel: "Cancelar",
             cableUnplugged: "Cable desconectado",
             forget: "Olvidar", clickAgain: "Pulsa otra vez", saved: "Guardado", deviceOptions: "Dispositivo",
-            pairDevice: "Vincular dispositivo", pair: "Vincular", pairing: "Vinculando…",
+            pairDevice: "Vincular dispositivo", receive: "Recibir", receiving: "Recibiendo %1 %", open: "Abrir", fileReceived: "Archivo recibido", fileNotReceived: "No se recibió el archivo",
+            pair: "Vincular", pairing: "Vinculando…",
             pairingPrompts: {
                 confirm: "¿El dispositivo muestra este mismo código?", display: "Escribe este código en el dispositivo y pulsa Enter",
                 pin: "Escribe el PIN del dispositivo. Suele ser 0000 o 1234.", passkey: "Escribe el código que muestra el dispositivo",
-                authorize: "Quiere vincularse con este equipo", done: "Vinculado", failed: "No se pudo vincular"
+                authorize: "Quiere vincularse con este equipo", file: "Quiere enviarte un archivo", done: "Vinculado", failed: "No se pudo vincular"
             },
             noDevices: "No hay dispositivos guardados", connectAutomatically: "Conectar automáticamente", name: "Nombre",
             thisComputer: "Este equipo", visibleToOthers: "Visible para otros dispositivos", visibleFor: "Visible durante", always: "Siempre",
@@ -68,4 +70,8 @@ Singleton {
         }
     })
     readonly property var t: languages[Qt.locale().name.split("_")[0]] ?? languages.en
+
+    function size(bytes) {
+        return bytes > 0 ? Qt.locale().formattedDataSize(bytes, 1, Locale.DataSizeSIFormat) : "";
+    }
 }
