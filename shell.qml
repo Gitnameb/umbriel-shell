@@ -16,6 +16,7 @@ ShellRoot {
     Launcher { id: launcher }
     NotificationPopups {}
     BatteryAlerts {}
+    HeatAlerts {}
     BluetoothPrompt {}
 
     // Singletons only start when something uses them, and these cannot wait for the launcher.

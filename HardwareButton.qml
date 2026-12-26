@@ -41,7 +41,7 @@ ShellButton {
             label: Translations.t.temperature
             value: root.degrees
             valueColor: root.part.color
-            fraction: root.part.temperature / root.part.limit
+            fraction: root.part.heat
         }
         StatRow {
             width: 260

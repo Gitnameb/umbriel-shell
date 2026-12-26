@@ -3,8 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Temperature and load of the processor and the graphics card, as the kernel tells them. Only read while something shows
-// them.
+// Temperature and load of the processor and the graphics card, as the kernel tells them. The temperature is always
+// watched, and the rest is only read while something shows it.
 Singleton {
     id: root
     property int viewers: 0
@@ -40,7 +40,9 @@ Singleton {
         // Where the hardware starts to protect itself; not every one tells it.
         readonly property real limit: limitFile.value > 0 ? limitFile.value / 1000 : 95
         readonly property bool available: files !== null && sensor.value > 0
-        readonly property color color: Theme.heatColor(temperature / limit)
+        // Where 1 is the limit.
+        readonly property real heat: temperature / limit
+        readonly property color color: Theme.heatColor(heat)
         property real load: 0
         property real memoryUsed: 0
         property real memoryTotal: 0
@@ -78,12 +80,13 @@ Singleton {
     FileView { id: memoryFile; path: "/proc/meminfo"; onLoaded: root.readMemory(text()) }
 
     Timer {
-        interval: root.closeViewers > 0 ? 1000 : 3000
-        running: root.viewers > 0
+        interval: root.closeViewers > 0 ? 1000 : root.viewers > 0 ? 3000 : 10000
+        running: true
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            for (const file of [root.processor.sensor, root.graphics.sensor, gpuLoad, gpuMemoryUsed, gpuFan, timesFile, memoryFile]) {
+            const shown = root.viewers > 0 ? [gpuLoad, gpuMemoryUsed, gpuFan, timesFile, memoryFile] : [];
+            for (const file of [root.processor.sensor, root.graphics.sensor, ...shown]) {
                 file.reload();
             }
         }

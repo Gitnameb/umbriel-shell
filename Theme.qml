@@ -22,8 +22,11 @@ Singleton {
     function batteryColor(level) {
         return level <= lowBattery ? warning : level <= 0.3 ? caution : text;
     }
-    // Heat, where 1 is the limit of the hardware. Working hard is normal: only what comes close has a color.
+    // Heat, where 1 is the limit at which the hardware slows down to protect itself. For an Intel processor (100 °C) they
+    // are 80 and 90 °C, and for a Radeon RX 570 (94 °C), 75 and 85 °C: above what they reach in games with good cooling.
+    readonly property real warmHeat: 0.8
+    readonly property real hotHeat: 0.9
     function heatColor(level) {
-        return level >= 0.94 ? warning : level >= 0.85 ? caution : text;
+        return level >= hotHeat ? warning : level >= warmHeat ? caution : text;
     }
 }
