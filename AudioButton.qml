@@ -17,6 +17,7 @@ ShellButton {
     text: isInput || muted ? "" : `${level}%`
     textColor: muted ? Theme.mutedText : Theme.text
     onClicked: audio.muted = !audio.muted
+    scrollable: true
     onScrolled: steps => audio.volume = Math.max(0, Math.min(1, audio.volume + steps * 0.05))
 
     Tooltip {

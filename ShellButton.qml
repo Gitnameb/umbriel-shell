@@ -12,6 +12,8 @@ Rectangle {
     property int maxWidth: 220
     property int padding: 8
     property alias buttons: mouse.acceptedButtons
+    // Whether it uses the wheel. Otherwise the wheel goes to the list the button is in.
+    property bool scrollable: false
     // Whether Tab and the arrow keys can reach it.
     property bool focusable: false
     readonly property bool hovered: mouse.containsMouse
@@ -62,6 +64,11 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         onClicked: event => root.clicked(event)
-        onWheel: event => root.scrolled(event.angleDelta.y > 0 ? 1 : -1)
+        onWheel: event => {
+            event.accepted = root.scrollable;
+            if (root.scrollable) {
+                root.scrolled(event.angleDelta.y > 0 ? 1 : -1);
+            }
+        }
     }
 }
