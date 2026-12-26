@@ -65,7 +65,8 @@ PanelWindow {
     MouseArea { anchors.fill: parent; onClicked: raiz.visible = false }
 
     Rectangle {
-        anchors.centerIn: parent
+        // Encima del botón que lo abre. La ventana cubre también la barra.
+        anchors { left: parent.left; leftMargin: 8; bottom: parent.bottom; bottomMargin: Tema.altoBarra + 8 }
         width: 860
         height: 510
         radius: Tema.radio + 4
