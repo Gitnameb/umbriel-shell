@@ -102,7 +102,9 @@ Scope {
         command: ["python3", Quickshell.shellPath("bluetooth-agent.py")]
         stdout: SplitParser { onRead: line => root.receive(JSON.parse(line)) }
         stderr: SplitParser { onRead: line => console.warn("bluetooth-agent:", line) }
+        onExited: agentRestart.start()
     }
+    Timer { id: agentRestart; interval: 3000; onTriggered: agent.running = true }
     Connections {
         target: BluetoothDevices
         // Without a code, the list of devices already tells.

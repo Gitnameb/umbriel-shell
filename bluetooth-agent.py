@@ -9,6 +9,9 @@ Received files go to the downloads folder.
 """
 import json
 import os
+import shutil
+import signal
+import subprocess
 import sys
 import time
 
@@ -38,6 +41,8 @@ FILE_INTERFACE = """
   <method name="AuthorizePush"><arg type="o" direction="in"/><arg type="s" direction="out"/></method>
 </interface></node>
 """
+# Where distributions keep it.
+SERVICE_FOLDERS = ["/usr/libexec/bluetooth", "/usr/lib/bluetooth"]
 OBJECT_PUSH = "00001105-0000-1000-8000-00805f9b34fb"
 # A device that has just been accepted may start its services; after that, only if it connects automatically.
 SERVICE_SECONDS = 60
@@ -156,6 +161,8 @@ class FileAgent(Agent):
 
     def __init__(self, bus):
         super().__init__(bus)
+        self.service = None
+        self.start_delay = 1
         self.accepted_sessions = set()
         # What is being received, by transfer path.
         self.transfers = {}
@@ -210,6 +217,7 @@ class FileAgent(Agent):
 
     def register(self, _bus, _name, owner):
         self.owner = owner
+        self.start_delay = 1
         self.accepted_sessions.clear()
         try:
             self.call("org.bluez.obex", "/org/bluez/obex", "org.bluez.obex.AgentManager1", "RegisterAgent",
@@ -222,6 +230,26 @@ class FileAgent(Agent):
         for transfer in self.transfers.values():
             self.send(type="receiveFailed", **transfer)
         self.transfers.clear()
+        GLib.timeout_add_seconds(self.start_delay, self.start_service)
+        self.start_delay = min(self.start_delay * 2, 300)
+
+    def start_service(self):
+        """Not through D-Bus: that way it also offers contacts and messages, and without Evolution it then forgets to
+        offer to receive files."""
+        if self.owner:
+            return False
+        command = shutil.which("obexd", path=os.pathsep.join([os.environ.get("PATH", ""), *SERVICE_FOLDERS]))
+        if command:
+            self.service = subprocess.Popen([command, "--nodetach", "--plugin=bluetooth,filesystem,opp"],
+                                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                            stderr=subprocess.DEVNULL)
+        else:
+            print("obexd not found: files cannot be received", file=sys.stderr)
+        return False
+
+    def stop_service(self):
+        if self.service:
+            self.service.terminate()
 
 
 def safe_name(name):
@@ -249,12 +277,11 @@ def main():
     session = Gio.bus_get_sync(Gio.BusType.SESSION)
     pairing = PairingAgent(system)
     files = FileAgent(session)
-    # Watching the names also registers the agents again if a service restarts. The one for files only runs on request.
-    for agent, bus, path, interface, name, flags in (
-            (pairing, system, AGENT_PATH, INTERFACE, "org.bluez", Gio.BusNameWatcherFlags.NONE),
-            (files, session, FILE_AGENT_PATH, FILE_INTERFACE, "org.bluez.obex", Gio.BusNameWatcherFlags.AUTO_START)):
+    # Watching the names also registers the agents again if a service restarts.
+    for agent, bus, path, interface, name in ((pairing, system, AGENT_PATH, INTERFACE, "org.bluez"),
+                                              (files, session, FILE_AGENT_PATH, FILE_INTERFACE, "org.bluez.obex")):
         bus.register_object(path, Gio.DBusNodeInfo.new_for_xml(interface).interfaces[0], agent.on_call, None, None)
-        Gio.bus_watch_name_on_connection(bus, name, flags, agent.register, agent.unregister)
+        Gio.bus_watch_name_on_connection(bus, name, Gio.BusNameWatcherFlags.NONE, agent.register, agent.unregister)
 
     def on_input(*_):
         line = sys.stdin.readline()
@@ -267,7 +294,9 @@ def main():
         files.answer(message)
         return True
     GLib.io_add_watch(sys.stdin, GLib.PRIORITY_DEFAULT, GLib.IO_IN | GLib.IO_HUP, on_input)
+    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, loop.quit)
     loop.run()
+    files.stop_service()
 
 
 main()
