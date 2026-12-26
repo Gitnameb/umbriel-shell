@@ -3,7 +3,7 @@ import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 
-// Quick settings: tiles, brightness and sound. The arrows on the tiles open the list of networks or devices.
+// Quick settings: tiles, brightness and sound. Wi-Fi and Bluetooth tiles open the list of networks or devices.
 Item {
     id: root
     property bool open: false
@@ -25,7 +25,7 @@ Item {
         const byKeyboard = listPage.activeFocus;
         page = "";
         if (byKeyboard) {
-            tile.focusArrow();
+            tile.focusDetails();
         }
     }
 
@@ -46,8 +46,8 @@ Item {
                 title: "Wi-Fi"
                 status: !Wifi.isOn ? Translations.t.off : Wifi.network?.name ?? Translations.t.notConnected
                 active: Wifi.isOn
-                hasArrow: true
-                onClicked: Wifi.toggle()
+                hasDetails: true
+                onToggled: Wifi.toggle()
                 onExpanded: byKeyboard => root.openPage("wifi", byKeyboard)
             }
             QuickTile {
@@ -57,8 +57,8 @@ Item {
                 title: "Bluetooth"
                 status: root.connectedDevices.map(d => d.name).join(", ") || (active ? Translations.t.on : Translations.t.off)
                 active: root.adapter?.enabled ?? false
-                hasArrow: true
-                onClicked: root.adapter.enabled = !active
+                hasDetails: true
+                onToggled: root.adapter.enabled = !active
                 onExpanded: byKeyboard => root.openPage("bluetooth", byKeyboard)
             }
             QuickTile {
@@ -66,7 +66,7 @@ Item {
                 title: Translations.t.doNotDisturb
                 status: active ? Translations.t.on : Translations.t.off
                 active: Notifications.doNotDisturb
-                onClicked: Notifications.doNotDisturb = !Notifications.doNotDisturb
+                onToggled: Notifications.doNotDisturb = !Notifications.doNotDisturb
             }
             QuickTile {
                 readonly property int current: root.profiles.indexOf(PowerProfiles.profile)
@@ -74,7 +74,7 @@ Item {
                 title: Translations.t.powerMode
                 status: Translations.t.powerProfiles[current] ?? ""
                 active: PowerProfiles.profile !== PowerProfile.Balanced
-                onClicked: PowerProfiles.profile = root.profiles[(current + 1) % (PowerProfiles.hasPerformanceProfile ? 3 : 2)]
+                onToggled: PowerProfiles.profile = root.profiles[(current + 1) % (PowerProfiles.hasPerformanceProfile ? 3 : 2)]
             }
         }
         Column {

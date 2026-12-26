@@ -1,46 +1,37 @@
 import QtQuick
 
-// Quick setting: a click toggles it and the arrow, if any, opens more options.
+// Quick setting, as on Android: the icon is the switch and the rest of the tile opens more options. Tiles without more
+// options are a single switch.
 Rectangle {
     id: root
     property string glyph: ""
     property string title: ""
     property string status: ""
     property bool active: false
-    property bool hasArrow: false
-    readonly property color ink: active ? Theme.background : Theme.text
-    signal clicked()
+    property bool hasDetails: false
+    readonly property bool filled: active && !hasDetails
+    readonly property color ink: filled ? Theme.background : Theme.text
+    signal toggled()
     signal expanded(bool byKeyboard)
 
-    function focusArrow() {
-        arrow.forceActiveFocus();
+    function focusDetails() {
+        details.forceActiveFocus();
     }
 
     implicitWidth: 156
     implicitHeight: 56
     radius: 14
-    color: active ? (mouse.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent)
-        : mouse.containsMouse ? Theme.highlight : Theme.surface
-    border { width: activeFocus ? 2 : 0; color: active ? Theme.text : Theme.accent }
-    activeFocusOnTab: true
-    Keys.onPressed: event => KeyNav.handle(root, event, () => root.clicked())
+    color: filled ? (body.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent)
+        : body.containsMouse ? Theme.highlight : Theme.surface
 
     MouseArea {
-        id: mouse
+        id: body
         anchors.fill: parent
         hoverEnabled: true
-        onClicked: root.clicked()
-    }
-    Glyph {
-        id: icon
-        x: 12
-        anchors.verticalCenter: parent.verticalCenter
-        size: 20
-        name: root.glyph
-        color: root.ink
+        onClicked: root.hasDetails ? root.expanded(false) : root.toggled()
     }
     Column {
-        anchors { left: icon.right; leftMargin: 10; right: parent.right; rightMargin: root.hasArrow ? 30 : 8; verticalCenter: parent.verticalCenter }
+        anchors { left: iconSwitch.right; leftMargin: 8; right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
         spacing: 1
         component Line: Text {
             width: parent.width
@@ -52,18 +43,49 @@ Rectangle {
         Line { text: root.title; font.weight: Font.DemiBold }
         Line { text: root.status; font.pixelSize: 11; opacity: 0.75 }
     }
+    // Focus ring of a tile that is a single switch.
     Rectangle {
-        id: arrow
-        visible: root.hasArrow
-        anchors { right: parent.right; rightMargin: 3; verticalCenter: parent.verticalCenter }
-        width: 26
-        height: parent.height - 10
-        radius: 10
-        color: area.containsMouse ? Qt.alpha(root.ink, 0.15) : "transparent"
-        border { width: activeFocus ? 2 : 0; color: root.active ? Theme.text : Theme.accent }
+        visible: iconSwitch.activeFocus && !root.hasDetails
+        anchors.fill: parent
+        radius: root.radius
+        color: "transparent"
+        border { width: 2; color: root.filled ? Theme.text : Theme.accent }
+    }
+    Rectangle {
+        id: iconSwitch
+        x: 7
+        anchors.verticalCenter: parent.verticalCenter
+        width: 42
+        height: 42
+        radius: 12
+        color: !root.hasDetails ? "transparent"
+            : root.active ? (iconArea.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent)
+            : Qt.lighter(Theme.highlight, iconArea.containsMouse ? 1.6 : 1.2)
+        border { width: activeFocus && root.hasDetails ? 2 : 0; color: root.active ? Theme.text : Theme.accent }
         activeFocusOnTab: true
-        Keys.onPressed: event => KeyNav.handle(arrow, event, () => root.expanded(true))
-        Glyph { anchors.centerIn: parent; size: 16; name: "chevron-right"; color: root.ink }
-        MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: root.expanded(false) }
+        Keys.onPressed: event => KeyNav.handle(iconSwitch, event, () => root.toggled())
+        Glyph {
+            anchors.centerIn: parent
+            size: 20
+            name: root.glyph
+            color: root.active ? Theme.background : Theme.text
+        }
+        MouseArea {
+            id: iconArea
+            enabled: root.hasDetails
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: root.toggled()
+        }
+    }
+    Rectangle {
+        id: details
+        visible: root.hasDetails
+        anchors.fill: parent
+        radius: root.radius
+        color: "transparent"
+        border { width: activeFocus ? 2 : 0; color: Theme.accent }
+        activeFocusOnTab: true
+        Keys.onPressed: event => KeyNav.handle(details, event, () => root.expanded(true))
     }
 }
