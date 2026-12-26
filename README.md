@@ -37,6 +37,8 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml` and `QuickSlider.qml`;
   `TileSwitch.qml` is the icon of both.
 - `Keyboard.qml`: keyboard layouts, applied through Umbriel; `KeyboardList.qml` and `KeyboardSearch.qml` are their pages.
+- `NightLight.qml`, `NightLightPage.qml`: warmer colors at night, by hand or on a schedule; `night-light.py` changes the
+  screens (needs `python3`).
 - `Hotspot.qml`, `HotspotPage.qml`: shares the connection over Wi-Fi (needs NetworkManager and `dnsmasq-base`).
 - `Wifi.qml`, `WifiList.qml`, `BluetoothDevices.qml`, `BluetoothList.qml`: networks and devices, shared by the bar and the
   launcher.

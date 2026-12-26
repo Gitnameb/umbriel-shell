@@ -1,4 +1,5 @@
 pragma Singleton
+import QtQuick
 import Quickshell
 import Quickshell.Io
 
@@ -10,17 +11,31 @@ Singleton {
     property alias autoHideBar: values.autoHideBar
     property alias keyboardLayouts: values.keyboardLayouts
     property alias keyboardLayout: values.keyboardLayout
+    property alias nightLight: values.nightLight
+    property alias nightLightWarmth: values.nightLightWarmth
+    property alias nightLightSchedule: values.nightLightSchedule
+    property alias nightLightStart: values.nightLightStart
+    property alias nightLightEnd: values.nightLightEnd
+    property alias nightLightWasNight: values.nightLightWasNight
 
+    // Several changes in a row are written once.
+    Timer { id: saveDelay; interval: 100; onTriggered: file.writeAdapter() }
     FileView {
+        id: file
         path: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/umbriel-edit/shell.json`
         // So that nothing is drawn with the default values first.
         blockLoading: true
         watchChanges: true
         printErrors: false
-        onFileChanged: reload()
+        // Not with changes still to be written: reading would undo them for a moment.
+        onFileChanged: {
+            if (!saveDelay.running) {
+                reload();
+            }
+        }
         onLoaded: isLoaded = true
         onLoadFailed: isLoaded = true
-        onAdapterUpdated: writeAdapter()
+        onAdapterUpdated: saveDelay.restart()
         JsonAdapter {
             id: values
             // Path of an image; empty for the plain background.
@@ -30,6 +45,15 @@ Singleton {
             property list<string> keyboardLayouts: []
             // The one in use.
             property string keyboardLayout: ""
+            property bool nightLight: false
+            // From 0 to 1.
+            property real nightLightWarmth: 0.5
+            // "manual", "sunset" or "custom", from the start to the end hour.
+            property string nightLightSchedule: "manual"
+            property string nightLightStart: "22:00"
+            property string nightLightEnd: "07:00"
+            // Whether the schedule was in its night the last time, to notice when it changes.
+            property bool nightLightWasNight: false
         }
     }
 }

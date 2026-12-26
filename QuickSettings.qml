@@ -20,6 +20,7 @@ Item {
         pairing: { title: Translations.t.pairDevice, parent: "bluetooth" },
         computer: { title: Translations.t.thisComputer, parent: "bluetooth" },
         hotspot: { title: Translations.t.hotspot, tile: hotspotTile, hasSwitch: true, toggle: Hotspot.toggle },
+        nightLight: { title: Translations.t.nightLight, tile: nightLightTile, hasSwitch: true },
         keyboard: { title: Translations.t.keyboard, tile: keyboardTile },
         layouts: { title: Translations.t.addLayout, parent: "keyboard" },
         output: { title: Translations.t.audioOutput, tile: outputTile },
@@ -79,7 +80,7 @@ Item {
     }
 
     width: 320
-    height: 440
+    height: 470
 
     Column {
         visible: root.page === ""
@@ -124,6 +125,17 @@ Item {
                 status: Translations.t.powerProfiles[current] ?? ""
                 active: PowerProfiles.profile !== PowerProfile.Balanced
                 onToggled: PowerProfiles.profile = root.profiles[(current + 1) % (PowerProfiles.hasPerformanceProfile ? 3 : 2)]
+            }
+            QuickTile {
+                id: nightLightTile
+                visible: NightLight.available
+                glyph: "moon"
+                title: Translations.t.nightLight
+                status: NightLight.failed ? Translations.t.nightLightFailed : active ? Translations.t.on : Translations.t.off
+                active: NightLight.isOn
+                hasDetails: true
+                onToggled: NightLight.toggle()
+                onExpanded: byKeyboard => root.openPage("nightLight", byKeyboard)
             }
             QuickTile {
                 id: hotspotTile
@@ -248,6 +260,10 @@ Item {
             }
             BluetoothComputer {
                 visible: root.page === "computer"
+                width: parent.width
+            }
+            NightLightPage {
+                visible: root.page === "nightLight"
                 width: parent.width
             }
             HotspotPage {

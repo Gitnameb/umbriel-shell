@@ -98,7 +98,7 @@ PanelWindow {
         // Above the button that opens it. The window covers the bar too.
         anchors { left: parent.left; leftMargin: 8; bottom: parent.bottom; bottomMargin: Theme.barHeight + 8 }
         width: 912
-        height: 510
+        height: 540
         radius: Theme.radius + 4
         color: Theme.background
         border { width: 1; color: Theme.highlight }

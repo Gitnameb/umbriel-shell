@@ -9,7 +9,8 @@ Rectangle {
     property string placeholder: ""
     property int minimumLength: 0
     property int maximumLength: 60
-    readonly property bool valid: field.length >= minimumLength
+    property var pattern: null
+    readonly property bool valid: field.length >= minimumLength && (!pattern || pattern.test(field.text.trim()))
     property bool first: true
     property bool last: true
     signal edited(string text)
