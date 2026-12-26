@@ -4,6 +4,8 @@ A basic desktop shell for Umbriel, built with Quickshell. It grows as needs come
 
     qs -p ~/shell
 
+To install it with its edit of Umbriel on a Debian 13 without any desktop, see [install/README.md](install/README.md).
+
 Toggle the launcher, for example from a keybind:
 
     qs -p ~/shell ipc call launcher toggle
@@ -80,6 +82,10 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `Glyph.qml`, `Distro.qml`: the shell's own icons and the distribution logo.
 - `Theme.qml`: colors and sizes.
 - `Translations.qml`: the shell's texts, in English and Spanish.
+
+- `install.sh`, `uninstall.sh`, `install/`: installer for Debian 13.
+- `config/umbriel.toml`, `config/hyprlock.conf`, `screenshot.sh`: the configuration of Umbriel that the installer sets up, the lock
+  screen and the screenshots of its shortcuts.
 
 ## Contributing
 
