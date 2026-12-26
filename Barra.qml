@@ -44,21 +44,35 @@ PanelWindow {
         id: derecha
         anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
         spacing: 4
-        Repeater {
-            model: SystemTray.items
-            Boton {
-                id: bandeja
-                required property var modelData
-                icono: modelData.icon
-                botones: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                onPulsado: evento => {
-                    if (evento.button === Qt.MiddleButton) {
-                        modelData.secondaryActivate();
-                    } else if (modelData.hasMenu && (evento.button === Qt.RightButton || modelData.onlyMenu)) {
-                        const punto = bandeja.mapToItem(null, 0, 0);
-                        modelData.display(barra, punto.x, punto.y);
-                    } else {
-                        modelData.activate();
+        // Bandeja: las aplicaciones en segundo plano, agrupadas como las ventanas de un escritorio.
+        Rectangle {
+            visible: SystemTray.items.values.length > 0
+            implicitWidth: bandejas.implicitWidth + 8
+            implicitHeight: 28
+            radius: Tema.radio
+            color: Tema.resaltado
+            Row {
+                id: bandejas
+                anchors.centerIn: parent
+                Repeater {
+                    model: SystemTray.items
+                    Boton {
+                        id: bandeja
+                        required property var modelData
+                        margen: 4
+                        color: encima ? Qt.lighter(Tema.resaltado, 1.4) : "transparent"
+                        icono: modelData.icon
+                        botones: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                        onPulsado: evento => {
+                            if (evento.button === Qt.MiddleButton) {
+                                modelData.secondaryActivate();
+                            } else if (modelData.hasMenu && (evento.button === Qt.RightButton || modelData.onlyMenu)) {
+                                const punto = bandeja.mapToItem(null, 0, 0);
+                                modelData.display(barra, punto.x, punto.y);
+                            } else {
+                                modelData.activate();
+                            }
+                        }
                     }
                 }
             }

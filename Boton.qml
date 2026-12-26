@@ -10,20 +10,21 @@ Rectangle {
     property bool activo: false
     property color colorTexto: Tema.texto
     property int anchoMaximo: 220
+    property int margen: 8
     property alias botones: raton.acceptedButtons
     readonly property bool encima: raton.containsMouse
     signal pulsado(var evento)
     signal rueda(int pasos)
 
     implicitHeight: 28
-    implicitWidth: Math.min(anchoMaximo, fila.implicitWidth + 16)
+    implicitWidth: Math.min(anchoMaximo, fila.implicitWidth + 2 * margen)
     radius: Tema.radio
     color: activo || raton.containsMouse ? Tema.resaltado : "transparent"
 
     Row {
         id: fila
         anchors.verticalCenter: parent.verticalCenter
-        x: 8
+        x: raiz.margen
         spacing: 7
         Image {
             visible: raiz.icono !== ""
