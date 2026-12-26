@@ -139,7 +139,7 @@ Scope {
         implicitHeight: content.implicitHeight + 40
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
-        BackgroundEffect.blurRegion: Appearance.isBlurred ? blurred : null
+        BackgroundEffect.blurRegion: Appearance.hasBackdrop ? blurred : null
         Region { id: blurred; item: panel; radius: panel.radius }
         WlrLayershell.layer: WlrLayer.Overlay
         // A request from another device must not take what is being typed elsewhere.

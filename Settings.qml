@@ -15,6 +15,7 @@ Singleton {
     property alias transparencyLevel: values.transparencyLevel
     property alias blur: values.blur
     property alias blurLevel: values.blurLevel
+    property alias showWindowsBehind: values.showWindowsBehind
     property alias keyboardLayouts: values.keyboardLayouts
     property alias keyboardLayout: values.keyboardLayout
     property alias nightLight: values.nightLight
@@ -56,6 +57,8 @@ Singleton {
             property bool blur: true
             // From 0 to 1.
             property real blurLevel: 0.5
+            // Through the panels, what they cover instead of only the wallpaper.
+            property bool showWindowsBehind: false
             // Empty to leave the keyboard as it is configured.
             property list<string> keyboardLayouts: []
             // The one in use.

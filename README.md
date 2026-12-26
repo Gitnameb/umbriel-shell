@@ -41,7 +41,8 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
   `TileSwitch.qml` is the icon of both.
 - `Keyboard.qml`: keyboard layouts, applied through Umbriel; `KeyboardList.qml` and `KeyboardSearch.qml` are their pages.
 - `Appearance.qml`, `AppearancePage.qml`, `ColorSwatch.qml`: accent color, also taken from the wallpaper and passed on to
-  Umbriel, transparency, and blur, which is done by Umbriel.
+  Umbriel, transparency, and blur, which is done by Umbriel. For menus to show only the wallpaper, Umbriel needs
+  `appearance.blur.layer_popups_optimized`, which is not in the original.
 - `NightLight.qml`, `NightLightPage.qml`: warmer colors at night, by hand or on a schedule; `night-light.py` changes the
   screens (needs `python3`).
 - `Hotspot.qml`, `HotspotPage.qml`: shares the connection over Wi-Fi (needs NetworkManager and `dnsmasq-base`).

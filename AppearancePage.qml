@@ -62,4 +62,18 @@ Column {
         onMoved: newValue => Appearance.setBlur(newValue)
         onToggled: Appearance.toggleBlur()
     }
+    Column {
+        visible: Appearance.isTransparent
+        width: parent.width
+        spacing: 2
+        component Behind: ListRow {
+            property bool windows: false
+            width: parent.width
+            active: Settings.showWindowsBehind === windows
+            endGlyph: active ? "check" : ""
+            onClicked: Settings.showWindowsBehind = windows
+        }
+        Behind { last: false; title: Translations.t.showWallpaperBehind }
+        Behind { first: false; windows: true; title: Translations.t.showWindowsBehind }
+    }
 }
