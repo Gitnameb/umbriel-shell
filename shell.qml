@@ -41,6 +41,13 @@ ShellRoot {
         function next(): void { Music.next(); }
         function previous(): void { Music.previous(); }
     }
+    // lock.sh could not lock the screen.
+    IpcHandler {
+        target: "lock"
+        function failed(): void {
+            Quickshell.execDetached(["notify-send", "-u", "critical", "-i", "dialog-error", Translations.t.lockFailed, Translations.t.lockFailedAbout]);
+        }
+    }
     // qs -p ~/shell ipc call keyboard toggle
     IpcHandler {
         target: "keyboard"

@@ -1,0 +1,267 @@
+import QtQuick
+import QtQuick.Effects
+import Quickshell
+import Quickshell.Io
+
+// What the lock screen shows on each screen: time, password, what is playing and how many notifications there are.
+Item {
+    id: root
+    // The root of lock.qml.
+    required property var session
+    // Escape, with nothing typed.
+    signal escaped()
+
+    // 0 is the wallpaper as in the desktop, and 1 everything in its place.
+    property real presence: 0
+    Component.onCompleted: {
+        presence = 1;
+        field.forceActiveFocus();
+    }
+    Connections {
+        target: root.session
+        function onIsUnlockedChanged() { root.presence = 0; }
+        function onRejected() { shake.restart(); }
+        function onPasswordChanged() {
+            if (field.text !== root.session.password) {
+                field.text = root.session.password;
+            }
+        }
+    }
+    Behavior on presence { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0; color: "#23263a" }
+            GradientStop { position: 1; color: "#101016" }
+        }
+    }
+    Image {
+        id: wallpaper
+        anchors.fill: parent
+        source: Settings.wallpaperUrl
+        sourceSize: Qt.size(root.width, root.height)
+        fillMode: Image.PreserveAspectCrop
+        // From the first moment, not to show anything else before.
+        asynchronous: false
+        visible: false
+    }
+    MultiEffect {
+        visible: wallpaper.status === Image.Ready
+        anchors.fill: parent
+        source: wallpaper
+        autoPaddingEnabled: false
+        blurEnabled: true
+        blurMax: 48
+        blur: root.presence
+        brightness: -0.12 * root.presence
+    }
+    Rectangle { anchors.fill: parent; color: "black"; opacity: 0.3 * root.presence }
+
+    // A click anywhere goes back to the password.
+    MouseArea { anchors.fill: parent; onClicked: field.forceActiveFocus() }
+
+    SystemClock { id: clock; precision: SystemClock.Minutes }
+    Column {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.round(root.height * 0.16)
+        opacity: root.presence
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.locale().toString(clock.date, "HH:mm")
+            color: Theme.text
+            font { family: Theme.fontFamily; pixelSize: Math.round(Math.min(root.height * 0.14, 150)); weight: Font.DemiBold }
+        }
+        Text {
+            readonly property string date: Qt.locale().toString(clock.date, Qt.locale().dateFormat(Locale.LongFormat).replace(/[,.]?\s*('de'\s*)?y+\s*$/, ""))
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: date.charAt(0).toUpperCase() + date.slice(1)
+            color: Theme.text
+            font { family: Theme.fontFamily; pixelSize: 20; weight: Font.Medium }
+        }
+    }
+
+    Column {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.round(root.height * 0.56)
+        spacing: 12
+        opacity: root.presence
+
+        Rectangle {
+            id: box
+            property real shift: 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.horizontalCenterOffset: shift
+            width: 300
+            height: 52
+            radius: 26
+            color: Qt.alpha(Theme.background, 0.6)
+            border { width: 2; color: root.session.failure !== "" ? Theme.warning : field.text !== "" ? Theme.accent : Qt.alpha(Theme.text, 0.15) }
+            SequentialAnimation {
+                id: shake
+                NumberAnimation { target: box; property: "shift"; to: -10; duration: 50 }
+                NumberAnimation { target: box; property: "shift"; to: 9; duration: 80 }
+                NumberAnimation { target: box; property: "shift"; to: -5; duration: 70 }
+                NumberAnimation { target: box; property: "shift"; to: 0; duration: 60 }
+            }
+
+            TextInput {
+                id: field
+                anchors { fill: parent; leftMargin: 52; rightMargin: 52 }
+                horizontalAlignment: TextInput.AlignHCenter
+                verticalAlignment: TextInput.AlignVCenter
+                clip: true
+                focus: true
+                readOnly: root.session.isChecking || root.session.isUnlocked
+                echoMode: TextInput.Password
+                passwordCharacter: "●"
+                maximumLength: 256
+                inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
+                opacity: readOnly ? 0.5 : 1
+                color: Theme.text
+                cursorVisible: false
+                cursorDelegate: Item {}
+                font { family: Theme.fontFamily; pixelSize: 13; letterSpacing: 4 }
+                onTextChanged: root.session.password = text
+                onAccepted: root.session.check()
+                Keys.onEscapePressed: {
+                    if (text === "") {
+                        root.escaped();
+                    }
+                    text = "";
+                }
+                // There is no way to ask for it, but a letter that comes out as a capital without Shift tells.
+                Keys.onPressed: event => {
+                    const letter = event.text;
+                    if (event.key === Qt.Key_CapsLock) {
+                        capsLock.isOn = !capsLock.isOn && capsLock.isKnown;
+                    } else if (letter.length === 1 && letter.toLowerCase() !== letter.toUpperCase()) {
+                        capsLock.isKnown = true;
+                        capsLock.isOn = (letter === letter.toUpperCase()) !== ((event.modifiers & Qt.ShiftModifier) !== 0);
+                    }
+                }
+            }
+            Text {
+                visible: field.text === ""
+                anchors.centerIn: parent
+                text: root.session.isChecking ? "" : Translations.t.password
+                color: Qt.alpha(Theme.text, 0.6)
+                font { family: Theme.fontFamily; pixelSize: 14 }
+            }
+            Rectangle {
+                visible: field.text !== ""
+                anchors { right: parent.right; rightMargin: 7; verticalCenter: parent.verticalCenter }
+                width: 38
+                height: 38
+                radius: 19
+                color: Theme.accent
+                opacity: root.session.isChecking ? 0.5 : 1
+                Glyph { anchors.centerIn: parent; name: "chevron-right"; color: Theme.background }
+                MouseArea { anchors.fill: parent; onClicked: root.session.check() }
+            }
+        }
+        Rectangle {
+            id: capsLock
+            property bool isKnown: false
+            property bool isOn: false
+            anchors.horizontalCenter: parent.horizontalCenter
+            // It keeps its place, so that nothing moves when it comes.
+            opacity: message.text !== "" ? 1 : 0
+            width: message.implicitWidth + 24
+            height: 26
+            radius: 13
+            color: Qt.alpha(Theme.background, 0.7)
+            Text {
+                id: message
+                anchors.centerIn: parent
+                text: root.session.failure || (capsLock.isOn ? Translations.t.capsLockOn : "")
+                color: root.session.failure !== "" ? Theme.warning : Theme.caution
+                font { family: Theme.fontFamily; pixelSize: Theme.fontSize; weight: Font.Medium }
+            }
+        }
+        // A password typed with another layout is a wrong one.
+        Row {
+            readonly property var names: Umbriel.keyboardLayouts?.names ?? []
+            visible: names.length > 1
+            anchors.horizontalCenter: parent.horizontalCenter
+            ShellButton {
+                glyph: "keyboard"
+                text: parent.names[Umbriel.keyboardLayouts?.current_index ?? 0] ?? ""
+                onClicked: Umbriel.action("keyboard-layout-next")
+            }
+        }
+    }
+
+    Column {
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Math.round(root.height * 0.05) }
+        spacing: 14
+        opacity: root.presence
+
+        Row {
+            // Written by Notifications.qml, in the shell.
+            readonly property int unseen: parseInt(count.text()) || 0
+            visible: unseen > 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 8
+            Glyph { anchors.verticalCenter: parent.verticalCenter; name: "bell" }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: parent.unseen === 1 ? Translations.t.oneNotification : Translations.t.someNotifications.arg(parent.unseen)
+                color: Theme.text
+                font { family: Theme.fontFamily; pixelSize: Theme.fontSize; weight: Font.Medium }
+            }
+            FileView {
+                id: count
+                path: `${Quickshell.env("XDG_RUNTIME_DIR")}/umbriel-edit-notifications`
+                watchChanges: true
+                blockLoading: true
+                printErrors: false
+                onFileChanged: reload()
+            }
+        }
+        Rectangle {
+            visible: Music.current !== null
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 380
+            height: 68
+            radius: 20
+            color: Qt.alpha(Theme.background, 0.6)
+            Cover {
+                id: cover
+                x: 10
+                anchors.verticalCenter: parent.verticalCenter
+                width: 48
+                height: 48
+                radius: 12
+                source: Music.current?.trackArtUrl ?? ""
+            }
+            Column {
+                anchors { left: cover.right; leftMargin: 12; right: controls.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                spacing: 2
+                Text {
+                    width: parent.width
+                    text: Music.current?.trackTitle ?? ""
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    color: Theme.text
+                    font { family: Theme.fontFamily; pixelSize: Theme.fontSize; weight: Font.DemiBold }
+                }
+                Text {
+                    width: parent.width
+                    text: Music.artist(Music.current)
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    color: Qt.alpha(Theme.text, 0.7)
+                    font { family: Theme.fontFamily; pixelSize: 11 }
+                }
+            }
+            Row {
+                id: controls
+                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                IconButton { activeFocusOnTab: false; glyph: "previous"; enabled: Music.current?.canGoPrevious ?? false; opacity: enabled ? 1 : 0.35; onClicked: Music.previous() }
+                IconButton { activeFocusOnTab: false; glyph: Music.current?.isPlaying ? "pause" : "play"; onClicked: Music.toggle() }
+                IconButton { activeFocusOnTab: false; glyph: "next"; enabled: Music.current?.canGoNext ?? false; opacity: enabled ? 1 : 0.35; onClicked: Music.next() }
+            }
+        }
+    }
+}

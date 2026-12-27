@@ -86,6 +86,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `Notifications.qml`: received notifications; `NotificationPopups.qml` shows the popups, `NotificationButton.qml` the
   bell, `NotificationList.qml` the list in the launcher, `NotificationGroup.qml` those of one application and
   `NotificationCard.qml` each card. `NotificationDot.qml` marks the applications with unseen ones.
+- `lock.sh`, `lock.qml`, `LockScreen.qml`, `pam/lock`: lock screen. It is a program apart from the shell, which `lock.sh` starts again if it stops:
+  meanwhile Umbriel keeps everything hidden. `lock.sh preview` shows it in a window that Escape closes, to try changes or the password.
 - `BatteryAlerts.qml`: warns when a Bluetooth device runs low.
 - `Clipboard.qml`, `ClipboardList.qml`, `clipboard.py`: what was copied, in its tab of the launcher (needs `wl-clipboard`). It is only kept in
   memory, and never what password managers mark as secret.
@@ -105,8 +107,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `Translations.qml`: the shell's texts, in English and Spanish.
 
 - `install.sh`, `uninstall.sh`, `install/`: installer for Debian 13.
-- `config/umbriel.toml`, `config/hyprlock.conf`, `screenshot.sh`: the configuration of Umbriel that the installer sets up, the lock
-  screen and the screenshots of its shortcuts.
+- `config/umbriel.toml`, `screenshot.sh`: the configuration of Umbriel that the installer sets up, and the screenshots of its shortcuts.
 
 ## Contributing
 

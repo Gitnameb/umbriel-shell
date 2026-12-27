@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
 
 // Received notifications. Popups go away on their own but stay in the list until they are opened or dismissed, or until
@@ -140,6 +141,15 @@ Singleton {
                 }
             }
         }
+    }
+    // For the lock screen, which is another program.
+    onUnseenChanged: countFile.setText(`${unseen}\n`)
+    Component.onCompleted: countFile.setText(`${unseen}\n`)
+    FileView {
+        id: countFile
+        path: `${Quickshell.env("XDG_RUNTIME_DIR")}/umbriel-edit-notifications`
+        preload: false
+        printErrors: false
     }
     // An application can change a notification it already sent: that counts as a new one.
     Instantiator {

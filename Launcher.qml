@@ -268,6 +268,12 @@ PanelWindow {
             spacing: 4
             ShellButton {
                 focusable: true
+                glyph: "lock"
+                text: Translations.t.lock
+                onClicked: { root.visible = false; Quickshell.execDetached([Quickshell.shellPath("lock.sh")]); }
+            }
+            ShellButton {
+                focusable: true
                 glyph: "log-out"
                 text: Translations.t.logOut
                 // Umbriel already asks for confirmation.

@@ -1,0 +1,2 @@
+# How the lock screen checks the password: as the rest of the system does.
+auth include /etc/pam.d/common-auth
