@@ -91,6 +91,38 @@ PanelWindow {
                     model: ScriptModel { values: bar.workspaces.map(e => e.id) }
                     Workspace { anchors.verticalCenter: parent?.verticalCenter }
                 }
+                // Next to the workspaces, as it is the mode of the one on screen.
+                ShellButton {
+                    id: layoutButton
+                    anchors.verticalCenter: parent.verticalCenter
+                    glyph: bar.current?.layout ?? ""
+                    Tooltip {
+                        anchorItem: layoutButton
+                        visible: layoutButton.hovered && !layoutMenu.visible
+                        text: Translations.t[bar.current?.layout] ?? ""
+                    }
+                    active: layoutMenu.visible
+                    onClicked: Menus.toggle(layoutMenu)
+                    BarMenu {
+                        id: layoutMenu
+                        anchorItem: layoutButton
+                        Repeater {
+                            model: bar.layouts
+                            ShellButton {
+                                required property string modelData
+                                width: 180
+                                glyph: modelData
+                                text: Translations.t[modelData]
+                                shortcut: Shortcuts.of(`workspace-set-layout ${modelData}`)
+                                textColor: modelData === bar.current?.layout ? Theme.accent : Theme.text
+                                onClicked: {
+                                    Umbriel.action("workspace-set-layout", { layout: modelData });
+                                    layoutMenu.visible = false;
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             // In the center of the screen; it only moves aside if one of the sides reaches it.
@@ -147,36 +179,6 @@ PanelWindow {
                                     }
                                 }
                                 TrayMenu { id: trayMenu; anchorItem: trayItem; handle: trayItem.modelData.menu }
-                            }
-                        }
-                    }
-                }
-                ShellButton {
-                    id: layoutButton
-                    glyph: bar.current?.layout ?? ""
-                    Tooltip {
-                        anchorItem: layoutButton
-                        visible: layoutButton.hovered && !layoutMenu.visible
-                        text: Translations.t[bar.current?.layout] ?? ""
-                    }
-                    active: layoutMenu.visible
-                    onClicked: Menus.toggle(layoutMenu)
-                    BarMenu {
-                        id: layoutMenu
-                        anchorItem: layoutButton
-                        Repeater {
-                            model: bar.layouts
-                            ShellButton {
-                                required property string modelData
-                                width: 180
-                                glyph: modelData
-                                text: Translations.t[modelData]
-                                shortcut: Shortcuts.of(`workspace-set-layout ${modelData}`)
-                                textColor: modelData === bar.current?.layout ? Theme.accent : Theme.text
-                                onClicked: {
-                                    Umbriel.action("workspace-set-layout", { layout: modelData });
-                                    layoutMenu.visible = false;
-                                }
                             }
                         }
                     }
