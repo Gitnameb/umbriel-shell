@@ -14,7 +14,7 @@ Item {
     readonly property string loop: "M5 11.500v-1.500a3 3 0 0 1 3 -3h11 M16 4l3 3l-3 3 M19 12.500v1.500a3 3 0 0 1 -3 3h-11 M8 20l-3 -3l3 -3"
     readonly property string slash: " M4 4l16 16"
     readonly property var waves: ["M12 19h0.01", "M8.8 15.4a4.5 4.5 0 0 1 6.4 0", "M5.8 12a8.8 8.8 0 0 1 12.4 0", "M2.8 8.6a13 13 0 0 1 18.4 0"]
-    // Each icon: the part in full color and, optionally, the dimmed part.
+    // Each icon: the part in full color and, optionally, the dimmed part and the filled one.
     readonly property var drawings: ({
         "volume-0": [speaker],
         "volume-1": [speaker + " M15.5 9.2a4 4 0 0 1 0 5.6"],
@@ -59,6 +59,10 @@ Item {
         "bar": ["M3.5 5h17v14h-17z M7 15.500h10"],
         "window": ["M3.5 5h17v14h-17z M3.5 9h17"],
         "window-buttons": ["M3.5 5h17v14h-17z M10 8.500h0.01 M13.500 8.500h0.01 M17 8.500h0.01"],
+        "stacking": ["M8 15.500h-4.500v-11h11.500v3.500 M8 8h12.500v11.500h-12.500z"],
+        "dwindle": ["M3.500 5h17v14h-17z M10.500 5v14 M10.500 11.500h10 M15.500 11.500v7.500"],
+        "master": ["M3.500 5h17v14h-17z M13.500 5v14 M13.500 12h7", "", "M3.500 5h10v14h-10z"],
+        "scrolling": ["M8 5h8v14h-8z M2.500 5h2v14h-2 M21.500 5h-2v14h2"],
         "gap": ["M4 5h5v14h-5z M15 5h5v14h-5z M12 9v6"],
         "corner": ["M5 19v-6a8 8 0 0 1 8 -8h6"],
         "border": ["M4.5 4.5h15v15h-15z", "M8.500 8.500h7v7h-7z"],
@@ -119,5 +123,6 @@ Item {
         preferredRendererType: Shape.CurveRenderer
         Stroke { strokeColor: root.color; pathData: root.drawing[0] ?? "" }
         Stroke { strokeColor: Qt.alpha(root.color, 0.3); pathData: root.drawing[1] ?? "" }
+        Stroke { strokeColor: "transparent"; fillColor: root.color; pathData: root.drawing[2] ?? "" }
     }
 }

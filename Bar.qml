@@ -153,7 +153,12 @@ PanelWindow {
                 }
                 ShellButton {
                     id: layoutButton
-                    text: Translations.t[bar.current?.layout] ?? ""
+                    glyph: bar.current?.layout ?? ""
+                    Tooltip {
+                        anchorItem: layoutButton
+                        visible: layoutButton.hovered && !layoutMenu.visible
+                        text: Translations.t[bar.current?.layout] ?? ""
+                    }
                     active: layoutMenu.visible
                     onClicked: Menus.toggle(layoutMenu)
                     BarMenu {
@@ -163,7 +168,8 @@ PanelWindow {
                             model: bar.layouts
                             ShellButton {
                                 required property string modelData
-                                width: 150
+                                width: 180
+                                glyph: modelData
                                 text: Translations.t[modelData]
                                 shortcut: Shortcuts.of(`workspace-set-layout ${modelData}`)
                                 textColor: modelData === bar.current?.layout ? Theme.accent : Theme.text
