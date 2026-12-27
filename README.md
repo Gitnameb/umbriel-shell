@@ -98,6 +98,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   memory, and never what password managers mark as secret.
 - `Music.qml`: what is playing in any program, and its controls, also with `qs -p ~/shell ipc call music toggle`, `next` or `previous`.
   `MusicPage.qml` is its tab in the launcher, `MusicButton.qml` its place in the bar and `Cover.qml` its picture.
+- `Lyrics.qml`: synchronized lyrics of the songs of this computer, which `lyrics.py` reads from their tags or from an `.lrc` file.
+  `LyricsLine.qml` shows the current line in the bar and `LyricsList.qml` all of them in the tab.
 - `LevelPopup.qml`: shows the volume or the brightness when the keys change them.
 - `Wallpaper.qml`: background. `WallpaperPage.qml` chooses it among the images of a folder, each one a `Thumbnail.qml`; `choose-folder.py` asks for the folder.
 - `Umbriel.qml`: state and actions through the Umbriel socket.

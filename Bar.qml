@@ -79,13 +79,6 @@ PanelWindow {
                     model: ScriptModel { values: bar.workspaces.map(e => e.id) }
                     Workspace { anchors.verticalCenter: parent?.verticalCenter }
                 }
-                MusicButton {
-                    id: music
-                    anchors.verticalCenter: parent.verticalCenter
-                    // Without moving the clock aside.
-                    maximumWidth: Math.min(240, (panel.width - clock.width) / 2 - 12 - leftSide.x - x)
-                    onClicked: bar.launcherRequested("music")
-                }
             }
 
             // In the center of the screen; it only moves aside if one of the sides reaches it.
@@ -95,6 +88,18 @@ PanelWindow {
                 x: Math.round(Math.max(leftSide.x + leftSide.width + 12,
                     Math.min((parent.width - width) / 2, rightSide.x - width - 12)))
                 onClicked: bar.launcherRequested("calendar")
+            }
+            // What is playing on one side of the clock, and its lyrics on the other.
+            MusicButton {
+                anchors { right: clock.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                maximumWidth: Math.min(260, clock.x - leftSide.x - leftSide.width - 18)
+                onClicked: bar.launcherRequested("music")
+            }
+            LyricsLine {
+                anchors { left: clock.right; leftMargin: 6; verticalCenter: parent.verticalCenter }
+                maximumWidth: Math.min(420, rightSide.x - clock.x - clock.width - 18)
+                shown: bar.shown
+                onClicked: bar.launcherRequested("music")
             }
             Row {
                 id: rightSide

@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Services.Mpris
 
-// Tab of the launcher with what is playing and its controls. With several programs, the others are below.
+// Tab of the launcher with what is playing, its lyrics or its picture, and its controls. With several programs, the others are below.
 Item {
     id: root
     readonly property var player: Music.current
@@ -50,12 +50,19 @@ Item {
 
         Cover {
             readonly property int room: root.height - 200 - otherList.height
-            visible: room >= 80
+            visible: room >= 80 && !lyrics.visible
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.min(200, room)
             height: width
             radius: 18
             source: root.player?.trackArtUrl ?? ""
+        }
+        LyricsList {
+            id: lyrics
+            readonly property int room: root.height - 200 - otherList.height
+            visible: root.visible && Lyrics.hasLines && room >= 80
+            width: parent.width
+            height: room - 6
         }
         Column {
             width: parent.width

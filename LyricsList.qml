@@ -1,0 +1,89 @@
+import QtQuick
+
+// All the lyrics, following the song. Clicking on a line goes to it.
+ListView {
+    id: root
+    property bool isFollowing: visible && Lyrics.hasLines
+    onIsFollowingChanged: Lyrics.viewers += isFollowing ? 1 : -1
+    Component.onDestruction: {
+        if (isFollowing) {
+            Lyrics.viewers--;
+        }
+    }
+
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+    model: Lyrics.lines
+    // The current line stays in the middle, except for a while after looking for another one by hand.
+    highlightRangeMode: ListView.NoHighlightRange
+    header: Item { width: 1; height: root.height / 2 - 20 }
+    footer: Item { width: 1; height: root.height / 2 - 20 }
+    onMovementStarted: browsing.restart()
+    onContentYChanged: {
+        if (moving) {
+            browsing.restart();
+        }
+    }
+    Timer { id: browsing; interval: 4000; onTriggered: root.center(true) }
+    Connections {
+        target: Lyrics
+        function onIndexChanged() { root.center(true); }
+    }
+    onCountChanged: Qt.callLater(center, false)
+    onHeightChanged: Qt.callLater(center, false)
+    onVisibleChanged: {
+        browsing.stop();
+        Qt.callLater(center, false);
+    }
+
+    function center(isSmooth) {
+        if (!visible || count === 0 || browsing.running || moving) {
+            return;
+        }
+        scrolling.stop();
+        const from = contentY;
+        positionViewAtIndex(Math.max(0, Lyrics.index), ListView.Center);
+        if (isSmooth) {
+            scrolling.to = contentY;
+            contentY = from;
+            scrolling.start();
+        }
+    }
+    NumberAnimation { id: scrolling; target: root; property: "contentY"; duration: 350; easing.type: Easing.OutCubic }
+
+    delegate: Item {
+        id: entry
+        required property var modelData
+        required property int index
+        readonly property bool isCurrent: index === Lyrics.index
+        width: ListView.view.width
+        height: words.implicitHeight + 14
+        Rectangle {
+            anchors.fill: parent
+            radius: 10
+            color: mouse.containsMouse && Lyrics.player?.canSeek ? Theme.surface : "transparent"
+        }
+        Text {
+            id: words
+            anchors { left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            text: entry.modelData[1] || "♪"
+            textFormat: Text.PlainText
+            color: entry.isCurrent ? Theme.accent : Theme.text
+            opacity: entry.isCurrent ? 1 : 0.55
+            font { family: Theme.fontFamily; pixelSize: 16; weight: Font.DemiBold }
+            Behavior on opacity { NumberAnimation { duration: 200 } }
+            Behavior on color { ColorAnimation { duration: 200 } }
+        }
+        MouseArea {
+            id: mouse
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: {
+                browsing.stop();
+                Lyrics.goTo(entry.index);
+            }
+        }
+    }
+}
