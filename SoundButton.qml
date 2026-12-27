@@ -30,7 +30,7 @@ ShellButton {
         }
     }
     scrollable: audio !== null
-    onScrolled: steps => audio.volume = Math.max(0, Math.min(1, audio.volume + steps * 0.05))
+    onScrolled: steps => Sound.step(audio, steps)
 
     Tooltip {
         anchorItem: root

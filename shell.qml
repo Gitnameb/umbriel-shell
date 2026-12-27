@@ -16,6 +16,7 @@ ShellRoot {
     Launcher { id: launcher }
     TitleBarMenu {}
     NotificationPopups {}
+    VolumePopup { launcherOpen: launcher.visible }
     BatteryAlerts {}
     HeatAlerts {}
     AutoOff {}

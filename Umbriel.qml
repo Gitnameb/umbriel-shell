@@ -9,6 +9,8 @@ Singleton {
 
     property var windows: []
     property var workspaces: []
+    // Name of the screen in use.
+    readonly property string focusedOutput: workspaces.find(w => w.focused)?.output ?? workspaces.find(w => w.active)?.output ?? ""
     // { names, current_index }
     property var keyboardLayouts: null
     property bool isReady: false

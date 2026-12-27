@@ -17,6 +17,7 @@ QuickSlider {
     active: !(audio?.muted ?? false)
     hasDetails: true
     value: Math.min(1, audio?.volume ?? 0)
+    stepSize: Sound.stepSize
     onMoved: newValue => audio.volume = newValue
     onToggled: audio.muted = !audio.muted
 }

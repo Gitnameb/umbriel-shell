@@ -121,7 +121,7 @@ Singleton {
     function open() {
         followsField = false;
         agent.running = true;
-        output = Umbriel.workspaces.find(w => w.focused)?.output ?? Umbriel.workspaces.find(w => w.active)?.output ?? "";
+        output = Umbriel.focusedOutput;
         page = "letters";
         hasFunctions = false;
         held = {};
