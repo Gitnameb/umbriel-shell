@@ -269,7 +269,7 @@ PanelWindow {
             height: root.rowHeight + 8
             radius: 14
             color: Theme.solidSurface
-            border { width: 1; color: Qt.lighter(Theme.solidSurface, 1.8) }
+            border { width: 1; color: Theme.raise(Theme.solidSurface, 1.8) }
             Row {
                 x: 4
                 y: 4

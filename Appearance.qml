@@ -2,12 +2,19 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Accent color, transparency and blur, as chosen.
+// Light or dark, accent color, transparency and blur, as chosen.
 Singleton {
     id: root
+    // In the lock screen, which is always dark and has nothing to tell Umbriel.
+    property bool isLockScreen: false
+    readonly property bool isLight: !isLockScreen && (Settings.theme === "light" || Settings.theme === "automatic" && !Sun.isDown)
+
     // All of them as light as the default one, so that they read well on dark and dark text reads well on them. None is
-    // close to the yellow and red of the warnings.
-    readonly property var palette: ({
+    // close to the yellow and red of the warnings. In the light theme, the same ones as dark as white text on them needs.
+    readonly property var palette: isLight ? ({
+        blue: "#3565d4", violet: "#7550d6", pink: "#bd3a89", orange: "#b3541a",
+        green: "#2c7d3f", teal: "#127a72", sky: "#1b75aa", gray: "#5b606e"
+    }) : ({
         blue: "#7aa3ff", violet: "#b497ff", pink: "#f28cc8", orange: "#f59b6c",
         green: "#79c98a", teal: "#4fc7b5", sky: "#5dbcec", gray: "#b4b8c4"
     })
@@ -19,7 +26,8 @@ Singleton {
     // From 0 to 1. Kept here while it changes, and saved when it settles.
     property real transparency: Settings.transparencyLevel
     // Enough is always left for the text to read well: more without blur, as what is behind is sharp.
-    readonly property real opacity: !isTransparent ? 1 : isBlurred ? 0.95 - 0.33 * transparency : 0.98 - 0.16 * transparency
+    readonly property real opacity: !isTransparent ? 1 : isLight ? 1 - 0.7 * (1 - darkOpacity) : darkOpacity
+    readonly property real darkOpacity: isBlurred ? 0.95 - 0.33 * transparency : 0.98 - 0.16 * transparency
 
     readonly property bool isBlurred: isTransparent && Settings.blur
     // Umbriel only draws the wallpaper over the windows as a blur, so without it that is the slightest one.
@@ -59,6 +67,15 @@ Singleton {
         const luminance = c => 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b);
         const saturation = Math.max(0.5, Math.min(0.9, best.hslSaturation));
         let result = best;
+        if (isLight) {
+            for (let lightness = 0.5; lightness > 0.2; lightness -= 0.01) {
+                result = Qt.hsla(best.hslHue, saturation, lightness, 1);
+                if (luminance(result) <= 0.17) {
+                    break;
+                }
+            }
+            return result.toString();
+        }
         for (let lightness = 0.66; lightness < 0.9; lightness += 0.01) {
             result = Qt.hsla(best.hslHue, saturation, lightness, 1);
             if (luminance(result) >= 0.4) {
@@ -69,7 +86,7 @@ Singleton {
     }
     // Umbriel's own color is the default one, so that one leaves its configuration alone.
     function sendAccent() {
-        if (!Umbriel.isReady || !Settings.isLoaded) {
+        if (!Umbriel.isReady || !Settings.isLoaded || isLockScreen) {
             return;
         }
         for (const key of ["border.focused", "accent_primary", "overview.badge", "tab_bar.active"]) {
@@ -87,7 +104,7 @@ Singleton {
             sentBlur = {};
             return;
         }
-        if (!Settings.isLoaded || !hasBackdrop) {
+        if (!Settings.isLoaded || !hasBackdrop || isLockScreen) {
             return;
         }
         const values = {

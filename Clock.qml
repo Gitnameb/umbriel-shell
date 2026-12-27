@@ -53,7 +53,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: 1
             height: 28
-            color: Qt.lighter(Theme.highlight, 1.4)
+            color: Theme.raise(Theme.highlight, 1.4)
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter

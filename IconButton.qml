@@ -13,7 +13,7 @@ Rectangle {
     implicitWidth: 34
     implicitHeight: 34
     radius: 17
-    color: mouse.containsMouse ? Qt.lighter(Theme.highlight, 1.3) : "transparent"
+    color: mouse.containsMouse ? Theme.raise(Theme.highlight, 1.3) : "transparent"
     border { width: activeFocus ? 2 : 0; color: Theme.accent }
     activeFocusOnTab: true
     Keys.onPressed: event => KeyNav.handle(root, event, () => root.clicked())

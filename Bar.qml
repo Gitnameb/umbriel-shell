@@ -105,7 +105,7 @@ PanelWindow {
                     implicitWidth: trayRow.implicitWidth + 8
                     implicitHeight: 28
                     radius: Theme.radius
-                    color: Theme.highlight
+                    color: Theme.tray
                     Row {
                         id: trayRow
                         anchors.centerIn: parent
@@ -115,7 +115,7 @@ PanelWindow {
                                 id: trayItem
                                 required property var modelData
                                 padding: 4
-                                color: hovered ? Qt.lighter(Theme.highlight, 1.4) : "transparent"
+                                color: hovered ? Qt.lighter(Theme.tray, 1.4) : "transparent"
                                 icon: modelData.icon
                                 buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                                 onClicked: event => {

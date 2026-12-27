@@ -9,7 +9,7 @@ Rectangle {
     implicitWidth: 36
     implicitHeight: 20
     radius: height / 2
-    color: checked ? Theme.accent : Qt.lighter(Theme.highlight, 1.2)
+    color: checked ? Theme.accent : Theme.raise(Theme.highlight, 1.2)
     activeFocusOnTab: enabled
     Keys.onPressed: event => KeyNav.handle(root, event, () => root.toggled())
 

@@ -16,9 +16,10 @@ ShellRoot {
     Launcher { id: launcher }
     TitleBarMenu {}
     NotificationPopups {}
-    VolumePopup { launcherOpen: launcher.visible }
+    LevelPopup { launcherOpen: launcher.visible }
     BatteryAlerts {}
     HeatAlerts {}
+    AppTheme {}
     AutoOff {}
     AutoLock {}
     BluetoothPrompt {}
@@ -41,6 +42,12 @@ ShellRoot {
         function toggle(): void { Music.toggle(); }
         function next(): void { Music.next(); }
         function previous(): void { Music.previous(); }
+    }
+    // qs -p ~/shell ipc call brightness up or down
+    IpcHandler {
+        target: "brightness"
+        function up(): void { Brightness.step(1); }
+        function down(): void { Brightness.step(-1); }
     }
     // lock.sh could not lock the screen.
     IpcHandler {

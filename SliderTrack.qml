@@ -16,7 +16,7 @@ Item {
         width: parent.width
         height: 6
         radius: 3
-        color: Qt.lighter(Theme.highlight, 1.2)
+        color: Theme.raise(Theme.highlight, 1.2)
         Rectangle {
             width: parent.width * root.value
             height: parent.height
@@ -30,7 +30,7 @@ Item {
         width: 16
         height: 16
         radius: 8
-        color: root.dimmed ? Theme.mutedText : Theme.text
+        color: root.dimmed ? Theme.mutedText : Theme.isLight ? Theme.accent : Theme.text
     }
     MouseArea {
         id: mouse

@@ -1,9 +1,19 @@
 import QtQuick
 
-// Accent color, transparency and blur.
+// Theme, accent color, transparency and blur.
 Column {
     id: root
+    signal pageRequested(string page)
     spacing: 10
+
+    ListRow {
+        width: parent.width
+        glyph: Appearance.isLight ? "sun" : "moon"
+        title: Translations.t.theme
+        status: Settings.theme === "automatic" ? Translations.t.automatic : Appearance.isLight ? Translations.t.lightTheme : Translations.t.darkTheme
+        endGlyph: "chevron-right"
+        onClicked: root.pageRequested("theme")
+    }
 
     Column {
         width: parent.width

@@ -4,25 +4,33 @@ import Quickshell
 
 // Colors and sizes for the whole shell. The colors follow Umbriel's.
 Singleton {
-    readonly property color background: "#141419"
+    readonly property bool isLight: Appearance.isLight
+    readonly property color background: isLight ? "#f1f1f6" : "#141419"
     // Of the panels: the background, that lets what is behind through when there is transparency.
     readonly property color panel: Qt.alpha(background, Appearance.opacity)
-    readonly property color panelBorder: Qt.alpha("#32323e", Appearance.opacity)
-    // Over a panel: with transparency they lighten whatever shows through.
-    readonly property color surface: Appearance.isTransparent ? Qt.rgba(0.6, 0.6, 0.64, 0.09) : solidSurface
-    readonly property color highlight: Appearance.isTransparent ? Qt.rgba(0.6, 0.6, 0.64, 0.23) : "#32323e"
+    readonly property color panelBorder: Qt.alpha(isLight ? "#d3d4dd" : "#32323e", Appearance.opacity)
+    // Over a panel: with transparency they only tint whatever shows through.
+    readonly property color surface: !Appearance.isTransparent ? solidSurface : isLight ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0.6, 0.6, 0.64, 0.09)
+    readonly property color highlight: isLight ? (Appearance.isTransparent ? Qt.rgba(0.25, 0.25, 0.33, 0.15) : "#dcdde6")
+        : Appearance.isTransparent ? Qt.rgba(0.6, 0.6, 0.64, 0.23) : "#32323e"
     // For what has no panel behind.
-    readonly property color solidSurface: "#1f1f27"
-    readonly property color text: "#e8e8ea"
-    readonly property color mutedText: Appearance.isTransparent ? "#b4b4bd" : "#8a8a92"
+    readonly property color solidSurface: isLight ? "#ffffff" : "#1f1f27"
+    readonly property color text: isLight ? "#1b1b21" : "#e8e8ea"
+    readonly property color mutedText: isLight ? (Appearance.isTransparent ? "#484953" : "#62636e") : Appearance.isTransparent ? "#b4b4bd" : "#8a8a92"
     // Of the icons of what is on without any use.
     readonly property color idle: Qt.alpha(text, 0.4)
+    // Behind the tray: the icons of the programs are made for dark bars.
+    readonly property color tray: isLight ? "#3a3a46" : highlight
     property color accent: Appearance.accent
     Behavior on accent { ColorAnimation { duration: 200 } }
-    readonly property color warning: "#ff6b6b"
-    readonly property color caution: "#f2c14e"
+    readonly property color warning: isLight ? "#cc2b2b" : "#ff6b6b"
+    readonly property color caution: isLight ? "#946200" : "#f2c14e"
     // For the icons of what is listening or watching.
-    readonly property color inUse: "#7fd99a"
+    readonly property color inUse: isLight ? "#1c7f45" : "#7fd99a"
+    // A bit further from the background than a color already is, such as when the mouse is over it.
+    function raise(color, factor) {
+        return !isLight ? Qt.lighter(color, factor) : color.a < 1 ? Qt.alpha(color, Math.min(1, color.a * factor)) : Qt.darker(color, 1 + (factor - 1) / 2);
+    }
     readonly property string fontFamily: "Inter Variable"
     readonly property int fontSize: 13
     readonly property int barHeight: 38

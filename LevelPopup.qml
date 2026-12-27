@@ -3,26 +3,40 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Pipewire
 
-// Shows the volume for a moment when something changes it, such as the keys. Not over a slider that already shows it.
+// Shows the volume or the brightness for a moment when something changes them, such as the keys. Not over a slider that already
+// shows them.
 PanelWindow {
     id: root
     property bool launcherOpen: false
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var audio: sink?.audio ?? null
-    readonly property int level: Math.round((audio?.volume ?? 0) * 100)
+    readonly property int volume: Math.round((audio?.volume ?? 0) * 100)
     readonly property bool isMuted: audio?.muted ?? false
+    property bool isBrightness: false
+    readonly property int level: isBrightness ? Math.round(Brightness.value * 100) : volume
+    readonly property bool isDimmed: isMuted && !isBrightness
     property bool shown: false
 
     // Another output, or the start, brings its own volume: nobody changed it.
     property bool isSettled: false
     onSinkChanged: { isSettled = false; settling.restart(); }
     Timer { id: settling; running: true; interval: 1000; onTriggered: root.isSettled = true }
-    onLevelChanged: show()
-    onIsMutedChanged: show()
-    function show() {
-        if (!isSettled || launcherOpen || Menus.open !== null) {
+    onVolumeChanged: showVolume()
+    onIsMutedChanged: showVolume()
+    function showVolume() {
+        if (isSettled) {
+            show(false);
+        }
+    }
+    Connections {
+        target: Brightness
+        function onStepped() { root.show(true); }
+    }
+    function show(brightness) {
+        if (launcherOpen || Menus.open !== null) {
             return;
         }
+        isBrightness = brightness;
         if (!visible) {
             screen = Quickshell.screens.find(s => s.name === Umbriel.focusedOutput) ?? Quickshell.screens[0];
         }
@@ -42,7 +56,7 @@ PanelWindow {
     color: "transparent"
     mask: Region {}
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "shell-volume"
+    WlrLayershell.namespace: "shell-level"
     BackgroundEffect.blurRegion: Appearance.hasBackdrop && shown ? blurred : null
     Region { id: blurred; item: panel; radius: panel.radius }
 
@@ -60,19 +74,19 @@ PanelWindow {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             size: 20
-            name: Sound.volumeGlyph(root.audio)
-            color: root.isMuted ? Theme.mutedText : Theme.text
+            name: root.isBrightness ? "sun" : Sound.volumeGlyph(root.audio)
+            color: root.isDimmed ? Theme.mutedText : Theme.text
         }
         Rectangle {
             anchors { left: icon.right; leftMargin: 12; right: number.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
             height: 6
             radius: 3
-            color: Qt.lighter(Theme.highlight, 1.2)
+            color: Theme.raise(Theme.highlight, 1.2)
             Rectangle {
                 width: parent.width * Math.min(1, root.level / 100)
                 height: parent.height
                 radius: 3
-                color: root.isMuted ? Theme.mutedText : Theme.accent
+                color: root.isDimmed ? Theme.mutedText : Theme.accent
                 Behavior on width { NumberAnimation { duration: 80 } }
             }
         }
@@ -82,7 +96,7 @@ PanelWindow {
             width: 30
             horizontalAlignment: Text.AlignRight
             text: root.level
-            color: root.isMuted ? Theme.mutedText : Theme.text
+            color: root.isDimmed ? Theme.mutedText : Theme.text
             font { family: Theme.fontFamily; pixelSize: Theme.fontSize; weight: Font.DemiBold }
         }
     }

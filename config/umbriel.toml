@@ -87,5 +87,5 @@ floating_glyph_hover = "#FFFFFF"
 "XF86AudioPlay" = { action = "spawn qs -p ~/shell ipc call music toggle", allow_when_locked = true, repeat = false }
 "XF86AudioNext" = { action = "spawn qs -p ~/shell ipc call music next", allow_when_locked = true }
 "XF86AudioPrev" = { action = "spawn qs -p ~/shell ipc call music previous", allow_when_locked = true }
-"XF86MonBrightnessUp" = { action = "spawn brightnessctl set 5%+", allow_when_locked = true }
-"XF86MonBrightnessDown" = { action = "spawn brightnessctl set 5%-", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn qs -p ~/shell ipc call brightness up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn qs -p ~/shell ipc call brightness down", allow_when_locked = true }

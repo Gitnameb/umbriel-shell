@@ -21,7 +21,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
-            color: root.isMain ? "black" : "white"
+            color: root.isMain !== Theme.isLight ? "black" : "white"
             opacity: root.isDown ? 0.22 : root.isHovered ? 0.07 : 0
             Behavior on opacity { enabled: !root.isDown; NumberAnimation { duration: 120 } }
         }

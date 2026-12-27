@@ -57,7 +57,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `Screens.qml`: place, scale, mode and rotation of the screens; `ScreenMap.qml` is where they are dragged; `ScreenPrompt.qml` asks whether to keep a change, or it goes back.
 - `UmbrielSettings.qml`: options of Umbriel changed there; `ConfigSwitch.qml`, `ConfigChoice.qml` and `ConfigSlider.qml`
   change one by its key. To add another one, use one of them in a page and list its key in `SettingsPanel.qml`.
-- `Appearance.qml`, `AppearancePage.qml`, `ColorSwatch.qml`: accent color, also taken from the wallpaper and passed on to
+- `Appearance.qml`, `AppearancePage.qml`, `ThemePage.qml`, `ColorSwatch.qml`: light or dark theme, accent color, also taken from the wallpaper and passed on to
   Umbriel, transparency, and blur, which is done by Umbriel. For menus to show only the wallpaper, Umbriel needs
   `appearance.blur.layer_popups_optimized`, which is not in the original.
 - `NightLight.qml`, `NightLightPage.qml`: warmer colors at night, by hand or on a schedule; `night-light.py` changes the
@@ -82,7 +82,9 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `WifiPassword.qml`: window that asks for a network password.
 - `BluetoothPrompt.qml`: window to pair Bluetooth devices, with their codes, and to receive files.
   `bluetooth-agent.py` talks to BlueZ (needs `python3-gi`, and `bluez-obexd` for files).
-- `Brightness.qml`: monitor brightness (needs `ddcutil`).
+- `Brightness.qml`: brightness of the monitor (needs `ddcutil`) or of a laptop (needs `brightnessctl`), also with
+  `qs -p ~/shell ipc call brightness up` or `down`.
+- `AppTheme.qml`: tells the applications whether the theme is light or dark. `Sun.qml`: when the sun sets and rises.
 - `Notifications.qml`: received notifications; `NotificationPopups.qml` shows the popups, `NotificationButton.qml` the
   bell, `NotificationList.qml` the list in the launcher, `NotificationGroup.qml` those of one application and
   `NotificationCard.qml` each card. `NotificationDot.qml` marks the applications with unseen ones.
@@ -95,7 +97,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   memory, and never what password managers mark as secret.
 - `Music.qml`: what is playing in any program, and its controls, also with `qs -p ~/shell ipc call music toggle`, `next` or `previous`.
   `MusicPage.qml` is its tab in the launcher, `MusicButton.qml` its place in the bar and `Cover.qml` its picture.
-- `VolumePopup.qml`: shows the volume when the keys change it.
+- `LevelPopup.qml`: shows the volume or the brightness when the keys change them.
 - `Wallpaper.qml`: background. `WallpaperPage.qml` chooses it among the images of a folder, each one a `Thumbnail.qml`; `choose-folder.py` asks for the folder.
 - `Umbriel.qml`: state and actions through the Umbriel socket.
 - `BarMenu.qml`, `MenuPanel.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text next to the bar, which can be at the bottom or at the top.

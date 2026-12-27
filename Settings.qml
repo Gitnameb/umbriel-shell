@@ -15,6 +15,9 @@ Singleton {
     property alias autoHideBar: values.autoHideBar
     property alias showTraffic: values.showTraffic
     property alias showMusic: values.showMusic
+    property alias theme: values.theme
+    property alias themeInApps: values.themeInApps
+    property alias darkAppThemes: values.darkAppThemes
     property alias accent: values.accent
     property alias transparency: values.transparency
     property alias transparencyLevel: values.transparencyLevel
@@ -78,6 +81,11 @@ Singleton {
             property bool showTraffic: true
             // What is playing, in the bar.
             property bool showMusic: true
+            // "dark", "light" or "automatic", which is dark from sunset to sunrise.
+            property string theme: "dark"
+            property bool themeInApps: true
+            // What AppTheme.qml has to go back to: { key: name }.
+            property var darkAppThemes: ({})
             // One of the names in Appearance.qml, or "automatic" for the one of the wallpaper.
             property string accent: "blue"
             property bool transparency: false

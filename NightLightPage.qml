@@ -28,7 +28,7 @@ Column {
             first: false
             last: false
             title: Translations.t.sunsetToSunrise
-            status: NightLight.sunHours.map(NightLight.text).join(" – ")
+            status: Sun.hours.map(Sun.text).join(" – ")
         }
         Option { name: "custom"; first: false; title: Translations.t.customHours }
     }

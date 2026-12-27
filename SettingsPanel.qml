@@ -11,6 +11,7 @@ FocusScope {
     // "keys" are the options of Umbriel that a page changes, to read them and to go back to its configuration.
     readonly property var pages: ({
         appearance: { title: Translations.t.appearance },
+        theme: { title: Translations.t.theme, parent: "appearance" },
         wallpaper: { title: Translations.t.wallpaper },
         bar: { title: Translations.t.bar },
         windows: {
@@ -108,7 +109,8 @@ FocusScope {
             Section { first: false; name: "about"; glyph: "info" }
         }
 
-        AppearancePage { visible: root.page === "appearance"; width: parent.width }
+        AppearancePage { visible: root.page === "appearance"; width: parent.width; onPageRequested: page => root.openPage(page) }
+        ThemePage { visible: root.page === "theme"; width: parent.width }
         WallpaperPage { visible: root.page === "wallpaper"; width: parent.width; onLeaving: root.leaving(); onReturning: root.returning("wallpaper") }
         BarPage { visible: root.page === "bar"; width: parent.width }
         WindowsPage { visible: root.page === "windows"; width: parent.width }
