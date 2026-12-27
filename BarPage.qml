@@ -33,6 +33,15 @@ Column {
         ListRow {
             width: parent.width
             first: false
+            last: false
+            title: Translations.t.showMusic
+            hasSwitch: true
+            checked: Settings.showMusic
+            onClicked: Settings.showMusic = !checked
+        }
+        ListRow {
+            width: parent.width
+            first: false
             title: Translations.t.showTraffic
             hasSwitch: true
             checked: Settings.showTraffic

@@ -13,6 +13,7 @@ Singleton {
     readonly property bool barIsOnTop: barPosition === "top"
     property alias autoHideBar: values.autoHideBar
     property alias showTraffic: values.showTraffic
+    property alias showMusic: values.showMusic
     property alias accent: values.accent
     property alias transparency: values.transparency
     property alias transparencyLevel: values.transparencyLevel
@@ -70,6 +71,8 @@ Singleton {
             property bool autoHideBar: false
             // How fast data comes and goes, in the bar.
             property bool showTraffic: true
+            // What is playing, in the bar.
+            property bool showMusic: true
             // One of the names in Appearance.qml, or "automatic" for the one of the wallpaper.
             property string accent: "blue"
             property bool transparency: false

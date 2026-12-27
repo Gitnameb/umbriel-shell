@@ -83,8 +83,8 @@ floating_glyph_hover = "#FFFFFF"
 "XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+", allow_when_locked = true }
 "XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-", allow_when_locked = true }
 "XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", allow_when_locked = true, repeat = false }
-"XF86AudioPlay" = { action = "spawn playerctl play-pause", allow_when_locked = true, repeat = false }
-"XF86AudioNext" = { action = "spawn playerctl next", allow_when_locked = true }
-"XF86AudioPrev" = { action = "spawn playerctl previous", allow_when_locked = true }
+"XF86AudioPlay" = { action = "spawn qs -p ~/shell ipc call music toggle", allow_when_locked = true, repeat = false }
+"XF86AudioNext" = { action = "spawn qs -p ~/shell ipc call music next", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn qs -p ~/shell ipc call music previous", allow_when_locked = true }
 "XF86MonBrightnessUp" = { action = "spawn brightnessctl set 5%+", allow_when_locked = true }
 "XF86MonBrightnessDown" = { action = "spawn brightnessctl set 5%-", allow_when_locked = true }

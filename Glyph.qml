@@ -11,6 +11,7 @@ Item {
     readonly property string speaker: "M3.5 9.5h3.5l5-4.5v14l-5-4.5h-3.5z"
     readonly property string microphone: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z M6 11a6 6 0 0 0 12 0 M12 17v4"
     readonly property string bell: "M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5h-16s2 -1.5 2 -6.5z M10 20.2a2.3 2.3 0 0 0 4 0"
+    readonly property string loop: "M5 11.500v-1.500a3 3 0 0 1 3 -3h11 M16 4l3 3l-3 3 M19 12.500v1.500a3 3 0 0 1 -3 3h-11 M8 20l-3 -3l3 -3"
     readonly property string slash: " M4 4l16 16"
     readonly property var waves: ["M12 19h0.01", "M8.8 15.4a4.5 4.5 0 0 1 6.4 0", "M5.8 12a8.8 8.8 0 0 1 12.4 0", "M2.8 8.6a13 13 0 0 1 18.4 0"]
     // Each icon: the part in full color and, optionally, the dimmed part.
@@ -83,6 +84,14 @@ Item {
         "phone": ["M7.5 3.5h9v17h-9z M11 17.5h2"],
         "computer": ["M3.5 5h17v11h-17z M9 20h6 M12 16v4"],
         "sun": ["M12 8a4 4 0 1 1 0 8a4 4 0 0 1 0 -8 M12 2.5v2 M12 19.5v2 M2.5 12h2 M19.5 12h2 M5.3 5.3l1.4 1.4 M17.3 17.3l1.4 1.4 M5.3 18.7l1.4 -1.4 M17.3 6.7l1.4 -1.4"],
+        "music": ["M9 17.500a2.500 2.500 0 1 1 -5 0a2.500 2.500 0 0 1 5 0v-11.500l10.500 -2v11.500a2.500 2.500 0 1 1 -5 0a2.500 2.500 0 0 1 5 0"],
+        "play": ["M8 5.500l10.500 6.500l-10.500 6.500z"],
+        "pause": ["M8.500 6v12 M15.500 6v12"],
+        "next": ["M6 6l9 6l-9 6z M18.500 6v12"],
+        "previous": ["M18 6l-9 6l9 6z M5.500 6v12"],
+        "shuffle": ["M4 7.500h3l9 9h4 M4 16.500h3l2.500 -2.500 M13.500 10l2.500 -2.500h4 M17.500 5l2.500 2.500l-2.500 2.500 M17.500 14l2.500 2.500l-2.500 2.500"],
+        "repeat": [loop],
+        "repeat-one": [loop + " M12 10.300v3.400"],
         "bolt": ["M13 3l-8 11h6l-1 7l8 -11h-6z"],
         "lock": ["M6 11h12v9h-12z M8.5 11v-3a3.5 3.5 0 0 1 7 0v3"]
     })

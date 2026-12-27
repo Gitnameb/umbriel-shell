@@ -33,6 +33,13 @@ ShellRoot {
         target: "launcher"
         function toggle(): void { launcher.toggle(); }
     }
+    // qs -p ~/shell ipc call music toggle, next or previous
+    IpcHandler {
+        target: "music"
+        function toggle(): void { Music.toggle(); }
+        function next(): void { Music.next(); }
+        function previous(): void { Music.previous(); }
+    }
     // qs -p ~/shell ipc call keyboard toggle
     IpcHandler {
         target: "keyboard"

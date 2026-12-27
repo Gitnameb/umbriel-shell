@@ -78,10 +78,18 @@ PanelWindow {
                     model: ScriptModel { values: bar.workspaces.map(e => e.id) }
                     Workspace {}
                 }
+                MusicButton {
+                    id: music
+                    anchors.verticalCenter: parent.verticalCenter
+                    // Without moving the clock aside.
+                    maximumWidth: Math.min(240, (panel.width - clock.width) / 2 - 12 - leftSide.x - x)
+                    onClicked: bar.launcherRequested("music")
+                }
             }
 
             // In the center of the screen; it only moves aside if one of the sides reaches it.
             Clock {
+                id: clock
                 anchors.verticalCenter: parent.verticalCenter
                 x: Math.round(Math.max(leftSide.x + leftSide.width + 12,
                     Math.min((parent.width - width) / 2, rightSide.x - width - 12)))

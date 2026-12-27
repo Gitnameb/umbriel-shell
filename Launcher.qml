@@ -28,6 +28,7 @@ PanelWindow {
         { key: "apps", glyph: "apps", name: Translations.t.applications },
         { key: "notifications", glyph: "bell", name: Translations.t.notifications },
         { key: "calendar", glyph: "calendar", name: Translations.t.calendar },
+        { key: "music", glyph: "music", name: Translations.t.music },
         { key: "settings", glyph: "gear", name: Translations.t.settings }
     ]
     // Restart and shut down ask for a second click.
@@ -206,6 +207,11 @@ PanelWindow {
             id: calendar
             visible: root.tab === "calendar"
             anchors { top: parent.top; bottom: line.top; left: rail.right; right: divider.left; margins: 10 }
+        }
+
+        MusicPage {
+            visible: root.tab === "music"
+            anchors { top: parent.top; bottom: line.top; left: rail.right; right: divider.left; margins: 10; bottomMargin: 0 }
         }
 
         SettingsPanel {

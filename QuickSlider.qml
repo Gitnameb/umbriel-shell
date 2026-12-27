@@ -89,39 +89,11 @@ Rectangle {
             }
         }
     }
-    Item {
-        id: track
+    SliderTrack {
         anchors { left: iconSwitch.right; leftMargin: 8; right: parent.right; rightMargin: 12; bottom: parent.bottom; bottomMargin: 5 }
-        height: 24
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width
-            height: 6
-            radius: 3
-            color: Qt.lighter(Theme.highlight, 1.2)
-            Rectangle {
-                width: parent.width * root.value
-                height: parent.height
-                radius: 3
-                color: root.dimmed ? Theme.mutedText : Theme.accent
-            }
-        }
-        Rectangle {
-            x: (parent.width - width) * root.value
-            anchors.verticalCenter: parent.verticalCenter
-            width: 16
-            height: 16
-            radius: 8
-            color: root.dimmed ? Theme.mutedText : Theme.text
-        }
-        MouseArea {
-            anchors.fill: parent
-            function moveTo(x) {
-                root.moved(Math.max(0, Math.min(1, (x - 8) / (width - 16))));
-            }
-            onPressed: event => moveTo(event.x)
-            onPositionChanged: event => moveTo(event.x)
-            onWheel: event => root.step(event.angleDelta.y > 0 ? 1 : -1)
-        }
+        value: root.value
+        dimmed: root.dimmed
+        onMoved: newValue => root.moved(newValue)
+        onScrolled: steps => root.step(steps)
     }
 }

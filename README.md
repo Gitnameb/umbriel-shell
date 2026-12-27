@@ -87,6 +87,8 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
   bell, `NotificationList.qml` the list in the launcher, `NotificationGroup.qml` those of one application and
   `NotificationCard.qml` each card. `NotificationDot.qml` marks the applications with unseen ones.
 - `BatteryAlerts.qml`: warns when a Bluetooth device runs low.
+- `Music.qml`: what is playing in any program, and its controls, also with `qs -p ~/shell ipc call music toggle`, `next` or `previous`.
+  `MusicPage.qml` is its tab in the launcher, `MusicButton.qml` its place in the bar and `Cover.qml` its picture.
 - `VolumePopup.qml`: shows the volume when the keys change it.
 - `Wallpaper.qml`: background.
 - `Umbriel.qml`: state and actions through the Umbriel socket.
