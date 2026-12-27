@@ -19,7 +19,7 @@ Singleton {
     Behavior on accent { ColorAnimation { duration: 200 } }
     readonly property color warning: "#ff6b6b"
     readonly property color caution: "#f2c14e"
-    // Behind the icons of what is listening or watching.
+    // For the icons of what is listening or watching.
     readonly property color inUse: "#7fd99a"
     readonly property string fontFamily: "Inter Variable"
     readonly property int fontSize: 13

@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell.Bluetooth
-import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 
 // Quick settings: tiles, brightness and sound. Some of them open a page with a list of networks or devices.
@@ -65,21 +64,6 @@ Item {
                 back();
             }
         });
-    }
-
-    // Named after the device, and the icon mutes it.
-    component AudioSlider: QuickSlider {
-        required property var node
-        readonly property var audio: node?.audio ?? null
-        PwObjectTracker { objects: [node] }
-        visible: audio !== null
-        title: node?.description || node?.nickname || ""
-        hasSwitch: true
-        active: !(audio?.muted ?? false)
-        hasDetails: true
-        value: Math.min(1, audio?.volume ?? 0)
-        onMoved: newValue => audio.volume = newValue
-        onToggled: audio.muted = !audio.muted
     }
 
     width: 320
@@ -198,15 +182,11 @@ Item {
         }
         AudioSlider {
             id: outputTile
-            node: Pipewire.defaultAudioSink
-            glyph: active ? "volume-2" : "volume-off"
             onExpanded: byKeyboard => root.openPage("output", byKeyboard)
         }
         AudioSlider {
             id: inputTile
-            // Without a microphone the default source is what an output plays.
-            node: Pipewire.defaultAudioSource?.isSink ? null : Pipewire.defaultAudioSource
-            glyph: active ? "microphone" : "microphone-off"
+            isInput: true
             onExpanded: byKeyboard => root.openPage("input", byKeyboard)
         }
     }

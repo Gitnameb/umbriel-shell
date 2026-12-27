@@ -34,9 +34,9 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `Settings.qml`: reads and writes those settings.
 - `Bar.qml`: applications, workspaces, tray, layout, network, Bluetooth, sound, notifications and time.
 - `Clock.qml`: time and date; a click opens the calendar in the launcher.
-- `NetworkButton.qml`: cable, Wi-Fi and Bluetooth in one button, that only shows what is connected. `VolumeButton.qml`: volume.
-- `InUse.qml`, `InUseButton.qml`: appears while a program uses the microphone, a camera, the screen or the location, and tells
-  which one. `usage-watch.py` watches the cameras and GeoClue (needs `python3-gi`).
+- `NetworkButton.qml`: cable, Wi-Fi and Bluetooth in one button, that only shows what is connected.
+- `SoundButton.qml`: volume, and next to it the microphone, a camera, the screen or the location while a program uses them.
+  `InUse.qml` knows which one; `usage-watch.py` watches the cameras and GeoClue for it (needs `python3-gi`).
 - `HeatAlerts.qml`: notifies when one of them stays too hot.
 - `HardwareButton.qml`, `PartDetails.qml`, `StatRow.qml`: processor, graphics card and memory, with their menu; `Hardware.qml` reads the sensors (the
   graphics card needs a driver of the kernel, such as amdgpu).
@@ -68,7 +68,7 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
   launcher.
 - `PageHeader.qml`, `ListRow.qml`, `EditRow.qml`, `ItemPage.qml`, `PageButton.qml`, `ScrollColumn.qml`, `Hint.qml`: what the pages of the
   quick settings are made of. `BluetoothPairing.qml` and `BluetoothComputer.qml` are pages of their own.
-- `AudioList.qml`: choice of sound output or input.
+- `AudioSlider.qml`: volume of the sound output or input. `AudioList.qml`: choice of sound output or input.
 - `WifiPassword.qml`: window that asks for a network password.
 - `BluetoothPrompt.qml`: window to pair Bluetooth devices, with their codes, and to receive files.
   `bluetooth-agent.py` talks to BlueZ (needs `python3-gi`, and `bluez-obexd` for files).

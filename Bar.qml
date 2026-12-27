@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Services.Pipewire
 import Quickshell.Services.SystemTray
 
 PanelWindow {
@@ -91,7 +90,6 @@ PanelWindow {
                 id: rightSide
                 anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
                 spacing: 4
-                InUseButton {}
                 // System tray: background applications, grouped like the windows of a workspace.
                 Rectangle {
                     visible: SystemTray.items.values.length > 0
@@ -150,7 +148,7 @@ PanelWindow {
                 }
                 HardwareButton { shown: bar.shown }
                 NetworkButton {}
-                VolumeButton {}
+                SoundButton {}
                 NotificationButton { onClicked: bar.launcherRequested("notifications") }
             }
         }
