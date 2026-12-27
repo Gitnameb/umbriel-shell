@@ -127,5 +127,5 @@ step "Checking" "Comprobando"
 [ -e /dev/dri/card0 ] || [ -e /dev/dri/card1 ] || say "Warning: there is no graphics driver working. An NVIDIA or a very new card may need its own." \
     "Aviso: no hay ningún controlador gráfico funcionando. Una NVIDIA o una tarjeta muy nueva puede necesitar el suyo."
 step "Ready. Restart the computer and log in." "Listo. Reinicia el equipo e inicia sesión."
-say "Tap Super to open the launcher; hold it to see the window buttons. Super+Enter opens a terminal, and Super+F1 all the shortcuts." \
-    "Toca Super para abrir el cajón de apps; mantenlo para ver los botones de ventana. Super+Intro abre una terminal, y Super+F1 todos los atajos."
+say "Tap Super to open the launcher; hold it to see the window buttons. Super+Enter opens a terminal." \
+    "Toca Super para abrir el cajón de apps; mantenlo para ver los botones de ventana. Super+Intro abre una terminal."

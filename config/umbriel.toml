@@ -60,7 +60,6 @@ floating_glyph_hover = "#FFFFFF"
 [keybinds]
 # Tapping Super toggles the launcher; holding it shows the window buttons.
 "Mod" = { action = "spawn qs -p ~/shell ipc call launcher toggle", repeat = false }
-"Mod+Space" = { action = "spawn qs -p ~/shell ipc call launcher toggle", repeat = false }
 "Mod+V" = { action = "spawn qs -p ~/shell ipc call launcher open clipboard", repeat = false }
 "Mod+Return" = { action = "spawn foot", repeat = false }
 "Mod+Shift+L" = { action = "spawn ~/shell/lock.sh", repeat = false }
@@ -70,9 +69,7 @@ floating_glyph_hover = "#FFFFFF"
 # Windows
 "Mod+N" = { action = "window-restore-minimized", repeat = false }
 "Mod+G" = { action = "window-toggle-fixed-resolution", repeat = false }
-"Mod+Tab" = { action = "overview-toggle spread", repeat = false }
 "Mod+D" = { action = "workspace-toggle-show-desktop", repeat = false }
-"Mod+F1" = { action = "cheatsheet-toggle", repeat = false }
 
 # Mode of the current workspace
 "Mod+F2" = { action = "workspace-set-layout dwindle", repeat = false }
