@@ -44,8 +44,9 @@ top = "maximize"
 # No title bar: the buttons show while Super is held.
 [appearance.title_bar]
 mode = "mod_held"
-# "app_menu" is the icon of the application, on the left; "floating" only shows in the tiling modes.
-buttons = ["app_menu", "floating", "minimize", "maximize", "close"]
+# "app_menu" is the icon of the application, on the left; "floating" only shows in the tiling modes,
+# and "pinned" on floating windows.
+buttons = ["app_menu", "pinned", "floating", "minimize", "maximize", "close"]
 button_glyph = "always"
 height = 44
 button_size = 28
@@ -68,9 +69,17 @@ minimize_glyph_hover = "#FFFFFF"
 maximize = "#32323E"
 maximize_glyph = "#E8E8EA"
 maximize_glyph_hover = "#FFFFFF"
+pinned = "#32323E"
+pinned_glyph = "#E8E8EA"
+pinned_glyph_hover = "#FFFFFF"
 floating = "#32323E"
 floating_glyph = "#E8E8EA"
 floating_glyph_hover = "#FFFFFF"
+
+# Floating videos stay on sight in every workspace.
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture)$"
+default_pinned = true
 
 [keybinds]
 # Tapping Super toggles the launcher; holding it shows the window buttons.
