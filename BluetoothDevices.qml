@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
+import Quickshell.Io
 
 // What the bar and the pages share about Bluetooth devices.
 Singleton {
@@ -83,8 +84,56 @@ Singleton {
         onTriggered: root.checkPairing()
     }
 
+    // Turned off, the radio is also blocked: the system remembers that until the next start, when it would turn Bluetooth on again.
+    property bool isTurningOff: false
     function toggle() {
-        adapter.enabled = !isOn;
+        isTurningOff = isOn;
+        if (isOn) {
+            adapter.enabled = false;
+        } else {
+            radio.set("unblock");
+        }
+    }
+    onIsOnChanged: {
+        if (!isOn && isTurningOff) {
+            isTurningOff = false;
+            radio.set("block");
+        }
+    }
+    Process {
+        id: radio
+        property string next: ""
+        property string last: ""
+        function set(action) {
+            next = action;
+            if (!running) {
+                run();
+            }
+        }
+        function run() {
+            last = next;
+            next = "";
+            // In Debian it is not in the path of the users.
+            command = ["sh", "-c", 'PATH="$PATH:/usr/sbin:/sbin" exec rfkill "$1" bluetooth', "sh", last];
+            running = true;
+        }
+        onExited: {
+            if (next !== "") {
+                run();
+            } else if (last === "unblock") {
+                enabling.restart();
+            }
+        }
+    }
+    // Unblocked, it usually turns on by itself.
+    Timer {
+        id: enabling
+        interval: 500
+        onTriggered: {
+            if (root.adapter && !root.isOn) {
+                root.adapter.enabled = true;
+            }
+        }
     }
     function toggleConnection(device) {
         if (device.connected) {

@@ -66,6 +66,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   `hotspot.sh` saves it and turns it on, `hotspot-channel.py` finds a 5 GHz channel where the card can
   share, and `hotspot-clients.py` tells who is connected; both use `nl80211.py`.
 - `AutoOff.qml`, `AutoOffRow.qml`: turns off Wi-Fi, the hotspot and Bluetooth after some time without use.
+  What is turned off, by hand or by this, stays off on the next start; the system keeps it (`rfkill` for Bluetooth).
 - `WifiBand.qml`, `BandList.qml`: the band of a saved network or of the hotspot. `wifi-network.sh` reads and changes what NetworkManager
   keeps about a network.
 - `QrCode.qml`: code to scan with a phone (needs `qrencode`). `WifiSharePage.qml`: that of a saved network.

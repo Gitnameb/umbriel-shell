@@ -98,7 +98,7 @@ Item {
                 status: root.connectedDevices.map(d => d.name).join(", ") || (active ? Translations.t.on : Translations.t.off)
                 active: root.adapter?.enabled ?? false
                 hasDetails: true
-                onToggled: root.adapter.enabled = !active
+                onToggled: BluetoothDevices.toggle()
                 onExpanded: byKeyboard => root.openPage("bluetooth", byKeyboard)
             }
             QuickTile {

@@ -16,12 +16,19 @@ Singleton {
     readonly property var cable: cables.find(d => d.connected) ?? cables[0] ?? null
     readonly property bool hasCable: cable?.connected ?? false
 
+    // It is also kept in its connection, so that on the next start it connects by itself only if it was not disconnected here.
     function toggle(device) {
-        if (device?.connected) {
-            device.disconnect();
-        } else {
-            device?.network?.connect();
+        if (!device) {
+            return;
         }
+        Quickshell.execDetached(["sh", "-c", `
+            profile() { nmcli -g GENERAL.CON-UUID device show "$1"; }
+            if [ "$2" = off ]; then
+                uuid=$(profile "$1")
+                nmcli device disconnect "$1" && nmcli connection modify uuid "$uuid" connection.autoconnect no
+            else
+                nmcli device connect "$1" && nmcli connection modify uuid "$(profile "$1")" connection.autoconnect yes
+            fi`, "sh", device.name, device.connected ? "off" : "on"]);
     }
 
     Variants {
