@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 
 // Code and password of a saved network, to connect other devices to it.
@@ -16,7 +17,7 @@ Column {
         reader.running = false;
         if (network && !Wifi.isOpenNetwork(network)) {
             // Set here: a binding could still have the name of the previous one.
-            reader.command = ["sh", "-c", reader.script, "sh", network.name];
+            reader.command = [Quickshell.shellPath("wifi-network.sh"), "password", network.name];
             reader.running = true;
         }
     }
@@ -39,14 +40,6 @@ Column {
     }
     Process {
         id: reader
-        // The profile of a network can have another name.
-        readonly property string script: `
-            for id in $(nmcli -t -f UUID,TYPE connection show | sed -n 's/:802-11-wireless$//p'); do
-                [ "$(nmcli -e no -g 802-11-wireless.ssid connection show "$id")" = "$1" ] || continue
-                [ "$(nmcli -g 802-11-wireless.mode connection show "$id")" != ap ] || continue
-                password=$(nmcli -e no -s -g 802-11-wireless-security.psk connection show "$id")
-                [ -z "$password" ] || { printf %s "$password"; exit; }
-            done`
         stdout: StdioCollector {
             onStreamFinished: {
                 root.password = root.network ? text : "";

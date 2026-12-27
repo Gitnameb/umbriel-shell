@@ -14,6 +14,8 @@ Item {
     readonly property var pages: ({
         wifi: { title: "Wi-Fi", tile: wifiTile, hasSwitch: true },
         network: { title: Translations.t.networkOptions, parent: "wifi" },
+        band: { title: Translations.t.band, parent: "network" },
+        hotspotBand: { title: Translations.t.band, parent: "hotspot" },
         share: { title: Translations.t.shareNetwork, parent: "network" },
         bluetooth: { title: "Bluetooth", tile: bluetoothTile, hasSwitch: true, options: "computer" },
         device: { title: Translations.t.deviceOptions, parent: "bluetooth" },
@@ -57,7 +59,7 @@ Item {
     }
     // A forgotten or lost device leaves nothing to show.
     readonly property bool itemGone: page === "device" && !BluetoothDevices.paired.includes(item)
-        || ["network", "share"].includes(page) && !(item?.known && Wifi.networks.includes(item))
+        || ["network", "share", "band"].includes(page) && !(item?.known && Wifi.networks.includes(item))
     onItemGoneChanged: {
         // Later: going back changes what this depends on.
         Qt.callLater(() => {
@@ -234,13 +236,55 @@ Item {
                 onConnectionToggled: Wifi.toggleConnection(root.item)
                 onForgotten: root.item.forget()
                 ListRow {
+                    visible: root.page === "network" && WifiBand.canChoose
+                    width: parent.width
+                    last: !shareRow.visible
+                    title: Translations.t.band
+                    status: WifiBand.current !== "" ? Translations.t.usingNow.arg(WifiBand.label(WifiBand.current)) : ""
+                    endText: WifiBand.label(WifiBand.choice)
+                    endGlyph: "chevron-right"
+                    onClicked: root.openPage("band", listPage.activeFocus, root.item)
+                }
+                ListRow {
+                    id: shareRow
+                    first: !WifiBand.canChoose
                     visible: root.page === "network" && root.item !== null && (Wifi.isOpenNetwork(root.item) || Wifi.usesPassword(root.item))
                     width: parent.width
-                    glyph: "qr-code"
                     title: Translations.t.share
                     endGlyph: "chevron-right"
                     onClicked: root.openPage("share", listPage.activeFocus, root.item)
                 }
+            }
+            BandList {
+                visible: root.page === "band"
+                width: parent.width
+                choice: WifiBand.choice
+                bands: [
+                    { band: "", status: Translations.t.automaticBandAbout },
+                    ...["bg", "a"].filter(b => b === WifiBand.choice || WifiBand.offered.some(o => o.band === b)).map(b => {
+                        const point = WifiBand.offered.find(o => o.band === b);
+                        return { band: b, status: !point ? Translations.t.outOfRange
+                            : [point.isInUse ? Translations.t.inUseNow : "", Translations.t.signal.arg(point.signal)].filter(t => t).join(" · ") };
+                    })
+                ]
+                message: WifiBand.isBusy ? Translations.t.connecting : WifiBand.failed ? Translations.t.bandFailed : Translations.t.bandAbout
+                isWarning: WifiBand.failed && !WifiBand.isBusy
+                onChosen: band => WifiBand.choose(band)
+            }
+            BandList {
+                visible: root.page === "hotspotBand"
+                width: parent.width
+                choice: Settings.hotspotBand
+                bands: [{ band: "bg", status: Translations.t.reachesFurther }, { band: "a", status: Translations.t.fasterButCloser }]
+                message: Hotspot.isBusy ? Translations.t.connecting : Hotspot.isBandRefused ? Translations.t.bandRefused
+                    : Hotspot.isOn ? Translations.t.hotspotBandReconnects : ""
+                isWarning: Hotspot.isBandRefused && !Hotspot.isBusy
+                onChosen: band => Hotspot.setBand(band)
+            }
+            Binding {
+                target: WifiBand
+                property: "network"
+                value: root.open && ["network", "band"].includes(root.page) ? root.item : null
             }
             WifiSharePage {
                 visible: root.page === "share"
@@ -301,6 +345,7 @@ Item {
             HotspotPage {
                 visible: root.page === "hotspot"
                 width: parent.width
+                onBandRequested: root.openPage("hotspotBand", listPage.activeFocus)
             }
             Caption { visible: root.page === "keyboard"; text: Translations.t.layouts }
             KeyboardList {

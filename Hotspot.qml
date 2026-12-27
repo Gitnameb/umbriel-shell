@@ -14,6 +14,9 @@ Singleton {
     readonly property bool isOn: Wifi.isUsedByHotspot
     property bool isBusy: false
     property bool failed: false
+    property bool has5GHz: false
+    // The chosen band was refused, and it uses 2.4 GHz.
+    property bool isBandRefused: false
     property bool isSaved: false
     property string name: Distro.hostName
     property string password: ""
@@ -39,9 +42,10 @@ Singleton {
     }
     // The password goes through the input: anyone can read the arguments of a program.
     function save(newName, newPassword, turnOn) {
+        isBandRefused = false;
         name = newName;
         password = newPassword;
-        const settings = ["802-11-wireless.ssid", newName, "802-11-wireless.mode", "ap", "802-11-wireless.band", "bg",
+        const settings = ["802-11-wireless.ssid", newName, "802-11-wireless.mode", "ap", "802-11-wireless.band", Settings.hotspotBand,
             "ipv4.method", "shared", "ipv6.method", "ignore", "802-11-wireless-security.key-mgmt", "wpa-psk",
             "802-11-wireless-security.proto", "rsn", "802-11-wireless-security.pairwise", "ccmp",
             "802-11-wireless-security.group", "ccmp", "802-11-wireless-security.pmf", "disable"];
@@ -53,9 +57,22 @@ Singleton {
             nmcli connection edit "$profile" >/dev/null || exit
             [ "$turn_on" = true ] || exit 0
             if [ "$(nmcli radio wifi)" = disabled ]; then nmcli radio wifi on; sleep 3; fi
-            nmcli --wait 20 connection up "$profile"`;
+            nmcli --wait 20 connection up "$profile" >/dev/null && exit
+            [ "$(nmcli -g 802-11-wireless.band connection show "$profile")" = a ] || exit 1
+            # Many cards only let 5 GHz be shared in some places or moments.
+            nmcli connection modify "$profile" 802-11-wireless.band bg
+            nmcli --wait 20 connection up "$profile" >/dev/null && echo refused`;
         run(["sh", "-c", script, "sh", profile, device.name, `${turnOn || isOn}`, ...settings],
             `set 802-11-wireless-security.psk ${newPassword}\nsave\nquit\n`);
+    }
+    function setBand(band) {
+        if (isBusy || band === Settings.hotspotBand && !isBandRefused) {
+            return;
+        }
+        Settings.hotspotBand = band;
+        failed = false;
+        isBusy = isOn;
+        save(name, password, false);
     }
     function run(command, input) {
         runner.input = input ?? "";
@@ -67,6 +84,13 @@ Singleton {
     Process {
         id: runner
         property string input: ""
+        stdout: SplitParser {
+            onRead: line => {
+                if (line === "refused") {
+                    root.isBandRefused = true;
+                }
+            }
+        }
         stderr: SplitParser { onRead: line => console.warn("Hotspot:", line) }
         onStarted: {
             write(input);
@@ -88,8 +112,14 @@ Singleton {
     }
     Process {
         running: root.device !== null
-        command: ["nmcli", "-g", "WIFI-PROPERTIES.AP", "device", "show", root.device?.name ?? ""]
-        stdout: StdioCollector { onStreamFinished: root.available = text.trim() === "yes" }
+        command: ["nmcli", "-g", "WIFI-PROPERTIES.AP,WIFI-PROPERTIES.5GHZ", "device", "show", root.device?.name ?? ""]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const [sharing, fast] = text.trim().split("\n");
+                root.available = sharing === "yes";
+                root.has5GHz = fast === "yes";
+            }
+        }
     }
     Process {
         running: true

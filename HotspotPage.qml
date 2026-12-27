@@ -3,6 +3,7 @@ import QtQuick
 // Code to connect to the hotspot, who is connected, its name and password, and what turning it on means.
 Column {
     id: root
+    signal bandRequested()
     spacing: 10
 
     QrCode {
@@ -52,6 +53,17 @@ Column {
             minimumLength: 8
             maximumLength: 63
             onEdited: text => Hotspot.save(Hotspot.name, text, false)
+        }
+        ListRow {
+            visible: Hotspot.has5GHz
+            width: parent.width
+            first: false
+            last: false
+            title: Translations.t.band
+            status: Hotspot.isBandRefused ? Translations.t.bandRefused : ""
+            endText: WifiBand.label(Hotspot.isBandRefused ? "bg" : Settings.hotspotBand)
+            endGlyph: "chevron-right"
+            onClicked: root.bandRequested()
         }
         AutoOffRow { width: parent.width; first: false; key: "hotspotAutoOff" }
     }
