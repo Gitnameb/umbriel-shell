@@ -62,34 +62,12 @@ Singleton {
     function unsetConfig(key) {
         request({ cmd: "config-unset", args: [key] });
     }
-    // A click on the application icon of a window: x and y are where its menu goes, in the coordinates of the screens.
-    signal windowMenuRequested(string window, int x, int y)
-    // On its own because the original Umbriel does not have this event and closes the connection.
-    Socket {
-        path: root.socketPath
-        connected: true
-        onConnectedChanged: {
-            if (connected) {
-                write('{"cmd":"subscribe","events":["window_menu"]}\n');
-                flush();
-            }
-        }
-        parser: SplitParser {
-            onRead: line => {
-                // The first line is empty: there is nothing to know until a click.
-                const message = line ? JSON.parse(line) : {};
-                if (message.event === "window_menu") {
-                    root.windowMenuRequested(message.data.window, message.data.x, message.data.y);
-                }
-            }
-        }
-    }
     // A click or a finger landed on a text field.
     signal textFieldPressed()
     // Whether the focused window has a text field in use. Only known while the on-screen keyboard follows them, because
     // programs do more work when somebody is listening.
     property bool hasTextField: false
-    // On its own for the same reason as the one above.
+    // On its own because the original Umbriel does not have this event and closes the connection.
     Socket {
         id: fields
         property int presses: -1

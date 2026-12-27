@@ -45,8 +45,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `HardwareButton.qml`, `PartDetails.qml`, `StatRow.qml`: processor, graphics card and memory, with their menu; `Hardware.qml` reads the sensors (the
   graphics card needs a driver of the kernel, such as amdgpu).
 - `Workspace.qml`: the icons of the windows of the workspace on screen, and the number of the others.
-- `WindowMenu.qml`: menu on right click on a window icon; `TitleBarMenu.qml` is the one of the icon on the window itself,
-  which Umbriel draws with its `"app_menu"` button (not in the original). `WindowOptions.qml` has the options of both.
+- `WindowMenu.qml`: menu on right click on a window icon, with the options of `WindowOptions.qml`.
 - `Launcher.qml`: tabs with applications, notifications and `Calendar.qml`, quick settings and session actions; `RailTab.qml`
   is each tab.
 - `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml` and `QuickSlider.qml`;

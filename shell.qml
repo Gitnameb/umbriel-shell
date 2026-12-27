@@ -14,7 +14,6 @@ ShellRoot {
         Bar { launcherOpen: launcher.visible; onLauncherRequested: tab => launcher.toggle(tab) }
     }
     Launcher { id: launcher }
-    TitleBarMenu {}
     NotificationPopups {}
     LevelPopup { launcherOpen: launcher.visible }
     BatteryAlerts {}
