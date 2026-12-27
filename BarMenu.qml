@@ -30,5 +30,5 @@ PopupWindow {
     implicitWidth: panel.implicitWidth
     implicitHeight: panel.implicitHeight
 
-    MenuPanel { id: panel }
+    MenuPanel { id: panel; anchors.fill: parent }
 }

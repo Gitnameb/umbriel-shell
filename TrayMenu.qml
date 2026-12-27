@@ -20,6 +20,14 @@ BarMenu {
     }
     readonly property bool hasIcons: entries.some(e => e.icon !== "")
     readonly property int contentWidth: 250
+    // Known before the options are drawn: otherwise it would show almost empty for a moment, and grow to the other side.
+    readonly property int listHeight: entries.reduce((sum, entry) => sum + heightOf(entry) + 2, -2)
+    readonly property int shownHeight: Math.min(listHeight, (screen?.height ?? 720) - 120)
+    implicitWidth: contentWidth + 12
+    implicitHeight: shownHeight + (submenu ? 30 : 0) + 12
+    function heightOf(entry) {
+        return entry.isSeparator ? 7 : 28;
+    }
 
     function toggle() {
         isRead = true;
@@ -30,13 +38,14 @@ BarMenu {
         }
     }
     function open() {
-        waiting.stop();
         Menus.toggle(root);
         isRead = visible;
     }
     onEntriesChanged: {
+        // Once its size follows.
         if (waiting.running && entries.length > 0) {
-            open();
+            waiting.stop();
+            Qt.callLater(open);
         }
     }
     onVisibleChanged: {
@@ -70,8 +79,8 @@ BarMenu {
     }
     Flickable {
         width: root.contentWidth
-        height: Math.min(contentHeight, (root.screen?.height ?? 720) - 120)
-        contentHeight: list.height
+        height: root.shownHeight
+        contentHeight: root.listHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
@@ -86,7 +95,7 @@ BarMenu {
                     readonly property bool isSwitch: modelData.buttonType === QsMenuButtonType.CheckBox
                     readonly property bool isChecked: modelData.checkState !== Qt.Unchecked
                     width: root.contentWidth
-                    height: modelData.isSeparator ? 7 : 28
+                    height: root.heightOf(modelData)
 
                     Rectangle { visible: option.modelData.isSeparator; y: 3; width: parent.width; height: 1; color: Theme.highlight }
                     Rectangle {
