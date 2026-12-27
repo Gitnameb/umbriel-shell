@@ -23,10 +23,17 @@ Singleton {
 
     component Reader: SplitParser { onRead: line => root.entries = JSON.parse(line) }
     Process {
+        id: watcher
         running: true
         command: ["wl-paste", "--watch", "python3", root.script, "store"]
         stdout: Reader {}
+        onRunningChanged: {
+            if (!running) {
+                again.restart();
+            }
+        }
     }
+    Timer { id: again; interval: 2000; onTriggered: watcher.running = true }
     Process {
         id: runner
         property var queue: [["list"]]
