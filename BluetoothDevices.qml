@@ -15,6 +15,11 @@ Singleton {
     readonly property var nearby: all.filter(d => !d.paired && !d.connected && d.deviceName !== "")
         .sort((a, b) => a.name.localeCompare(b.name))
 
+    // Without anything connected, but it cannot be turned off: a keyboard or a mouse that went to sleep could not come back.
+    readonly property bool hasInput: paired.some(d => ["keyboard", "mouse"].includes(glyph(d)))
+    readonly property bool isNeeded: hasInput || pairingDevice !== null || receiving !== null
+        || (adapter?.discovering ?? false) || (adapter?.discoverable ?? false)
+
     // The device being paired from here.
     property var pairingDevice: null
     // Address of the last one that could not be paired.

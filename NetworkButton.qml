@@ -15,6 +15,8 @@ ShellButton {
         : cable.state === ConnectionState.Connecting ? Translations.t.connecting
         : cable.hasLink ? Translations.t.notConnected : Translations.t.cableUnplugged
     readonly property string wifiStatus: !Wifi.isOn ? Translations.t.off : Hotspot.isOn ? Translations.t.pausedByHotspot : Wifi.network?.name ?? Translations.t.notConnected
+    readonly property string hotspotStatus: [Hotspot.name, Hotspot.clientCount > 0 ? Translations.t.connectedCount.arg(Hotspot.clientCount) : ""]
+        .filter(text => text).join(" · ")
     readonly property bool isIdleWifi: Wifi.device !== null && Wifi.isOn && !Wifi.network && !Hotspot.isOn
     readonly property bool isIdleBluetooth: BluetoothDevices.isOn && devices.length === 0
     readonly property bool hasBluetooth: Bluetooth.defaultAdapter !== null
@@ -36,7 +38,7 @@ ShellButton {
             connected.push({ name: "usb", color: Theme.text });
         }
         if (Hotspot.isOn) {
-            connected.push({ name: "hotspot", color: Theme.text });
+            connected.push({ name: "hotspot", color: Hotspot.isUnused ? Theme.idle : Theme.text });
         } else if (Wifi.network) {
             connected.push({ name: Wifi.glyph, color: Theme.text });
         } else if (isIdleWifi) {
@@ -57,7 +59,7 @@ ShellButton {
             root.isConnected ? "" : Translations.t.notConnected,
             root.hasCable ? `${Translations.t.cable}: ${root.cableStatus}` : "",
             Wired.hasPhone ? `${Translations.t.usbInternet}: ${root.phoneStatus}` : "",
-            Hotspot.isOn ? `${Translations.t.hotspot}: ${Hotspot.name}` : Wifi.network ? `Wi-Fi: ${Wifi.network.name}`
+            Hotspot.isOn ? `${Translations.t.hotspot}: ${Hotspot.isUnused ? Translations.t.onUnused : root.hotspotStatus}` : Wifi.network ? `Wi-Fi: ${Wifi.network.name}`
                 : root.isIdleWifi ? `Wi-Fi: ${Translations.t.onUnused}` : "",
             root.isIdleBluetooth ? `Bluetooth: ${Translations.t.onUnused}` : BluetoothDevices.isOn ? `Bluetooth: ${root.bluetoothStatus}` : ""
         ].filter(text => text).join(" · ")
@@ -135,7 +137,7 @@ ShellButton {
             last: !bluetoothRow.visible
             glyph: "hotspot"
             title: Translations.t.hotspot
-            status: Hotspot.name
+            status: root.hotspotStatus
             active: true
             endGlyph: "chevron-right"
             onClicked: Menus.openPage("hotspot")

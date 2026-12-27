@@ -1,6 +1,6 @@
 import QtQuick
 
-// Code to connect to the hotspot, its name and password, and what turning it on means.
+// Code to connect to the hotspot, who is connected, its name and password, and what turning it on means.
 Column {
     id: root
     spacing: 10
@@ -10,6 +10,27 @@ Column {
         text: Hotspot.isOn && !Hotspot.isBusy ? Wifi.shareText(Hotspot.name, Hotspot.password) : ""
     }
     Hint { visible: Hotspot.isOn && !Hotspot.isBusy; width: parent.width; height: implicitHeight; text: Translations.t.scanToConnect }
+    Column {
+        visible: Hotspot.clientCount > 0
+        width: parent.width
+        spacing: 2
+        Caption { text: Translations.t.connectedDevices }
+        Repeater {
+            model: Hotspot.clients ?? []
+            ListRow {
+                required property var modelData
+                required property int index
+                width: root.width
+                first: index === 0
+                last: index === Hotspot.clientCount - 1
+                isPlain: true
+                enabled: false
+                glyph: "phone"
+                title: modelData.name || Translations.t.unnamedDevice
+                status: modelData.ip || modelData.mac
+            }
+        }
+    }
     Column {
         width: parent.width
         spacing: 2
@@ -25,12 +46,14 @@ Column {
         EditRow {
             width: parent.width
             first: false
+            last: false
             label: Translations.t.password
             value: Hotspot.password
             minimumLength: 8
             maximumLength: 63
             onEdited: text => Hotspot.save(Hotspot.name, text, false)
         }
+        AutoOffRow { width: parent.width; first: false; key: "hotspotAutoOff" }
     }
     Hint {
         width: parent.width

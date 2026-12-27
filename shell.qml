@@ -18,6 +18,7 @@ ShellRoot {
     NotificationPopups {}
     BatteryAlerts {}
     HeatAlerts {}
+    AutoOff {}
     BluetoothPrompt {}
     ScreenPrompt {}
     ScreenKeyboardPanel {}

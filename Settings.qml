@@ -29,6 +29,9 @@ Singleton {
     property alias virtualScreenCustomSize: values.virtualScreenCustomSize
     property alias virtualScreenForGames: values.virtualScreenForGames
     property alias virtualScreenOnLeft: values.virtualScreenOnLeft
+    property alias wifiAutoOff: values.wifiAutoOff
+    property alias hotspotAutoOff: values.hotspotAutoOff
+    property alias bluetoothAutoOff: values.bluetoothAutoOff
     property alias nightLight: values.nightLight
     property alias nightLightWarmth: values.nightLightWarmth
     property alias nightLightSchedule: values.nightLightSchedule
@@ -91,6 +94,11 @@ Singleton {
             property string virtualScreenCustomSize: ""
             property bool virtualScreenOnLeft: false
             property bool virtualScreenForGames: false
+            // Minutes without use after which they are turned off; 0 is never. Only the hotspot by default: the others would not
+            // connect again by themselves.
+            property real wifiAutoOff: 0
+            property real hotspotAutoOff: 15
+            property real bluetoothAutoOff: 0
             property bool nightLight: false
             // From 0 to 1.
             property real nightLightWarmth: 0.5

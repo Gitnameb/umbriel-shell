@@ -61,6 +61,8 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `NightLight.qml`, `NightLightPage.qml`: warmer colors at night, by hand or on a schedule; `night-light.py` changes the
   screens (needs `python3`).
 - `Hotspot.qml`, `HotspotPage.qml`: shares the connection over Wi-Fi (needs NetworkManager and `dnsmasq-base`).
+  `hotspot-clients.py` tells who is connected.
+- `AutoOff.qml`, `AutoOffRow.qml`: turns off Wi-Fi, the hotspot and Bluetooth after some time without use.
 - `QrCode.qml`: code to scan with a phone (needs `qrencode`). `WifiSharePage.qml`: that of a saved network.
 - `VirtualScreen.qml`, `VirtualScreenPage.qml`: a phone or a tablet as one more monitor, over VNC with a password and
   encryption (needs `wayvnc` and `openssl`, and `qrencode` for the code); `virtual-screen.sh` prepares the keys. With "Open games here", it adds rules to

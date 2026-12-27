@@ -219,6 +219,11 @@ Item {
                 hasOptions: true
                 onOptionsRequested: network => root.openPage("network", listPage.activeFocus, network)
             }
+            AutoOffRow {
+                visible: root.page === "wifi"
+                width: parent.width
+                key: "wifiAutoOff"
+            }
             ItemPage {
                 visible: root.page === "network"
                 width: parent.width

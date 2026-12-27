@@ -45,8 +45,15 @@ Column {
         readonly property int seconds: root.adapter?.discoverableTimeout ?? 0
         width: root.width
         first: false
+        last: false
         title: Translations.t.visibleFor
         endText: seconds === 0 ? Translations.t.always : `${Math.round(seconds / 60)} min`
         onClicked: root.nextTimeout()
+    }
+    AutoOffRow {
+        width: root.width
+        first: false
+        key: "bluetoothAutoOff"
+        status: BluetoothDevices.hasInput ? Translations.t.staysOnForInput : ""
     }
 }

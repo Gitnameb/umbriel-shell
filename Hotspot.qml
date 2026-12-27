@@ -17,6 +17,10 @@ Singleton {
     property bool isSaved: false
     property string name: Distro.hostName
     property string password: ""
+    // Each one is { mac, ip, name }; null until they are known.
+    property var clients: null
+    readonly property int clientCount: clients?.length ?? 0
+    readonly property bool isUnused: isOn && clients !== null && clients.length === 0
     readonly property bool hasCable: Wired.hasCable || Wired.hasPhone
     // The same antenna cannot do both things.
     readonly property bool cutsWifi: !isOn && Wifi.network !== null
@@ -74,6 +78,13 @@ Singleton {
             root.failed = code !== 0;
             root.isSaved = root.isSaved || code === 0;
         }
+    }
+    Process {
+        running: root.isOn
+        command: ["python3", Quickshell.shellPath("hotspot-clients.py"), root.device?.name ?? ""]
+        stdout: SplitParser { onRead: line => root.clients = JSON.parse(line) }
+        stderr: SplitParser { onRead: line => console.warn("hotspot-clients:", line) }
+        onExited: root.clients = null
     }
     Process {
         running: root.device !== null
