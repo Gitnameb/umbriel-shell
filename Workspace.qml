@@ -15,7 +15,7 @@ Rectangle {
     readonly property bool showsWindows: (info.active ?? false) && windows.length > 0
     // The applications of its windows, for when they are not on sight.
     readonly property var apps: showsWindows ? [] : windows.map(id => Umbriel.windows.find(w => w.id === id)?.app_id ?? "")
-        .map(id => ({ id, app: DesktopEntries.heuristicLookup(id) }))
+        .map(id => ({ id, app: Apps.ofWindow(id) }))
 
     implicitWidth: Math.max(28, row.implicitWidth + 12)
     implicitHeight: 28
@@ -55,7 +55,7 @@ Rectangle {
                 required property string modelData
                 readonly property var windowInfo: Umbriel.windows.find(v => v.id === modelData) ?? {}
                 readonly property string appId: windowInfo.app_id ?? ""
-                readonly property var app: DesktopEntries.heuristicLookup(appId)
+                readonly property var app: Apps.ofWindow(appId)
                 width: 24
                 height: 28
 

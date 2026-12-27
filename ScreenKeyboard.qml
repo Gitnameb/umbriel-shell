@@ -20,6 +20,9 @@ Singleton {
     readonly property bool isFloating: Settings.screenKeyboardFloats && covers === 0
     // From 0 to 1, where 1 takes the whole width.
     readonly property real size: Settings.screenKeyboardSize
+    // In a window that types by itself, such as the lock screen: the keys are told here and nothing else gets them.
+    property bool isOwn: false
+    signal typed(var order)
     // As screen-keyboard.py describes it.
     property var keys: null
 
@@ -111,17 +114,18 @@ Singleton {
         onTriggered: root.isOpen = false
     }
 
-    function toggle() {
+    // Without a name, on the screen in use.
+    function toggle(screenName) {
         if (isOpen) {
             isOpen = false;
         } else {
-            open();
+            open(screenName);
         }
     }
-    function open() {
+    function open(screenName) {
         followsField = false;
         agent.running = true;
-        output = Umbriel.focusedOutput;
+        output = screenName || Umbriel.focusedOutput;
         page = "letters";
         hasFunctions = false;
         held = {};
@@ -177,7 +181,9 @@ Singleton {
         }
     }
     function send(order) {
-        if (agent.running) {
+        if (isOwn && !("layout" in order)) {
+            typed(order);
+        } else if (agent.running) {
             agent.write(`${JSON.stringify(order)}\n`);
         }
     }

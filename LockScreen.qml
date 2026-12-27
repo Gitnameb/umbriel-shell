@@ -58,6 +58,28 @@ Item {
     }
     Rectangle { anchors.fill: parent; color: "black"; opacity: 0.3 * root.presence }
 
+    // The on-screen keyboard writes in the password directly.
+    readonly property string screenName: QsWindow.window?.screen?.name ?? ""
+    readonly property bool hasKeyboard: ScreenKeyboard.isOpen && ScreenKeyboard.rows.length > 0 && !session.isUnlocked
+        && (ScreenKeyboard.output === screenName || screenName === "")
+    function type(order) {
+        const position = field.cursorPosition;
+        if (field.readOnly || order.modifiers.length > 0) {
+            return;
+        }
+        if (order.text) {
+            field.insert(position, order.text);
+        } else if (order.key === "BackSpace" && position > 0) {
+            field.remove(position - 1, position);
+        } else if (order.key === "Return") {
+            session.check();
+        }
+    }
+    Connections {
+        target: root.hasKeyboard ? ScreenKeyboard : null
+        function onTyped(order) { root.type(order); }
+    }
+
     // A click anywhere goes back to the password.
     MouseArea { anchors.fill: parent; onClicked: field.forceActiveFocus() }
 
@@ -82,8 +104,11 @@ Item {
     }
 
     Column {
+        id: entry
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(root.height * 0.56)
+        // Above the keyboard.
+        y: Math.round(root.hasKeyboard ? Math.min(root.height * 0.56, keyboard.place - height - 8) : root.height * 0.56)
+        Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         spacing: 12
         opacity: root.presence
 
@@ -141,6 +166,20 @@ Item {
                     }
                 }
             }
+            IconButton {
+                anchors { left: parent.left; leftMargin: 7; verticalCenter: parent.verticalCenter }
+                width: 38
+                height: 38
+                radius: 19
+                activeFocusOnTab: false
+                glyph: "keyboard"
+                tint: root.hasKeyboard ? Theme.accent : Theme.text
+                quiet: !root.hasKeyboard
+                onClicked: {
+                    ScreenKeyboard.toggle(root.screenName);
+                    field.forceActiveFocus();
+                }
+            }
             Text {
                 visible: field.text === ""
                 anchors.centerIn: parent
@@ -185,7 +224,7 @@ Item {
             visible: names.length > 1
             anchors.horizontalCenter: parent.horizontalCenter
             ShellButton {
-                glyph: "keyboard"
+                glyph: "globe"
                 text: parent.names[Umbriel.keyboardLayouts?.current_index ?? 0] ?? ""
                 onClicked: Umbriel.action("keyboard-layout-next")
             }
@@ -195,7 +234,9 @@ Item {
     Column {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Math.round(root.height * 0.05) }
         spacing: 14
-        opacity: root.presence
+        opacity: root.hasKeyboard ? 0 : root.presence
+        enabled: !root.hasKeyboard
+        Behavior on opacity { NumberAnimation { duration: 120 } }
 
         Row {
             // Written by Notifications.qml, in the shell.
@@ -262,6 +303,29 @@ Item {
                 IconButton { activeFocusOnTab: false; glyph: Music.current?.isPlaying ? "pause" : "play"; onClicked: Music.toggle() }
                 IconButton { activeFocusOnTab: false; glyph: "next"; enabled: Music.current?.canGoNext ?? false; opacity: enabled ? 1 : 0.35; onClicked: Music.next() }
             }
+        }
+    }
+
+    Rectangle {
+        id: keyboard
+        readonly property int place: root.height - height - 12
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.hasKeyboard ? place : place + 60
+        width: Math.min(root.width - 16, Math.round(620 + (root.width - 636) * ScreenKeyboard.size))
+        height: keys.implicitHeight
+        radius: 18
+        color: Qt.alpha(Theme.background, 0.7)
+        visible: opacity > 0
+        enabled: root.hasKeyboard
+        opacity: root.hasKeyboard ? 1 : 0
+        Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: 120 } }
+        ScreenKeyboardKeys {
+            id: keys
+            anchors.fill: parent
+            hasTools: false
+            // The time and the password stay on sight.
+            maximumHeight: root.height * 0.42
         }
     }
 }

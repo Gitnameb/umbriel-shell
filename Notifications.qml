@@ -47,7 +47,7 @@ Singleton {
             return;
         }
         if (lastActiveId !== "" && lastActiveId !== activeId) {
-            const app = DesktopEntries.heuristicLookup(activeWindow.app_id)?.id;
+            const app = Apps.ofWindow(activeWindow.app_id)?.id;
             const seen = unseenList.filter(a => app && appOf(a)?.id === app).map(a => a.id);
             live.unseen = live.unseen.filter(id => !seen.includes(id));
         }

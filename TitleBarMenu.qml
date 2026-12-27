@@ -60,7 +60,7 @@ PanelWindow {
         MouseArea { parent: panel; z: -1; anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         WindowOptions {
             windowInfo: root.windowInfo ?? {}
-            app: DesktopEntries.heuristicLookup(root.windowInfo?.app_id ?? "")
+            app: Apps.ofWindow(root.windowInfo?.app_id)
             onChosen: root.visible = false
         }
     }

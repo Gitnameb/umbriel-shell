@@ -106,7 +106,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `TrayMenu.qml`: menu of a program in the tray, with the options that it gives.
 - `BarMenu.qml`, `MenuPanel.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text next to the bar, which can be at the bottom or at the top.
 - `ShellButton.qml`, `IconButton.qml`, `ToggleSwitch.qml`, `KeyNav.qml`: common controls and keyboard navigation.
-- `ScreenKeyboard.qml`, `ScreenKeyboardPanel.qml`, `ScreenKeyboardKey.qml`, `ScreenKeyboardOptions.qml`: on-screen keyboard, with the letters
+- `ScreenKeyboard.qml`, `ScreenKeyboardPanel.qml`, `ScreenKeyboardKeys.qml`, `ScreenKeyboardKey.qml`, `ScreenKeyboardOptions.qml`: on-screen keyboard, with the letters
   of the layout in use. `screen-keyboard.py` presses its keys (needs `python3` and `libxkbcommon0`). It opens from the keyboard tile or
   with `qs -p ~/shell ipc call keyboard toggle` and, if chosen in its options, when a text field is touched (needs Umbriel Edit).
   Drag it by the handle at its top to leave it floating, and back to the bottom to dock it. `ScreenKeyboardRoom.qml` makes room for it when the bar is at the top.

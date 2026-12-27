@@ -16,7 +16,10 @@ ShellRoot {
     property string failure: ""
     signal rejected()
 
-    Component.onCompleted: Appearance.isLockScreen = true
+    Component.onCompleted: {
+        Appearance.isLockScreen = true;
+        ScreenKeyboard.isOwn = true;
+    }
     onPasswordChanged: {
         if (password !== "") {
             failure = "";
