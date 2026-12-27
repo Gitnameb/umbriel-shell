@@ -16,6 +16,21 @@ Column {
         valueColor: root.part.color
         fraction: root.part.heat
     }
+    // A click starts it again.
+    StatRow {
+        readonly property var peak: root.part.peak
+        readonly property date time: new Date(peak?.time ?? 0)
+        visible: peak !== null
+        width: root.width
+        first: false
+        last: false
+        label: Translations.t.highest
+        value: peak ? `${Math.round(peak.temperature)} °C · ${Qt.formatDateTime(time, time.toDateString() === new Date().toDateString() ? "HH:mm" : "ddd HH:mm")}` : ""
+        valueColor: peak ? Theme.heatColor(peak.temperature / root.part.limit) : Theme.text
+        hasPage: true
+        endGlyph: "restart"
+        onClicked: Hardware.setPeak(root.part)
+    }
     StatRow {
         width: root.width
         first: false

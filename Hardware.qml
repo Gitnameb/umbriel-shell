@@ -26,6 +26,8 @@ Singleton {
     property var found: ({})
     property real cpuLoad: 0
     property var lastTimes: null
+    // The highest temperature of each part since the computer was turned on: { cpu: { temperature, time }, gpu: ... }.
+    property var peaks: ({})
     // Of the system: used and total, in bytes.
     property var memory: [0, 0]
 
@@ -35,6 +37,9 @@ Singleton {
         readonly property var files: root.found[kind] ?? null
         // In degrees Celsius.
         readonly property real temperature: sensor.value / 1000
+        // null until there is one.
+        readonly property var peak: root.peaks[kind] ?? null
+        onTemperatureChanged: root.notePeak(this)
         // Where the hardware starts to protect itself; not every one tells it.
         readonly property real limit: limitFile.value > 0 ? limitFile.value / 1000 : 95
         readonly property bool available: files !== null && sensor.value > 0
@@ -56,6 +61,34 @@ Singleton {
         onLoaded: value = Number(text()) || 0
         onLoadFailed: value = 0
     }
+
+    function notePeak(part) {
+        if (peakFile.isRead && part.temperature > (part.peak?.temperature ?? 0)) {
+            setPeak(part);
+        }
+    }
+    // Starts again from the temperature of now.
+    function setPeak(part) {
+        peaks = Object.assign({}, peaks, { [part.kind]: { temperature: part.temperature, time: Date.now() } });
+        peakDelay.restart();
+    }
+    // In the folder of the session, which the system empties on turning off: it only has to survive the shell.
+    FileView {
+        id: peakFile
+        property bool isRead: false
+        path: `${Quickshell.env("XDG_RUNTIME_DIR")}/umbriel-edit-peaks.json`
+        printErrors: false
+        onLoaded: {
+            try {
+                root.peaks = JSON.parse(text());
+            } catch (error) {
+                console.warn("Hardware: the highest temperatures could not be read:", error);
+            }
+            isRead = true;
+        }
+        onLoadFailed: isRead = true
+    }
+    Timer { id: peakDelay; interval: 2000; onTriggered: peakFile.setText(JSON.stringify(root.peaks)) }
 
     function readTimes(text) {
         const times = text.split("\n")[0].trim().split(/\s+/).slice(1, 9).map(Number);

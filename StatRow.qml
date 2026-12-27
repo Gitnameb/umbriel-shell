@@ -12,6 +12,8 @@ Rectangle {
     property bool last: true
     // Whether it leads to a page.
     property bool hasPage: false
+    // What a click does.
+    property string endGlyph: "chevron-right"
     signal clicked()
 
     implicitHeight: fraction < 0 ? 38 : 50
@@ -45,7 +47,7 @@ Rectangle {
         anchors { right: parent.right; rightMargin: 10 }
         y: 11
         size: 16
-        name: "chevron-right"
+        name: root.endGlyph
         color: Theme.mutedText
     }
     Rectangle {
