@@ -23,19 +23,9 @@ Column {
         visible: VirtualScreen.isOn
         width: parent.width
         spacing: 10
-        Rectangle {
-            visible: VirtualScreen.code !== ""
+        QrCode {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 156
-            height: 156
-            radius: 14
-            color: "white"
-            Image {
-                anchors { fill: parent; margins: 8 }
-                source: VirtualScreen.code
-                smooth: false
-                fillMode: Image.PreserveAspectFit
-            }
+            text: VirtualScreen.address !== "" && VirtualScreen.password !== "" ? VirtualScreen.link : ""
         }
         Hint { width: parent.width; height: implicitHeight; text: Translations.t.virtualScreenConnect }
         Column {

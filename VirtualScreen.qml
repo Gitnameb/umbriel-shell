@@ -24,8 +24,6 @@ Singleton {
     readonly property string address: addresses[0] ?? ""
     // As described in RFC 7869, for the applications that open it.
     readonly property string link: `vnc://${address}:${port}?ConnectionName=${encodeURIComponent(Distro.hostName)}&VncUsername=${user}&VncPassword=${password}`
-    // Image with the link, as a URL.
-    property string code: ""
 
     readonly property var usualSizes: ["1280x720", "1280x800", "1600x900", "1920x1080"]
     readonly property string customSize: Settings.virtualScreenCustomSize
@@ -201,18 +199,6 @@ Singleton {
                     root.viewers = event.params.connection_count;
                 }
             }
-        }
-    }
-    Process {
-        id: qrencode
-        running: root.address !== "" && root.password !== ""
-        stdinEnabled: true
-        // The link goes through the input: anyone can read the arguments of a program.
-        command: ["sh", "-c", "qrencode -t PNG -s 8 -m 2 -o - | base64 -w 0"]
-        stdout: StdioCollector { onStreamFinished: root.code = text === "" ? "" : `data:image/png;base64,${text}` }
-        onStarted: {
-            write(root.link);
-            stdinEnabled = false;
         }
     }
 }

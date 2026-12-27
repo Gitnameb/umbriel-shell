@@ -23,6 +23,7 @@ Rectangle {
 
     MouseArea { id: mouse; enabled: root.hasPage; anchors.fill: parent; hoverEnabled: true; onClicked: root.clicked() }
     Text {
+        id: labelText
         x: 14
         y: 11
         text: root.label
@@ -30,8 +31,11 @@ Rectangle {
         font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
     }
     Text {
-        anchors { right: parent.right; rightMargin: root.hasPage ? 32 : 14 }
+        anchors { left: labelText.right; leftMargin: 12; right: parent.right; rightMargin: root.hasPage ? 32 : 14 }
         y: 11
+        horizontalAlignment: Text.AlignRight
+        elide: Text.ElideRight
+        textFormat: Text.PlainText
         text: root.value
         color: root.valueColor
         font { family: Theme.fontFamily; pixelSize: Theme.fontSize }

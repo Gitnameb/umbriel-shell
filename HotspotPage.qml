@@ -1,10 +1,15 @@
 import QtQuick
 
-// Name and password of the hotspot, and what turning it on means.
+// Code to connect to the hotspot, its name and password, and what turning it on means.
 Column {
     id: root
     spacing: 10
 
+    QrCode {
+        anchors.horizontalCenter: parent.horizontalCenter
+        text: Hotspot.isOn && !Hotspot.isBusy ? Wifi.shareText(Hotspot.name, Hotspot.password) : ""
+    }
+    Hint { visible: Hotspot.isOn && !Hotspot.isBusy; width: parent.width; height: implicitHeight; text: Translations.t.scanToConnect }
     Column {
         width: parent.width
         spacing: 2

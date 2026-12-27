@@ -14,6 +14,7 @@ Item {
     readonly property var pages: ({
         wifi: { title: "Wi-Fi", tile: wifiTile, hasSwitch: true },
         network: { title: Translations.t.networkOptions, parent: "wifi" },
+        share: { title: Translations.t.shareNetwork, parent: "network" },
         bluetooth: { title: "Bluetooth", tile: bluetoothTile, hasSwitch: true, options: "computer" },
         device: { title: Translations.t.deviceOptions, parent: "bluetooth" },
         pairing: { title: Translations.t.pairDevice, parent: "bluetooth" },
@@ -46,7 +47,7 @@ Item {
         const byKeyboard = listPage.activeFocus;
         const { parent, tile } = current;
         if (parent) {
-            openPage(parent, byKeyboard);
+            openPage(parent, byKeyboard, item);
             return;
         }
         page = "";
@@ -56,7 +57,7 @@ Item {
     }
     // A forgotten or lost device leaves nothing to show.
     readonly property bool itemGone: page === "device" && !BluetoothDevices.paired.includes(item)
-        || page === "network" && !(item?.known && Wifi.networks.includes(item))
+        || ["network", "share"].includes(page) && !(item?.known && Wifi.networks.includes(item))
     onItemGoneChanged: {
         // Later: going back changes what this depends on.
         Qt.callLater(() => {
@@ -227,6 +228,19 @@ Item {
                 connected: visible && (root.item?.connected ?? false)
                 onConnectionToggled: Wifi.toggleConnection(root.item)
                 onForgotten: root.item.forget()
+                ListRow {
+                    visible: root.page === "network" && root.item !== null && (Wifi.isOpenNetwork(root.item) || Wifi.usesPassword(root.item))
+                    width: parent.width
+                    glyph: "qr-code"
+                    title: Translations.t.share
+                    endGlyph: "chevron-right"
+                    onClicked: root.openPage("share", listPage.activeFocus, root.item)
+                }
+            }
+            WifiSharePage {
+                visible: root.page === "share"
+                width: parent.width
+                network: root.page === "share" && root.open ? root.item : null
             }
             BluetoothList {
                 visible: root.page === "bluetooth"

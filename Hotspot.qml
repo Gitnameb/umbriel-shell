@@ -11,7 +11,7 @@ Singleton {
     readonly property string profile: "shell-hotspot"
     readonly property var device: Wifi.device
     property bool available: false
-    readonly property bool isOn: device?.mode === WifiDeviceMode.AccessPoint
+    readonly property bool isOn: Wifi.isUsedByHotspot
     property bool isBusy: false
     property bool failed: false
     property bool isSaved: false

@@ -18,6 +18,11 @@ Column {
     }
     spacing: 2
 
+    Hint {
+        visible: Wifi.isUsedByHotspot
+        width: root.width
+        text: Translations.t.wifiUsedByHotspot
+    }
     Repeater {
         model: ScriptModel { values: Wifi.isOn ? Wifi.networks : [] }
         ListRow {
@@ -39,7 +44,7 @@ Column {
         }
     }
     Hint {
-        visible: !Wifi.isOn || Wifi.networks.length === 0
+        visible: !Wifi.isOn || Wifi.networks.length === 0 && !Wifi.isUsedByHotspot
         width: root.width
         text: Wifi.isOn ? Translations.t.searchingNetworks : Translations.t.isOff.arg("Wi-Fi")
     }

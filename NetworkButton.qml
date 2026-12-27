@@ -14,7 +14,7 @@ ShellButton {
     readonly property string cableStatus: !cable ? "" : hasCable ? `${Translations.t.connected} · ${cable.linkSpeed} Mb/s`
         : cable.state === ConnectionState.Connecting ? Translations.t.connecting
         : cable.hasLink ? Translations.t.notConnected : Translations.t.cableUnplugged
-    readonly property string wifiStatus: !Wifi.isOn ? Translations.t.off : Wifi.network?.name ?? Translations.t.notConnected
+    readonly property string wifiStatus: !Wifi.isOn ? Translations.t.off : Hotspot.isOn ? Translations.t.pausedByHotspot : Wifi.network?.name ?? Translations.t.notConnected
     readonly property bool isIdleWifi: Wifi.device !== null && Wifi.isOn && !Wifi.network && !Hotspot.isOn
     readonly property bool isIdleBluetooth: BluetoothDevices.isOn && devices.length === 0
     readonly property bool hasBluetooth: Bluetooth.defaultAdapter !== null
@@ -116,10 +116,10 @@ ShellButton {
         }
         ListRow {
             id: wifiRow
-            visible: root.page === "" && Wifi.device !== null && !Hotspot.isOn
+            visible: root.page === "" && Wifi.device !== null
             width: 300
             first: root.cable === null && Wired.phone === null
-            last: !bluetoothRow.visible
+            last: !hotspotRow.visible && !bluetoothRow.visible
             glyph: Wifi.glyph
             title: "Wi-Fi"
             status: root.wifiStatus
@@ -131,7 +131,7 @@ ShellButton {
             id: hotspotRow
             visible: root.page === "" && Hotspot.isOn
             width: 300
-            first: root.cable === null && Wired.phone === null
+            first: false
             last: !bluetoothRow.visible
             glyph: "hotspot"
             title: Translations.t.hotspot
