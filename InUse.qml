@@ -55,7 +55,8 @@ Singleton {
         return "";
     }
     function appName(program, fallback) {
-        return (program ? DesktopEntries.heuristicLookup(program)?.name : "") || fallback || program || "";
+        const entry = [program, fallback].filter(name => name).map(name => DesktopEntries.heuristicLookup(name)).find(found => found);
+        return entry?.name || fallback || program || "";
     }
 
     // Their state and properties are only known while tracked.

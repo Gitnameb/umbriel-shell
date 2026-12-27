@@ -39,7 +39,7 @@ Rectangle {
     MouseArea {
         id: mouse
         anchors.fill: parent
-        hoverEnabled: true
+        hoverEnabled: root.enabled
         onClicked: root.clicked()
     }
     Glyph {
