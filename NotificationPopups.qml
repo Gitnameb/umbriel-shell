@@ -3,11 +3,11 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Notifications
 
-// Notification popups, in the top right corner.
+// Notification popups, in the right corner away from the bar, not to be over its menus.
 PanelWindow {
     visible: Notifications.popups.length > 0
-    anchors { top: true; right: true }
-    margins { top: 12; right: 12 }
+    anchors { top: !Settings.barIsOnTop; bottom: Settings.barIsOnTop; right: true }
+    margins { top: 12; bottom: 12 + ScreenKeyboard.coveredHeight; right: 12 }
     implicitWidth: 360
     implicitHeight: Math.max(1, column.implicitHeight)
     exclusionMode: ExclusionMode.Ignore

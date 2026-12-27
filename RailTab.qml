@@ -47,7 +47,7 @@ Rectangle {
     }
     Tooltip {
         anchorItem: root
-        anchor { edges: Edges.Right; gravity: Edges.Right; margins { top: 0; right: -8 } }
+        anchor { edges: Edges.Right; gravity: Edges.Right; margins { top: 0; bottom: 0; right: -8 } }
         visible: mouse.containsMouse && !root.active
         text: root.name
     }

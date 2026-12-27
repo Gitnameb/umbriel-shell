@@ -103,10 +103,12 @@ PanelWindow {
 
     Rectangle {
         id: panel
-        // Above the button that opens it. The window covers the bar too.
-        anchors { left: parent.left; leftMargin: 8; bottom: parent.bottom; bottomMargin: 8 + (ScreenKeyboard.coveredHeight > 0 ? 0 : Theme.barHeight) }
+        // Next to the button that opens it. The window covers the bar too, unless the on-screen keyboard is over it.
+        readonly property int barSpace: Settings.barIsOnTop || ScreenKeyboard.coveredHeight === 0 ? Theme.barHeight : 0
+        x: 8
+        y: Settings.barIsOnTop ? barSpace + 8 : root.height - height - barSpace - 8
         // Without space above the on-screen keyboard, only the search and its results stay.
-        readonly property int available: root.height - anchors.bottomMargin - 8
+        readonly property int available: root.height - barSpace - 16
         readonly property bool isCompact: available < Theme.launcherHeight
         width: isCompact ? Theme.launcherWidth - quickSettings.width - 28 : Theme.launcherWidth
         height: Math.min(Theme.launcherHeight, available)

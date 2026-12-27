@@ -8,6 +8,7 @@ FocusScope {
     // "keys" are the options of Umbriel that a page changes, to read them and to go back to its configuration.
     readonly property var pages: ({
         appearance: { title: Translations.t.appearance },
+        bar: { title: Translations.t.bar },
         windows: {
             title: Translations.t.windows,
             keys: ["layout.gap", "appearance.corner_radius", "appearance.border_width", "appearance.shadow.enabled",
@@ -78,25 +79,7 @@ FocusScope {
             width: parent.width
             spacing: 2
             Section { last: false; name: "appearance"; glyph: "palette"; status: Translations.t.appearanceSection }
-            ListRow {
-                width: parent.width
-                first: false
-                last: false
-                glyph: "bar"
-                title: Translations.t.autoHideBar
-                hasSwitch: true
-                checked: Settings.autoHideBar
-                onClicked: Settings.autoHideBar = !checked
-            }
-            ListRow {
-                width: parent.width
-                first: false
-                glyph: "traffic"
-                title: Translations.t.showTraffic
-                hasSwitch: true
-                checked: Settings.showTraffic
-                onClicked: Settings.showTraffic = !checked
-            }
+            Section { first: false; name: "bar"; glyph: "bar"; status: Translations.t.barSection }
         }
         Column {
             visible: root.page === ""
@@ -117,6 +100,7 @@ FocusScope {
         }
 
         AppearancePage { visible: root.page === "appearance"; width: parent.width }
+        BarPage { visible: root.page === "bar"; width: parent.width }
         WindowsPage { visible: root.page === "windows"; width: parent.width }
         WindowButtonsPage { visible: root.page === "windowButtons"; width: parent.width }
         WorkspacesPage { visible: root.page === "workspaces"; width: parent.width }

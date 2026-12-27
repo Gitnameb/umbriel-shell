@@ -13,7 +13,8 @@ PanelWindow {
     readonly property var layouts: ["stacking", "dwindle", "master", "scrolling"]
 
     screen: modelData
-    anchors { bottom: true; left: true; right: true }
+    readonly property bool isOnTop: Settings.barIsOnTop
+    anchors { top: isOnTop; bottom: !isOnTop; left: true; right: true }
     implicitHeight: Theme.barHeight
     color: "transparent"
     WlrLayershell.namespace: "shell-bar"
@@ -32,13 +33,13 @@ PanelWindow {
         onTriggered: bar.shown = bar.wanted
     }
     BackgroundEffect.blurRegion: Appearance.hasBackdrop ? blurred : null
-    Region { id: blurred; y: panel.y; width: bar.width; height: Math.max(0, bar.height - y) }
-    // The on-screen keyboard goes above the bar, which makes room for both.
-    readonly property int keyboardHeight: Settings.screenKeyboardMakesRoom && ScreenKeyboard.output === modelData.name ? ScreenKeyboard.reservedHeight : 0
+    Region { id: blurred; y: Math.max(0, panel.y); width: bar.width; height: Math.max(0, bar.height - Math.abs(panel.y)) }
+    // The on-screen keyboard goes above the bar, which makes room for both; at the top, ScreenKeyboardRoom.qml does it.
+    readonly property int keyboardHeight: !isOnTop && Settings.screenKeyboardMakesRoom && ScreenKeyboard.output === modelData.name ? ScreenKeyboard.reservedHeight : 0
     exclusionMode: Settings.autoHideBar && keyboardHeight === 0 ? ExclusionMode.Ignore : ExclusionMode.Normal
     exclusiveZone: (Settings.autoHideBar ? 0 : implicitHeight) + keyboardHeight
     mask: Region {
-        y: bar.height - height
+        y: bar.isOnTop ? 0 : bar.height - height
         width: bar.width
         height: bar.shown ? bar.height : bar.edge
     }
@@ -52,9 +53,9 @@ PanelWindow {
             id: panel
             width: parent.width
             height: parent.height
-            y: bar.shown ? 0 : height
+            y: bar.shown ? 0 : bar.isOnTop ? -height : height
             // Out of sight it must not keep any button hovered, or its tooltip would stay.
-            visible: y < height
+            visible: Math.abs(y) < height
             color: Theme.panel
             Behavior on y { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
@@ -114,7 +115,7 @@ PanelWindow {
                                         modelData.secondaryActivate();
                                     } else if (modelData.hasMenu && (event.button === Qt.RightButton || modelData.onlyMenu)) {
                                         const point = trayItem.mapToItem(null, 0, 0);
-                                        modelData.display(bar, point.x, point.y);
+                                        modelData.display(bar, point.x, point.y + (bar.isOnTop ? trayItem.height : 0));
                                     } else {
                                         modelData.activate();
                                     }

@@ -9,6 +9,8 @@ Singleton {
     property bool isLoaded: false
     property alias wallpaper: values.wallpaper
     readonly property string wallpaperUrl: wallpaper === "" ? "" : `file://${wallpaper.split("/").map(encodeURIComponent).join("/")}`
+    property alias barPosition: values.barPosition
+    readonly property bool barIsOnTop: barPosition === "top"
     property alias autoHideBar: values.autoHideBar
     property alias showTraffic: values.showTraffic
     property alias accent: values.accent
@@ -63,6 +65,8 @@ Singleton {
             id: values
             // Path of an image; empty for the plain background.
             property string wallpaper: ""
+            // "bottom" or "top".
+            property string barPosition: "bottom"
             property bool autoHideBar: false
             // How fast data comes and goes, in the bar.
             property bool showTraffic: true

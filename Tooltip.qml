@@ -1,16 +1,17 @@
 import QtQuick
 import Quickshell
 
-// Small text above a bar element on hover.
+// Small text next to a bar element on hover.
 PopupWindow {
     id: root
     required property Item anchorItem
     property string text: ""
 
     anchor.item: anchorItem
-    anchor.edges: Edges.Top
-    anchor.gravity: Edges.Top
-    anchor.margins.top: -8
+    anchor.edges: Settings.barIsOnTop ? Edges.Bottom : Edges.Top
+    anchor.gravity: Settings.barIsOnTop ? Edges.Bottom : Edges.Top
+    anchor.margins.top: Settings.barIsOnTop ? 0 : -8
+    anchor.margins.bottom: Settings.barIsOnTop ? -8 : 0
     color: "transparent"
     implicitWidth: label.width + 20
     implicitHeight: label.implicitHeight + 12

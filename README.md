@@ -16,6 +16,7 @@ In `~/.config/umbriel-edit/shell.json`; changes apply right away:
 
     {
         "wallpaper": "/path/to/image.png",
+        "barPosition": "bottom",
         "autoHideBar": true,
         "keyboardLayouts": ["es", "us"],
         "keyboardLayout": "es"
@@ -51,7 +52,7 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml` and `QuickSlider.qml`;
   `TileSwitch.qml` is the icon of both.
 - `Keyboard.qml`: keyboard layouts, applied through Umbriel; `KeyboardList.qml` and `KeyboardSearch.qml` are their pages.
-- `SettingsPanel.qml`: settings tab of the launcher, with a page for each section: `AppearancePage.qml`, `WindowsPage.qml`,
+- `SettingsPanel.qml`: settings tab of the launcher, with a page for each section: `AppearancePage.qml`, `BarPage.qml`, `WindowsPage.qml`,
   `WindowButtonsPage.qml`, `WorkspacesPage.qml`, `ScreenPage.qml` (with `ScreenModeList.qml` and `ScreenRotationList.qml`), `MousePage.qml`, `KeyboardPage.qml` and `AboutPage.qml`.
 - `Screens.qml`: place, scale, mode and rotation of the screens; `ScreenMap.qml` is where they are dragged; `ScreenPrompt.qml` asks whether to keep a change, or it goes back.
 - `UmbrielSettings.qml`: options of Umbriel changed there; `ConfigSwitch.qml`, `ConfigChoice.qml` and `ConfigSlider.qml`
@@ -88,12 +89,12 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `BatteryAlerts.qml`: warns when a Bluetooth device runs low.
 - `Wallpaper.qml`: background.
 - `Umbriel.qml`: state and actions through the Umbriel socket.
-- `BarMenu.qml`, `MenuPanel.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text above the bar.
+- `BarMenu.qml`, `MenuPanel.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text next to the bar, which can be at the bottom or at the top.
 - `ShellButton.qml`, `IconButton.qml`, `ToggleSwitch.qml`, `KeyNav.qml`: common controls and keyboard navigation.
 - `ScreenKeyboard.qml`, `ScreenKeyboardPanel.qml`, `ScreenKeyboardKey.qml`, `ScreenKeyboardOptions.qml`: on-screen keyboard, with the letters
   of the layout in use. `screen-keyboard.py` presses its keys (needs `python3` and `libxkbcommon0`). It opens from the keyboard tile or
   with `qs -p ~/shell ipc call keyboard toggle` and, if chosen in its options, when a text field is touched (needs Umbriel Edit).
-  Drag it by the handle at its top to leave it floating, and back to the bottom to dock it.
+  Drag it by the handle at its top to leave it floating, and back to the bottom to dock it. `ScreenKeyboardRoom.qml` makes room for it when the bar is at the top.
 - `Glyph.qml`, `Distro.qml`: the shell's own icons and the distribution logo.
 - `Theme.qml`: colors and sizes.
 - `Translations.qml`: the shell's texts, in English and Spanish.
