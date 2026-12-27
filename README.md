@@ -103,6 +103,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `LevelPopup.qml`: shows the volume or the brightness when the keys change them.
 - `Wallpaper.qml`: background. `WallpaperPage.qml` chooses it among the images of a folder, each one a `Thumbnail.qml`; `choose-folder.py` asks for the folder.
 - `Umbriel.qml`: state and actions through the Umbriel socket.
+- `TrayMenu.qml`: menu of a program in the tray, with the options that it gives.
 - `BarMenu.qml`, `MenuPanel.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text next to the bar, which can be at the bottom or at the top.
 - `ShellButton.qml`, `IconButton.qml`, `ToggleSwitch.qml`, `KeyNav.qml`: common controls and keyboard navigation.
 - `ScreenKeyboard.qml`, `ScreenKeyboardPanel.qml`, `ScreenKeyboardKey.qml`, `ScreenKeyboardOptions.qml`: on-screen keyboard, with the letters

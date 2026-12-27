@@ -123,17 +123,18 @@ PanelWindow {
                                 padding: 4
                                 color: hovered ? Qt.lighter(Theme.tray, 1.4) : "transparent"
                                 icon: modelData.icon
+                                active: trayMenu.visible
                                 buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                                 onClicked: event => {
                                     if (event.button === Qt.MiddleButton) {
                                         modelData.secondaryActivate();
                                     } else if (modelData.hasMenu && (event.button === Qt.RightButton || modelData.onlyMenu)) {
-                                        const point = trayItem.mapToItem(null, 0, 0);
-                                        modelData.display(bar, point.x, point.y + (bar.isOnTop ? trayItem.height : 0));
+                                        trayMenu.toggle();
                                     } else {
                                         modelData.activate();
                                     }
                                 }
+                                TrayMenu { id: trayMenu; anchorItem: trayItem; handle: trayItem.modelData.menu }
                             }
                         }
                     }
