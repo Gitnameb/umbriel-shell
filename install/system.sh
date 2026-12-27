@@ -52,7 +52,7 @@ set -- dbus-user-session libpam-systemd polkitd xwayland \
 set -- "$@" network-manager wpasupplicant dnsmasq-base wireless-regdb bluez bluez-obexd ddcutil brightnessctl upower power-profiles-daemon
 # What the shell and its shortcuts use
 set -- "$@" python3 python3-gi libnotify-bin xdg-utils xdg-user-dirs openssl qrencode wayvnc grim slurp wl-clipboard \
-    qt6-wayland qt6-image-formats-plugins qml6-module-qtquick-shapes \
+    qt6-wayland qt6-image-formats-plugins qml6-module-qtquick-shapes qml6-module-qt-labs-folderlistmodel \
     fonts-inter-variable fonts-noto-color-emoji breeze-icon-theme adwaita-icon-theme librsvg2-common
 # The only application
 set -- "$@" foot

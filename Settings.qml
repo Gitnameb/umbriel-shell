@@ -8,6 +8,7 @@ Singleton {
     // The file has been read, or there is none.
     property bool isLoaded: false
     property alias wallpaper: values.wallpaper
+    property alias wallpaperFolder: values.wallpaperFolder
     readonly property string wallpaperUrl: wallpaper === "" ? "" : `file://${wallpaper.split("/").map(encodeURIComponent).join("/")}`
     property alias barPosition: values.barPosition
     readonly property bool barIsOnTop: barPosition === "top"
@@ -66,6 +67,8 @@ Singleton {
             id: values
             // Path of an image; empty for the plain background.
             property string wallpaper: ""
+            // With the images to choose from; empty for the one of the wallpaper.
+            property string wallpaperFolder: ""
             // "bottom" or "top".
             property string barPosition: "bottom"
             property bool autoHideBar: false

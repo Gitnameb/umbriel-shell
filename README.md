@@ -28,7 +28,7 @@ file, under `umbriel`, and applied over its configuration, which is never writte
 Without `keyboardLayouts`, the keyboard stays as Umbriel or the system configure it. Edited by hand, they apply
 on starting.
 
-The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /path/to/image.png`.
+The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc call wallpaper set /path/to/image.png`.
 
 ## Files
 
@@ -52,7 +52,7 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml` and `QuickSlider.qml`;
   `TileSwitch.qml` is the icon of both.
 - `Keyboard.qml`: keyboard layouts, applied through Umbriel; `KeyboardList.qml` and `KeyboardSearch.qml` are their pages.
-- `SettingsPanel.qml`: settings tab of the launcher, with a page for each section: `AppearancePage.qml`, `BarPage.qml`, `WindowsPage.qml`,
+- `SettingsPanel.qml`: settings tab of the launcher, with a page for each section: `AppearancePage.qml`, `WallpaperPage.qml`, `BarPage.qml`, `WindowsPage.qml`,
   `WindowButtonsPage.qml`, `WorkspacesPage.qml`, `ScreenPage.qml` (with `ScreenModeList.qml` and `ScreenRotationList.qml`), `MousePage.qml`, `KeyboardPage.qml` and `AboutPage.qml`.
 - `Screens.qml`: place, scale, mode and rotation of the screens; `ScreenMap.qml` is where they are dragged; `ScreenPrompt.qml` asks whether to keep a change, or it goes back.
 - `UmbrielSettings.qml`: options of Umbriel changed there; `ConfigSwitch.qml`, `ConfigChoice.qml` and `ConfigSlider.qml`
@@ -92,7 +92,7 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `Music.qml`: what is playing in any program, and its controls, also with `qs -p ~/shell ipc call music toggle`, `next` or `previous`.
   `MusicPage.qml` is its tab in the launcher, `MusicButton.qml` its place in the bar and `Cover.qml` its picture.
 - `VolumePopup.qml`: shows the volume when the keys change it.
-- `Wallpaper.qml`: background.
+- `Wallpaper.qml`: background. `WallpaperPage.qml` chooses it among the images of a folder, each one a `Thumbnail.qml`; `choose-folder.py` asks for the folder.
 - `Umbriel.qml`: state and actions through the Umbriel socket.
 - `BarMenu.qml`, `MenuPanel.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text next to the bar, which can be at the bottom or at the top.
 - `ShellButton.qml`, `IconButton.qml`, `ToggleSwitch.qml`, `KeyNav.qml`: common controls and keyboard navigation.

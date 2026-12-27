@@ -5,9 +5,13 @@ FocusScope {
     id: root
     // Key of the open page; empty for the list.
     property string page: ""
+    // To hide the launcher for a moment, and to come back to a page.
+    signal leaving()
+    signal returning(string page)
     // "keys" are the options of Umbriel that a page changes, to read them and to go back to its configuration.
     readonly property var pages: ({
         appearance: { title: Translations.t.appearance },
+        wallpaper: { title: Translations.t.wallpaper },
         bar: { title: Translations.t.bar },
         windows: {
             title: Translations.t.windows,
@@ -79,6 +83,7 @@ FocusScope {
             width: parent.width
             spacing: 2
             Section { last: false; name: "appearance"; glyph: "palette"; status: Translations.t.appearanceSection }
+            Section { first: false; last: false; name: "wallpaper"; glyph: "image" }
             Section { first: false; name: "bar"; glyph: "bar"; status: Translations.t.barSection }
         }
         Column {
@@ -100,6 +105,7 @@ FocusScope {
         }
 
         AppearancePage { visible: root.page === "appearance"; width: parent.width }
+        WallpaperPage { visible: root.page === "wallpaper"; width: parent.width; onLeaving: root.leaving(); onReturning: root.returning("wallpaper") }
         BarPage { visible: root.page === "bar"; width: parent.width }
         WindowsPage { visible: root.page === "windows"; width: parent.width }
         WindowButtonsPage { visible: root.page === "windowButtons"; width: parent.width }

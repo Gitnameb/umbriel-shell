@@ -229,6 +229,13 @@ PanelWindow {
         SettingsPanel {
             id: settings
             visible: root.tab === "settings"
+            onLeaving: root.visible = false
+            onReturning: page => {
+                if (!root.visible) {
+                    root.toggle("settings");
+                    openPage(page);
+                }
+            }
             anchors { top: parent.top; bottom: line.top; left: rail.right; right: divider.left; margins: 10; bottomMargin: 0 }
         }
 
