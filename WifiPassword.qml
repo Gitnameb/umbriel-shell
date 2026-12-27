@@ -17,7 +17,10 @@ PanelWindow {
     }
 
     visible: network !== null
+    onVisibleChanged: ScreenKeyboard.covers += visible ? 1 : -1
     anchors { top: true; bottom: true; left: true; right: true }
+    // Above the on-screen keyboard, to type with it.
+    margins.bottom: ScreenKeyboard.coveredHeight
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     BackgroundEffect.blurRegion: Appearance.hasBackdrop ? blurred : null

@@ -2,7 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// The on-screen keyboard, at the bottom of the screen. It never takes the focus from the window that is being written in.
+// The on-screen keyboard, at the bottom of the screen or wherever it is dragged to by its handle. It never takes the focus from the
+// window that is being written in.
 PanelWindow {
     id: root
     readonly property var rows: ScreenKeyboard.rows
@@ -11,6 +12,8 @@ PanelWindow {
     readonly property real columns: Math.max(10, ...(ScreenKeyboard.keys?.letters ?? []).map((row, i) => row.length + (i === 2 ? 3 : 0)))
     readonly property int available: screen?.width ?? 1280
     readonly property int padding: 8
+    readonly property int handleHeight: 16
+    readonly property int margin: 8
     readonly property int panelWidth: Math.min(available - 16, Math.round(620 + (available - 636) * ScreenKeyboard.size))
     readonly property real unit: (panelWidth - 2 * padding) / columns
     // Never more than half of the screen.
@@ -26,13 +29,15 @@ PanelWindow {
         }
     }
     Timer { id: leaving; interval: 200 }
-    anchors { bottom: true }
+    // The window covers the screen above the bar and only the panel moves in it, because a window that follows the pointer shakes.
+    anchors { top: true; bottom: true; left: true; right: true }
+    mask: Region { item: panel }
     // The bar is not there with a window in fullscreen, such as a game.
     readonly property bool hasBar: !Settings.autoHideBar && !Umbriel.windows.some(w => w.fullscreen
         && Umbriel.workspaces.some(e => e.id === w.workspace && e.active && e.output === ScreenKeyboard.output))
-    margins.bottom: 8 + (hasBar ? Theme.barHeight : 0)
-    implicitWidth: panelWidth
-    implicitHeight: 2 * padding + toolHeight + 5 * rowHeight
+    margins.bottom: hasBar ? Theme.barHeight : 0
+    readonly property int panelHeight: handleHeight + 2 * padding + toolHeight + 5 * rowHeight
+    readonly property bool isDocked: shown && !ScreenKeyboard.isFloating
     // The bar makes room for it.
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
@@ -44,30 +49,37 @@ PanelWindow {
     Binding {
         target: ScreenKeyboard
         property: "reservedHeight"
-        value: root.shown ? root.implicitHeight + 8 : 0
+        value: root.isDocked ? root.panelHeight + root.margin : 0
     }
     Binding {
         target: ScreenKeyboard
         property: "coveredHeight"
-        value: root.shown ? root.implicitHeight + root.margins.bottom : 0
+        value: root.isDocked ? root.panelHeight + root.margin + root.margins.bottom : 0
     }
 
     Rectangle {
         id: panel
-        width: parent.width
-        height: parent.height
-        y: root.shown ? 0 : height + 60
+        // Free space around it.
+        readonly property real spaceX: Math.max(1, root.width - width - 2 * root.margin)
+        readonly property real spaceY: Math.max(1, root.height - height - 2 * root.margin)
+        width: root.panelWidth
+        height: root.panelHeight
+        // Whole pixels, for the blur behind to match its edges.
+        x: root.margin + Math.round(spaceX * (handle.isDragging ? handle.placeX : ScreenKeyboard.isFloating ? Settings.screenKeyboardX : 0.5))
+        y: root.margin + Math.round(spaceY * (handle.isDragging ? handle.placeY : ScreenKeyboard.isFloating ? Settings.screenKeyboardY : 1))
+            + (root.shown ? 0 : ScreenKeyboard.isFloating ? 30 : height + 60)
         opacity: root.shown ? 1 : 0
         radius: 18
         color: Theme.panel
         border { width: 1; color: Theme.panelBorder }
-        Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        Behavior on x { enabled: root.shown && !handle.isDragging; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        Behavior on y { enabled: !handle.isDragging; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         Behavior on opacity { NumberAnimation { duration: 120 } }
 
         Column {
             id: grid
             x: root.padding
-            y: root.padding
+            y: root.padding + root.handleHeight
             width: parent.width - 2 * root.padding
             Repeater {
                 model: root.rows.length
@@ -179,6 +191,57 @@ PanelWindow {
                         choices.open(finger, touch.item);
                     }
                 }
+            }
+        }
+        // Drag it to move the keyboard; let go of it at the bottom and it stays there again, with its room.
+        MouseArea {
+            id: handle
+            property bool isDragging: false
+            property real placeX: 0.5
+            property real placeY: 1
+            // Where the panel was taken from.
+            property point grip
+            readonly property bool isAtBottom: isDragging && (1 - placeY) * panel.spaceY < 40
+            width: parent.width
+            height: root.handleHeight + root.padding
+            hoverEnabled: true
+            preventStealing: true
+            cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+            onPressed: mouse => grip = Qt.point(mouse.x, mouse.y)
+            onPositionChanged: mouse => {
+                if (!pressed) {
+                    return;
+                }
+                if (!isDragging && Math.hypot(mouse.x - grip.x, mouse.y - grip.y) < 8) {
+                    return;
+                }
+                const position = mapToItem(panel.parent, mouse.x, mouse.y);
+                placeX = Math.max(0, Math.min(1, (position.x - grip.x - root.margin) / panel.spaceX));
+                placeY = Math.max(0, Math.min(1, (position.y - grip.y - root.margin) / panel.spaceY));
+                isDragging = true;
+            }
+            onReleased: {
+                if (isDragging) {
+                    Settings.screenKeyboardFloats = !isAtBottom;
+                    if (!isAtBottom) {
+                        Settings.screenKeyboardX = placeX;
+                        Settings.screenKeyboardY = placeY;
+                    }
+                }
+                isDragging = false;
+            }
+            onCanceled: isDragging = false
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 8
+                width: handle.isDragging ? 56 : 40
+                height: 4
+                radius: 2
+                // With color where letting go leaves it at the bottom.
+                color: handle.isAtBottom ? Theme.accent : Theme.mutedText
+                opacity: handle.isDragging || handle.containsMouse ? 1 : 0.5
+                Behavior on width { NumberAnimation { duration: 120 } }
+                Behavior on opacity { NumberAnimation { duration: 120 } }
             }
         }
         HoverHandler { id: pointer; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad }

@@ -22,6 +22,9 @@ Singleton {
     property alias screenKeyboardSize: values.screenKeyboardSize
     property alias screenKeyboardMakesRoom: values.screenKeyboardMakesRoom
     property alias screenKeyboardOpensOnFields: values.screenKeyboardOpensOnFields
+    property alias screenKeyboardFloats: values.screenKeyboardFloats
+    property alias screenKeyboardX: values.screenKeyboardX
+    property alias screenKeyboardY: values.screenKeyboardY
     property alias virtualScreenSize: values.virtualScreenSize
     property alias virtualScreenCustomSize: values.virtualScreenCustomSize
     property alias virtualScreenForGames: values.virtualScreenForGames
@@ -77,6 +80,10 @@ Singleton {
             property bool screenKeyboardMakesRoom: true
             // By itself when a text field is pressed.
             property bool screenKeyboardOpensOnFields: false
+            // Where it was dragged to, instead of at the bottom. From 0 to 1, over the space it can move in.
+            property bool screenKeyboardFloats: false
+            property real screenKeyboardX: 0.5
+            property real screenKeyboardY: 0.5
             // Options of Umbriel by their key, over its own configuration.
             property var umbriel: ({})
             property string virtualScreenSize: "1280x720"

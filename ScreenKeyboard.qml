@@ -15,6 +15,9 @@ Singleton {
     // Space it takes above the bar, and up to where it reaches from the bottom of the screen.
     property int reservedHeight: 0
     property int coveredHeight: 0
+    // Windows of the shell over the whole screen, such as the launcher: meanwhile it goes back to the bottom, not to be under them.
+    property int covers: 0
+    readonly property bool isFloating: Settings.screenKeyboardFloats && covers === 0
     // From 0 to 1, where 1 takes the whole width.
     readonly property real size: Settings.screenKeyboardSize
     // As screen-keyboard.py describes it.

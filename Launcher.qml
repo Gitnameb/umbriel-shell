@@ -33,6 +33,7 @@ PanelWindow {
     // Restart and shut down ask for a second click.
     property string confirming: ""
     onVisibleChanged: {
+        ScreenKeyboard.covers += visible ? 1 : -1;
         confirming = "";
         quickSettings.page = "";
         settings.page = "";

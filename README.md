@@ -82,6 +82,7 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `ScreenKeyboard.qml`, `ScreenKeyboardPanel.qml`, `ScreenKeyboardKey.qml`, `ScreenKeyboardOptions.qml`: on-screen keyboard, with the letters
   of the layout in use. `screen-keyboard.py` presses its keys (needs `python3` and `libxkbcommon0`). It opens from the keyboard tile or
   with `qs -p ~/shell ipc call keyboard toggle` and, if chosen in its options, when a text field is touched (needs Umbriel Edit).
+  Drag it by the handle at its top to leave it floating, and back to the bottom to dock it.
 - `Glyph.qml`, `Distro.qml`: the shell's own icons and the distribution logo.
 - `Theme.qml`: colors and sizes.
 - `Translations.qml`: the shell's texts, in English and Spanish.
