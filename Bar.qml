@@ -74,7 +74,19 @@ PanelWindow {
                 anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
                 spacing: 4
                 // Each one centered: they are not all as tall.
-                ShellButton { anchors.verticalCenter: parent.verticalCenter; icon: Distro.logo; text: Distro.logo === "" ? Translations.t.applications : ""; onClicked: bar.launcherRequested("apps") }
+                ShellButton {
+                    id: launcherButton
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: Distro.logo
+                    text: Distro.logo === "" ? Translations.t.applications : ""
+                    onClicked: bar.launcherRequested("apps")
+                    Tooltip {
+                        anchorItem: launcherButton
+                        visible: launcherButton.hovered && !bar.launcherOpen
+                        text: Translations.t.applications
+                        shortcut: Shortcuts.of("launcher toggle")
+                    }
+                }
                 Repeater {
                     model: ScriptModel { values: bar.workspaces.map(e => e.id) }
                     Workspace { anchors.verticalCenter: parent?.verticalCenter }
@@ -153,6 +165,7 @@ PanelWindow {
                                 required property string modelData
                                 width: 150
                                 text: Translations.t[modelData]
+                                shortcut: Shortcuts.of(`workspace-set-layout ${modelData}`)
                                 textColor: modelData === bar.current?.layout ? Theme.accent : Theme.text
                                 onClicked: {
                                     Umbriel.action("workspace-set-layout", { layout: modelData });

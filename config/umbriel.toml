@@ -41,6 +41,8 @@ button_padding = 10
 button_corner_radius = 8
 button_glyph_size = 12
 button_glyph_stroke = 1.6
+# Of the shortcut that shows when pointing at a button.
+font = "Inter Variable 10"
 icon_theme = "breeze-dark"
 # Blur of the window under the pointer while Super is held; 0 for none.
 mod_held_blur = 2

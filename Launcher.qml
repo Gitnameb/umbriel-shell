@@ -267,17 +267,21 @@ PanelWindow {
             anchors { bottom: parent.bottom; bottomMargin: 8; right: parent.right; rightMargin: 10 }
             spacing: 4
             ShellButton {
+                id: lockButton
                 focusable: true
                 glyph: "lock"
                 text: Translations.t.lock
                 onClicked: { root.visible = false; Quickshell.execDetached([Quickshell.shellPath("lock.sh")]); }
+                Tooltip { anchorItem: lockButton; visible: lockButton.hovered && shortcut !== ""; shortcut: Shortcuts.of("/lock.sh") }
             }
             ShellButton {
+                id: logOutButton
                 focusable: true
                 glyph: "log-out"
                 text: Translations.t.logOut
                 // Umbriel already asks for confirmation.
                 onClicked: { root.visible = false; Umbriel.action("session-quit"); }
+                Tooltip { anchorItem: logOutButton; visible: logOutButton.hovered && shortcut !== ""; shortcut: Shortcuts.of("session-quit") }
             }
             Repeater {
                 model: [
@@ -317,6 +321,7 @@ PanelWindow {
                     y: modelData.key === "settings" ? rail.height - height - 10 : 10 + index * (height + 6)
                     glyph: modelData.glyph
                     name: modelData.name
+                    shortcut: Shortcuts.of(modelData.key === "apps" ? "launcher toggle" : `launcher open ${modelData.key}`)
                     active: root.tab === modelData.key
                     count: modelData.key === "notifications" ? Notifications.unseen : 0
                     onClicked: root.showTab(modelData.key)

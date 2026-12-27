@@ -30,7 +30,8 @@ Rectangle {
     }
     Tooltip {
         anchorItem: root
-        visible: mouse.containsMouse && root.apps.length > 0
+        visible: mouse.containsMouse && (text !== "" || shortcut !== "")
+        shortcut: root.info.active ? "" : Shortcuts.of(`workspace-switch --index ${root.info.index}`)
         text: root.apps.map(a => a.app?.name ?? a.id).filter((name, i, all) => all.indexOf(name) === i).join(" · ")
     }
     NotificationDot {

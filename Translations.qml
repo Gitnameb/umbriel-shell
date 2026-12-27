@@ -86,6 +86,7 @@ Singleton {
             fullscreen: "Fullscreen", exitFullscreen: "Exit fullscreen",
             float: "Float", tile: "Tile",
             fixedResolution: "Fixed resolution", turnOffFixedResolution: "Turn off fixed resolution",
+            keys: { Return: "Enter", Escape: "Esc" },
             moveToWorkspace: "Move to workspace", close: "Close"
         },
         es: {
@@ -168,6 +169,7 @@ Singleton {
             fullscreen: "Pantalla completa", exitFullscreen: "Salir de pantalla completa",
             float: "Flotar", tile: "Volver al mosaico",
             fixedResolution: "Resolución fija", turnOffFixedResolution: "Quitar resolución fija",
+            keys: { Shift: "Mayús", Return: "Intro", Escape: "Esc", space: "Espacio", Space: "Espacio" },
             moveToWorkspace: "Mover al escritorio", close: "Cerrar"
         }
     })

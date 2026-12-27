@@ -52,24 +52,29 @@ Column {
     Option {
         visible: (root.windowInfo.minimizable || root.windowInfo.minimized) ?? false
         text: root.windowInfo.minimized ? Translations.t.restore : Translations.t.minimize
+        shortcut: root.windowInfo.minimized ? "" : Shortcuts.of("window-minimize")
         onClicked: root.withId(root.windowInfo.minimized ? "window-focus" : "window-minimize")
     }
     Option {
         text: root.windowInfo.maximized ? Translations.t.unmaximize : Translations.t.maximize
+        shortcut: Shortcuts.of(root.windowInfo.maximized_to_edges ? "window-toggle-maximize-to-edges" : "window-toggle-maximize")
         onClicked: root.withFocus(root.windowInfo.maximized_to_edges
             ? "window-toggle-maximize-to-edges" : "window-toggle-maximize")
     }
     Option {
         text: root.windowInfo.fullscreen ? Translations.t.exitFullscreen : Translations.t.fullscreen
+        shortcut: Shortcuts.of("window-toggle-fullscreen")
         onClicked: root.withFocus("window-toggle-fullscreen")
     }
     Option {
         visible: root.workspace !== null && root.workspace.layout !== "stacking"
         text: root.windowInfo.floating ? Translations.t.tile : Translations.t.float
+        shortcut: Shortcuts.of("window-toggle-floating")
         onClicked: root.withId("window-toggle-floating")
     }
     Option {
         text: root.windowInfo.fixed_resolution ? Translations.t.turnOffFixedResolution : Translations.t.fixedResolution
+        shortcut: Shortcuts.of("window-toggle-fixed-resolution")
         onClicked: root.withFocus("window-toggle-fixed-resolution")
     }
     Line {}
@@ -100,6 +105,7 @@ Column {
     Line {}
     Option {
         text: Translations.t.close
+        shortcut: Shortcuts.of("window-close")
         textColor: Theme.warning
         onClicked: root.withId("window-close")
     }

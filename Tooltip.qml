@@ -6,6 +6,8 @@ PopupWindow {
     id: root
     required property Item anchorItem
     property string text: ""
+    // The keys that do the same, dimmed after the text.
+    property string shortcut: ""
 
     anchor.item: anchorItem
     anchor.edges: Settings.barIsOnTop ? Edges.Bottom : Edges.Top
@@ -13,8 +15,13 @@ PopupWindow {
     anchor.margins.top: Settings.barIsOnTop ? 0 : -8
     anchor.margins.bottom: Settings.barIsOnTop ? -8 : 0
     color: "transparent"
-    implicitWidth: label.width + 20
-    implicitHeight: label.implicitHeight + 12
+    implicitWidth: row.width + 20
+    implicitHeight: row.height + 12
+    onVisibleChanged: {
+        if (visible) {
+            Shortcuts.read();
+        }
+    }
     // It must not take the pointer away from the element that shows it.
     mask: Region {}
 
@@ -23,15 +30,25 @@ PopupWindow {
         radius: Theme.radius
         color: Theme.solidSurface
         border { width: 1; color: Theme.highlight }
-        Text {
-            id: label
+        Row {
+            id: row
             anchors.centerIn: parent
-            width: Math.min(implicitWidth, 400)
-            text: root.text
-            textFormat: Text.PlainText
-            elide: Text.ElideRight
-            color: Theme.text
-            font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
+            spacing: 10
+            Text {
+                visible: text !== ""
+                width: Math.min(implicitWidth, 400)
+                text: root.text
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                color: Theme.text
+                font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
+            }
+            Text {
+                visible: text !== ""
+                text: root.shortcut
+                color: Theme.mutedText
+                font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
+            }
         }
     }
 }

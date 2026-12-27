@@ -14,6 +14,8 @@ Rectangle {
     // Two short lines, one above the other, such as a number and its unit. They always take the same space.
     property var lines: []
     property bool active: false
+    // The keys that do the same: on the other side, only while it is pointed at. For the options of a menu.
+    property string shortcut: ""
     property color textColor: Theme.text
     property int maxWidth: 220
     property int padding: 8
@@ -88,7 +90,7 @@ Rectangle {
         Text {
             visible: root.text !== ""
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, root.maxWidth - (root.icon !== "" || root.glyph !== "" ? 41 : 16))
+            width: Math.min(implicitWidth, root.maxWidth - (root.icon !== "" || root.glyph !== "" ? 41 : 16) - (keys.visible ? keys.width + 8 : 0))
             text: root.text
             textFormat: Text.PlainText
             elide: Text.ElideRight
@@ -96,6 +98,14 @@ Rectangle {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSize
         }
+    }
+    Text {
+        id: keys
+        visible: root.shortcut !== "" && (mouse.containsMouse || root.activeFocus)
+        anchors { right: parent.right; rightMargin: root.padding; verticalCenter: parent.verticalCenter }
+        text: root.shortcut
+        color: Theme.mutedText
+        font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
     }
     MouseArea {
         id: mouse
