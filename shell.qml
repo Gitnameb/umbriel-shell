@@ -20,6 +20,7 @@ ShellRoot {
     HeatAlerts {}
     BluetoothPrompt {}
     ScreenPrompt {}
+    ScreenKeyboardPanel {}
 
     // Singletons only start when something uses them, and these cannot wait for the launcher.
     readonly property var started: [Keyboard.current, NightLight.isOn, Appearance.accent, UmbrielSettings.chosen, VirtualScreen.isOn]
@@ -28,6 +29,11 @@ ShellRoot {
     IpcHandler {
         target: "launcher"
         function toggle(): void { launcher.toggle(); }
+    }
+    // qs -p ~/shell ipc call keyboard toggle
+    IpcHandler {
+        target: "keyboard"
+        function toggle(): void { ScreenKeyboard.toggle(); }
     }
     // qs -p ~/shell ipc call wallpaper set /path/to/image
     IpcHandler {

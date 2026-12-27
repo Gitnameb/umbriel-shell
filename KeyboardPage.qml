@@ -14,6 +14,7 @@ Column {
         title: Translations.t.addLayout
         onClicked: root.layoutsRequested()
     }
+    ScreenKeyboardOptions { width: parent.width }
     Caption { text: Translations.t.holdingKey }
     ConfigSlider {
         width: parent.width

@@ -89,6 +89,8 @@ PanelWindow {
     visible: false
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
+    // Above the on-screen keyboard, to type in the search with it.
+    margins.bottom: ScreenKeyboard.coveredHeight
     color: "transparent"
     BackgroundEffect.blurRegion: Appearance.hasBackdrop ? blurred : null
     Region { id: blurred; item: panel; radius: panel.radius }
@@ -101,9 +103,12 @@ PanelWindow {
     Rectangle {
         id: panel
         // Above the button that opens it. The window covers the bar too.
-        anchors { left: parent.left; leftMargin: 8; bottom: parent.bottom; bottomMargin: Theme.barHeight + 8 }
-        width: Theme.launcherWidth
-        height: Theme.launcherHeight
+        anchors { left: parent.left; leftMargin: 8; bottom: parent.bottom; bottomMargin: 8 + (ScreenKeyboard.coveredHeight > 0 ? 0 : Theme.barHeight) }
+        // Without space above the on-screen keyboard, only the search and its results stay.
+        readonly property int available: root.height - anchors.bottomMargin - 8
+        readonly property bool isCompact: available < Theme.launcherHeight
+        width: isCompact ? Theme.launcherWidth - quickSettings.width - 28 : Theme.launcherWidth
+        height: Math.min(Theme.launcherHeight, available)
         radius: Theme.radius + 4
         color: Theme.panel
         border { width: 1; color: Theme.panelBorder }
@@ -208,24 +213,29 @@ PanelWindow {
 
         Rectangle {
             id: divider
-            anchors { top: parent.top; bottom: line.top; right: parent.right; rightMargin: quickSettings.width + 28 }
+            anchors { top: parent.top; bottom: line.top; right: parent.right; rightMargin: panel.isCompact ? 0 : quickSettings.width + 28 }
+            visible: !panel.isCompact
             width: 1
             color: Theme.highlight
         }
         QuickSettings {
             id: quickSettings
+            onCloseRequested: root.visible = false
             anchors { top: parent.top; topMargin: 14; right: parent.right; rightMargin: 14 }
             open: root.visible
+            visible: !panel.isCompact
         }
 
         Rectangle {
             id: line
-            anchors { bottom: sessionRow.top; bottomMargin: 8; left: parent.left; right: parent.right }
+            visible: !panel.isCompact
+            anchors { bottom: panel.isCompact ? parent.bottom : sessionRow.top; bottomMargin: panel.isCompact ? 0 : 8; left: parent.left; right: parent.right }
             height: 1
             color: Theme.highlight
         }
         Row {
             id: sessionRow
+            visible: !panel.isCompact
             anchors { bottom: parent.bottom; bottomMargin: 8; right: parent.right; rightMargin: 10 }
             spacing: 4
             ShellButton {

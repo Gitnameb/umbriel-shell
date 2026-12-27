@@ -34,7 +34,10 @@ PanelWindow {
     }
     BackgroundEffect.blurRegion: Appearance.hasBackdrop ? blurred : null
     Region { id: blurred; y: panel.y; width: bar.width; height: Math.max(0, bar.height - y) }
-    exclusionMode: Settings.autoHideBar ? ExclusionMode.Ignore : ExclusionMode.Auto
+    // The on-screen keyboard goes above the bar, which makes room for both.
+    readonly property int keyboardHeight: Settings.screenKeyboardMakesRoom && ScreenKeyboard.output === modelData.name ? ScreenKeyboard.reservedHeight : 0
+    exclusionMode: Settings.autoHideBar && keyboardHeight === 0 ? ExclusionMode.Ignore : ExclusionMode.Normal
+    exclusiveZone: (Settings.autoHideBar ? 0 : implicitHeight) + keyboardHeight
     mask: Region {
         y: bar.height - height
         width: bar.width

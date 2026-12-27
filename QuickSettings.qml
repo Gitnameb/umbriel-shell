@@ -33,6 +33,8 @@ Item {
     // In the same order as Translations.t.powerProfiles.
     readonly property var profiles: [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
 
+    // To go back to the window that was in use.
+    signal closeRequested()
     function openPage(name, byKeyboard, newItem) {
         item = newItem ?? null;
         page = name;
@@ -172,12 +174,18 @@ Item {
             }
             QuickTile {
                 id: keyboardTile
-                visible: Keyboard.currentName !== ""
                 glyph: "keyboard"
                 title: Translations.t.keyboard
-                status: Keyboard.currentName
+                status: Keyboard.name(ScreenKeyboard.layout)
                 hasDetails: true
-                onToggled: Keyboard.chosen.length > 1 ? Keyboard.next() : root.openPage("keyboard", false)
+                // The on-screen one. The layout is changed in the page, or in its own key there.
+                active: ScreenKeyboard.isOpen
+                onToggled: {
+                    ScreenKeyboard.toggle();
+                    if (ScreenKeyboard.isOpen) {
+                        root.closeRequested();
+                    }
+                }
                 onExpanded: byKeyboard => root.openPage("keyboard", byKeyboard)
             }
         }
@@ -295,6 +303,7 @@ Item {
                 visible: root.page === "hotspot"
                 width: parent.width
             }
+            Caption { visible: root.page === "keyboard"; text: Translations.t.layouts }
             KeyboardList {
                 visible: root.page === "keyboard"
                 width: parent.width
@@ -305,6 +314,10 @@ Item {
                 glyph: "plus"
                 title: Translations.t.addLayout
                 onClicked: root.openPage("layouts", listPage.activeFocus)
+            }
+            ScreenKeyboardOptions {
+                visible: root.page === "keyboard"
+                width: parent.width
             }
             KeyboardSearch {
                 visible: root.page === "layouts"

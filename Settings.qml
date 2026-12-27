@@ -19,6 +19,8 @@ Singleton {
     property alias keyboardLayouts: values.keyboardLayouts
     property alias keyboardLayout: values.keyboardLayout
     property alias umbriel: values.umbriel
+    property alias screenKeyboardSize: values.screenKeyboardSize
+    property alias screenKeyboardMakesRoom: values.screenKeyboardMakesRoom
     property alias virtualScreenSize: values.virtualScreenSize
     property alias virtualScreenCustomSize: values.virtualScreenCustomSize
     property alias virtualScreenForGames: values.virtualScreenForGames
@@ -68,6 +70,10 @@ Singleton {
             property list<string> keyboardLayouts: []
             // The one in use.
             property string keyboardLayout: ""
+            // From 0 to 1, where 1 takes the whole width of the screen.
+            property real screenKeyboardSize: 0.3
+            // Windows shrink so that it does not cover them.
+            property bool screenKeyboardMakesRoom: true
             // Options of Umbriel by their key, over its own configuration.
             property var umbriel: ({})
             property string virtualScreenSize: "1280x720"

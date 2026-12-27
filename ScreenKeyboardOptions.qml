@@ -1,0 +1,23 @@
+import QtQuick
+
+// Options of the on-screen keyboard.
+Column {
+    spacing: 8
+    Caption { text: Translations.t.screenKeyboard }
+    QuickSlider {
+        width: parent.width
+        glyph: "keyboard"
+        title: Translations.t.size
+        value: Settings.screenKeyboardSize
+        onMoved: newValue => Settings.screenKeyboardSize = newValue
+    }
+    ListRow {
+        width: parent.width
+        implicitHeight: 58
+        title: Translations.t.makeRoom
+        status: Translations.t.makeRoomAbout
+        hasSwitch: true
+        checked: Settings.screenKeyboardMakesRoom
+        onClicked: Settings.screenKeyboardMakesRoom = !checked
+    }
+}
