@@ -62,7 +62,6 @@ floating_glyph_hover = "#FFFFFF"
 "Mod" = { action = "spawn qs -p ~/shell ipc call launcher toggle", repeat = false }
 "Mod+Space" = { action = "spawn qs -p ~/shell ipc call launcher toggle", repeat = false }
 "Mod+Return" = { action = "spawn foot", repeat = false }
-"Mod+E" = { action = "spawn thunar", repeat = false }
 "Mod+Shift+L" = { action = "spawn hyprlock -c ~/shell/config/hyprlock.conf", repeat = false }
 "Print" = { action = "spawn ~/shell/screenshot.sh", repeat = false }
 "Shift+Print" = { action = "spawn ~/shell/screenshot.sh region", repeat = false }

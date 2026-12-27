@@ -47,15 +47,15 @@ step "Installing the packages" "Instalando los paquetes"
 # Session, graphics and sound
 set -- dbus-user-session libpam-systemd polkitd xwayland \
     libgl1-mesa-dri libegl-mesa0 libgles2 mesa-vulkan-drivers mesa-va-drivers \
-    pipewire-audio wireplumber rtkit at-spi2-core xdg-desktop-portal xdg-desktop-portal-gtk
+    pipewire-audio wireplumber rtkit xdg-desktop-portal xdg-desktop-portal-gtk
 # Network, Bluetooth and hardware
 set -- "$@" network-manager wpasupplicant dnsmasq-base wireless-regdb bluez bluez-obexd ddcutil brightnessctl upower power-profiles-daemon
 # What the shell and its shortcuts use
 set -- "$@" python3 python3-gi libnotify-bin xdg-utils xdg-user-dirs openssl qrencode wayvnc grim slurp wl-clipboard playerctl \
     qt6-wayland qt6-image-formats-plugins qml6-module-qtquick-shapes \
     fonts-inter-variable fonts-noto-color-emoji breeze-icon-theme adwaita-icon-theme librsvg2-common
-# Terminal and files
-set -- "$@" foot thunar thunar-volman gvfs gvfs-daemons udisks2
+# The only application
+set -- "$@" foot
 # To compile Umbriel. They stay, for the updates.
 set -- "$@" g++ meson ninja-build pkg-config git libeis-dev libtomlplusplus-dev nlohmann-json3-dev libcairo2-dev libpango1.0-dev \
     libgdk-pixbuf-2.0-dev libudev-dev liblcms2-dev libjemalloc-dev libegl-dev libgles-dev libgbm-dev \
