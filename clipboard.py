@@ -13,6 +13,7 @@ Clipboard.qml runs it, and gets the whole list as a line of JSON, newest first:
 import hashlib
 import json
 import os
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -21,11 +22,16 @@ FOLDER = Path(os.environ["XDG_RUNTIME_DIR"]) / "umbriel-edit-clipboard"
 MAX_ENTRIES = 50
 MAX_SIZE = {"text": 1 << 20, "image": 20 << 20}
 TYPES = {"text": "text/plain", "image": "image/png"}
+# A program that offers something and does not answer must not stop the rest.
+TIMEOUT = 5
 SECRET = "x-kde-passwordManagerHint"
 
 
 def paste(*options):
-    return subprocess.run(["wl-paste", *options], capture_output=True, check=False).stdout
+    try:
+        return subprocess.run(["wl-paste", *options], stdin=subprocess.DEVNULL, capture_output=True, check=False, timeout=TIMEOUT).stdout
+    except subprocess.TimeoutExpired:
+        return b""
 
 
 def entries():
@@ -34,6 +40,14 @@ def entries():
 
 def find(name):
     return next((file for file in entries() if file.name == name), None)
+
+
+def drain():
+    """wl-paste --watch sends the content here too. Left unread, a large image would keep its program busy forever."""
+    signal.alarm(2 * TIMEOUT)
+    while sys.stdin.buffer.read(1 << 20):
+        pass
+    signal.alarm(0)
 
 
 def store():
@@ -69,6 +83,8 @@ def main():
     FOLDER.mkdir(exist_ok=True)
     command, *names = sys.argv[1:]
     if command == "store":
+        if not sys.stdin.isatty():
+            drain()
         store()
     elif command == "copy":
         file = find(names[0])
