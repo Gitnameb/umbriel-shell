@@ -4,6 +4,5 @@ BarMenu {
     property alias windowInfo: options.windowInfo
     property alias app: options.app
 
-    growRight: true
     WindowOptions { id: options; onChosen: root.visible = false }
 }

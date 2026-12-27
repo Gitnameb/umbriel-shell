@@ -2,18 +2,24 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// Small menu next to a bar button, away from the edge of the screen; clicking outside closes it.
+// Small menu centered on a bar button; clicking outside closes it.
 PopupWindow {
     id: root
     required property Item anchorItem
-    // Which way it grows: leftwards for buttons near the right edge.
-    property bool growRight: false
     default property alias content: panel.content
 
     anchor.item: anchorItem
     readonly property int side: Settings.barIsOnTop ? Edges.Bottom : Edges.Top
-    anchor.edges: side | (growRight ? Edges.Left : Edges.Right)
-    anchor.gravity: side | (growRight ? Edges.Right : Edges.Left)
+    anchor.edges: side
+    anchor.gravity: side
+    // Near the edges of the screen it moves aside just enough to keep some space.
+    anchor.onAnchoring: {
+        const center = anchorItem.mapToItem(null, anchorItem.width / 2, 0).x;
+        const room = implicitWidth / 2 + 8;
+        const shift = Math.round(Math.max(room, Math.min((anchorItem.QsWindow.window?.width ?? 0) - room, center)) - center);
+        anchor.margins.left = shift;
+        anchor.margins.right = -shift;
+    }
     anchor.margins.top: Settings.barIsOnTop ? 0 : -10
     anchor.margins.bottom: Settings.barIsOnTop ? -10 : 0
     grabFocus: true
