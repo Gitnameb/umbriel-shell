@@ -73,10 +73,11 @@ PanelWindow {
                 id: leftSide
                 anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
                 spacing: 4
-                ShellButton { icon: Distro.logo; text: Distro.logo === "" ? Translations.t.applications : ""; onClicked: bar.launcherRequested("apps") }
+                // Each one centered: they are not all as tall.
+                ShellButton { anchors.verticalCenter: parent.verticalCenter; icon: Distro.logo; text: Distro.logo === "" ? Translations.t.applications : ""; onClicked: bar.launcherRequested("apps") }
                 Repeater {
                     model: ScriptModel { values: bar.workspaces.map(e => e.id) }
-                    Workspace {}
+                    Workspace { anchors.verticalCenter: parent?.verticalCenter }
                 }
                 MusicButton {
                     id: music
