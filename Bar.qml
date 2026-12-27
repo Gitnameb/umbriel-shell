@@ -88,7 +88,8 @@ PanelWindow {
                     }
                 }
                 Repeater {
-                    model: ScriptModel { values: bar.workspaces.map(e => e.id) }
+                    // Only the ones in use: the shortcuts reach the rest.
+                    model: ScriptModel { values: bar.workspaces.filter(e => e.active || e.occupied).map(e => e.id) }
                     Workspace { anchors.verticalCenter: parent?.verticalCenter }
                 }
                 // Next to the workspaces, as it is the mode of the one on screen.
