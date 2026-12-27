@@ -36,6 +36,7 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `Clock.qml`: time and date; a click opens the calendar in the launcher.
 - `Wired.qml`: tells the network cable from a phone that shares its internet over USB.
 - `NetworkButton.qml`: cable, phone over USB, Wi-Fi, hotspot and Bluetooth in one button, with what is on without any use dimmed.
+- `Traffic.qml`: how fast data comes and goes, for the bar.
 - `SoundButton.qml`: volume, and next to it the microphone, a camera, the screen or the location while a program uses them.
   `InUse.qml` knows which one; `usage-watch.py` watches the cameras and GeoClue for it (needs `python3-gi`).
   Browsers based on Chromium do not use GeoClue, so their location is not seen.

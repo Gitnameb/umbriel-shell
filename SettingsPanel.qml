@@ -81,11 +81,21 @@ FocusScope {
             ListRow {
                 width: parent.width
                 first: false
+                last: false
                 glyph: "bar"
                 title: Translations.t.autoHideBar
                 hasSwitch: true
                 checked: Settings.autoHideBar
                 onClicked: Settings.autoHideBar = !checked
+            }
+            ListRow {
+                width: parent.width
+                first: false
+                glyph: "traffic"
+                title: Translations.t.showTraffic
+                hasSwitch: true
+                checked: Settings.showTraffic
+                onClicked: Settings.showTraffic = !checked
             }
         }
         Column {

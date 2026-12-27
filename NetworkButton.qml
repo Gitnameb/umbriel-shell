@@ -2,10 +2,19 @@ import QtQuick
 import Quickshell.Bluetooth
 import Quickshell.Networking
 
-// Cable, phone over USB, Wi-Fi, hotspot and Bluetooth in one button. What is connected shows as usual, what is on without any use is dimmed, and
+// How fast the network goes, and cable, phone over USB, Wi-Fi, hotspot and Bluetooth in one button. What is connected shows as usual, what is on without any use is dimmed, and
 // what is off is not there. Its menu has a page for each.
 ShellButton {
     id: root
+    // Whether the bar is on screen.
+    property bool shown: true
+    readonly property bool measures: shown && Settings.showTraffic && isConnected
+    onMeasuresChanged: Traffic.viewers += measures ? 1 : -1
+    Component.onDestruction: {
+        if (measures) {
+            Traffic.viewers -= 1;
+        }
+    }
     readonly property var cable: Wired.cable
     readonly property bool hasCable: Wired.hasCable
     readonly property bool isConnected: hasCable || Wired.hasPhone || Wifi.network !== null
@@ -29,6 +38,7 @@ ShellButton {
     property string page: ""
 
     visible: cable !== null || Wired.phone !== null || Wifi.device !== null || hasBluetooth
+    lines: Settings.showTraffic && isConnected ? Translations.speed(Traffic.received + Traffic.sent) : []
     glyphs: {
         const connected = isConnected ? [] : [{ name: "offline", color: Theme.text }];
         if (hasCable) {
@@ -57,6 +67,7 @@ ShellButton {
         visible: root.hovered && !menu.visible
         text: [
             root.isConnected ? "" : Translations.t.notConnected,
+            root.measures ? `↓ ${Translations.speed(Traffic.received).join(" ")}  ↑ ${Translations.speed(Traffic.sent).join(" ")}` : "",
             root.hasCable ? `${Translations.t.cable}: ${root.cableStatus}` : "",
             Wired.hasPhone ? `${Translations.t.usbInternet}: ${root.phoneStatus}` : "",
             Hotspot.isOn ? `${Translations.t.hotspot}: ${Hotspot.isUnused ? Translations.t.onUnused : root.hotspotStatus}` : Wifi.network ? `Wi-Fi: ${Wifi.network.name}`

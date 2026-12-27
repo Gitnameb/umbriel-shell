@@ -11,6 +11,8 @@ Rectangle {
     property string glyph: ""
     // Several of them, each with its color: [{ name, color }].
     property var glyphs: []
+    // Two short lines, one above the other, such as a number and its unit. They always take the same space.
+    property var lines: []
     property bool active: false
     property color textColor: Theme.text
     property int maxWidth: 220
@@ -54,6 +56,23 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             name: root.glyph
             color: root.textColor
+        }
+        Column {
+            visible: root.lines.length > 0
+            anchors.verticalCenter: parent.verticalCenter
+            width: 30
+            Repeater {
+                model: root.lines
+                Text {
+                    required property string modelData
+                    required property int index
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: modelData
+                    color: index === 0 ? root.textColor : Theme.mutedText
+                    font { family: Theme.fontFamily; pixelSize: index === 0 ? 11 : 9; weight: index === 0 ? Font.DemiBold : Font.Normal }
+                }
+            }
         }
         Repeater {
             model: root.glyphs

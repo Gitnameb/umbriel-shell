@@ -147,7 +147,7 @@ PanelWindow {
                     }
                 }
                 HardwareButton { shown: bar.shown }
-                NetworkButton {}
+                NetworkButton { shown: bar.shown }
                 SoundButton {}
                 NotificationButton { onClicked: bar.launcherRequested("notifications") }
             }

@@ -10,6 +10,7 @@ Singleton {
     property alias wallpaper: values.wallpaper
     readonly property string wallpaperUrl: wallpaper === "" ? "" : `file://${wallpaper.split("/").map(encodeURIComponent).join("/")}`
     property alias autoHideBar: values.autoHideBar
+    property alias showTraffic: values.showTraffic
     property alias accent: values.accent
     property alias transparency: values.transparency
     property alias transparencyLevel: values.transparencyLevel
@@ -63,6 +64,8 @@ Singleton {
             // Path of an image; empty for the plain background.
             property string wallpaper: ""
             property bool autoHideBar: false
+            // How fast data comes and goes, in the bar.
+            property bool showTraffic: true
             // One of the names in Appearance.qml, or "automatic" for the one of the wallpaper.
             property string accent: "blue"
             property bool transparency: false

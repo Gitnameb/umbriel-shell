@@ -28,7 +28,7 @@ Singleton {
             connections: "Connections", onUnused: "On, not in use", usbInternet: "USB tethering", cable: "Cable", performance: "Performance",
             processor: "Processor", graphics: "Graphics", temperature: "Temperature", load: "Load", memory: "Memory", fan: "Fan",
             tooHot: "Too hot: %1 °C", heatLimit: "At %1 °C it slows down to protect itself. Check the fans and the dust.",
-            settings: "Settings", autoHideBar: "Hide the bar automatically", restoreDefaults: "Restore defaults",
+            settings: "Settings", showTraffic: "Network speed in the bar", autoHideBar: "Hide the bar automatically", restoreDefaults: "Restore defaults",
             appearanceSection: "Color, transparency, blur", windowsSection: "Space, corners, animations", windowButtonsSection: "When they are shown",
             workspacesSection: "Default layout, overview", mouseSection: "Speed, wheel, focus", keyboardSection: "Layouts, key repeat",
             windows: "Windows", windowGap: "Space between windows", roundedCorners: "Rounded corners", border: "Border", shadow: "Shadow", animations: "Animations",
@@ -108,7 +108,7 @@ Singleton {
             connections: "Conexiones", onUnused: "Encendido, sin usar", usbInternet: "Internet por USB", cable: "Cable", performance: "Rendimiento",
             processor: "Procesador", graphics: "Gráfica", temperature: "Temperatura", load: "Uso", memory: "Memoria", fan: "Ventilador",
             tooHot: "Demasiado calor: %1 °C", heatLimit: "A %1 °C baja su velocidad para protegerse. Revisa los ventiladores y el polvo.",
-            settings: "Ajustes", autoHideBar: "Ocultar la barra automáticamente", restoreDefaults: "Restablecer",
+            settings: "Ajustes", showTraffic: "Velocidad de red en la barra", autoHideBar: "Ocultar la barra automáticamente", restoreDefaults: "Restablecer",
             appearanceSection: "Color, transparencia, desenfoque", windowsSection: "Espacio, esquinas, animaciones", windowButtonsSection: "Cuándo se muestran",
             workspacesSection: "Modo inicial, vista general", mouseSection: "Velocidad, rueda, enfoque", keyboardSection: "Distribuciones, repetición",
             windows: "Ventanas", windowGap: "Espacio entre ventanas", roundedCorners: "Esquinas redondeadas", border: "Borde", shadow: "Sombra", animations: "Animaciones",
@@ -171,5 +171,17 @@ Singleton {
 
     function size(bytes) {
         return bytes > 0 ? Qt.locale().formattedDataSize(bytes, 1, Locale.DataSizeSIFormat) : "";
+    }
+    // Number and unit, apart: ["1.2", "MB/s"].
+    function speed(bytes) {
+        const units = ["kB/s", "MB/s", "GB/s"];
+        let value = bytes / 1000;
+        let unit = 0;
+        // With three digits at most, so that it always takes the same space.
+        while (value >= 999.5 && unit < units.length - 1) {
+            value /= 1000;
+            unit += 1;
+        }
+        return [value.toLocaleString(Qt.locale(), "f", unit > 0 && value < 99.95 ? 1 : 0), units[unit]];
     }
 }

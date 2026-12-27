@@ -1,6 +1,7 @@
 import QtQuick
 
-// Processor, graphics card and memory in one button. Its icon gives way to those of the parts that need attention.
+// Processor, graphics card and memory in one button. The icons take the color of their temperature, and the memory is only there
+// when it is filling up.
 ShellButton {
     id: root
     // Whether the bar is on screen.
@@ -11,8 +12,8 @@ ShellButton {
     ].filter(p => p.part.available)
     readonly property real memoryUse: Hardware.memory[1] > 0 ? Hardware.memory[0] / Hardware.memory[1] : 0
     readonly property color memoryColor: Theme.memoryColor(memoryUse)
-    readonly property var alerts: [...parts.map(p => ({ name: p.glyph, color: p.part.color })), { name: "memory", color: memoryColor }]
-        .filter(alert => !Qt.colorEqual(alert.color, Theme.text))
+    readonly property var icons: [...parts.map(p => ({ name: p.glyph, color: p.part.color })),
+        ...(Qt.colorEqual(memoryColor, Theme.text) ? [] : [{ name: "memory", color: memoryColor }])]
     // The part whose details are in the menu.
     property var chosen: null
 
@@ -34,7 +35,7 @@ ShellButton {
             Hardware.viewers -= 1;
         }
     }
-    glyphs: alerts.length > 0 ? alerts : [{ name: "gauge", color: Theme.text }]
+    glyphs: icons.length > 0 ? icons : [{ name: "gauge", color: Theme.text }]
     active: menu.visible
     onClicked: Menus.toggle(menu)
 
