@@ -15,6 +15,8 @@ Singleton {
     readonly property color solidSurface: "#1f1f27"
     readonly property color text: "#e8e8ea"
     readonly property color mutedText: Appearance.isTransparent ? "#b4b4bd" : "#8a8a92"
+    // Of the icons of what is on without any use.
+    readonly property color idle: Qt.alpha(text, 0.4)
     property color accent: Appearance.accent
     Behavior on accent { ColorAnimation { duration: 200 } }
     readonly property color warning: "#ff6b6b"

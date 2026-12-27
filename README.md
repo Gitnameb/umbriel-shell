@@ -34,7 +34,7 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `Settings.qml`: reads and writes those settings.
 - `Bar.qml`: applications, workspaces, tray, layout, network, Bluetooth, sound, notifications and time.
 - `Clock.qml`: time and date; a click opens the calendar in the launcher.
-- `NetworkButton.qml`: cable, Wi-Fi, hotspot and Bluetooth in one button, that only shows what is connected, or that there is no internet.
+- `NetworkButton.qml`: cable, Wi-Fi, hotspot and Bluetooth in one button, with what is on without any use dimmed.
 - `SoundButton.qml`: volume, and next to it the microphone, a camera, the screen or the location while a program uses them.
   `InUse.qml` knows which one; `usage-watch.py` watches the cameras and GeoClue for it (needs `python3-gi`).
   Browsers based on Chromium do not use GeoClue, so their location is not seen.

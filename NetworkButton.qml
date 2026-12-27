@@ -2,10 +2,11 @@ import QtQuick
 import Quickshell.Bluetooth
 import Quickshell.Networking
 
-// Cable, Wi-Fi, hotspot and Bluetooth in one button, that only shows what is connected, or that there is no internet. Its menu has
-// a page for each.
+// Cable, Wi-Fi, hotspot and Bluetooth in one button. What is connected shows as usual, what is on without any use is dimmed, and
+// what is off is not there. Its menu has a page for each.
 ShellButton {
     id: root
+    // The internet of a phone over USB counts as a cable.
     readonly property var cables: Networking.devices.values.filter(d => d.type === DeviceType.Wired)
     readonly property var cable: cables.find(d => d.connected) ?? cables[0] ?? null
     readonly property bool hasCable: cable?.connected ?? false
@@ -13,9 +14,8 @@ ShellButton {
         : cable.state === ConnectionState.Connecting ? Translations.t.connecting
         : cable.hasLink ? Translations.t.notConnected : Translations.t.cableUnplugged
     readonly property string wifiStatus: !Wifi.isOn ? Translations.t.off : Wifi.network?.name ?? Translations.t.notConnected
-    // A network can be connected and not reach it; the system only tells when it is set up to check it.
-    readonly property bool hasInternet: (hasCable || Wifi.network !== null)
-        && ![NetworkConnectivity.None, NetworkConnectivity.Portal, NetworkConnectivity.Limited].includes(Networking.connectivity)
+    readonly property bool isIdleWifi: Wifi.device !== null && Wifi.isOn && !Wifi.network && !Hotspot.isOn
+    readonly property bool isIdleBluetooth: BluetoothDevices.isOn && devices.length === 0
     readonly property bool hasBluetooth: Bluetooth.defaultAdapter !== null
     readonly property var devices: BluetoothDevices.paired.filter(d => d.connected)
     // With several devices, the one that will run out first.
@@ -27,7 +27,7 @@ ShellButton {
 
     visible: cable !== null || Wifi.device !== null || hasBluetooth
     glyphs: {
-        const connected = hasInternet ? [] : [{ name: "offline", color: Theme.text }];
+        const connected = hasCable || Wifi.network ? [] : [{ name: "offline", color: Theme.text }];
         if (hasCable) {
             connected.push({ name: "ethernet", color: Theme.text });
         }
@@ -35,9 +35,11 @@ ShellButton {
             connected.push({ name: "hotspot", color: Theme.text });
         } else if (Wifi.network) {
             connected.push({ name: Wifi.glyph, color: Theme.text });
+        } else if (isIdleWifi) {
+            connected.push({ name: "wifi-3", color: Theme.idle });
         }
-        if (devices.length > 0) {
-            connected.push({ name: "bluetooth", color: batteryColor });
+        if (BluetoothDevices.isOn) {
+            connected.push({ name: "bluetooth", color: isIdleBluetooth ? Theme.idle : batteryColor });
         }
         return connected;
     }
@@ -48,10 +50,11 @@ ShellButton {
         anchorItem: root
         visible: root.hovered && !menu.visible
         text: [
-            root.hasInternet ? "" : Translations.t.noInternet,
+            root.hasCable || Wifi.network ? "" : Translations.t.notConnected,
             root.hasCable ? `${Translations.t.cable}: ${root.cableStatus}` : "",
-            Hotspot.isOn ? `${Translations.t.hotspot}: ${Hotspot.name}` : Wifi.network ? `Wi-Fi: ${Wifi.network.name}` : "",
-            root.devices.length > 0 ? `Bluetooth: ${root.bluetoothStatus}` : ""
+            Hotspot.isOn ? `${Translations.t.hotspot}: ${Hotspot.name}` : Wifi.network ? `Wi-Fi: ${Wifi.network.name}`
+                : root.isIdleWifi ? `Wi-Fi: ${Translations.t.onUnused}` : "",
+            root.isIdleBluetooth ? `Bluetooth: ${Translations.t.onUnused}` : BluetoothDevices.isOn ? `Bluetooth: ${root.bluetoothStatus}` : ""
         ].filter(text => text).join(" · ")
     }
     BarMenu {
