@@ -17,7 +17,7 @@ Singleton {
     property bool isSaved: false
     property string name: Distro.hostName
     property string password: ""
-    readonly property bool hasCable: Networking.devices.values.some(d => d.type === DeviceType.Wired && d.connected)
+    readonly property bool hasCable: Wired.hasCable || Wired.hasPhone
     // The same antenna cannot do both things.
     readonly property bool cutsWifi: !isOn && Wifi.network !== null
 
