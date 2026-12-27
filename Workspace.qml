@@ -1,7 +1,8 @@
 import QtQuick
 import Quickshell
 
-// One workspace: its number and the icons of its windows.
+// One workspace: the icons of its windows if it is the one on screen, and otherwise its number. Without windows it is always the
+// number.
 Rectangle {
     id: root
     required property string modelData
@@ -11,6 +12,10 @@ Rectangle {
         const v = Umbriel.windows.find(w => w.id === id);
         return v && v.workspace === modelData && !v.scratchpad;
     })
+    readonly property bool showsWindows: (info.active ?? false) && windows.length > 0
+    // The applications of its windows, for when they are not on sight.
+    readonly property var apps: showsWindows ? [] : windows.map(id => Umbriel.windows.find(w => w.id === id)?.app_id ?? "")
+        .map(id => ({ id, app: DesktopEntries.heuristicLookup(id) }))
 
     implicitWidth: Math.max(28, row.implicitWidth + 12)
     implicitHeight: 28
@@ -23,19 +28,28 @@ Rectangle {
         hoverEnabled: true
         onClicked: Umbriel.action("workspace-switch", { workspace: root.info.index, output: root.info.output })
     }
+    Tooltip {
+        anchorItem: root
+        visible: mouse.containsMouse && root.apps.length > 0
+        text: root.apps.map(a => a.app?.name ?? a.id).filter((name, i, all) => all.indexOf(name) === i).join(" · ")
+    }
+    NotificationDot {
+        visible: root.apps.some(a => Notifications.unseenApps.includes(a.app?.id))
+        anchors { top: parent.top; right: parent.right; topMargin: 2 }
+    }
     Row {
         id: row
         anchors.centerIn: parent
         spacing: 3
         Text {
+            visible: !root.showsWindows
             anchors.verticalCenter: parent.verticalCenter
-            width: implicitWidth + (root.windows.length > 0 ? 3 : 0)
             text: root.info.name ?? ""
             color: root.info.active ? Theme.accent : root.info.occupied ? Theme.text : Theme.mutedText
             font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
         }
         Repeater {
-            model: ScriptModel { values: root.windows }
+            model: ScriptModel { values: root.showsWindows ? root.windows : [] }
             Item {
                 id: icon
                 required property string modelData
