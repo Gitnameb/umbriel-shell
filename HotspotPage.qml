@@ -60,8 +60,8 @@ Column {
             first: false
             last: false
             title: Translations.t.band
-            status: Hotspot.isBandRefused ? Translations.t.bandRefused : ""
-            endText: WifiBand.label(Hotspot.isBandRefused ? "bg" : Settings.hotspotBand)
+            status: Hotspot.isOnOtherBand ? Translations.t.bandRefused : ""
+            endText: WifiBand.label(Hotspot.band)
             endGlyph: "chevron-right"
             onClicked: root.bandRequested()
         }

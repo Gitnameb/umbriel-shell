@@ -274,11 +274,11 @@ Item {
             BandList {
                 visible: root.page === "hotspotBand"
                 width: parent.width
-                choice: Settings.hotspotBand
+                choice: Hotspot.band
                 bands: [{ band: "bg", status: Translations.t.reachesFurther }, { band: "a", status: Translations.t.fasterButCloser }]
-                message: Hotspot.isBusy ? Translations.t.connecting : Hotspot.isBandRefused ? Translations.t.bandRefused
+                message: Hotspot.isBusy ? Translations.t.connecting : Hotspot.isOnOtherBand ? Translations.t.bandRefused
                     : Hotspot.isOn ? Translations.t.hotspotBandReconnects : ""
-                isWarning: Hotspot.isBandRefused && !Hotspot.isBusy
+                isWarning: Hotspot.isOnOtherBand && !Hotspot.isBusy
                 onChosen: band => Hotspot.setBand(band)
             }
             Binding {

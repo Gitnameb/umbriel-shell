@@ -17,6 +17,8 @@ Singleton {
     property bool has5GHz: false
     // The chosen band was refused, and it uses 2.4 GHz.
     property bool isBandRefused: false
+    readonly property bool isOnOtherBand: isOn && isBandRefused
+    readonly property string band: isOnOtherBand ? "bg" : Settings.hotspotBand
     property bool isSaved: false
     property string name: Distro.hostName
     property string password: ""
@@ -66,7 +68,7 @@ Singleton {
             `set 802-11-wireless-security.psk ${newPassword}\nsave\nquit\n`);
     }
     function setBand(band) {
-        if (isBusy || band === Settings.hotspotBand && !isBandRefused) {
+        if (isBusy || band === root.band) {
             return;
         }
         Settings.hotspotBand = band;
@@ -123,14 +125,15 @@ Singleton {
     }
     Process {
         running: true
-        command: ["nmcli", "-e", "no", "-s", "-g", "802-11-wireless.ssid,802-11-wireless-security.psk", "connection", "show", root.profile]
+        command: ["nmcli", "-e", "no", "-s", "-g", "802-11-wireless.ssid,802-11-wireless.band,802-11-wireless-security.psk", "connection", "show", root.profile]
         stdout: StdioCollector {
             onStreamFinished: {
-                const [name, password] = text.split("\n");
+                const [name, band, password] = text.split("\n");
                 if (password) {
                     root.name = name;
                     root.password = password;
                     root.isSaved = true;
+                    root.isBandRefused = band === "bg" && Settings.hotspotBand === "a";
                 } else {
                     // Random, from the system.
                     root.password = random.text().replace(/-/g, "").slice(0, 12);
