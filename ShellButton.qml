@@ -57,23 +57,6 @@ Rectangle {
             name: root.glyph
             color: root.textColor
         }
-        Column {
-            visible: root.lines.length > 0
-            anchors.verticalCenter: parent.verticalCenter
-            width: 30
-            Repeater {
-                model: root.lines
-                Text {
-                    required property string modelData
-                    required property int index
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    text: modelData
-                    color: index === 0 ? root.textColor : Theme.mutedText
-                    font { family: Theme.fontFamily; pixelSize: index === 0 ? 11 : 9; weight: index === 0 ? Font.DemiBold : Font.Normal }
-                }
-            }
-        }
         Repeater {
             model: root.glyphs
             Glyph {
@@ -81,6 +64,25 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 name: modelData.name
                 color: modelData.color
+            }
+        }
+        Column {
+            visible: root.lines.length > 0
+            anchors.verticalCenter: parent.verticalCenter
+            width: 22
+            Repeater {
+                model: root.lines
+                Text {
+                    required property string modelData
+                    required property int index
+                    width: parent.width
+                    height: index === 0 ? 10 : 9
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    text: modelData
+                    color: index === 0 ? root.textColor : Theme.mutedText
+                    font { family: Theme.fontFamily; pixelSize: index === 0 ? 10 : 8; weight: index === 0 ? Font.DemiBold : Font.Normal }
+                }
             }
         }
         Text {

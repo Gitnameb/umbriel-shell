@@ -1,6 +1,6 @@
 import QtQuick
 
-// Processor, graphics card and memory in one button. The icons take the color of their temperature, and the memory is only there
+// Processor, graphics card, memory and network speed in one button. The icons take the color of their temperature, and the memory is only there
 // when it is filling up.
 ShellButton {
     id: root
@@ -14,6 +14,10 @@ ShellButton {
     readonly property color memoryColor: Theme.memoryColor(memoryUse)
     readonly property var icons: [...parts.map(p => ({ name: p.glyph, color: p.part.color })),
         ...(Qt.colorEqual(memoryColor, Theme.text) ? [] : [{ name: "memory", color: memoryColor }])]
+    readonly property bool hasTraffic: Traffic.interfaces.length > 0
+    readonly property string traffic: `↓ ${Translations.speed(Traffic.received).join(" ")}  ↑ ${Translations.speed(Traffic.sent).join(" ")}`
+    readonly property bool measuresTraffic: hasTraffic && (shown && Settings.showTraffic || menu.visible)
+    onMeasuresTrafficChanged: Traffic.viewers += measuresTraffic ? 1 : -1
     // The part whose details are in the menu.
     property var chosen: null
 
@@ -34,8 +38,12 @@ ShellButton {
         if (shown) {
             Hardware.viewers -= 1;
         }
+        if (measuresTraffic) {
+            Traffic.viewers -= 1;
+        }
     }
     glyphs: icons.length > 0 ? icons : [{ name: "gauge", color: Theme.text }]
+    lines: hasTraffic && Settings.showTraffic ? Translations.speed(Traffic.received + Traffic.sent) : []
     active: menu.visible
     onClicked: Menus.toggle(menu)
 
@@ -79,10 +87,18 @@ ShellButton {
             visible: root.chosen === null
             width: 280
             first: root.parts.length === 0
+            last: !root.hasTraffic
             label: Translations.t.memory
             value: `${Translations.size(Hardware.memory[0])} / ${Translations.size(Hardware.memory[1])}`
             valueColor: root.memoryColor
             fraction: root.memoryUse
+        }
+        StatRow {
+            visible: root.chosen === null && root.hasTraffic
+            width: 280
+            first: false
+            label: Translations.t.networkTraffic
+            value: root.traffic
         }
         PartDetails { visible: root.chosen !== null; width: 280; part: root.chosen?.part ?? Hardware.processor }
     }
