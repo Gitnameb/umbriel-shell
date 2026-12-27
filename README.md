@@ -61,7 +61,8 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `NightLight.qml`, `NightLightPage.qml`: warmer colors at night, by hand or on a schedule; `night-light.py` changes the
   screens (needs `python3`).
 - `Hotspot.qml`, `HotspotPage.qml`: shares the connection over Wi-Fi (needs NetworkManager and `dnsmasq-base`).
-  `hotspot-clients.py` tells who is connected.
+  `hotspot.sh` saves it and turns it on, `hotspot-channel.py` finds a 5 GHz channel where the card can
+  share, and `hotspot-clients.py` tells who is connected; both use `nl80211.py`.
 - `AutoOff.qml`, `AutoOffRow.qml`: turns off Wi-Fi, the hotspot and Bluetooth after some time without use.
 - `WifiBand.qml`, `BandList.qml`: the band of a saved network or of the hotspot. `wifi-network.sh` reads and changes what NetworkManager
   keeps about a network.

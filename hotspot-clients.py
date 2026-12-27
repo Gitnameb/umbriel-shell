@@ -14,50 +14,11 @@ import struct
 import sys
 import time
 
-NETLINK_GENERIC = 16
-SOL_NETLINK, ADD_MEMBERSHIP = 270, 1
-ERROR, DONE = 2, 3
-REQUEST, DUMP = 0x1, 0x300
-CONTROL, GET_FAMILY = 16, 3
-FAMILY_ID, FAMILY_NAME, MULTICAST_GROUPS, GROUP_NAME, GROUP_ID = 1, 2, 7, 1, 2
+sys.dont_write_bytecode = True
+from nl80211 import DUMP, attribute, listen, request  # noqa: E402
+
 GET_STATION, IFINDEX, MAC = 17, 3, 6
 GET_ADDRESS = 0x8915
-
-
-def attribute(kind, value):
-    return struct.pack("HH", len(value) + 4, kind) + value + bytes(-len(value) % 4)
-
-
-def attributes(data):
-    found = {}
-    while len(data) >= 4:
-        size, kind = struct.unpack_from("HH", data)
-        if size < 4:
-            break
-        found[kind & 0x3FFF] = data[4:size]
-        data = data[(size + 3) & ~3:]
-    return found
-
-
-def request(family, command, flags, payload):
-    """The attributes of each answer."""
-    answers = []
-    with socket.socket(socket.AF_NETLINK, socket.SOCK_RAW, NETLINK_GENERIC) as link:
-        link.settimeout(5)
-        link.bind((0, 0))
-        link.send(struct.pack("IHHII", 20 + len(payload), family, REQUEST | flags, 1, 0) + struct.pack("BBH", command, 1, 0) + payload)
-        while True:
-            data = link.recv(65536)
-            while data:
-                size, kind, _, _, _ = struct.unpack_from("IHHII", data)
-                if kind == DONE:
-                    return answers
-                if kind == ERROR:
-                    raise OSError(-struct.unpack_from("i", data, 16)[0], "netlink")
-                answers.append(attributes(data[20:size]))
-                data = data[(size + 3) & ~3:]
-            if not flags & DUMP:
-                return answers
 
 
 def addresses(interface):
@@ -109,14 +70,7 @@ def name_of(ip, server, port=53):
 
 
 def main(interface):
-    family = request(CONTROL, GET_FAMILY, 0, attribute(FAMILY_NAME, b"nl80211\0"))[0]
-    nl80211 = struct.unpack("H", family[FAMILY_ID][:2])[0]
-    events = socket.socket(socket.AF_NETLINK, socket.SOCK_RAW, NETLINK_GENERIC)
-    events.bind((0, 0))
-    for group in attributes(family[MULTICAST_GROUPS]).values():
-        group = attributes(group)
-        if group[GROUP_NAME].rstrip(b"\0") == b"mlme":
-            events.setsockopt(SOL_NETLINK, ADD_MEMBERSHIP, struct.unpack("I", group[GROUP_ID][:4])[0])
+    events = listen("mlme")
     index = attribute(IFINDEX, struct.pack("I", socket.if_nametoindex(interface)))
 
     last = None
@@ -124,7 +78,7 @@ def main(interface):
     # When each one was first seen: its address and name take a moment, and may never come.
     since = {}
     while True:
-        macs = sorted(station[MAC].hex(":") for station in request(nl80211, GET_STATION, DUMP, index) if MAC in station)
+        macs = sorted(station[MAC].hex(":") for station in request(GET_STATION, DUMP, index) if MAC in station)
         ips = addresses(interface)
         since = {mac: since.get(mac, time.monotonic()) for mac in macs}
         names = {mac: names.get(mac, "") for mac in macs}

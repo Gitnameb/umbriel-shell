@@ -33,7 +33,7 @@ bands)
 set-band)
     for id in $(profiles); do
         before=$(nmcli -g 802-11-wireless.band connection show "$id")
-        nmcli connection modify "$id" 802-11-wireless.channel 0 802-11-wireless.band "$3" || exit 1
+        nmcli connection modify "$id" 802-11-wireless.channel "" 802-11-wireless.band "$3" || exit 1
         # In use: it applies on connecting again.
         [ "$(nmcli -g GENERAL.STATE connection show "$id")" = activated ] || continue
         nmcli --wait 30 connection up "$id" >/dev/null && continue

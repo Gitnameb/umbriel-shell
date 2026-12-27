@@ -47,24 +47,7 @@ Singleton {
         isBandRefused = false;
         name = newName;
         password = newPassword;
-        const settings = ["802-11-wireless.ssid", newName, "802-11-wireless.mode", "ap", "802-11-wireless.band", Settings.hotspotBand,
-            "ipv4.method", "shared", "ipv6.method", "ignore", "802-11-wireless-security.key-mgmt", "wpa-psk",
-            "802-11-wireless-security.proto", "rsn", "802-11-wireless-security.pairwise", "ccmp",
-            "802-11-wireless-security.group", "ccmp", "802-11-wireless-security.pmf", "disable"];
-        const script = `
-            profile=$1 device=$2 turn_on=$3; shift 3
-            nmcli -g connection.id connection show "$profile" >/dev/null 2>&1 ||
-                nmcli connection add type wifi con-name "$profile" ifname "$device" autoconnect no ssid "$2" >/dev/null || exit
-            nmcli connection modify "$profile" "$@" 802-11-wireless-security.psk 00000000 || exit
-            nmcli connection edit "$profile" >/dev/null || exit
-            [ "$turn_on" = true ] || exit 0
-            if [ "$(nmcli radio wifi)" = disabled ]; then nmcli radio wifi on; sleep 3; fi
-            nmcli --wait 20 connection up "$profile" >/dev/null && exit
-            [ "$(nmcli -g 802-11-wireless.band connection show "$profile")" = a ] || exit 1
-            # Many cards only let 5 GHz be shared in some places or moments.
-            nmcli connection modify "$profile" 802-11-wireless.band bg
-            nmcli --wait 20 connection up "$profile" >/dev/null && echo refused`;
-        run(["sh", "-c", script, "sh", profile, device.name, `${turnOn || isOn}`, ...settings],
+        run([Quickshell.shellPath("hotspot.sh"), profile, device.name, newName, Settings.hotspotBand, `${turnOn || isOn}`],
             `set 802-11-wireless-security.psk ${newPassword}\nsave\nquit\n`);
     }
     function setBand(band) {
