@@ -24,7 +24,7 @@ Column {
 
     // The icons that applications give do not match the others, so the usual options are told by their names.
     readonly property var actionGlyphs: [
-        [/private|incognito/i, "private-window"], [/new-.*window/i, "new-window"], [/^play/i, "play"],
+        [/private|incognito/i, "private-window"], [/new-.*window/i, "new-window"], [/^play/i, "play"], [/^stop/i, "stop"],
         [/^next/i, "next"], [/^prev/i, "previous"], [/settings|preferences/i, "gear"], [/trash/i, "trash"]
     ]
     function actionGlyph(id) {
