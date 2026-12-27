@@ -17,7 +17,7 @@ Singleton {
     property alias showMusic: values.showMusic
     property alias theme: values.theme
     property alias themeInApps: values.themeInApps
-    property alias darkAppThemes: values.darkAppThemes
+    property alias appThemes: values.appThemes
     property alias accent: values.accent
     property alias transparency: values.transparency
     property alias transparencyLevel: values.transparencyLevel
@@ -84,8 +84,8 @@ Singleton {
             // "dark", "light" or "automatic", which is dark from sunset to sunrise.
             property string theme: "dark"
             property bool themeInApps: true
-            // What AppTheme.qml has to go back to: { key: name }.
-            property var darkAppThemes: ({})
+            // What the applications had before AppTheme.qml changed it: { key: name }.
+            property var appThemes: ({})
             // One of the names in Appearance.qml, or "automatic" for the one of the wallpaper.
             property string accent: "blue"
             property bool transparency: false
