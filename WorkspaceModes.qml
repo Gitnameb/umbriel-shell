@@ -1,6 +1,6 @@
 import QtQuick
 
-// The mode that each workspace starts with, for those with one of their own.
+// The mode that each workspace starts with. The rest have the one of the configuration, layout.mode.
 Column {
     id: root
     // The rules of the configuration for workspaces: { index, name, output, layout: { mode } }.
@@ -11,18 +11,10 @@ Column {
     function isOwn(rule) {
         return rule.index !== undefined && rule.output === undefined && rule.layout?.mode !== undefined;
     }
-    // Choosing the common one leaves it without its own.
     function choose(index, mode) {
-        const others = rules.filter(r => !(isOwn(r) && r.index === index));
         const own = rules.find(r => isOwn(r) && r.index === index) ?? { index };
-        if (mode !== UmbrielSettings.value("layout.mode")) {
-            others.push(Object.assign({}, own, { layout: Object.assign({}, own.layout, { mode }) }));
-        }
-        if (others.length > 0) {
-            UmbrielSettings.set("workspace", others);
-        } else {
-            UmbrielSettings.reset(["workspace"]);
-        }
+        UmbrielSettings.set("workspace", rules.filter(r => r !== own)
+            .concat(Object.assign({}, own, { layout: Object.assign({}, own.layout, { mode }) })));
     }
 
     Repeater {

@@ -3,7 +3,6 @@ import QtQuick
 // How many workspaces are always on sight, the mode they start with, and how to move around them.
 Column {
     id: root
-    signal pageRequested(string page)
     spacing: 8
 
     QuickSlider {
@@ -19,30 +18,8 @@ Column {
     Column {
         width: parent.width
         spacing: 2
-        Caption { text: Translations.t.defaultLayout }
-        Repeater {
-            model: ["stacking", "dwindle", "master", "scrolling"]
-            ConfigChoice {
-                required property string modelData
-                required property int index
-                width: root.width
-                first: index === 0
-                last: false
-                key: "layout.mode"
-                value: modelData
-                glyph: modelData
-                title: Translations.t[modelData]
-            }
-        }
-        ListRow {
-            width: root.width
-            first: false
-            glyph: "apps"
-            title: Translations.t.eachWorkspace
-            status: Translations.t.eachWorkspaceStatus
-            endGlyph: "chevron-right"
-            onClicked: root.pageRequested("workspaceModes")
-        }
+        Caption { text: Translations.t.eachWorkspace }
+        WorkspaceModes { width: parent.width }
     }
     Column {
         width: parent.width

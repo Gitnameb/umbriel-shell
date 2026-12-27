@@ -23,7 +23,7 @@ hover_raises = false
 enabled = false
 
 [layout]
-mode = "stacking"
+mode = "master"
 
 [layout.stacking.drop_zone_actions]
 top = "maximize"
