@@ -17,6 +17,8 @@ Rectangle {
     property string optionsGlyph: "gear"
     property bool hasSwitch: false
     property bool checked: false
+    // Only tells something: it cannot be pressed, but it is not dimmed.
+    property bool isPlain: false
     // Connected or chosen.
     property bool active: false
     property bool first: true
@@ -47,7 +49,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         size: 20
         name: root.glyph
-        color: root.active ? Theme.accent : root.enabled ? Theme.text : Theme.mutedText
+        color: root.active ? Theme.accent : root.enabled || root.isPlain ? Theme.text : Theme.mutedText
     }
     Column {
         anchors {
@@ -61,7 +63,7 @@ Rectangle {
             text: root.title
             textFormat: Text.PlainText
             elide: Text.ElideRight
-            color: root.enabled ? Theme.text : Theme.mutedText
+            color: root.enabled || root.isPlain ? Theme.text : Theme.mutedText
             font { family: Theme.fontFamily; pixelSize: Theme.fontSize; weight: root.active ? Font.DemiBold : Font.Normal }
         }
         Row {
@@ -69,7 +71,10 @@ Rectangle {
             spacing: 6
             Text {
                 visible: text !== ""
+                width: Math.min(implicitWidth, root.width - 90)
                 text: root.status
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
                 color: Theme.mutedText
                 font { family: Theme.fontFamily; pixelSize: 11 }
             }

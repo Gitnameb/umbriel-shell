@@ -9,6 +9,8 @@ Rectangle {
     property bool dot: false
     // One of the icons in Glyph.qml, in the text color.
     property string glyph: ""
+    // Several of them, each with its color: [{ name, color }].
+    property var glyphs: []
     property bool active: false
     property color textColor: Theme.text
     property int maxWidth: 220
@@ -52,6 +54,15 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             name: root.glyph
             color: root.textColor
+        }
+        Repeater {
+            model: root.glyphs
+            Glyph {
+                required property var modelData
+                anchors.verticalCenter: parent.verticalCenter
+                name: modelData.name
+                color: modelData.color
+            }
         }
         Text {
             visible: root.text !== ""

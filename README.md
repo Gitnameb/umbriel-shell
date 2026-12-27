@@ -34,9 +34,11 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `Settings.qml`: reads and writes those settings.
 - `Bar.qml`: applications, workspaces, tray, layout, network, Bluetooth, sound, notifications and time.
 - `Clock.qml`: time and date; a click opens the calendar in the launcher.
-- `EthernetButton.qml`, `WifiButton.qml`, `BluetoothButton.qml`, `AudioButton.qml`: their buttons and menus.
+- `NetworkButton.qml`: cable, Wi-Fi and Bluetooth in one button, that only shows what is connected. `VolumeButton.qml`: volume.
+- `InUse.qml`, `InUseButton.qml`: appears while a program uses the microphone, a camera, the screen or the location, and tells
+  which one. `usage-watch.py` watches the cameras and GeoClue (needs `python3-gi`).
 - `HeatAlerts.qml`: notifies when one of them stays too hot.
-- `HardwareButton.qml`, `StatRow.qml`: processor and graphics card, with their menu; `Hardware.qml` reads the sensors (the
+- `HardwareButton.qml`, `PartDetails.qml`, `StatRow.qml`: processor, graphics card and memory, with their menu; `Hardware.qml` reads the sensors (the
   graphics card needs a driver of the kernel, such as amdgpu).
 - `Workspace.qml`: workspace number and the icons of its windows.
 - `WindowMenu.qml`: menu on right click on a window icon; `TitleBarMenu.qml` is the one of the icon on the window itself,

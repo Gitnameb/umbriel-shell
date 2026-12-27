@@ -19,6 +19,8 @@ Singleton {
     Behavior on accent { ColorAnimation { duration: 200 } }
     readonly property color warning: "#ff6b6b"
     readonly property color caution: "#f2c14e"
+    // Behind the icons of what is listening or watching.
+    readonly property color inUse: "#7fd99a"
     readonly property string fontFamily: "Inter Variable"
     readonly property int fontSize: 13
     readonly property int barHeight: 38
@@ -30,6 +32,10 @@ Singleton {
     readonly property real lowBattery: 0.15
     function batteryColor(level) {
         return level <= lowBattery ? warning : level <= 0.3 ? caution : text;
+    }
+    // Memory in use: from there on, the system starts to slow down.
+    function memoryColor(level) {
+        return level >= 0.95 ? warning : level >= 0.9 ? caution : text;
     }
     // Heat, where 1 is the limit at which the hardware slows down to protect itself. For an Intel processor (100 °C) they
     // are 80 and 90 °C, and for a Radeon RX 570 (94 °C), 75 and 85 °C: above what they reach in games with good cooling.

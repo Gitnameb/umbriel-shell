@@ -14,8 +14,6 @@ Singleton {
     readonly property Part processor: Part {
         kind: "cpu"
         load: root.cpuLoad
-        memoryUsed: root.memory[0]
-        memoryTotal: root.memory[1]
     }
     readonly property Part graphics: Part {
         kind: "gpu"
@@ -28,7 +26,7 @@ Singleton {
     property var found: ({})
     property real cpuLoad: 0
     property var lastTimes: null
-    // Used and total, in bytes.
+    // Of the system: used and total, in bytes.
     property var memory: [0, 0]
 
     component Part: QtObject {

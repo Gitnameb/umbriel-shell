@@ -91,6 +91,7 @@ PanelWindow {
                 id: rightSide
                 anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
                 spacing: 4
+                InUseButton {}
                 // System tray: background applications, grouped like the windows of a workspace.
                 Rectangle {
                     visible: SystemTray.items.values.length > 0
@@ -147,13 +148,9 @@ PanelWindow {
                         }
                     }
                 }
-                HardwareButton { part: Hardware.processor; glyph: "cpu"; title: Translations.t.processor; shown: bar.shown }
-                HardwareButton { part: Hardware.graphics; glyph: "gpu"; title: Translations.t.graphics; shown: bar.shown }
-                EthernetButton {}
-                WifiButton {}
-                BluetoothButton {}
-                AudioButton { node: Pipewire.defaultAudioSource; isInput: true }
-                AudioButton { node: Pipewire.defaultAudioSink }
+                HardwareButton { shown: bar.shown }
+                NetworkButton {}
+                VolumeButton {}
                 NotificationButton { onClicked: bar.launcherRequested("notifications") }
             }
         }
