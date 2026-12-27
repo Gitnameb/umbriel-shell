@@ -131,14 +131,14 @@ ShellButton {
         }
         ListRow {
             id: hotspotRow
-            visible: root.page === "" && Hotspot.isOn
+            visible: root.page === "" && (Hotspot.available || Hotspot.isOn)
             width: 300
             first: false
             last: !bluetoothRow.visible
             glyph: "hotspot"
             title: Translations.t.hotspot
-            status: root.hotspotStatus
-            active: true
+            status: Hotspot.isBusy ? Translations.t.connecting : Hotspot.isOn ? root.hotspotStatus : Translations.t.off
+            active: Hotspot.isOn
             endGlyph: "chevron-right"
             onClicked: Menus.openPage("hotspot")
         }
