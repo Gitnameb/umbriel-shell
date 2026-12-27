@@ -33,8 +33,7 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     mask: Region { item: panel }
     // The bar is not there with a window in fullscreen, such as a game.
-    readonly property bool hasBar: !Settings.autoHideBar && !Umbriel.windows.some(w => w.fullscreen
-        && Umbriel.workspaces.some(e => e.id === w.workspace && e.active && e.output === ScreenKeyboard.output))
+    readonly property bool hasBar: !Settings.autoHideBar && !Umbriel.hasFullscreen(ScreenKeyboard.output)
     margins.bottom: hasBar && !Settings.barIsOnTop ? Theme.barHeight : 0
     margins.top: hasBar && Settings.barIsOnTop ? Theme.barHeight : 0
     readonly property int panelHeight: handleHeight + 2 * padding + toolHeight + 5 * rowHeight

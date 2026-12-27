@@ -27,6 +27,9 @@ FocusScope {
         resolution: { title: Translations.t.resolution, parent: "screen" },
         refreshRate: { title: Translations.t.refreshRate, parent: "screen" },
         rotation: { title: Translations.t.rotation, parent: "screen" },
+        lock: { title: Translations.t.lockScreen },
+        lockAfter: { title: Translations.t.lockAutomatically, parent: "lock" },
+        screenOffAfter: { title: Translations.t.turnOffScreen, parent: "lock" },
         mouse: {
             title: Translations.t.mouse,
             keys: ["input.mouse.sensitivity", "input.mouse.accel_profile", "input.mouse.natural_scroll",
@@ -99,6 +102,7 @@ FocusScope {
             width: parent.width
             spacing: 2
             Section { last: false; name: "screen"; glyph: "computer"; status: Translations.t.screenSection }
+            Section { first: false; last: false; name: "lock"; glyph: "lock"; status: Translations.t.lockSection }
             Section { first: false; last: false; name: "mouse"; glyph: "mouse"; status: Translations.t.mouseSection }
             Section { first: false; last: false; name: "keyboard"; glyph: "keyboard"; status: Translations.t.keyboardSection }
             Section { first: false; name: "about"; glyph: "info" }
@@ -114,6 +118,9 @@ FocusScope {
         ScreenModeList { visible: root.page === "resolution"; width: parent.width }
         ScreenModeList { visible: root.page === "refreshRate"; isRate: true; width: parent.width }
         ScreenRotationList { visible: root.page === "rotation"; width: parent.width }
+        LockPage { visible: root.page === "lock"; width: parent.width; onPageRequested: page => root.openPage(page) }
+        MinutesList { visible: root.page === "lockAfter"; width: parent.width; key: "lockAfter" }
+        MinutesList { visible: root.page === "screenOffAfter"; width: parent.width; key: "screenOffAfter" }
         MousePage { visible: root.page === "mouse"; width: parent.width }
         KeyboardPage { visible: root.page === "keyboard"; width: parent.width; onLayoutsRequested: root.openPage("layouts") }
         KeyboardSearch { visible: root.page === "layouts"; width: parent.width; height: scroll.maxHeight; onChosen: root.back() }

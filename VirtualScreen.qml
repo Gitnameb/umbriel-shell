@@ -7,7 +7,7 @@ import Quickshell.Io
 // has the password can use it; everything goes encrypted.
 Singleton {
     id: root
-    readonly property string output: "virtual-screen"
+    readonly property string output: Umbriel.virtualOutput
     readonly property int port: 5900
     readonly property string user: "screen"
     readonly property string folder: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/umbriel-edit/virtual-screen`

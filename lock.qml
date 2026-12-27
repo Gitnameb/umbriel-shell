@@ -67,6 +67,9 @@ ShellRoot {
         }
     }
 
+    // Sooner than in the desktop, as there is nothing to see, unless they are never turned off.
+    ScreenOff { minutes: Settings.screenOffAfter > 0 ? Math.min(1, Settings.screenOffAfter) : 0; isAllowed: !root.isPreview }
+
     WlSessionLock {
         id: lock
         locked: !root.isPreview

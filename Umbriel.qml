@@ -9,6 +9,8 @@ Singleton {
 
     property var windows: []
     property var workspaces: []
+    // Name of the screen that VirtualScreen.qml creates.
+    readonly property string virtualOutput: "virtual-screen"
     // Name of the screen in use.
     readonly property string focusedOutput: workspaces.find(w => w.focused)?.output ?? workspaces.find(w => w.active)?.output ?? ""
     // { names, current_index }
@@ -32,6 +34,11 @@ Singleton {
     property var places: ({})
     readonly property string socketPath: Quickshell.env("UMBRIEL_SOCKET")
         || `${Quickshell.env("XDG_RUNTIME_DIR")}/umbriel-${Quickshell.env("WAYLAND_DISPLAY")}.sock`
+
+    // Whether something is in fullscreen there now, such as a game.
+    function hasFullscreen(output) {
+        return windows.some(w => w.fullscreen && workspaces.some(e => e.id === w.workspace && e.active && e.output === output));
+    }
 
     // It lasts until Umbriel exits.
     function setConfig(key, value) {

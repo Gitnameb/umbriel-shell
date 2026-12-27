@@ -20,6 +20,7 @@ ShellRoot {
     BatteryAlerts {}
     HeatAlerts {}
     AutoOff {}
+    AutoLock {}
     BluetoothPrompt {}
     ScreenPrompt {}
     ScreenKeyboardPanel {}

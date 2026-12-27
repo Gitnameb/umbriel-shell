@@ -38,6 +38,8 @@ Singleton {
     property alias hotspotAutoOff: values.hotspotAutoOff
     property alias bluetoothAutoOff: values.bluetoothAutoOff
     property alias hotspotBand: values.hotspotBand
+    property alias lockAfter: values.lockAfter
+    property alias screenOffAfter: values.screenOffAfter
     property alias nightLight: values.nightLight
     property alias nightLightWarmth: values.nightLightWarmth
     property alias nightLightSchedule: values.nightLightSchedule
@@ -115,6 +117,9 @@ Singleton {
             property real bluetoothAutoOff: 0
             // One of the names in WifiBand.qml.
             property string hotspotBand: "bg"
+            // Minutes without use; 0 is never.
+            property real lockAfter: 10
+            property real screenOffAfter: 15
             property bool nightLight: false
             // From 0 to 1.
             property real nightLightWarmth: 0.5
