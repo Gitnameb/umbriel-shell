@@ -84,11 +84,40 @@ Singleton {
         return Object.assign({ action: "modifier", name, role: "function", active: (held[name] ?? 0) > 0, locked: held[name] === 2 }, more);
     }
 
+    // Opened by a text field, so it closes with it. One opened by hand stays.
+    property bool followsField: false
+    Connections {
+        target: Umbriel
+        function onTextFieldPressed() { opening.restart(); }
+    }
+    // The press can be known here before it reaches the launcher, which moves when the keyboard opens.
+    Timer {
+        id: opening
+        interval: 60
+        onTriggered: {
+            if (!root.isOpen) {
+                root.open();
+                root.followsField = true;
+            }
+        }
+    }
+    // Going from one field to another leaves none in between.
+    Timer {
+        interval: 250
+        running: root.isOpen && root.followsField && !Umbriel.hasTextField
+        onTriggered: root.isOpen = false
+    }
+
     function toggle() {
         if (isOpen) {
             isOpen = false;
-            return;
+        } else {
+            open();
         }
+    }
+    function open() {
+        followsField = false;
+        agent.running = true;
         output = Umbriel.workspaces.find(w => w.focused)?.output ?? Umbriel.workspaces.find(w => w.active)?.output ?? "";
         page = "letters";
         hasFunctions = false;
@@ -160,9 +189,12 @@ Singleton {
         send({ layout: parts[1], variant: parts[2] });
     }
     onLayoutChanged: useLayout()
+    // While it opens by itself, the keys stay ready: without a real keyboard, taking them away makes some programs leave the
+    // text field, and it could not be opened again from it.
+    readonly property bool keepsKeys: isOpen || Settings.screenKeyboardOpensOnFields
+    onKeepsKeysChanged: agent.running = keepsKeys
     Process {
         id: agent
-        running: root.isOpen
         stdinEnabled: true
         command: ["python3", Quickshell.shellPath("screen-keyboard.py")]
         onStarted: root.useLayout()

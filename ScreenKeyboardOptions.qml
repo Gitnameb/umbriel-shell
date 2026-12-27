@@ -14,6 +14,15 @@ Column {
     ListRow {
         width: parent.width
         implicitHeight: 58
+        title: Translations.t.openOnFields
+        status: Translations.t.openOnFieldsAbout
+        hasSwitch: true
+        checked: Settings.screenKeyboardOpensOnFields
+        onClicked: Settings.screenKeyboardOpensOnFields = !checked
+    }
+    ListRow {
+        width: parent.width
+        implicitHeight: 58
         title: Translations.t.makeRoom
         status: Translations.t.makeRoomAbout
         hasSwitch: true

@@ -75,6 +75,40 @@ Singleton {
             }
         }
     }
+    // A click or a finger landed on a text field.
+    signal textFieldPressed()
+    // Whether the focused window has a text field in use. Only known while the on-screen keyboard follows them, because
+    // programs do more work when somebody is listening.
+    property bool hasTextField: false
+    // On its own for the same reason as the one above.
+    Socket {
+        id: fields
+        property int presses: -1
+        path: root.socketPath
+        connected: Settings.screenKeyboardOpensOnFields
+        onConnectedChanged: {
+            fields.presses = -1;
+            root.hasTextField = false;
+            if (connected) {
+                write('{"cmd":"subscribe","events":["text_input"]}\n');
+                flush();
+            }
+        }
+        parser: SplitParser {
+            onRead: line => {
+                const message = line ? JSON.parse(line) : {};
+                if (message.event !== "text_input") {
+                    return;
+                }
+                const isPress = fields.presses >= 0 && message.data.presses > fields.presses;
+                fields.presses = message.data.presses;
+                root.hasTextField = message.data.active;
+                if (isPress) {
+                    root.textFieldPressed();
+                }
+            }
+        }
+    }
     // fields: those of the "action" request described in Umbriel's docs/user/ipc.md.
     function action(name, fields) {
         request(Object.assign({ cmd: "action", action: name }, fields ?? {}));
