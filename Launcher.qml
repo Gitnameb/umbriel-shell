@@ -28,6 +28,7 @@ PanelWindow {
         { key: "apps", glyph: "apps", name: Translations.t.applications },
         { key: "notifications", glyph: "bell", name: Translations.t.notifications },
         { key: "calendar", glyph: "calendar", name: Translations.t.calendar },
+        { key: "clipboard", glyph: "clipboard", name: Translations.t.clipboard },
         { key: "music", glyph: "music", name: Translations.t.music },
         { key: "settings", glyph: "gear", name: Translations.t.settings }
     ]
@@ -158,13 +159,18 @@ PanelWindow {
                 if (root.tab === "calendar" && step) {
                     calendar.move(step);
                     event.accepted = true;
+                } else if (root.tab === "clipboard" && event.key === Qt.Key_Delete) {
+                    clipboardList.removeCurrent();
+                    event.accepted = true;
                 }
             }
-            Keys.onDownPressed: appList.incrementCurrentIndex()
-            Keys.onUpPressed: appList.decrementCurrentIndex()
+            Keys.onDownPressed: root.tab === "clipboard" ? clipboardList.move(1) : appList.incrementCurrentIndex()
+            Keys.onUpPressed: root.tab === "clipboard" ? clipboardList.move(-1) : appList.decrementCurrentIndex()
             onAccepted: {
                 if (root.tab === "apps") {
                     root.launch(root.results[appList.currentIndex]);
+                } else if (root.tab === "clipboard") {
+                    clipboardList.chooseCurrent();
                 }
             }
             Text {
@@ -209,6 +215,12 @@ PanelWindow {
             anchors { top: parent.top; bottom: line.top; left: rail.right; right: divider.left; margins: 10 }
         }
 
+        ClipboardList {
+            id: clipboardList
+            visible: root.tab === "clipboard"
+            anchors { top: parent.top; bottom: line.top; left: rail.right; right: divider.left; margins: 10; bottomMargin: 0 }
+            onChosen: root.visible = false
+        }
         MusicPage {
             visible: root.tab === "music"
             anchors { top: parent.top; bottom: line.top; left: rail.right; right: divider.left; margins: 10; bottomMargin: 0 }

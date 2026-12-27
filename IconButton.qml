@@ -6,6 +6,7 @@ Rectangle {
     property alias glyph: icon.name
     // Muted until it is pointed at, not to compete with what is next to it.
     property bool quiet: false
+    readonly property bool hovered: mouse.containsMouse
     property color tint: Theme.text
     signal clicked()
 

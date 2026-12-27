@@ -87,6 +87,8 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
   bell, `NotificationList.qml` the list in the launcher, `NotificationGroup.qml` those of one application and
   `NotificationCard.qml` each card. `NotificationDot.qml` marks the applications with unseen ones.
 - `BatteryAlerts.qml`: warns when a Bluetooth device runs low.
+- `Clipboard.qml`, `ClipboardList.qml`, `clipboard.py`: what was copied, in its tab of the launcher (needs `wl-clipboard`). It is only kept in
+  memory, and never what password managers mark as secret.
 - `Music.qml`: what is playing in any program, and its controls, also with `qs -p ~/shell ipc call music toggle`, `next` or `previous`.
   `MusicPage.qml` is its tab in the launcher, `MusicButton.qml` its place in the bar and `Cover.qml` its picture.
 - `VolumePopup.qml`: shows the volume when the keys change it.
