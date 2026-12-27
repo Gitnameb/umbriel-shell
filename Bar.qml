@@ -12,6 +12,25 @@ PanelWindow {
     readonly property var current: workspaces.find(e => e.active) ?? null
     readonly property var layouts: ["stacking", "dwindle", "master", "scrolling"]
 
+    // Without a fixed number of workspaces, Umbriel removes the empty ones: these must stay.
+    readonly property string kept: Umbriel.isReady && Settings.isLoaded ? `output."${modelData.name}".` : ""
+    readonly property int keptWorkspaces: Settings.shownWorkspaces
+    onKeptChanged: keepWorkspaces()
+    onKeptWorkspacesChanged: keepWorkspaces()
+    Component.onCompleted: {
+        keepWorkspaces();
+        wait.restart();
+    }
+    function keepWorkspaces() {
+        if (kept !== "") {
+            Umbriel.getConfig(kept + "workspaces", value => {
+                if ((value ?? "dynamic") === "dynamic") {
+                    Umbriel.setConfig(kept + "min_workspaces", keptWorkspaces);
+                }
+            });
+        }
+    }
+
     screen: modelData
     readonly property bool isOnTop: Settings.barIsOnTop
     anchors { top: isOnTop; bottom: !isOnTop; left: true; right: true }
@@ -25,7 +44,6 @@ PanelWindow {
     readonly property bool wanted: !Settings.autoHideBar || hover.hovered || launcherOpen || Menus.open !== null
     property bool shown: true
     onWantedChanged: wait.restart()
-    Component.onCompleted: wait.restart()
     Timer {
         id: wait
         // Passing by the edge does not show it, and leaving it for a moment does not hide it.
@@ -88,8 +106,8 @@ PanelWindow {
                     }
                 }
                 Repeater {
-                    // Only the ones in use: the shortcuts reach the rest.
-                    model: ScriptModel { values: bar.workspaces.filter(e => e.active || e.occupied).map(e => e.id) }
+                    // The first ones, and the rest only while in use: the shortcuts reach them.
+                    model: ScriptModel { values: bar.workspaces.filter(e => e.active || e.occupied || e.index <= Settings.shownWorkspaces).map(e => e.id) }
                     Workspace { anchors.verticalCenter: parent?.verticalCenter }
                 }
                 // Next to the workspaces, as it is the mode of the one on screen.

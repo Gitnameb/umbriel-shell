@@ -13,6 +13,7 @@ Singleton {
     property alias barPosition: values.barPosition
     readonly property bool barIsOnTop: barPosition === "top"
     property alias autoHideBar: values.autoHideBar
+    property alias shownWorkspaces: values.shownWorkspaces
     property alias showTraffic: values.showTraffic
     property alias showMusic: values.showMusic
     property alias showLyrics: values.showLyrics
@@ -78,6 +79,8 @@ Singleton {
             // "bottom" or "top".
             property string barPosition: "bottom"
             property bool autoHideBar: false
+            // How many of the first ones are in the bar even without windows.
+            property int shownWorkspaces: 3
             // How fast data comes and goes, in the bar.
             property bool showTraffic: true
             // What is playing, in the bar.

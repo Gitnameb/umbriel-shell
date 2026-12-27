@@ -23,7 +23,8 @@ FocusScope {
             title: Translations.t.windowButtons,
             keys: ["appearance.title_bar.mode", "appearance.title_bar.mod_held_blur", "appearance.title_bar.mod_held_delay_ms"]
         },
-        workspaces: { title: Translations.t.workspaces, keys: ["layout.mode", "hot_corners.top_left.enabled"] },
+        workspaces: { title: Translations.t.workspaces, keys: ["layout.mode", "workspace", "workspaces.back_and_forth", "hot_corners.top_left.enabled"] },
+        workspaceModes: { title: Translations.t.eachWorkspace, parent: "workspaces", keys: ["workspace"] },
         screen: { title: Translations.t.screen, keys: Screens.keys },
         resolution: { title: Translations.t.resolution, parent: "screen" },
         refreshRate: { title: Translations.t.refreshRate, parent: "screen" },
@@ -115,7 +116,8 @@ FocusScope {
         BarPage { visible: root.page === "bar"; width: parent.width }
         WindowsPage { visible: root.page === "windows"; width: parent.width }
         WindowButtonsPage { visible: root.page === "windowButtons"; width: parent.width }
-        WorkspacesPage { visible: root.page === "workspaces"; width: parent.width }
+        WorkspacesPage { visible: root.page === "workspaces"; width: parent.width; onPageRequested: page => root.openPage(page) }
+        WorkspaceModes { visible: root.page === "workspaceModes"; width: parent.width }
         ScreenPage { visible: root.page === "screen"; width: parent.width; onPageRequested: page => root.openPage(page) }
         ScreenModeList { visible: root.page === "resolution"; width: parent.width }
         ScreenModeList { visible: root.page === "refreshRate"; isRate: true; width: parent.width }

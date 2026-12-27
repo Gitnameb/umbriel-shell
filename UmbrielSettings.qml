@@ -7,7 +7,8 @@ import Quickshell
 Singleton {
     id: root
     // { key: value }, with the keys of `umbriel config schema`.
-    readonly property var chosen: Settings.umbriel
+    // Copied because the lists that come from the file are not arrays.
+    readonly property var chosen: JSON.parse(JSON.stringify(Settings.umbriel))
     // What Umbriel uses for the ones that have been read.
     property var configured: ({})
 
