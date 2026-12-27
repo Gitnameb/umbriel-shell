@@ -23,7 +23,7 @@ FocusScope {
             title: Translations.t.windowButtons,
             keys: ["appearance.title_bar.mode", "appearance.title_bar.mod_held_blur", "appearance.title_bar.mod_held_delay_ms"]
         },
-        workspaces: { title: Translations.t.workspaces, keys: ["layout.mode", "workspace", "workspaces.back_and_forth", "hot_corners.top_left.enabled"] },
+        workspaces: { title: Translations.t.workspaces, keys: ["layout.mode", "workspace", "layout.master.max_tiled", "workspaces.back_and_forth", "hot_corners.top_left.enabled"] },
         screen: { title: Translations.t.screen, keys: Screens.keys },
         resolution: { title: Translations.t.resolution, parent: "screen" },
         refreshRate: { title: Translations.t.refreshRate, parent: "screen" },

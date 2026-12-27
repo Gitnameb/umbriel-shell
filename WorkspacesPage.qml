@@ -21,6 +21,22 @@ Column {
         Caption { text: Translations.t.eachWorkspace }
         WorkspaceModes { width: parent.width }
     }
+    // How many windows the master layout tiles. The last step is no limit, which is 0 for Umbriel.
+    QuickSlider {
+        readonly property int most: 8
+        readonly property var limit: UmbrielSettings.value("layout.master.max_tiled")
+        visible: limit !== undefined
+        width: parent.width
+        glyph: "master"
+        title: Translations.t.masterTiles
+        stepSize: 1 / (most - 1)
+        value: ((limit || most + 1) - 2) / (most - 1)
+        valueText: limit ? Translations.t.masterLimit.arg(limit) : Translations.t.masterNoLimit
+        onMoved: newValue => {
+            const tiles = 2 + Math.round(newValue * (most - 1));
+            UmbrielSettings.set("layout.master.max_tiled", tiles > most ? 0 : tiles);
+        }
+    }
     Column {
         width: parent.width
         spacing: 2

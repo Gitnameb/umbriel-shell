@@ -25,6 +25,19 @@ enabled = false
 [layout]
 mode = "master"
 
+# The windows past this many float over the tiles.
+[layout.master]
+max_tiled = 3
+
+# The workspaces that start with another mode.
+[[workspace]]
+index = 2
+layout.mode = "scrolling"
+
+[[workspace]]
+index = 3
+layout.mode = "stacking"
+
 [layout.stacking.drop_zone_actions]
 top = "maximize"
 
