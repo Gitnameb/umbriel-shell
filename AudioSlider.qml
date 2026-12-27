@@ -11,7 +11,7 @@ QuickSlider {
 
     PwObjectTracker { objects: [root.node] }
     visible: audio !== null
-    glyph: isInput ? (active ? "microphone" : "microphone-off") : active ? "volume-2" : "volume-off"
+    glyph: isInput ? Sound.microphoneGlyph(audio) : Sound.volumeGlyph(audio)
     title: node?.description || node?.nickname || ""
     hasSwitch: true
     active: !(audio?.muted ?? false)

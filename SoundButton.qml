@@ -8,8 +8,6 @@ ShellButton {
     readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
     readonly property bool isMuted: audio?.muted ?? false
     readonly property int level: Math.round((audio?.volume ?? 0) * 100)
-    readonly property bool isMicrophoneMuted: Pipewire.defaultAudioSource?.audio?.muted ?? false
-    readonly property string volumeGlyph: isMuted ? "volume-off" : level === 0 ? "volume-0" : level < 50 ? "volume-1" : "volume-2"
 
     function describe(kind) {
         const apps = InUse.uses.filter(u => u.kind === kind && u.app).map(u => u.app).join(", ");
@@ -19,8 +17,8 @@ ShellButton {
     PwObjectTracker { objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource] }
     visible: glyphs.length > 0
     glyphs: [
-        ...InUse.used.map(kind => ({ name: kind === "microphone" && isMicrophoneMuted ? "microphone-off" : kind, color: Theme.inUse })),
-        ...(audio ? [{ name: volumeGlyph, color: isMuted ? Theme.mutedText : Theme.text }] : [])
+        ...InUse.used.map(kind => ({ name: kind === "microphone" ? Sound.microphoneGlyph(Pipewire.defaultAudioSource?.audio) : kind, color: Theme.inUse })),
+        ...(audio ? [{ name: Sound.volumeGlyph(audio), color: isMuted ? Theme.mutedText : Theme.text }] : [])
     ]
     active: menu.visible
     buttons: Qt.LeftButton | Qt.MiddleButton

@@ -37,6 +37,7 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
 - `NetworkButton.qml`: cable, Wi-Fi and Bluetooth in one button, that only shows what is connected.
 - `SoundButton.qml`: volume, and next to it the microphone, a camera, the screen or the location while a program uses them.
   `InUse.qml` knows which one; `usage-watch.py` watches the cameras and GeoClue for it (needs `python3-gi`).
+  Browsers based on Chromium do not use GeoClue, so their location is not seen.
 - `HeatAlerts.qml`: notifies when one of them stays too hot.
 - `HardwareButton.qml`, `PartDetails.qml`, `StatRow.qml`: processor, graphics card and memory, with their menu; `Hardware.qml` reads the sensors (the
   graphics card needs a driver of the kernel, such as amdgpu).
@@ -68,7 +69,7 @@ The wallpaper can also be changed with `qs -p ~/shell ipc call wallpaper set /pa
   launcher.
 - `PageHeader.qml`, `ListRow.qml`, `EditRow.qml`, `ItemPage.qml`, `PageButton.qml`, `ScrollColumn.qml`, `Hint.qml`: what the pages of the
   quick settings are made of. `BluetoothPairing.qml` and `BluetoothComputer.qml` are pages of their own.
-- `AudioSlider.qml`: volume of the sound output or input. `AudioList.qml`: choice of sound output or input.
+- `Sound.qml`: the icons of the volume and the microphone. `AudioSlider.qml`: volume of the sound output or input. `AudioList.qml`: choice of sound output or input.
 - `WifiPassword.qml`: window that asks for a network password.
 - `BluetoothPrompt.qml`: window to pair Bluetooth devices, with their codes, and to receive files.
   `bluetooth-agent.py` talks to BlueZ (needs `python3-gi`, and `bluez-obexd` for files).
