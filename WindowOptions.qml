@@ -120,6 +120,11 @@ Column {
     }
     Line {}
     Option {
+        glyph: "gear"
+        text: Translations.t.applicationRules
+        onClicked: Menus.openApp(root.windowInfo.app_id)
+    }
+    Option {
         glyph: "close"
         text: Translations.t.close
         shortcut: Shortcuts.of("window-close")

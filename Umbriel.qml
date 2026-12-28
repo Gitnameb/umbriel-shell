@@ -41,8 +41,8 @@ Singleton {
     }
 
     // It lasts until Umbriel exits.
-    function setConfig(key, value) {
-        request({ cmd: "config-set", args: [key, toToml(value)] });
+    function setConfig(key, value, reply) {
+        request({ cmd: "config-set", args: [key, toToml(value)] }, reply);
     }
     // The same as JSON except for the tables.
     function toToml(value) {

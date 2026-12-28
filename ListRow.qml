@@ -5,6 +5,8 @@ import QtQuick
 Rectangle {
     id: root
     property string glyph: ""
+    // An image instead of the glyph, such as the icon of an application.
+    property string icon: ""
     property string title: ""
     property string status: ""
     // Short text after the status, with its own color.
@@ -43,7 +45,7 @@ Rectangle {
         onClicked: root.clicked()
     }
     Glyph {
-        id: icon
+        id: symbol
         visible: root.glyph !== ""
         x: 14
         anchors.verticalCenter: parent.verticalCenter
@@ -51,9 +53,18 @@ Rectangle {
         name: root.glyph
         color: root.active ? Theme.accent : root.enabled || root.isPlain ? Theme.text : Theme.mutedText
     }
+    Image {
+        visible: root.icon !== ""
+        x: 13
+        anchors.verticalCenter: parent.verticalCenter
+        width: 22
+        height: 22
+        sourceSize: Qt.size(44, 44)
+        source: root.icon
+    }
     Column {
         anchors {
-            left: parent.left; leftMargin: icon.visible ? 46 : 16
+            left: parent.left; leftMargin: symbol.visible || root.icon !== "" ? 46 : 16
             right: end.left; rightMargin: 8
             verticalCenter: parent.verticalCenter
         }

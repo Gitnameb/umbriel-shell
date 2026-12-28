@@ -3,15 +3,30 @@ import QtQuick
 // When the buttons of the windows are shown.
 Column {
     id: root
+    // The mode of Umbriel is the one with Super, and rules add the bar to the loose windows.
+    readonly property bool onFloating: mode === "mod_held" && Settings.titleBarOnFloating
     readonly property string mode: UmbrielSettings.value("appearance.title_bar.mode") ?? ""
     spacing: 8
 
     Column {
         width: parent.width
         spacing: 2
-        component Mode: ConfigChoice { width: parent.width; key: "appearance.title_bar.mode" }
-        Mode { last: false; value: "mod_held"; title: Translations.t.whileHoldingSuper }
+        component Mode: ConfigChoice { width: parent.width; key: "appearance.title_bar.mode"; onClicked: Settings.titleBarOnFloating = false }
+        Mode { last: false; value: "mod_held"; active: root.mode === value && !root.onFloating; title: Translations.t.whileHoldingSuper }
         Mode { first: false; last: false; value: "on"; title: Translations.t.inTitleBar; status: Translations.t.inTitleBarStatus }
+        ListRow {
+            width: parent.width
+            first: false
+            last: false
+            title: Translations.t.onlyFloating
+            status: Translations.t.onlyFloatingStatus
+            active: root.onFloating
+            endGlyph: active ? "check" : ""
+            onClicked: {
+                UmbrielSettings.set("appearance.title_bar.mode", "mod_held");
+                Settings.titleBarOnFloating = true;
+            }
+        }
         Mode { first: false; value: "off"; title: Translations.t.never }
     }
     ConfigSlider {

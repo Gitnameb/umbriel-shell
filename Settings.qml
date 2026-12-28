@@ -29,6 +29,8 @@ Singleton {
     property alias keyboardLayouts: values.keyboardLayouts
     property alias keyboardLayout: values.keyboardLayout
     property alias umbriel: values.umbriel
+    property alias titleBarOnFloating: values.titleBarOnFloating
+    property alias appRules: values.appRules
     property alias screenKeyboardSize: values.screenKeyboardSize
     property alias screenKeyboardMakesRoom: values.screenKeyboardMakesRoom
     property alias screenKeyboardOpensOnFields: values.screenKeyboardOpensOnFields
@@ -118,6 +120,10 @@ Singleton {
             property real screenKeyboardY: 0.5
             // Options of Umbriel by their key, over its own configuration.
             property var umbriel: ({})
+            // A title bar on the windows that are not tiled, when the rest only have buttons while holding Super.
+            property bool titleBarOnFloating: false
+            // What is chosen for each application, as WindowRules.qml explains.
+            property var appRules: ({})
             property string virtualScreenSize: "1280x720"
             // One typed by hand, to choose it again; empty without any.
             property string virtualScreenCustomSize: ""

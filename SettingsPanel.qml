@@ -21,9 +21,14 @@ FocusScope {
         },
         windowButtons: {
             title: Translations.t.windowButtons,
-            keys: ["appearance.title_bar.mode", "appearance.title_bar.mod_held_blur", "appearance.title_bar.mod_held_delay_ms"]
+            keys: ["appearance.title_bar.mode", "appearance.title_bar.mod_held_blur", "appearance.title_bar.mod_held_delay_ms"],
+            isChanged: Settings.titleBarOnFloating,
+            restore: () => Settings.titleBarOnFloating = false
         },
         workspaces: { title: Translations.t.workspaces, keys: ["layout.mode", "workspace", "layout.master.max_tiled", "workspaces.back_and_forth", "hot_corners.top_left.enabled"] },
+        applications: { title: Translations.t.applications },
+        addApplication: { title: Translations.t.addApplication, parent: "applications" },
+        application: { title: Apps.ofWindow(appId)?.name ?? appId, parent: "applications" },
         screen: { title: Translations.t.screen, keys: Screens.keys },
         resolution: { title: Translations.t.resolution, parent: "screen" },
         refreshRate: { title: Translations.t.refreshRate, parent: "screen" },
@@ -45,6 +50,12 @@ FocusScope {
     })
     readonly property var current: pages[page] ?? {}
 
+    // The one that the page "application" is about.
+    property string appId: ""
+    function openApp(id) {
+        appId = id;
+        openPage("application");
+    }
     function openPage(name) {
         const byKeyboard = activeFocus;
         page = name;
@@ -96,7 +107,8 @@ FocusScope {
             spacing: 2
             Section { last: false; name: "windows"; glyph: "window"; status: Translations.t.windowsSection }
             Section { first: false; last: false; name: "windowButtons"; glyph: "window-buttons"; status: Translations.t.windowButtonsSection }
-            Section { first: false; name: "workspaces"; glyph: "apps"; status: Translations.t.workspacesSection }
+            Section { first: false; last: false; name: "workspaces"; glyph: "apps"; status: Translations.t.workspacesSection }
+            Section { first: false; name: "applications"; glyph: "open"; status: Translations.t.applicationsSection }
         }
         Column {
             visible: root.page === ""
@@ -116,6 +128,14 @@ FocusScope {
         WindowsPage { visible: root.page === "windows"; width: parent.width }
         WindowButtonsPage { visible: root.page === "windowButtons"; width: parent.width }
         WorkspacesPage { visible: root.page === "workspaces"; width: parent.width }
+        ApplicationsPage {
+            visible: root.page === "applications"
+            width: parent.width
+            onChosen: appId => root.openApp(appId)
+            onAddRequested: root.openPage("addApplication")
+        }
+        ApplicationsPage { visible: root.page === "addApplication"; adding: true; width: parent.width; onChosen: appId => root.openApp(appId) }
+        ApplicationPage { visible: root.page === "application"; appId: root.appId; width: parent.width; onRemoved: root.back() }
         ScreenPage { visible: root.page === "screen"; width: parent.width; onPageRequested: page => root.openPage(page) }
         ScreenModeList { visible: root.page === "resolution"; width: parent.width }
         ScreenModeList { visible: root.page === "refreshRate"; isRate: true; width: parent.width }
@@ -128,11 +148,16 @@ FocusScope {
         KeyboardSearch { visible: root.page === "layouts"; width: parent.width; height: scroll.maxHeight; onChosen: root.back() }
         AboutPage { visible: root.page === "about"; width: parent.width }
         ListRow {
-            visible: (root.current.keys ?? []).some(key => key in UmbrielSettings.chosen)
+            visible: (root.current.isChanged ?? false) || (root.current.keys ?? []).some(key => key in UmbrielSettings.chosen)
             width: parent.width
             glyph: "restart"
             title: Translations.t.restoreDefaults
-            onClicked: UmbrielSettings.reset(root.current.keys)
+            onClicked: {
+                UmbrielSettings.reset(root.current.keys);
+                if (root.current.restore) {
+                    root.current.restore();
+                }
+            }
         }
     }
 }

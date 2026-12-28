@@ -60,6 +60,10 @@ PanelWindow {
             root.toggle("apps");
             quickSettings.openPage(page, false);
         }
+        function onAppRequested(appId) {
+            root.toggle("settings");
+            settings.openApp(appId);
+        }
     }
     Connections {
         target: Wifi
