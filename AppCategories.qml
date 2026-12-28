@@ -6,7 +6,7 @@ Row {
     id: root
     // The ones that have some application.
     readonly property var shown: {
-        const used = DesktopEntries.applications.values.map(app => Apps.categoryOf(app));
+        const used = [].concat(...DesktopEntries.applications.values.map(app => Apps.categoriesOf(app)));
         return ["all", ...Apps.categories.map(c => c.name).filter(name => used.includes(name))];
     }
     property string chosen: "all"

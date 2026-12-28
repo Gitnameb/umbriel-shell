@@ -17,7 +17,7 @@ PanelWindow {
         };
         return DesktopEntries.applications.values
             // Searching looks in all of them.
-            .filter(a => query !== "" || categories.chosen === "all" || Apps.categoryOf(a) === categories.chosen)
+            .filter(a => query !== "" || categories.chosen === "all" || Apps.categoriesOf(a).includes(categories.chosen))
             .map(a => ({ app: a, score: score(a) }))
             .filter(r => r.score >= 0)
             .sort((x, y) => x.score - y.score || x.app.name.localeCompare(y.app.name))

@@ -1,7 +1,7 @@
 pragma Singleton
 import Quickshell
 
-// Which application a window belongs to, and the category of each application.
+// Which application a window belongs to, and the categories of each application.
 Singleton {
     // In the order they are shown. Applications say theirs with the standard names in "from".
     readonly property var categories: [
@@ -14,11 +14,10 @@ Singleton {
         { name: "system", glyph: "computer", from: ["System", "Settings", "Utility"] },
         { name: "other", glyph: "more", from: [] }
     ]
-    // Many say several: the first one here wins, so that Steam is a game although it is also internet.
-    readonly property var priority: ["games", "development", "graphics", "media", "office", "internet", "system"]
-
-    function categoryOf(app) {
-        return priority.find(name => categories.find(c => c.name === name).from.some(c => app.categories.includes(c))) ?? "other";
+    // All the ones it says, so it can be in several.
+    function categoriesOf(app) {
+        const names = categories.filter(c => c.from.some(name => app.categories.includes(name))).map(c => c.name);
+        return names.length > 0 ? names : ["other"];
     }
     function ofWindow(appId) {
         // X11 programs often give their name instead of the one of their menu entry, such as "AIMP" for ru.aimp.app.
