@@ -7,6 +7,8 @@ PanelWindow {
     id: bar
     required property var modelData
     signal launcherRequested(string tab)
+    // Above what is in fullscreen, and without taking room.
+    property bool isRaised: false
 
     readonly property var workspaces: Umbriel.workspaces.filter(e => e.output === modelData.name)
     readonly property var current: workspaces.find(e => e.active) ?? null
@@ -37,6 +39,7 @@ PanelWindow {
     implicitHeight: Theme.barHeight
     color: "transparent"
     WlrLayershell.namespace: "shell-bar"
+    WlrLayershell.layer: isRaised ? WlrLayer.Overlay : WlrLayer.Top
 
     // Hidden, only the last pixels of the screen take the pointer, and touching them brings the bar back.
     property bool launcherOpen: false
@@ -73,7 +76,7 @@ PanelWindow {
     }
     // The on-screen keyboard goes above the bar, which makes room for both; at the top, ScreenKeyboardRoom.qml does it.
     readonly property int keyboardHeight: !isOnTop && Settings.screenKeyboardMakesRoom && ScreenKeyboard.output === modelData.name ? ScreenKeyboard.reservedHeight : 0
-    exclusionMode: Settings.autoHideBar && keyboardHeight === 0 ? ExclusionMode.Ignore : ExclusionMode.Normal
+    exclusionMode: isRaised || Settings.autoHideBar && keyboardHeight === 0 ? ExclusionMode.Ignore : ExclusionMode.Normal
     exclusiveZone: (Settings.autoHideBar ? 0 : implicitHeight) + keyboardHeight
     // What is not bar lets the mouse through. Hiding, all of it counts, or the edge would not keep it there.
     mask: Settings.autoHideBar ? wholeRegion : hasIslands ? islandsRegion : panelRegion

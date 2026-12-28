@@ -14,6 +14,12 @@ ShellRoot {
         model: Settings.isLoaded ? Quickshell.screens : []
         Bar { launcherOpen: launcher.visible; screensAreOff: autoLock.screensAreOff; onLauncherRequested: tab => launcher.toggle(tab) }
     }
+    // Umbriel puts what is in fullscreen over the bar, which is what a video or a game needs. With the launcher open there is
+    // another one above: the first cannot be raised, as a covered window is not asked to paint and does not attend to changes.
+    Variants {
+        model: Settings.isLoaded && launcher.visible ? Quickshell.screens.filter(s => Umbriel.hasFullscreen(s.name)) : []
+        Bar { isRaised: true; launcherOpen: launcher.visible; onLauncherRequested: tab => launcher.toggle(tab) }
+    }
     Launcher { id: launcher }
     NotificationPopups {}
     LevelPopup { launcherOpen: launcher.visible }
