@@ -10,7 +10,8 @@ ShellRoot {
         Wallpaper {}
     }
     Variants {
-        model: Quickshell.screens
+        // Not before knowing where it goes and how it looks: the space that it takes at first would stay.
+        model: Settings.isLoaded ? Quickshell.screens : []
         Bar { launcherOpen: launcher.visible; onLauncherRequested: tab => launcher.toggle(tab) }
     }
     Launcher { id: launcher }

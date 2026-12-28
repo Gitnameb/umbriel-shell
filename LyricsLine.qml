@@ -15,6 +15,9 @@ Item {
 
     visible: isShown
     implicitWidth: Math.min(maximumWidth, front.fullWidth + 20)
+    // The background of the bar can follow it.
+    Behavior on implicitWidth { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    clip: true
     implicitHeight: 34
     onIsFollowingChanged: Lyrics.viewers += isFollowing ? 1 : -1
     Component.onCompleted: show()

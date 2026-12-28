@@ -33,7 +33,11 @@ Singleton {
     }
     readonly property string fontFamily: "Inter Variable"
     readonly property int fontSize: 13
-    readonly property int barHeight: 38
+    readonly property int barPanelHeight: 38
+    // Between the bar and the edges of the screen, the same as between the windows and them.
+    readonly property int barMargin: Settings.barStyle === "full" ? 0 : 8
+    // What it takes from the screen.
+    readonly property int barHeight: barPanelHeight + barMargin
     readonly property int launcherWidth: 912
     readonly property int launcherHeight: 540
     readonly property int radius: 8

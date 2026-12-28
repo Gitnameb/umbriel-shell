@@ -12,6 +12,7 @@ Singleton {
     readonly property string wallpaperUrl: wallpaper === "" ? "" : `file://${wallpaper.split("/").map(encodeURIComponent).join("/")}`
     property alias barPosition: values.barPosition
     readonly property bool barIsOnTop: barPosition === "top"
+    property alias barStyle: values.barStyle
     property alias autoHideBar: values.autoHideBar
     property alias shownWorkspaces: values.shownWorkspaces
     property alias showTraffic: values.showTraffic
@@ -86,6 +87,8 @@ Singleton {
             property string wallpaperFolder: ""
             // "bottom" or "top".
             property string barPosition: "bottom"
+            // "full", "floating" or "islands".
+            property string barStyle: "full"
             property bool autoHideBar: false
             // How many of the first ones are in the bar even without windows.
             property int shownWorkspaces: 3

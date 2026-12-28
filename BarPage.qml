@@ -5,6 +5,17 @@ Column {
     id: root
     spacing: 8
 
+    ChoiceRow {
+        width: parent.width
+        title: Translations.t.barStyle
+        value: Settings.barStyle
+        options: [
+            { value: "full", glyph: "bar-full", name: Translations.t.fullBar },
+            { value: "floating", glyph: "bar-floating", name: Translations.t.floatingBar },
+            { value: "islands", glyph: "bar-islands", name: Translations.t.barIslands }
+        ]
+        onChosen: value => Settings.barStyle = value
+    }
     Column {
         width: parent.width
         spacing: 2

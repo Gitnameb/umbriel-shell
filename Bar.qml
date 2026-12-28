@@ -50,13 +50,34 @@ PanelWindow {
         interval: bar.launcherOpen ? 0 : bar.wanted ? 120 : 400
         onTriggered: bar.shown = bar.wanted
     }
-    BackgroundEffect.blurRegion: Appearance.hasBackdrop ? blurred : null
-    Region { id: blurred; y: Math.max(0, panel.y); width: bar.width; height: Math.max(0, bar.height - Math.abs(panel.y)) }
+    readonly property bool hasIslands: Settings.barStyle === "islands"
+    // A part of the bar with a background, without what is out of the screen while it hides.
+    component Part: Region {
+        required property Item part
+        readonly property real from: part === panel ? 0 : part.x
+        x: panel.x + from
+        y: Math.max(0, panel.y)
+        width: part.width
+        height: Math.max(0, Math.min(bar.height, panel.y + panel.height) - y)
+        radius: panel.corner
+    }
+    BackgroundEffect.blurRegion: !Appearance.hasBackdrop ? null : hasIslands ? islandsRegion : panelRegion
+    Part { id: panelRegion; part: panel }
+    Region {
+        id: islandsRegion
+        regions: [leftRegion, middleRegion, rightRegion]
+    }
+    Part { id: leftRegion; part: leftIsland }
+    Part { id: middleRegion; part: middleIsland }
+    Part { id: rightRegion; part: rightIsland }
     // The on-screen keyboard goes above the bar, which makes room for both; at the top, ScreenKeyboardRoom.qml does it.
     readonly property int keyboardHeight: !isOnTop && Settings.screenKeyboardMakesRoom && ScreenKeyboard.output === modelData.name ? ScreenKeyboard.reservedHeight : 0
     exclusionMode: Settings.autoHideBar && keyboardHeight === 0 ? ExclusionMode.Ignore : ExclusionMode.Normal
     exclusiveZone: (Settings.autoHideBar ? 0 : implicitHeight) + keyboardHeight
-    mask: Region {
+    // What is not bar lets the mouse through. Hiding, all of it counts, or the edge would not keep it there.
+    mask: Settings.autoHideBar ? wholeRegion : hasIslands ? islandsRegion : panelRegion
+    Region {
+        id: wholeRegion
         y: bar.isOnTop ? 0 : bar.height - height
         width: bar.width
         height: bar.shown ? bar.height : bar.edge
@@ -69,12 +90,16 @@ PanelWindow {
 
         Rectangle {
             id: panel
-            width: parent.width
-            height: parent.height
-            y: bar.shown ? 0 : bar.isOnTop ? -height : height
+            readonly property int corner: Settings.barStyle === "full" ? 0 : 14
+            x: Theme.barMargin
+            width: parent.width - 2 * x
+            height: Theme.barPanelHeight
+            y: bar.isOnTop ? (bar.shown ? Theme.barMargin : -height) : bar.shown ? 0 : bar.height
             // Out of sight it must not keep any button hovered, or its tooltip would stay.
             visible: Math.abs(y) < height
-            color: Theme.panel
+            color: bar.hasIslands ? "transparent" : Theme.panel
+            radius: corner
+            border { width: Settings.barStyle === "floating" ? 1 : 0; color: Theme.panelBorder }
             Behavior on y { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
             // Above everything, but lets the click through to whatever is below.
@@ -87,6 +112,23 @@ PanelWindow {
                     event.accepted = false;
                 }
             }
+            component Island: Rectangle {
+                visible: bar.hasIslands
+                height: parent.height
+                radius: panel.corner
+                color: Theme.panel
+                border { width: 1; color: Theme.panelBorder }
+            }
+            Island { id: leftIsland; width: leftSide.width + 12 }
+            // What plays and its lyrics make it grow, each one to its side of the clock.
+            Island {
+                id: middleIsland
+                x: (music.visible ? music.x : clock.x) - 6
+                width: (lyrics.visible ? lyrics.x + lyrics.width : clock.x + clock.width) + 6 - x
+            }
+            Island { id: rightIsland; x: parent.width - width; width: rightSide.width + 12 }
+            // From one side to what is in the middle.
+            readonly property int space: bar.hasIslands ? 20 : 12
             Row {
                 id: leftSide
                 anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
@@ -148,19 +190,21 @@ PanelWindow {
             Clock {
                 id: clock
                 anchors.verticalCenter: parent.verticalCenter
-                x: Math.round(Math.max(leftSide.x + leftSide.width + 12,
-                    Math.min((parent.width - width) / 2, rightSide.x - width - 12)))
+                x: Math.round(Math.max(leftSide.x + leftSide.width + panel.space,
+                    Math.min((parent.width - width) / 2, rightSide.x - width - panel.space)))
                 onClicked: bar.launcherRequested("calendar")
             }
             // What is playing on one side of the clock, and its lyrics on the other.
             MusicButton {
+                id: music
                 anchors { right: clock.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
-                maximumWidth: Math.min(260, clock.x - leftSide.x - leftSide.width - 18)
+                maximumWidth: Math.min(260, clock.x - leftSide.x - leftSide.width - panel.space - 6)
                 onClicked: bar.launcherRequested("music")
             }
             LyricsLine {
+                id: lyrics
                 anchors { left: clock.right; leftMargin: 6; verticalCenter: parent.verticalCenter }
-                maximumWidth: Math.min(420, rightSide.x - clock.x - clock.width - 18)
+                maximumWidth: Math.min(420, rightSide.x - clock.x - clock.width - panel.space - 6)
                 shown: bar.shown
                 onClicked: bar.launcherRequested("music")
             }

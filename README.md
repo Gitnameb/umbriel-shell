@@ -17,6 +17,7 @@ In `~/.config/umbriel-edit/shell.json`; changes apply right away:
     {
         "wallpaper": "/path/to/image.png",
         "barPosition": "bottom",
+        "barStyle": "full",
         "autoHideBar": true,
         "keyboardLayouts": ["es", "us"],
         "keyboardLayout": "es"
@@ -33,7 +34,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 ## Files
 
 - `Settings.qml`: reads and writes those settings.
-- `Bar.qml`: applications, workspaces, tray, layout, network, Bluetooth, sound, notifications and time.
+- `Bar.qml`: applications, workspaces, tray, layout, network, Bluetooth, sound, notifications and time, as a full bar, a floating one or islands.
 - `Clock.qml`: time and date; a click opens the calendar in the launcher.
 - `Wired.qml`: tells the network cable from a phone that shares its internet over USB.
 - `NetworkButton.qml`: cable, phone over USB, Wi-Fi, hotspot and Bluetooth in one button, with what is on without any use dimmed.
