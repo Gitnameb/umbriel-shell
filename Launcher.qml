@@ -124,7 +124,7 @@ PanelWindow {
         height: Math.min(Theme.launcherHeight, available)
         // Not rounder than the windows, or the corner of the one behind would show.
         radius: Theme.radius
-        layer.enabled: Appearance.opacity < Appearance.faint
+        layer.enabled: Appearance.hasTextShadow
         layer.effect: TextShadow {}
         color: Theme.panel
         border { width: Theme.panelBorderWidth; color: Theme.panelBorder }

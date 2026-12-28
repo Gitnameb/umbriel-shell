@@ -99,6 +99,15 @@ Column {
         Behind { last: false; title: Translations.t.showWallpaperBehind }
         Behind { first: false; windows: true; title: Translations.t.showWindowsBehind }
     }
+    ListRow {
+        visible: Appearance.isTransparent
+        width: parent.width
+        title: Translations.t.textShadow
+        status: Translations.t.textShadowAbout
+        hasSwitch: true
+        checked: Settings.textShadow
+        onClicked: Settings.textShadow = !checked
+    }
     ChoiceRow {
         width: parent.width
         title: Translations.t.panelBorder

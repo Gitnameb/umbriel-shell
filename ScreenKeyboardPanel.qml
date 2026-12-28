@@ -71,7 +71,7 @@ PanelWindow {
 
         ScreenKeyboardKeys {
             id: keys
-            layer.enabled: Appearance.opacity < Appearance.faint
+            layer.enabled: Appearance.hasTextShadow
             layer.effect: TextShadow {}
             anchors.fill: parent
             topSpace: root.handleHeight

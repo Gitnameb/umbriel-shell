@@ -28,6 +28,7 @@ Singleton {
     // Down to nothing: how well the text reads is up to who chooses it.
     // With less than this, TextShadow.qml makes up for it.
     readonly property real faint: 0.5
+    readonly property bool hasTextShadow: Settings.textShadow && opacity < faint
     readonly property real opacity: isTransparent ? 0.95 * (1 - transparency) : 1
 
     readonly property bool isBlurred: isTransparent && Settings.blur

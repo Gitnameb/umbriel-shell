@@ -25,6 +25,7 @@ Singleton {
     property alias accent: values.accent
     property alias transparency: values.transparency
     property alias transparencyLevel: values.transparencyLevel
+    property alias textShadow: values.textShadow
     property alias blur: values.blur
     property alias blurLevel: values.blurLevel
     property alias showWindowsBehind: values.showWindowsBehind
@@ -110,6 +111,8 @@ Singleton {
             property bool transparency: false
             // From 0 to 1.
             property real transparencyLevel: 0.25
+            // Behind the text and icons, once there is little color left behind them.
+            property bool textShadow: true
             // Behind what is transparent.
             property bool blur: true
             // From 0 to 1.

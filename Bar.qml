@@ -96,7 +96,7 @@ PanelWindow {
             y: bar.isOnTop ? (bar.shown ? Theme.barMargin : -height) : bar.shown ? 0 : bar.height
             // Out of sight it must not keep any button hovered, or its tooltip would stay.
             visible: Math.abs(y) < height
-            layer.enabled: Appearance.opacity < Appearance.faint
+            layer.enabled: Appearance.hasTextShadow
             layer.effect: TextShadow {}
             color: bar.hasIslands ? "transparent" : Theme.panel
             radius: corner

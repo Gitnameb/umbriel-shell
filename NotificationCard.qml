@@ -24,7 +24,7 @@ Rectangle {
 
     implicitHeight: Math.max(content.implicitHeight, picture.visible ? 32 : 0) + 24
     radius: Theme.radius
-    layer.enabled: floating && Appearance.opacity < Appearance.faint
+    layer.enabled: floating && Appearance.hasTextShadow
     readonly property bool hasPlainBorder: activeFocus || critical || !floating
     // Over the shadow of the text, which would also fall on it.
     layer.effect: TextShadow {

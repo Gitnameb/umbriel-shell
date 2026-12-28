@@ -64,7 +64,7 @@ PanelWindow {
         id: panel
         anchors.fill: parent
         radius: height / 2
-        layer.enabled: Appearance.opacity < Appearance.faint
+        layer.enabled: Appearance.hasTextShadow
         layer.effect: TextShadow {}
         color: Theme.panel
         border { width: Theme.panelBorderWidth; color: Theme.panelBorder }

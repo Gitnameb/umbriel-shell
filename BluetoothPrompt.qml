@@ -160,7 +160,7 @@ Scope {
             }
             Column {
                 id: content
-                layer.enabled: Appearance.opacity < Appearance.faint
+                layer.enabled: Appearance.hasTextShadow
                 layer.effect: TextShadow {}
                 x: 20
                 y: 20
