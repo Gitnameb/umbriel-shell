@@ -54,6 +54,20 @@ set -- "$@" network-manager wpasupplicant dnsmasq-base wireless-regdb bluez blue
 set -- "$@" python3 python3-gi libnotify-bin xdg-utils xdg-user-dirs openssl qrencode wayvnc grim slurp wl-clipboard \
     qt6-wayland qt6-image-formats-plugins qml6-module-qtquick-shapes qml6-module-qtquick-effects qml6-module-qt-labs-folderlistmodel \
     fonts-inter-variable fonts-noto-color-emoji breeze-icon-theme adwaita-icon-theme librsvg2-common
+# Without it, graphics cards of AMD draw everything with the processor. Not everybody has its part of Debian enabled.
+if grep -qi 0x1002 $(grep -l '^0x03' /sys/bus/pci/devices/*/class | sed 's/class$/vendor/') /dev/null; then
+    if ! apt-cache show firmware-amd-graphics >/dev/null 2>&1; then
+        cat > /etc/apt/sources.list.d/debian-firmware.sources <<'END'
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: trixie
+Components: non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+END
+        apt-get update
+    fi
+    set -- "$@" firmware-amd-graphics
+fi
 # The only application
 set -- "$@" foot
 # To compile Umbriel. They stay, for the updates.
