@@ -20,6 +20,7 @@ Rectangle {
     property int fontSize: Theme.fontSize
     property int maxWidth: 220
     property int padding: 8
+    property int iconSize: 18
     property alias buttons: mouse.acceptedButtons
     // Whether it uses the wheel. Otherwise the wheel goes to the list the button is in.
     property bool scrollable: false
@@ -46,9 +47,9 @@ Rectangle {
             visible: root.icon !== ""
             anchors.verticalCenter: parent.verticalCenter
             source: root.icon
-            width: 18
-            height: 18
-            sourceSize: Qt.size(36, 36)
+            width: root.iconSize
+            height: root.iconSize
+            sourceSize: Qt.size(2 * root.iconSize, 2 * root.iconSize)
             NotificationDot {
                 visible: root.dot
                 anchors { top: parent.top; right: parent.right; margins: -3 }

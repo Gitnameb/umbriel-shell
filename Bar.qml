@@ -144,10 +144,13 @@ PanelWindow {
                 ShellButton {
                     id: launcherButton
                     width: bar.hasIslands ? Math.max(panel.height, implicitWidth) : implicitWidth
-                    height: bar.hasIslands ? panel.height : implicitHeight
+                    height: bar.hasIslands ? panel.height : 34
                     radius: bar.hasIslands ? panel.corner : Theme.radius
                     anchors.verticalCenter: parent.verticalCenter
+                    // Almost as tall as the bar, like the clock.
                     icon: Distro.logo
+                    iconSize: 30
+                    padding: icon !== "" ? 4 : 8
                     text: Distro.logo === "" ? Translations.t.applications : ""
                     onClicked: bar.launcherRequested("apps")
                     Tooltip {
