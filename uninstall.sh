@@ -24,6 +24,7 @@ if [ -f "$state/greetd.before" ]; then
     systemctl disable greetd.service || true
     cp "$state/greetd.before" /etc/greetd/config.toml
 fi
+rm -f /etc/systemd/user.conf.d/20-umbriel-edit.conf
 # The network stays with NetworkManager; its previous file is kept.
 [ ! -f "$state/interfaces.before" ] || mv "$state/interfaces.before" /etc/network/interfaces.before-umbriel-edit
 rm -rf "$state"

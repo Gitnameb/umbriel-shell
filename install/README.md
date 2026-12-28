@@ -13,6 +13,7 @@ To update, run it again with a newer file. Your configuration is kept.
 ## What it does
 
 - Adds the backports of Debian and the [repository of Noctalia](https://docs.noctalia.dev/umbriel/), which has the libraries that Umbriel needs.
+- Finds out the hardware of the computer and installs the firmware that it needs, and only that.
 - Compiles this edit of Umbriel and installs it in `/usr/local`.
 - Puts the shell in `~/shell`. If there was another one, it is kept as `~/shell.before-…`; a git repository is
   left alone.
@@ -21,11 +22,32 @@ To update, run it again with a newer file. Your configuration is kept.
 - Installs greetd with tuigreet as login screen, only if there is none.
 - Hands the network over to NetworkManager if it got its address by itself; a network configured by hand is left alone.
 
+- Makes the shutdown wait 20 seconds, and not 90, for a program that does not close.
+
+## Only some parts
+
+Each thing above is a part that can be run on its own, be skipped or be rehearsed:
+
+    ./install.sh --help                   # the parts
+    ./install.sh --dry-run                # tells everything that it would do, and changes nothing
+    ./install.sh --only hardware          # after changing the graphics card, or with a new Wi-Fi adapter
+    ./install.sh --skip login,network
+
+If one fails, it tells how to go on from there.
+
+## Hardware
+
+`python3 install/modules/hardware.py` shows what there is and what it needs, without changing anything. It knows processors, graphics
+cards, Wi-Fi, cable network, Bluetooth and sound. NVIDIA cards stay with the free driver: the one of NVIDIA depends on the model and
+is left [to each person](https://wiki.debian.org/NvidiaGraphicsDrivers). If yours is not right, open an issue with what it shows.
+
 `uninstall.sh` removes Umbriel and the login screen.
 
 ## Files
 
-- `../install.sh`: checks, and the files of the user; `system.sh` is the part that needs root and `network.py` that of the network.
+- `../install.sh`: options and checks. `modules/` has one file per part and `common.sh` their list, in order; `system.sh` runs those that
+  need root. `modules/hardware.py` has the table of drivers and firmware.
+- `tests/test_hardware.py`: tries the hardware of other computers.
 - `make-bundle.sh`: makes the file to install on other computers, from the two repositories:
 
       install/make-bundle.sh ~/umbriel-edit

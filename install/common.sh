@@ -20,3 +20,42 @@ as_root() {
         su root -s /bin/sh -c 'exec "$0" "$@"' -- "$@"
     fi
 }
+
+# Every part of the installer, in order. Each one is a file in modules/ and can be run on its own: ./install.sh --only NAME
+MODULES="packages hardware umbriel login network shutdown shell"
+# The only one that does not need root.
+USER_MODULES="shell"
+about() {
+    case "$1" in
+        packages) say "repositories and packages of the desktop, about 2 GB" "repositorios y paquetes del escritorio, unos 2 GB" ;;
+        hardware) say "what the hardware of this computer needs: firmware and video" "lo que necesita el hardware de este equipo: firmware y vídeo" ;;
+        umbriel) say "compile Umbriel and install it in /usr/local" "compilar Umbriel e instalarlo en /usr/local" ;;
+        login) say "login screen on starting, if there is none" "pantalla de inicio de sesión al arrancar, si no hay ninguna" ;;
+        network) say "let NetworkManager handle the network, for the shell to be able to" "dejar la red a NetworkManager, para que la shell pueda manejarla" ;;
+        shutdown) say "wait 20 seconds and not 90 for a program that does not close" "esperar 20 segundos y no 90 a un programa que no se cierra" ;;
+        shell) say "the shell in ~/shell and its configuration in ~/.config" "la shell en ~/shell y su configuración en ~/.config" ;;
+        *) return 1 ;;
+    esac
+}
+has() { case " $1 " in *" $2 "*) true ;; *) false ;; esac; }
+
+# With --dry-run (DRY=1) these only tell what they would do. Modules change nothing without them.
+run() {
+    if [ -n "${DRY:-}" ]; then printf '  + %s\n' "$*"; else "$@"; fi
+}
+# put FILE [MODE]: writes what comes through the input.
+put() {
+    if [ -n "${DRY:-}" ]; then
+        printf '  > %s\n' "$1"
+        cat >/dev/null
+    else
+        mkdir -p "$(dirname "$1")"
+        cat > "$1.new"
+        chmod "${2:-644}" "$1.new"
+        mv "$1.new" "$1"
+    fi
+}
+apt_install() {
+    run apt-get install -y --no-install-recommends "$@" \
+        || fail "The packages could not be installed." "No se pudieron instalar los paquetes."
+}
