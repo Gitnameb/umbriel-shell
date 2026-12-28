@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Services.UPower
 
-// The power modes, for the menus of the performance and of the battery.
+// The power modes, in the menu of the performance.
 Column {
     id: root
     // In the same order as Translations.t.powerProfiles.

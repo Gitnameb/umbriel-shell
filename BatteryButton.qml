@@ -69,6 +69,5 @@ ShellButton {
             label: Translations.t.batteryHealth
             value: Battery.health > 0 ? `${Math.round(Battery.health)}%` : Translations.t.unknown
         }
-        PowerModes { width: 280 }
     }
 }
