@@ -114,19 +114,12 @@ PanelWindow {
                     event.accepted = false;
                 }
             }
-            BarBorder {
-                visible: !bar.hasIslands
-                radius: panel.corner
-                isLine: Settings.barStyle === "full"
-                lineIsAtBottom: bar.isOnTop
-            }
             component Island: Rectangle {
                 visible: bar.hasIslands
                 height: parent.height
                 radius: panel.corner
                 color: Theme.panel
                 border { width: Settings.barBorder === "subtle" ? 1 : 0; color: Theme.panelBorder }
-                BarBorder { radius: parent.radius }
             }
             Island { id: leftIsland; width: leftSide.width + 12 }
             // What plays and its lyrics make it grow, each one to its side of the clock.
@@ -259,6 +252,30 @@ PanelWindow {
                 NetworkButton {}
                 SoundButton {}
                 NotificationButton { onClicked: bar.launcherRequested("notifications") }
+            }
+        }
+        // Apart from the panel, or the shadow of its text would also fall on them.
+        Item {
+            x: panel.x
+            y: panel.y
+            width: panel.width
+            height: panel.height
+            visible: panel.visible
+            BarBorder {
+                visible: !bar.hasIslands
+                radius: panel.corner
+                isLine: Settings.barStyle === "full"
+                lineIsAtBottom: bar.isOnTop
+            }
+            Repeater {
+                model: bar.hasIslands ? [leftIsland, middleIsland, rightIsland] : []
+                Item {
+                    required property Item modelData
+                    x: modelData.x
+                    width: modelData.width
+                    height: modelData.height
+                    BarBorder { radius: panel.corner }
+                }
             }
         }
     }
