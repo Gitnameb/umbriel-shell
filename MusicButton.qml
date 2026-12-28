@@ -8,7 +8,7 @@ Rectangle {
     signal clicked()
 
     visible: Settings.showMusic && Music.current !== null && maximumWidth >= 100
-    implicitWidth: Math.min(maximumWidth, 40 + Math.max(title.implicitWidth, artist.implicitWidth) + 10)
+    implicitWidth: Math.min(maximumWidth, cover.width + 8 + Math.max(title.implicitWidth, artist.implicitWidth) + 10)
     implicitHeight: 34
     radius: Theme.radius
     color: mouse.containsMouse || pause.containsMouse ? Theme.highlight : "transparent"
@@ -16,11 +16,10 @@ Rectangle {
     MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.clicked() }
     Cover {
         id: cover
-        x: 4
-        anchors.verticalCenter: parent.verticalCenter
-        width: 28
-        height: 28
-        radius: 6
+        // As tall as the button, and with its corners.
+        width: root.height
+        height: root.height
+        radius: root.radius
         source: Music.current?.trackArtUrl ?? ""
         opacity: root.isPlaying || pause.containsMouse ? 1 : 0.5
         Rectangle {
