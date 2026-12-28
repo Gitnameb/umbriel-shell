@@ -47,7 +47,7 @@ mode = "mod_held"
 # On the left, "app_icon" is the icon of the application, "rules" opens its rules in the settings, and "save_rules" makes it
 # open as it is now; "floating" only shows in the tiling modes,
 # and "pinned" on floating windows.
-buttons = ["app_icon", "rules", "save_rules", "fixed_resolution", "pinned", "floating", "minimize", "maximize", "close"]
+buttons = ["app_icon", "rules", "save_rules", "fixed_resolution", "fullscreen", "pinned", "floating", "minimize", "maximize", "close"]
 button_glyph = "always"
 height = 44
 button_size = 28
@@ -76,6 +76,9 @@ rules_glyph_hover = "#FFFFFF"
 save_rules = "#32323E"
 save_rules_glyph = "#E8E8EA"
 save_rules_glyph_hover = "#FFFFFF"
+fullscreen = "#32323E"
+fullscreen_glyph = "#E8E8EA"
+fullscreen_glyph_hover = "#FFFFFF"
 fixed_resolution = "#32323E"
 fixed_resolution_glyph = "#E8E8EA"
 fixed_resolution_glyph_hover = "#FFFFFF"
