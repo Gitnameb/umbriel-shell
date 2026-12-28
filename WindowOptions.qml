@@ -112,8 +112,8 @@ Column {
     Line {}
     Option {
         glyph: "gear"
-        text: Translations.t.applicationRules
-        onClicked: Menus.openApp(root.windowInfo.app_id)
+        text: Translations.t.windowRulesOfThis
+        onClicked: Menus.openRules(root.windowInfo)
     }
     Option {
         glyph: "close"

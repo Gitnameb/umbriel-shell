@@ -31,11 +31,10 @@ FocusScope {
             restore: () => Settings.titleBarOnFloating = false
         },
         workspaces: { title: Translations.t.workspaces, keys: ["layout.mode", "workspace", "layout.master.max_tiled", "workspaces.back_and_forth", "hot_corners.top_left.enabled"] },
-        applications: { title: Translations.t.applications },
-        addApplication: { title: Translations.t.addApplication, parent: "applications" },
-        categories: { title: Translations.t.categories, parent: "applications" },
+        windowRules: { title: Translations.t.windowRules },
+        categories: { title: Translations.t.launcher },
         category: { title: Categories.own.find(c => c.id === categoryId)?.name ?? "", parent: "categories" },
-        application: { title: Apps.ofWindow(appId)?.name ?? appId, parent: "applications" },
+        windowRule: { title: Apps.ofWindow(ruleApp)?.name ?? (ruleApp || ruleTitle), parent: "windowRules" },
         screen: { title: Translations.t.screen, keys: Screens.keys },
         resolution: { title: Translations.t.resolution, parent: "screen" },
         refreshRate: { title: Translations.t.refreshRate, parent: "screen" },
@@ -57,11 +56,16 @@ FocusScope {
     })
     readonly property var current: pages[page] ?? {}
 
-    // The one that the page "application" is about.
-    property string appId: ""
-    function openApp(id) {
-        appId = id;
-        openPage("application");
+    // The windows that the page "windowRule" is about, as WindowRules.of() takes them.
+    property string ruleApp: ""
+    property string ruleTitle: ""
+    // The title to choose; empty without a window to take it from.
+    property string titleToChoose: ""
+    function openRules(app, title, windowTitle) {
+        ruleApp = app;
+        ruleTitle = title;
+        titleToChoose = windowTitle;
+        openPage("windowRule");
     }
     // The one of the page "category".
     property string categoryId: ""
@@ -95,6 +99,7 @@ FocusScope {
     }
     ScrollColumn {
         id: scroll
+        keepsWheel: true
         y: 48
         width: parent.width
         maxHeight: parent.height - y
@@ -112,7 +117,8 @@ FocusScope {
             spacing: 2
             Section { last: false; name: "appearance"; glyph: "palette"; status: Translations.t.appearanceSection }
             Section { first: false; last: false; name: "wallpaper"; glyph: "image" }
-            Section { first: false; name: "bar"; glyph: "bar"; status: Translations.t.barSection }
+            Section { first: false; last: false; name: "bar"; glyph: "bar"; status: Translations.t.barSection }
+            Section { first: false; name: "categories"; glyph: "open"; status: Translations.t.categories }
         }
         Column {
             visible: root.page === ""
@@ -121,7 +127,7 @@ FocusScope {
             Section { last: false; name: "windows"; glyph: "window"; status: Translations.t.windowsSection }
             Section { first: false; last: false; name: "windowButtons"; glyph: "window-buttons"; status: Translations.t.windowButtonsSection }
             Section { first: false; last: false; name: "workspaces"; glyph: "apps"; status: Translations.t.workspacesSection }
-            Section { first: false; name: "applications"; glyph: "open"; status: Translations.t.applicationsSection }
+            Section { first: false; name: "windowRules"; glyph: "gear"; status: Translations.t.windowRulesSection }
         }
         Column {
             visible: root.page === ""
@@ -141,17 +147,18 @@ FocusScope {
         WindowsPage { visible: root.page === "windows"; width: parent.width }
         WindowButtonsPage { visible: root.page === "windowButtons"; width: parent.width }
         WorkspacesPage { visible: root.page === "workspaces"; width: parent.width }
-        ApplicationsPage {
-            visible: root.page === "applications"
-            width: parent.width
-            onChosen: appId => root.openApp(appId)
-            onAddRequested: root.openPage("addApplication")
-            onCategoriesRequested: root.openPage("categories")
-        }
+        WindowRulesPage { visible: root.page === "windowRules"; width: parent.width; onChosen: (app, title) => root.openRules(app, title, "") }
         CategoriesPage { visible: root.page === "categories"; width: parent.width; onChosen: id => root.openCategory(id) }
         CategoryPage { visible: root.page === "category"; categoryId: root.categoryId; width: parent.width; onRemoved: root.back() }
-        ApplicationsPage { visible: root.page === "addApplication"; adding: true; width: parent.width; onChosen: appId => root.openApp(appId) }
-        ApplicationPage { visible: root.page === "application"; appId: root.appId; width: parent.width; onRemoved: root.back() }
+        WindowRulePage {
+            visible: root.page === "windowRule"
+            app: root.ruleApp
+            title: root.ruleTitle
+            titleToChoose: root.titleToChoose
+            width: parent.width
+            onTitleChosen: title => root.ruleTitle = title
+            onRemoved: root.back()
+        }
         ScreenPage { visible: root.page === "screen"; width: parent.width; onPageRequested: page => root.openPage(page) }
         ScreenModeList { visible: root.page === "resolution"; width: parent.width }
         ScreenModeList { visible: root.page === "refreshRate"; isRate: true; width: parent.width }

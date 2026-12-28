@@ -96,6 +96,28 @@ Singleton {
             }
         }
     }
+    // A click on "rules" or "save_rules", next to the icon of a window.
+    signal windowButtonPressed(string windowId, string button)
+    // On its own for the same reason as the one above.
+    Socket {
+        path: root.socketPath
+        connected: true
+        onConnectedChanged: {
+            if (connected) {
+                write('{"cmd":"subscribe","events":["window_button"]}\n');
+                flush();
+            }
+        }
+        parser: SplitParser {
+            onRead: line => {
+                // The first line is empty: there is nothing to know until a click.
+                const message = line ? JSON.parse(line) : {};
+                if (message.event === "window_button") {
+                    root.windowButtonPressed(message.data.window, message.data.button);
+                }
+            }
+        }
+    }
     // fields: those of the "action" request described in Umbriel's docs/user/ipc.md.
     function action(name, fields) {
         request(Object.assign({ cmd: "action", action: name }, fields ?? {}));

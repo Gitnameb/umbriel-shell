@@ -21,6 +21,15 @@ Rectangle {
     function step(steps) {
         moved(Math.max(0, Math.min(1, value + steps * stepSize)));
     }
+    function scroll(event) {
+        for (let item = parent; item; item = item.parent) {
+            if (item.keepsWheel && item.contentHeight > item.height) {
+                event.accepted = false;
+                return;
+            }
+        }
+        step(event.angleDelta.y > 0 ? 1 : -1);
+    }
     function focusDetails() {
         details.forceActiveFocus();
     }
@@ -39,7 +48,7 @@ Rectangle {
                 root.expanded(false);
             }
         }
-        onWheel: event => root.step(event.angleDelta.y > 0 ? 1 : -1)
+        onWheel: event => root.scroll(event)
     }
     TileSwitch {
         id: iconSwitch
@@ -94,6 +103,6 @@ Rectangle {
         value: root.value
         dimmed: root.dimmed
         onMoved: newValue => root.moved(newValue)
-        onScrolled: steps => root.step(steps)
+        onScrolled: event => root.scroll(event)
     }
 }

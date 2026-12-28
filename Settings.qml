@@ -32,7 +32,7 @@ Singleton {
     property alias titleBarOnFloating: values.titleBarOnFloating
     property alias windowOpacity: values.windowOpacity
     property alias unfocusedOpacity: values.unfocusedOpacity
-    property alias appRules: values.appRules
+    property alias windowRules: values.windowRules
     property alias showAppCategories: values.showAppCategories
     property alias ownCategories: values.ownCategories
     property alias hiddenCategories: values.hiddenCategories
@@ -132,7 +132,7 @@ Singleton {
             property real windowOpacity: 1
             property real unfocusedOpacity: 1
             // What is chosen for each application, as WindowRules.qml explains.
-            property var appRules: ({})
+            property var windowRules: []
             // Above the applications of the launcher.
             property bool showAppCategories: false
             // As Categories.qml explains.

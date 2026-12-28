@@ -2,61 +2,88 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Window rules that the shell adds to the ones of the configuration of Umbriel: how the title bar looks, the opacity, what is chosen for
-// each application, and the games of the virtual screen. A list replaces the one that was there, so everything goes together
-// and in order: when two rules say something different, the last one wins.
+// Window rules that the shell adds to the ones of the configuration of Umbriel: how the title bar looks, the opacity, what is
+// chosen for each window, and the games of the virtual screen. A list replaces the one that was there, so everything goes
+// together and in order: when two rules say something different, the last one wins.
 Singleton {
     id: root
-    // { app id: { workspace, opens, width, height, position, pinned, fixedResolution, titleBar, opacity, hidden } }, with only
-    // what was chosen, and "guessed" when no window has confirmed that id yet. "opens" is "tiled", "floating", "maximized" or "fullscreen", and "position", an anchor of Umbriel.
-    readonly property var apps: JSON.parse(JSON.stringify(Settings.appRules))
+    // [{ app, title, workspace, opens, width, height, position, x, y, pinned, fixedResolution, titleBar, opacity, hidden }], with
+    // only what was chosen. "app" is the id that the windows say, and "title", if there is one, leaves out those with another.
+    // "opens" is "tiled", "floating", "maximized" or "fullscreen", and "position", an anchor of Umbriel, or "saved" for x and y.
+    readonly property var windows: JSON.parse(JSON.stringify(Settings.windowRules))
     // False with an Umbriel that does not have that rule.
     property bool canFixResolution: true
 
-    function set(appId, values) {
-        const app = Object.assign({}, apps[appId], values);
-        // Without the ones that go back to undefined.
-        const others = Object.assign({}, apps, { [appId]: JSON.parse(JSON.stringify(app)) });
-        if (Object.keys(others[appId]).every(key => key === "guessed")) {
-            delete others[appId];
-        } else if (guesses.includes(appId)) {
-            others[appId].guessed = true;
-        }
-        Settings.appRules = others;
+    // Null without rules. An empty title is for all the windows of the application.
+    function of(app, title) {
+        return windows.find(r => r.app === app && (r.title ?? "") === title) ?? null;
     }
-    function remove(appId) {
-        const others = Object.assign({}, apps);
-        delete others[appId];
-        Settings.appRules = others;
+    function set(app, title, values) {
+        const old = of(app, title);
+        // Without the ones that go back to undefined.
+        const rule = JSON.parse(JSON.stringify(Object.assign({}, old ?? { app, title: title || undefined }, values)));
+        if (Object.keys(rule).every(key => key === "app" || key === "title")) {
+            remove(app, title);
+        } else {
+            Settings.windowRules = old ? windows.map(r => r === old ? rule : r) : [...windows, rule];
+        }
+    }
+    function remove(app, title) {
+        const old = of(app, title);
+        Settings.windowRules = windows.filter(r => r !== old);
     }
 
-    // The id of the windows of an application, which may not be open. Then it is the one that it says, if it does.
-    property var guesses: []
-    function idOf(app) {
-        const isOfApp = id => Apps.ofWindow(id)?.id === app.id;
-        const known = openIds.find(isOfApp) ?? Object.keys(apps).find(isOfApp);
-        if (known) {
-            return known;
-        }
-        const id = app.startupClass || app.id;
-        guesses = [...guesses, id];
-        return id;
+    // The title of the rules that a window follows; empty when they are those of all the windows of its application.
+    function titleFor(window) {
+        // Without an id only the title tells it from the others.
+        return window.app_id === "" || of(window.app_id, window.title) ? window.title : "";
     }
-    // Some say one id and use another: the first window tells the real one, and the rules are ready for the next.
-    readonly property var openIds: [...new Set(Umbriel.windows.map(w => w.app_id))].filter(id => id)
-    readonly property string confirmed: Settings.isLoaded ? openIds.join("\n") : ""
-    onConfirmedChanged: {
-        const all = Object.assign({}, apps);
-        for (const guess of Object.keys(all).filter(id => all[id].guessed)) {
-            const id = openIds.includes(guess) ? guess : openIds.find(o => Apps.ofWindow(o) && Apps.ofWindow(o).id === Apps.ofWindow(guess)?.id);
-            if (id) {
-                const rules = Object.assign({}, all[guess]);
-                delete rules.guessed;
-                delete all[guess];
-                // What was already chosen for the real one stays.
-                all[id] = all[id] ?? rules;
-                guesses = guesses.filter(g => g !== guess);
-                Settings.appRules = all;
+    // From now on it opens as it is now: where, how and with which size. The rest of its rules stay.
+    function save(window) {
+        Umbriel.request({ cmd: "outputs" }, answer => {
+            const output = (answer.ok ?? []).find(o => o.name === window.output);
+            const workspace = Umbriel.workspaces.find(e => e.id === window.workspace);
+            const opens = window.fullscreen ? "fullscreen" : window.maximized || window.maximized_to_edges ? "maximized"
+                // In stacking no window is tiled, and Umbriel does not call them floating.
+                : window.floating || workspace?.layout === "stacking" ? "floating" : "tiled";
+            const floats = opens === "floating";
+            const values = {
+                opens,
+                // A pinned one is in all of them.
+                workspace: window.pinned ? undefined : workspace?.index,
+                width: floats ? window.w : undefined,
+                height: floats ? window.h : undefined,
+                position: floats && output ? "saved" : undefined,
+                x: floats && output ? window.x - output.position.x - output.usable_area.x : undefined,
+                y: floats && output ? window.y - output.position.y - output.usable_area.y : undefined,
+                pinned: window.pinned || undefined,
+                fixedResolution: window.fixed_resolution ? true : undefined
+            };
+            set(window.app_id, titleFor(window), values);
+            const how = [Translations.t[opens]];
+            if (values.workspace) {
+                how.unshift(Translations.t.workspace.arg(values.workspace));
+            }
+            if (floats) {
+                how.push(`${values.width} × ${values.height}`);
+            }
+            if (values.pinned) {
+                how.push(Translations.t.pinned);
+            }
+            const app = Apps.ofWindow(window.app_id);
+            const name = app?.name ?? (window.app_id || window.title);
+            Quickshell.execDetached(["notify-send", "--transient", "-a", name, "-i", app?.icon ?? "", Translations.t.windowSaved, how.join(" · ")]);
+        });
+    }
+    // The buttons that Umbriel puts next to the icon of the application.
+    Connections {
+        target: Umbriel
+        function onWindowButtonPressed(windowId, button) {
+            const window = Umbriel.windows.find(w => w.id === windowId);
+            if (window && button === "rules") {
+                Menus.openRules(window);
+            } else if (window && button === "save_rules") {
+                root.save(window);
             }
         }
     }
@@ -96,49 +123,61 @@ Singleton {
         }
         return rules;
     }
-    function appRule(appId, app) {
-        const rule = { match: { app_id: `^${appId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$` } };
-        if (app.workspace) {
-            rule.default_workspace = app.workspace;
+    function exactly(text) {
+        return `^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`;
+    }
+    function windowRule(window) {
+        const rule = { match: {} };
+        if (window.app) {
+            rule.match.app_id = exactly(window.app);
         }
-        if (app.opens === "tiled" || app.opens === "floating") {
-            rule.default_floating = app.opens === "floating";
-        } else if (app.opens === "maximized") {
+        if (window.title) {
+            rule.match.title = exactly(window.title);
+        }
+        if (window.workspace) {
+            rule.default_workspace = window.workspace;
+        }
+        if (window.opens === "tiled" || window.opens === "floating") {
+            rule.default_floating = window.opens === "floating";
+        } else if (window.opens === "maximized") {
             rule.default_maximize = true;
-        } else if (app.opens === "fullscreen") {
+        } else if (window.opens === "fullscreen") {
             rule.default_fullscreen = true;
         }
-        if (app.pinned) {
+        if (window.pinned) {
             rule.default_pinned = true;
         }
-        if (app.width) {
-            rule.default_floating_size_px = { width: app.width, height: app.height };
+        if (window.width) {
+            rule.default_floating_size_px = { width: window.width, height: window.height };
         }
-        if (app.position) {
-            const margin = app.position === "center" ? 0 : 20;
-            rule.default_position = { anchor: app.position, x: margin, y: margin };
+        if (window.position === "saved") {
+            rule.default_position = { anchor: "top_left", x: window.x, y: window.y };
+        } else if (window.position) {
+            const margin = window.position === "center" ? 0 : 20;
+            rule.default_position = { anchor: window.position, x: margin, y: margin };
         }
-        if (app.fixedResolution && canFixResolution) {
+        if (window.fixedResolution && canFixResolution) {
             rule.default_fixed_resolution = true;
         }
-        if (app.titleBar !== undefined) {
+        if (window.titleBar !== undefined) {
             // Whoever asks for it gets it, even if the application draws its own.
-            rule.title_bar = app.titleBar ? "forced" : titleBarMode === "off" ? "off" : "mod_held";
-            Object.assign(rule, sizes(app.titleBar));
+            rule.title_bar = window.titleBar ? "forced" : titleBarMode === "off" ? "off" : "mod_held";
+            Object.assign(rule, sizes(window.titleBar));
         }
-        if (app.opacity !== undefined) {
-            rule.opacity = app.opacity;
+        if (window.opacity !== undefined) {
+            rule.opacity = window.opacity;
         }
-        if (app.hidden) {
+        if (window.hidden) {
             rule.block_capture = true;
         }
         return rule;
     }
-    readonly property var appRules: Object.keys(apps).map(appId => appRule(appId, apps[appId]))
+    // The ones with a title go last, to win.
+    readonly property var windowRules: [...windows.filter(r => !r.title), ...windows.filter(r => r.title)].map(r => windowRule(r))
 
     property string sent: "[]"
     readonly property string wanted: Umbriel.isReady && Settings.isLoaded
-        ? JSON.stringify([[...barRules, ...opacityRules], appRules, VirtualScreen.hasGames ? VirtualScreen.gameRules : []]) : ""
+        ? JSON.stringify([[...barRules, ...opacityRules], windowRules, VirtualScreen.hasGames ? VirtualScreen.gameRules : []]) : ""
     // Not restarted, so that it also changes while a slider moves.
     onWantedChanged: delay.start()
     Component.onCompleted: delay.start()
@@ -162,17 +201,17 @@ Singleton {
             });
             return;
         }
-        const [general, apps, games] = JSON.parse(wanted);
-        const text = JSON.stringify([general, apps, games]);
+        const [general, chosen, games] = JSON.parse(wanted);
+        const text = JSON.stringify([general, chosen, games]);
         if (text === sent) {
             return;
         }
         sent = text;
-        if (general.length + apps.length + games.length === 0) {
+        if (general.length + chosen.length + games.length === 0) {
             drop();
             return;
         }
-        Umbriel.setConfig("window_rule", [...general, ...configured, ...apps, ...games], answer => {
+        Umbriel.setConfig("window_rule", [...general, ...configured, ...chosen, ...games], answer => {
             if (answer.err && canFixResolution && text.includes("default_fixed_resolution")) {
                 canFixResolution = false;
             } else if (answer.err) {

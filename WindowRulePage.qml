@@ -1,23 +1,53 @@
 import QtQuick
 
-// What is chosen for the windows of an application.
+// What is chosen for the windows of an application, or only for those with a title.
 Column {
     id: root
-    property string appId: ""
-    readonly property var chosen: WindowRules.apps[appId] ?? {}
+    property string app: ""
+    property string title: ""
+    property string titleToChoose: ""
+    readonly property var chosen: WindowRules.of(app, title) ?? {}
     readonly property bool floats: chosen.opens === "floating" || (chosen.pinned ?? false)
     // An open one, to take its size.
-    readonly property var openWindow: Umbriel.windows.find(w => w.app_id === appId && w.floating) ?? Umbriel.windows.find(w => w.app_id === appId) ?? null
+    readonly property var openWindow: theirs.find(w => w.floating) ?? theirs[0] ?? null
+    readonly property var theirs: Umbriel.windows.filter(w => w.app_id === app && (title === "" || w.title === title))
+    signal titleChosen(string title)
     signal removed()
     spacing: 10
 
     function set(values) {
-        WindowRules.set(appId, values);
+        WindowRules.set(app, title, values);
     }
     function sizeText(width, height) {
         return `${width} × ${height}`;
     }
 
+    // Each one has its own rules.
+    Column {
+        visible: root.app !== "" && root.titleToChoose !== ""
+        width: parent.width
+        spacing: 2
+        Caption { text: Translations.t.appliesTo }
+        ListRow {
+            width: parent.width
+            last: false
+            title: Translations.t.allItsWindows
+            status: WindowRules.of(root.app, "") ? Translations.t.withRules : ""
+            active: root.title === ""
+            endGlyph: active ? "check" : ""
+            onClicked: root.titleChosen("")
+        }
+        ListRow {
+            width: parent.width
+            first: false
+            title: Translations.t.onlyThisTitle
+            status: root.titleToChoose
+            active: root.title !== ""
+            endGlyph: active ? "check" : ""
+            onClicked: root.titleChosen(root.titleToChoose)
+        }
+    }
+    Hint { visible: root.title !== ""; width: parent.width; height: implicitHeight; text: root.titleToChoose ? Translations.t.titleMustNotChange : root.title }
     Column {
         width: parent.width
         spacing: 2
@@ -36,7 +66,7 @@ Column {
             ]
             // Only what makes sense with the new one is kept.
             onChosen: value => root.set(value === "floating" ? { opens: value }
-                : { opens: value, pinned: undefined, position: undefined, width: undefined, height: undefined })
+                : { opens: value, pinned: undefined, position: undefined, x: undefined, y: undefined, width: undefined, height: undefined })
         }
         ChoiceRow {
             visible: root.floats
@@ -47,13 +77,15 @@ Column {
             value: root.chosen.position
             options: [
                 { value: undefined, glyph: "automatic", name: Translations.t.likeTheOthers },
+                // Only from the button of the window.
+                ...(root.chosen.position === "saved" ? [{ value: "saved", glyph: "save", name: Translations.t.savedPosition }] : []),
                 { value: "center", glyph: "place-center", name: Translations.t.center },
                 { value: "top_left", glyph: "place-top-left", name: Translations.t.topLeft },
                 { value: "top_right", glyph: "place-top-right", name: Translations.t.topRight },
                 { value: "bottom_left", glyph: "place-bottom-left", name: Translations.t.bottomLeft },
                 { value: "bottom_right", glyph: "place-bottom-right", name: Translations.t.bottomRight }
             ]
-            onChosen: value => root.set({ position: value })
+            onChosen: value => root.set(value === "saved" ? {} : { position: value, x: undefined, y: undefined })
         }
         ListRow {
             visible: root.floats
@@ -134,12 +166,12 @@ Column {
         onChosen: newOpacity => root.set({ opacity: newOpacity < 1 || WindowRules.opacityRules.length > 0 ? newOpacity : undefined })
     }
     ListRow {
-        visible: root.appId in WindowRules.apps
+        visible: WindowRules.of(root.app, root.title) !== null
         width: parent.width
         glyph: "trash"
         title: Translations.t.removeRules
         onClicked: {
-            WindowRules.remove(root.appId);
+            WindowRules.remove(root.app, root.title);
             root.removed();
         }
     }

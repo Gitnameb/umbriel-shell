@@ -63,9 +63,9 @@ PanelWindow {
             root.toggle("apps");
             quickSettings.openPage(page, false);
         }
-        function onAppRequested(appId) {
+        function onRulesRequested(windowInfo) {
             root.toggle("settings");
-            settings.openApp(appId);
+            settings.openRules(windowInfo.app_id, WindowRules.titleFor(windowInfo), windowInfo.title);
         }
     }
     Connections {
@@ -363,9 +363,5 @@ PanelWindow {
         id: appMenu
         anchors.fill: parent
         onLaunched: root.visible = false
-        onRulesRequested: appId => {
-            root.showTab("settings");
-            settings.openApp(appId);
-        }
     }
 }

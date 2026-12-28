@@ -8,7 +8,7 @@ Item {
     readonly property alias isPressed: mouse.pressed
     signal moved(real newValue)
     signal released()
-    signal scrolled(int steps)
+    signal scrolled(var event)
 
     implicitHeight: 24
     Rectangle {
@@ -41,6 +41,6 @@ Item {
         onPressed: event => moveTo(event.x)
         onPositionChanged: event => moveTo(event.x)
         onReleased: root.released()
-        onWheel: event => root.scrolled(event.angleDelta.y > 0 ? 1 : -1)
+        onWheel: event => root.scrolled(event)
     }
 }

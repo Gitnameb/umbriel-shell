@@ -44,9 +44,10 @@ top = "maximize"
 # No title bar: the buttons show while Super is held.
 [appearance.title_bar]
 mode = "mod_held"
-# "app_icon" is the icon of the application, on the left; "floating" only shows in the tiling modes,
+# On the left, "app_icon" is the icon of the application, "rules" opens its rules in the settings, and "save_rules" makes it
+# open as it is now; "floating" only shows in the tiling modes,
 # and "pinned" on floating windows.
-buttons = ["app_icon", "fixed_resolution", "pinned", "floating", "minimize", "maximize", "close"]
+buttons = ["app_icon", "rules", "save_rules", "fixed_resolution", "pinned", "floating", "minimize", "maximize", "close"]
 button_glyph = "always"
 height = 44
 button_size = 28
@@ -69,6 +70,12 @@ minimize_glyph_hover = "#FFFFFF"
 maximize = "#32323E"
 maximize_glyph = "#E8E8EA"
 maximize_glyph_hover = "#FFFFFF"
+rules = "#32323E"
+rules_glyph = "#E8E8EA"
+rules_glyph_hover = "#FFFFFF"
+save_rules = "#32323E"
+save_rules_glyph = "#E8E8EA"
+save_rules_glyph_hover = "#FFFFFF"
 fixed_resolution = "#32323E"
 fixed_resolution_glyph = "#E8E8EA"
 fixed_resolution_glyph_hover = "#FFFFFF"

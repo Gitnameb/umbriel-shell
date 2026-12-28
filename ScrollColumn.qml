@@ -4,6 +4,8 @@ import QtQuick
 Flickable {
     id: root
     property real maxHeight: 400
+    // The wheel moves the column and not the sliders in it, unless everything fits.
+    property bool keepsWheel: false
     default property alias rows: column.data
 
     // The keyboard brings its row into view.
