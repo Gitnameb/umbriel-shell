@@ -18,11 +18,12 @@ Singleton {
         return DesktopEntries.heuristicLookup(appId ?? "")
             ?? DesktopEntries.applications.values.find(app => appId && app.name.toLowerCase() === appId.toLowerCase()) ?? null;
     }
-    // An application, or one of its options, without what start.sh sets only for the shell.
-    function open(entry) {
+    // An application, or one of its options.
+    function open(app, option) {
+        const entry = option ?? app;
         Quickshell.execDetached({
-            command: ["env", "-u", "MALLOC_CONF", ...(entry.runInTerminal ? ["foot"] : []), ...entry.command],
-            workingDirectory: entry.workingDirectory ?? ""
+            command: [Quickshell.shellPath("open-app.sh"), app.id, ...(app.runInTerminal ? ["foot"] : []), ...entry.command],
+            workingDirectory: app.workingDirectory
         });
     }
     // In the file manager.

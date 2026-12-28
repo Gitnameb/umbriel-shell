@@ -40,7 +40,7 @@ Column {
             required property var modelData
             glyph: Apps.actionGlyph(modelData.id)
             text: modelData.name
-            onClicked: Apps.open(modelData)
+            onClicked: Apps.open(root.app, modelData)
         }
     }
     Option {

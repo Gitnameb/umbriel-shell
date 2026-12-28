@@ -98,6 +98,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   `NotificationCard.qml` each card. `NotificationDot.qml` marks the applications with unseen ones.
 - `lock.sh`, `lock.qml`, `LockScreen.qml`, `pam/lock`: lock screen. It is a program apart from the shell, which `lock.sh` starts again if it stops:
   meanwhile Umbriel keeps everything hidden. `lock.sh preview` shows it in a window that Escape closes, to try changes or the password.
+- `Apps.qml`, `open-app.sh`: open each application under its own name, for portals to remember what each one was allowed to do.
 - `AutoLock.qml`, `ScreenOff.qml`: lock the session and turn the screens off without use, unless a program
   asks not to (`usage-watch.py` tells); `LockPage.qml` and `MinutesList.qml` are their settings.
 - `BatteryAlerts.qml`: warns when a Bluetooth device runs low.
