@@ -33,6 +33,7 @@ Singleton {
     property alias windowOpacity: values.windowOpacity
     property alias unfocusedOpacity: values.unfocusedOpacity
     property alias appRules: values.appRules
+    property alias showAppCategories: values.showAppCategories
     property alias screenKeyboardSize: values.screenKeyboardSize
     property alias screenKeyboardMakesRoom: values.screenKeyboardMakesRoom
     property alias screenKeyboardOpensOnFields: values.screenKeyboardOpensOnFields
@@ -129,6 +130,8 @@ Singleton {
             property real unfocusedOpacity: 1
             // What is chosen for each application, as WindowRules.qml explains.
             property var appRules: ({})
+            // Above the applications of the launcher.
+            property bool showAppCategories: false
             property string virtualScreenSize: "1280x720"
             // One typed by hand, to choose it again; empty without any.
             property string virtualScreenCustomSize: ""

@@ -39,4 +39,14 @@ Column {
         title: Translations.t.addApplication
         onClicked: root.addRequested()
     }
+    ListRow {
+        visible: !root.adding
+        width: parent.width
+        glyph: "apps"
+        title: Translations.t.showCategories
+        status: Translations.t.showCategoriesAbout
+        hasSwitch: true
+        checked: Settings.showAppCategories
+        onClicked: Settings.showAppCategories = !checked
+    }
 }
