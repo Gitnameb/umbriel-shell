@@ -53,17 +53,17 @@ PanelWindow {
     }
     readonly property bool hasIslands: Settings.barStyle === "islands"
     // A part of the bar with a background, without what is out of the screen while it hides.
-    component Part: Region {
+    component Part: RoundRegion {
         required property Item part
-        readonly property real fromX: part === panel ? 0 : part.x
-        readonly property real fromY: part === panel ? 0 : part.y
-        // As in PanelBorder.qml.
-        readonly property int inset: Settings.panelBorder === "subtle" || Settings.barStyle === "full" ? 0 : 1
-        x: panel.x + fromX + inset
-        y: Math.max(0, panel.y + fromY + inset)
-        width: part.width - 2 * inset
-        height: Math.max(0, Math.min(bar.height, panel.y + fromY + part.height - inset) - y)
-        radius: Math.max(0, part.radius - inset)
+        // As in PanelRegion.qml.
+        readonly property int inset: Settings.panelBorder === "accent" && Settings.barStyle !== "full" ? 1 : 0
+        left: panel.x + (part === panel ? 0 : part.x) + inset
+        top: panel.y + (part === panel ? 0 : part.y) + inset
+        right: left + part.width - 2 * inset
+        bottom: top + part.height - 2 * inset
+        corner: part.radius - inset
+        highest: 0
+        lowest: bar.height
     }
     BackgroundEffect.blurRegion: !Appearance.hasBackdrop ? null : hasIslands ? islandsRegion : panelRegion
     Part { id: panelRegion; part: panel }

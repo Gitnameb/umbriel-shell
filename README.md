@@ -127,7 +127,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   Drag it by the handle at its top to leave it floating, and back to the bottom to dock it. `ScreenKeyboardRoom.qml` makes room for it when the bar is at the top.
 - `Glyph.qml`, `Distro.qml`: the shell's own icons and the distribution logo.
 - `Theme.qml`: colors and sizes.
-- `PanelBorder.qml`, `PanelRegion.qml`: painted border of the panels, like glass or with the accent color, and what the background effect covers.
+- `PanelBorder.qml`, `PanelRegion.qml`, `RoundRegion.qml`: painted border of the panels, like glass or with the accent color, and what the background effect covers.
 - `TextShadow.qml`: shadow of the text when the panels are almost transparent.
 - `Translations.qml`: the shell's texts, in English and Spanish.
 
