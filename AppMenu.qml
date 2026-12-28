@@ -6,13 +6,25 @@ MouseArea {
     property var app: null
     property point place
     readonly property int contentWidth: 240
+    // Name of the category under the pointer.
+    property string pointed: ""
     signal launched()
 
     function openAt(newApp, x, y) {
         app = newApp;
         place = Qt.point(x, y);
         field.text = "";
+        newCategory.visible = false;
+        pointed = "";
         visible = true;
+    }
+
+    function point(name, isPointed) {
+        if (isPointed) {
+            pointed = name;
+        } else if (pointed === name) {
+            pointed = "";
+        }
     }
 
     visible: false
@@ -25,6 +37,12 @@ MouseArea {
         width: root.contentWidth
         maxWidth: root.contentWidth
         height: 30
+    }
+    // Eight in a row.
+    component CategoryButton: IconButton {
+        implicitWidth: root.contentWidth / 8
+        implicitHeight: implicitWidth
+        radius: width / 2
     }
     Rectangle {
         x: Math.max(8, Math.min(root.width - width - 8, root.place.x))
@@ -55,29 +73,39 @@ MouseArea {
                         }
                     }
                 }
-                Caption { leftPadding: 8; text: Translations.t.categories }
-                Repeater {
-                    model: Categories.choices
-                    Option {
-                        id: category
-                        required property var modelData
-                        readonly property bool isIn: root.app !== null && Categories.has(modelData.id, root.app)
-                        glyph: modelData.glyph
-                        text: modelData.name
-                        maxWidth: root.contentWidth - 24
-                        textColor: isIn ? Theme.accent : Theme.text
-                        onClicked: Categories.toggleApp(modelData.id, root.app)
-                        Glyph {
-                            visible: category.isIn
-                            anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                            size: 16
-                            name: "check"
-                            color: Theme.accent
+                // Only icons, to take little space: the title says the name of the one pointed at.
+                Caption { leftPadding: 8; text: root.pointed || Translations.t.categories }
+                Flow {
+                    width: root.contentWidth
+                    Repeater {
+                        model: Categories.choices
+                        CategoryButton {
+                            required property var modelData
+                            readonly property bool isIn: root.app !== null && Categories.has(modelData.id, root.app)
+                            glyph: modelData.glyph
+                            tint: isIn ? Theme.accent : Theme.mutedText
+                            color: isIn ? Qt.alpha(Theme.accent, hovered ? 0.3 : 0.18) : hovered ? Theme.highlight : "transparent"
+                            onHoveredChanged: root.point(modelData.name, hovered)
+                            onClicked: Categories.toggleApp(modelData.id, root.app)
+                        }
+                    }
+                    CategoryButton {
+                        readonly property string name: Translations.t.newCategory
+                        glyph: "plus"
+                        quiet: true
+                        onHoveredChanged: root.point(name, hovered)
+                        onClicked: {
+                            newCategory.visible = !newCategory.visible;
+                            if (newCategory.visible) {
+                                field.forceActiveFocus();
+                            }
                         }
                     }
                 }
                 // A new one is typed here.
                 Rectangle {
+                    id: newCategory
+                    visible: false
                     width: root.contentWidth
                     height: 32
                     radius: Theme.radius
@@ -104,6 +132,7 @@ MouseArea {
                             if (name !== "") {
                                 Categories.add([root.app.id], name);
                                 text = "";
+                                newCategory.visible = false;
                             }
                         }
                         Keys.onEscapePressed: root.visible = false
