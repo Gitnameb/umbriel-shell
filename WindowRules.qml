@@ -35,8 +35,8 @@ Singleton {
 
     // The title of the rules that a window follows; empty when they are those of all the windows of its application.
     function titleFor(window) {
-        // Without an id only the title tells it from the others.
-        return window.app_id === "" || of(window.app_id, window.title) ? window.title : "";
+        // Without an id only the title tells it from the others, and the rules of all of them are not for one that belongs to another.
+        return window.app_id === "" || window.parent || of(window.app_id, window.title) ? window.title : "";
     }
     // From now on it opens as it is now: where, how and with which size. The rest of its rules stay.
     function save(window) {
@@ -48,7 +48,8 @@ Singleton {
                 : window.floating || workspace?.layout === "stacking" ? "floating" : "tiled";
             const floats = opens === "floating";
             const values = {
-                opens,
+                // Tiled is how they open anyway, and saying it would also tile the ones that float by themselves.
+                opens: opens === "tiled" ? undefined : opens,
                 // A pinned one is in all of them.
                 workspace: window.pinned ? undefined : workspace?.index,
                 width: floats ? window.w : undefined,
@@ -126,13 +127,22 @@ Singleton {
     function exactly(text) {
         return `^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`;
     }
-    function windowRule(window) {
-        const rule = { match: {} };
+    function match(window) {
+        const match = {};
         if (window.app) {
-            rule.match.app_id = exactly(window.app);
+            match.app_id = exactly(window.app);
         }
         if (window.title) {
-            rule.match.title = exactly(window.title);
+            match.title = exactly(window.title);
+        }
+        return match;
+    }
+    // How it opens. Those of all the windows of an application leave out the ones that belong to another, such as the one to
+    // choose a file, which float over it.
+    function openingRule(window) {
+        const rule = { match: match(window) };
+        if (!window.title) {
+            rule.match.is_dialog = false;
         }
         if (window.workspace) {
             rule.default_workspace = window.workspace;
@@ -159,6 +169,11 @@ Singleton {
         if (window.fixedResolution && canFixResolution) {
             rule.default_fixed_resolution = true;
         }
+        return rule;
+    }
+    // How it looks, for the windows that belong to it too.
+    function lookRule(window) {
+        const rule = { match: match(window) };
         if (window.titleBar !== undefined) {
             // Whoever asks for it gets it, even if the application draws its own.
             rule.title_bar = window.titleBar ? "forced" : titleBarMode === "off" ? "off" : "mod_held";
@@ -173,7 +188,8 @@ Singleton {
         return rule;
     }
     // The ones with a title go last, to win.
-    readonly property var windowRules: [...windows.filter(r => !r.title), ...windows.filter(r => r.title)].map(r => windowRule(r))
+    readonly property var windowRules: [...windows.filter(r => !r.title), ...windows.filter(r => r.title)]
+        .reduce((rules, r) => rules.concat([openingRule(r), lookRule(r)].filter(rule => Object.keys(rule).length > 1)), [])
 
     property string sent: "[]"
     readonly property string wanted: Umbriel.isReady && Settings.isLoaded
