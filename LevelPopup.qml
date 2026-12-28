@@ -58,7 +58,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "shell-level"
     BackgroundEffect.blurRegion: Appearance.hasBackdrop && shown ? blurred : null
-    Region { id: blurred; item: panel; radius: panel.radius }
+    PanelRegion { id: blurred; panel: panel }
 
     Rectangle {
         id: panel
@@ -67,7 +67,7 @@ PanelWindow {
         layer.enabled: Appearance.opacity < Appearance.faint
         layer.effect: TextShadow {}
         color: Theme.panel
-        border { width: 1; color: Theme.panelBorder }
+        border { width: Theme.panelBorderWidth; color: Theme.panelBorder }
         opacity: root.shown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 120 } }
 
@@ -102,4 +102,5 @@ PanelWindow {
             font { family: Theme.fontFamily; pixelSize: Theme.fontSize; weight: Font.DemiBold }
         }
     }
+    PanelBorder { anchors.fill: panel; radius: panel.radius; opacity: panel.opacity }
 }

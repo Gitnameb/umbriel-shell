@@ -32,9 +32,10 @@ PopupWindow {
     }
     color: "transparent"
     BackgroundEffect.blurRegion: Appearance.hasBackdrop ? blurred : null
-    Region { id: blurred; item: panel; radius: panel.radius }
+    PanelRegion { id: blurred; panel: panel }
     implicitWidth: panel.implicitWidth
     implicitHeight: panel.implicitHeight
 
     MenuPanel { id: panel; anchors.fill: parent }
+    PanelBorder { radius: panel.radius }
 }

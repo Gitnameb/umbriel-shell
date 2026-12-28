@@ -34,7 +34,7 @@ PanelWindow {
                 notification: modelData
                 width: column.width
                 floating: true
-                readonly property Region blurred: Region { item: card; radius: card.radius }
+                readonly property Region blurred: PanelRegion { panel: card; isPainted: !card.hasPlainBorder && Settings.panelBorder !== "subtle" }
 
                 // Critical ones wait to be closed by hand.
                 Timer {

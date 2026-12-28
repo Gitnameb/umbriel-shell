@@ -16,7 +16,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     BackgroundEffect.blurRegion: Appearance.hasBackdrop ? blurred : null
-    Region { id: blurred; item: panel; radius: panel.radius }
+    PanelRegion { id: blurred; panel: panel }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "shell-screen-prompt"
@@ -31,11 +31,14 @@ PanelWindow {
         height: content.implicitHeight + 36
         radius: Theme.radius + 4
         color: Theme.panel
-        border { width: 1; color: Theme.panelBorder }
+        border { width: Theme.panelBorderWidth; color: Theme.panelBorder }
+        PanelBorder { z: 1; radius: parent.radius }
         Keys.onEscapePressed: Screens.revert()
 
         Column {
             id: content
+            layer.enabled: Appearance.opacity < Appearance.faint
+            layer.effect: TextShadow {}
             x: 18
             y: 18
             width: parent.width - 36

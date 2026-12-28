@@ -37,7 +37,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "shell-keyboard"
     BackgroundEffect.blurRegion: Appearance.hasBackdrop ? blurred : null
-    Region { id: blurred; item: panel; radius: panel.radius }
+    PanelRegion { id: blurred; panel: panel }
     Binding {
         target: ScreenKeyboard
         property: "reservedHeight"
@@ -63,13 +63,16 @@ PanelWindow {
         opacity: root.shown ? 1 : 0
         radius: 18
         color: Theme.panel
-        border { width: 1; color: Theme.panelBorder }
+        border { width: Theme.panelBorderWidth; color: Theme.panelBorder }
+        PanelBorder { z: 1; radius: parent.radius }
         Behavior on x { enabled: root.shown && !handle.isDragging; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         Behavior on y { enabled: !handle.isDragging; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         Behavior on opacity { NumberAnimation { duration: 120 } }
 
         ScreenKeyboardKeys {
             id: keys
+            layer.enabled: Appearance.opacity < Appearance.faint
+            layer.effect: TextShadow {}
             anchors.fill: parent
             topSpace: root.handleHeight
             maximumHeight: (root.screen?.height ?? 720) * 0.5

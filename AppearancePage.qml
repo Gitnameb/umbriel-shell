@@ -99,13 +99,23 @@ Column {
         Behind { last: false; title: Translations.t.showWallpaperBehind }
         Behind { first: false; windows: true; title: Translations.t.showWindowsBehind }
     }
+    ChoiceRow {
+        width: parent.width
+        title: Translations.t.panelBorder
+        value: Settings.panelBorder
+        options: [
+            { value: "subtle", glyph: "border-subtle", name: Translations.t.subtleBorder },
+            { value: "glass", glyph: "border-glass", name: Translations.t.glassBorder },
+            { value: "accent", glyph: "border-accent", name: Translations.t.accentBorder }
+        ]
+        onChosen: value => Settings.panelBorder = value
+    }
     Column {
         width: parent.width
         spacing: 2
         Caption { text: Translations.t.bar }
         ChoiceRow {
             width: parent.width
-            last: false
             title: Translations.t.barStyle
             value: Settings.barStyle
             options: [
@@ -114,18 +124,6 @@ Column {
                 { value: "islands", glyph: "bar-islands", name: Translations.t.barIslands }
             ]
             onChosen: value => Settings.barStyle = value
-        }
-        ChoiceRow {
-            width: parent.width
-            first: false
-            title: Translations.t.barBorder
-            value: Settings.barBorder
-            options: [
-                { value: "subtle", glyph: "border-subtle", name: Translations.t.subtleBorder },
-                { value: "glass", glyph: "border-glass", name: Translations.t.glassBorder },
-                { value: "accent", glyph: "border-accent", name: Translations.t.accentBorder }
-            ]
-            onChosen: value => Settings.barBorder = value
         }
     }
 }

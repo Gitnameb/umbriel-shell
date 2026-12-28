@@ -104,7 +104,7 @@ PanelWindow {
     margins.bottom: ScreenKeyboard.coveredHeight
     color: "transparent"
     BackgroundEffect.blurRegion: Appearance.hasBackdrop ? blurred : null
-    Region { id: blurred; item: panel; radius: panel.radius }
+    PanelRegion { id: blurred; panel: panel }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "shell-launcher"
@@ -122,11 +122,12 @@ PanelWindow {
         readonly property bool isCompact: available < Theme.launcherHeight
         width: isCompact ? Theme.launcherWidth - quickSettings.width - 28 : Theme.launcherWidth
         height: Math.min(Theme.launcherHeight, available)
-        radius: Theme.radius + 4
+        // Not rounder than the windows, or the corner of the one behind would show.
+        radius: Theme.radius
         layer.enabled: Appearance.opacity < Appearance.faint
         layer.effect: TextShadow {}
         color: Theme.panel
-        border { width: 1; color: Theme.panelBorder }
+        border { width: Theme.panelBorderWidth; color: Theme.panelBorder }
         MouseArea { anchors.fill: parent }
         // When the focused element goes away or hides, the keyboard returns to the search.
         readonly property Item focusedItem: Window.activeFocusItem
@@ -361,6 +362,8 @@ PanelWindow {
         }
     }
 
+    // Apart from the panel, or the shadow of its text would also fall on it.
+    PanelBorder { anchors.fill: panel; radius: panel.radius }
     AppMenu {
         id: appMenu
         anchors.fill: parent

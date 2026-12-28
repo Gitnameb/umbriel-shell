@@ -53,7 +53,8 @@ MouseArea {
         height: options.height + 12
         radius: Theme.radius
         color: Theme.solidSurface
-        border { width: 1; color: Theme.panelBorder }
+        border { width: Theme.panelBorderWidth; color: Theme.panelBorder }
+        PanelBorder { z: 1; radius: parent.radius }
         MouseArea { anchors.fill: parent }
         ScrollColumn {
             id: options

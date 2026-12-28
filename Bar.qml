@@ -55,11 +55,13 @@ PanelWindow {
     component Part: Region {
         required property Item part
         readonly property real from: part === panel ? 0 : part.x
-        x: panel.x + from
-        y: Math.max(0, panel.y)
-        width: part.width
-        height: Math.max(0, Math.min(bar.height, panel.y + panel.height) - y)
-        radius: panel.corner
+        // As in PanelBorder.qml.
+        readonly property int inset: Settings.panelBorder === "subtle" || Settings.barStyle === "full" ? 0 : 1
+        x: panel.x + from + inset
+        y: Math.max(0, panel.y + inset)
+        width: part.width - 2 * inset
+        height: Math.max(0, Math.min(bar.height, panel.y + panel.height - inset) - y)
+        radius: Math.max(0, panel.corner - inset)
     }
     BackgroundEffect.blurRegion: !Appearance.hasBackdrop ? null : hasIslands ? islandsRegion : panelRegion
     Part { id: panelRegion; part: panel }
@@ -101,7 +103,7 @@ PanelWindow {
             layer.effect: TextShadow {}
             color: bar.hasIslands ? "transparent" : Theme.panel
             radius: corner
-            border { width: Settings.barStyle === "floating" && Settings.barBorder === "subtle" ? 1 : 0; color: Theme.panelBorder }
+            border { width: Settings.barStyle === "floating" ? Theme.panelBorderWidth : 0; color: Theme.panelBorder }
             Behavior on y { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
             // Above everything, but lets the click through to whatever is below.
@@ -119,7 +121,7 @@ PanelWindow {
                 height: parent.height
                 radius: panel.corner
                 color: Theme.panel
-                border { width: Settings.barBorder === "subtle" ? 1 : 0; color: Theme.panelBorder }
+                border { width: Theme.panelBorderWidth; color: Theme.panelBorder }
             }
             Island { id: leftIsland; width: leftSide.width + 12 }
             // What plays and its lyrics make it grow, each one to its side of the clock.
@@ -261,7 +263,7 @@ PanelWindow {
             width: panel.width
             height: panel.height
             visible: panel.visible
-            BarBorder {
+            PanelBorder {
                 visible: !bar.hasIslands
                 radius: panel.corner
                 isLine: Settings.barStyle === "full"
@@ -274,7 +276,7 @@ PanelWindow {
                     x: modelData.x
                     width: modelData.width
                     height: modelData.height
-                    BarBorder { radius: panel.corner }
+                    PanelBorder { radius: panel.corner }
                 }
             }
         }

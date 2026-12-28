@@ -10,7 +10,7 @@ Rectangle {
     layer.enabled: Appearance.opacity < Appearance.faint
     layer.effect: TextShadow {}
     color: Theme.panel
-    border { width: 1; color: Theme.panelBorder }
+    border { width: Theme.panelBorderWidth; color: Theme.panelBorder }
     Column {
         id: column
         x: 6

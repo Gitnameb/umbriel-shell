@@ -18,7 +18,7 @@ In `~/.config/umbriel-edit/shell.json`; changes apply right away:
         "wallpaper": "/path/to/image.png",
         "barPosition": "bottom",
         "barStyle": "full",
-        "barBorder": "subtle",
+        "panelBorder": "subtle",
         "autoHideBar": true,
         "keyboardLayouts": ["es", "us"],
         "keyboardLayout": "es"
@@ -35,7 +35,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 ## Files
 
 - `Settings.qml`: reads and writes those settings.
-- `Bar.qml`: applications, workspaces, tray, layout, network, Bluetooth, sound, notifications and time, as a full bar, a floating one or islands. `BarBorder.qml`: its painted border, plain, like glass or with the accent color.
+- `Bar.qml`: applications, workspaces, tray, layout, network, Bluetooth, sound, notifications and time, as a full bar, a floating one or islands.
 - `Clock.qml`: time and date; a click opens the calendar in the launcher.
 - `Wired.qml`: tells the network cable from a phone that shares its internet over USB.
 - `NetworkButton.qml`: cable, phone over USB, Wi-Fi, hotspot and Bluetooth in one button, with what is on without any use dimmed.
@@ -120,6 +120,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   Drag it by the handle at its top to leave it floating, and back to the bottom to dock it. `ScreenKeyboardRoom.qml` makes room for it when the bar is at the top.
 - `Glyph.qml`, `Distro.qml`: the shell's own icons and the distribution logo.
 - `Theme.qml`: colors and sizes.
+- `PanelBorder.qml`, `PanelRegion.qml`: painted border of the panels, like glass or with the accent color, and what the background effect covers.
 - `TextShadow.qml`: shadow of the text when the panels are almost transparent.
 - `Translations.qml`: the shell's texts, in English and Spanish.
 
