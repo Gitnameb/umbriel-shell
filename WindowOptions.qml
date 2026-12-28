@@ -40,14 +40,14 @@ Column {
             required property var modelData
             glyph: Apps.actionGlyph(modelData.id)
             text: modelData.name
-            onClicked: modelData.execute()
+            onClicked: Apps.open(modelData)
         }
     }
     Option {
         visible: root.app !== null && !root.app.actions.some(a => a.id === "new-window")
         glyph: "new-window"
         text: Translations.t.openAgain
-        onClicked: root.app.execute()
+        onClicked: Apps.open(root.app)
     }
     Line { visible: root.app !== null }
 

@@ -71,7 +71,7 @@ MouseArea {
                         glyph: Apps.actionGlyph(modelData.id)
                         text: modelData.name
                         onClicked: {
-                            modelData.execute();
+                            Apps.open(modelData);
                             root.launched();
                         }
                     }

@@ -1,6 +1,8 @@
 #!/bin/sh
 # Shows where an application is installed, with the file manager. Takes the command that starts it.
 # With --print it only says the path.
+# start.sh sets this only for the shell.
+unset MALLOC_CONF
 if [ "$1" = --print ]; then
     print=1
     shift

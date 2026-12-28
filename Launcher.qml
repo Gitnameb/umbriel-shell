@@ -90,11 +90,7 @@ PanelWindow {
             return;
         }
         visible = false;
-        if (app.runInTerminal) {
-            Quickshell.execDetached({ command: ["foot", ...app.command], workingDirectory: app.workingDirectory });
-        } else {
-            app.execute();
-        }
+        Apps.open(app);
     }
 
     visible: false

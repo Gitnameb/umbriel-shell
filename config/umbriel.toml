@@ -8,7 +8,7 @@ files = [
 
 [general]
 show_cheatsheet = false
-autostart = ["qs -p ~/shell"]
+autostart = ["~/shell/start.sh"]
 
 [effects]
 cursor = "trail"
