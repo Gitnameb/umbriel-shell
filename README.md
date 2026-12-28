@@ -106,7 +106,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `Apps.qml`, `open-app.sh`: open each application under its own name, for portals to remember what each one was allowed to do.
 - `AutoLock.qml`, `ScreenOff.qml`: lock the session and turn the screens off without use, unless a program
   asks not to (`usage-watch.py` tells); `LockPage.qml` and `MinutesList.qml` are their settings.
-- `BatteryAlerts.qml`: warns when a Bluetooth device runs low.
+- `Battery.qml`, `BatteryButton.qml`: battery of a laptop, in the bar and on the lock screen (needs `upower`). `BatteryAlerts.qml`: warns when it or a Bluetooth device runs low.
 - `Clipboard.qml`, `ClipboardList.qml`, `clipboard.py`: what was copied, in its tab of the launcher (needs `wl-clipboard`). It is only kept in
   memory, and never what password managers mark as secret.
 - `Music.qml`: what is playing in any program, and its controls, also with `qs -p ~/shell ipc call music toggle`, `next` or `previous`.

@@ -52,10 +52,20 @@ Column {
         ListRow {
             width: parent.width
             first: false
+            last: !Battery.available
             title: Translations.t.showTraffic
             hasSwitch: true
             checked: Settings.showTraffic
             onClicked: Settings.showTraffic = !checked
+        }
+        ListRow {
+            visible: Battery.available
+            width: parent.width
+            first: false
+            title: Translations.t.showBatteryLevel
+            hasSwitch: true
+            checked: Settings.showBatteryLevel
+            onClicked: Settings.showBatteryLevel = !checked
         }
     }
 }

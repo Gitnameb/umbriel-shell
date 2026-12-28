@@ -281,6 +281,7 @@ PanelWindow {
                 HardwareButton { shown: bar.shown && !bar.screensAreOff }
                 NetworkButton { }
                 SoundButton { }
+                BatteryButton { }
                 NotificationButton { onClicked: bar.launcherRequested("notifications") }
             }
         }

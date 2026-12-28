@@ -20,6 +20,7 @@ Singleton {
     property alias autoHideBar: values.autoHideBar
     property alias shownWorkspaces: values.shownWorkspaces
     property alias showTraffic: values.showTraffic
+    property alias showBatteryLevel: values.showBatteryLevel
     property alias showMusic: values.showMusic
     property alias showLyrics: values.showLyrics
     property alias theme: values.theme
@@ -113,6 +114,7 @@ Singleton {
             property int shownWorkspaces: 3
             // How fast data comes and goes, in the bar.
             property bool showTraffic: true
+            property bool showBatteryLevel: false
             // What is playing, in the bar.
             property bool showMusic: true
             property bool showLyrics: true
