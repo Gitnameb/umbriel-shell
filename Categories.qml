@@ -20,6 +20,8 @@ Singleton {
     // [{ id, name, glyph, apps }], with the ids of the applications.
     // Copied because the lists that come from the file are not arrays.
     readonly property var own: JSON.parse(JSON.stringify(Settings.ownCategories))
+    // { app id: { id: whether it is in it } }, for the standard ones where someone changed what the application says.
+    readonly property var changes: JSON.parse(JSON.stringify(Settings.categoryChanges))
     readonly property var hidden: JSON.parse(JSON.stringify(Settings.hiddenCategories))
     readonly property var glyphs: ["star", "heart", "home", "briefcase", "book", "wrench", "folder", "bolt", "sun", "moon", "palette", "camera",
         "headphones", "gamepad", "phone", "clock", "location", "lock"]
@@ -32,8 +34,14 @@ Singleton {
     // An own one without applications is not there either.
     readonly property var shown: [...used.filter(c => !hidden.includes(c.id)), ...own.filter(c => appsOf(c).length > 0)]
 
+    // To choose from: "other" is only for the applications that are in none.
+    readonly property var choices: [...standard.filter(c => c.id !== "other" && !hidden.includes(c.id)), ...own]
+
+    function says(app, category) {
+        return category.from.some(name => app.categories.includes(name));
+    }
     function ofApp(app) {
-        const ids = standard.filter(c => c.from.some(name => app.categories.includes(name))).map(c => c.id);
+        const ids = standard.filter(c => changes[app.id]?.[c.id] ?? says(app, c)).map(c => c.id);
         return ids.length > 0 ? ids : ["other"];
     }
     function has(id, app) {
@@ -45,9 +53,9 @@ Singleton {
     }
 
     // Tells the id of the new one.
-    function add(apps) {
+    function add(apps, name) {
         const id = `own-${Date.now()}`;
-        Settings.ownCategories = [...own, { id, name: Translations.t.newCategory, glyph: glyphs[0], apps }];
+        Settings.ownCategories = [...own, { id, name: name ?? Translations.t.newCategory, glyph: glyphs[0], apps }];
         Settings.showAppCategories = true;
         return id;
     }
@@ -58,8 +66,25 @@ Singleton {
         Settings.ownCategories = own.filter(c => c.id !== id);
     }
     function toggleApp(id, app) {
-        const apps = own.find(c => c.id === id).apps;
-        change(id, { apps: apps.includes(app.id) ? apps.filter(a => a !== app.id) : [...apps, app.id] });
+        const isIn = has(id, app);
+        const category = standard.find(c => c.id === id);
+        if (category) {
+            const all = Object.assign({}, changes, { [app.id]: Object.assign({}, changes[app.id], { [id]: !isIn }) });
+            // Back to what the application says.
+            if (says(app, category) === !isIn) {
+                delete all[app.id][id];
+            }
+            if (Object.keys(all[app.id]).length === 0) {
+                delete all[app.id];
+            }
+            Settings.categoryChanges = all;
+        } else {
+            const apps = own.find(c => c.id === id).apps;
+            change(id, { apps: isIn ? apps.filter(a => a !== app.id) : [...apps, app.id] });
+        }
+        if (!isIn) {
+            Settings.showAppCategories = true;
+        }
     }
     function toggleHidden(id) {
         Settings.hiddenCategories = hidden.includes(id) ? hidden.filter(h => h !== id) : [...hidden, id];

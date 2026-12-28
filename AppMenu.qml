@@ -7,11 +7,11 @@ MouseArea {
     property point place
     readonly property int contentWidth: 240
     signal launched()
-    signal categoryAdded(string id)
 
     function openAt(newApp, x, y) {
         app = newApp;
         place = Qt.point(x, y);
+        field.text = "";
         visible = true;
     }
 
@@ -57,11 +57,11 @@ MouseArea {
                 }
                 Caption { leftPadding: 8; text: Translations.t.categories }
                 Repeater {
-                    model: Categories.own
+                    model: Categories.choices
                     Option {
                         id: category
                         required property var modelData
-                        readonly property bool isIn: root.app !== null && modelData.apps.includes(root.app.id)
+                        readonly property bool isIn: root.app !== null && Categories.has(modelData.id, root.app)
                         glyph: modelData.glyph
                         text: modelData.name
                         maxWidth: root.contentWidth - 24
@@ -76,12 +76,43 @@ MouseArea {
                         }
                     }
                 }
-                Option {
-                    glyph: "plus"
-                    text: Translations.t.addToNewCategory
-                    onClicked: {
-                        root.visible = false;
-                        root.categoryAdded(Categories.add([root.app.id]));
+                // A new one is typed here.
+                Rectangle {
+                    width: root.contentWidth
+                    height: 32
+                    radius: Theme.radius
+                    color: field.activeFocus || newMouse.containsMouse ? Theme.highlight : "transparent"
+                    border { width: field.activeFocus ? 2 : 0; color: Theme.accent }
+                    MouseArea {
+                        id: newMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.IBeamCursor
+                        onClicked: field.forceActiveFocus()
+                    }
+                    Glyph { x: 8; anchors.verticalCenter: parent.verticalCenter; name: "plus"; color: Theme.text }
+                    TextInput {
+                        id: field
+                        anchors { left: parent.left; leftMargin: 33; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        clip: true
+                        selectByMouse: true
+                        maximumLength: 24
+                        color: Theme.text
+                        font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
+                        onAccepted: {
+                            const name = text.trim();
+                            if (name !== "") {
+                                Categories.add([root.app.id], name);
+                                text = "";
+                            }
+                        }
+                        Keys.onEscapePressed: root.visible = false
+                        Text {
+                            visible: field.text === ""
+                            text: Translations.t.addToNewCategory
+                            color: field.activeFocus ? Theme.mutedText : Theme.text
+                            font: field.font
+                        }
                     }
                 }
             }

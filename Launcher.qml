@@ -363,9 +363,5 @@ PanelWindow {
         id: appMenu
         anchors.fill: parent
         onLaunched: root.visible = false
-        onCategoryAdded: id => {
-            root.showTab("settings");
-            settings.openCategory(id);
-        }
     }
 }
