@@ -13,6 +13,7 @@ Singleton {
     property alias barPosition: values.barPosition
     readonly property bool barIsOnTop: barPosition === "top"
     property alias barStyle: values.barStyle
+    property alias barBorder: values.barBorder
     property alias autoHideBar: values.autoHideBar
     property alias shownWorkspaces: values.shownWorkspaces
     property alias showTraffic: values.showTraffic
@@ -89,6 +90,8 @@ Singleton {
             property string barPosition: "bottom"
             // "full", "floating" or "islands".
             property string barStyle: "full"
+            // "subtle", "glass" or "accent".
+            property string barBorder: "subtle"
             property bool autoHideBar: false
             // How many of the first ones are in the bar even without windows.
             property int shownWorkspaces: 3

@@ -101,7 +101,7 @@ PanelWindow {
             layer.effect: TextShadow {}
             color: bar.hasIslands ? "transparent" : Theme.panel
             radius: corner
-            border { width: Settings.barStyle === "floating" ? 1 : 0; color: Theme.panelBorder }
+            border { width: Settings.barStyle === "floating" && Settings.barBorder === "subtle" ? 1 : 0; color: Theme.panelBorder }
             Behavior on y { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
             // Above everything, but lets the click through to whatever is below.
@@ -114,12 +114,19 @@ PanelWindow {
                     event.accepted = false;
                 }
             }
+            BarBorder {
+                visible: !bar.hasIslands
+                radius: panel.corner
+                isLine: Settings.barStyle === "full"
+                lineIsAtBottom: bar.isOnTop
+            }
             component Island: Rectangle {
                 visible: bar.hasIslands
                 height: parent.height
                 radius: panel.corner
                 color: Theme.panel
-                border { width: 1; color: Theme.panelBorder }
+                border { width: Settings.barBorder === "subtle" ? 1 : 0; color: Theme.panelBorder }
+                BarBorder { radius: parent.radius }
             }
             Island { id: leftIsland; width: leftSide.width + 12 }
             // What plays and its lyrics make it grow, each one to its side of the clock.

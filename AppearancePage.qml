@@ -1,18 +1,31 @@
 import QtQuick
 
-// Theme, accent color, transparency and blur.
+// How everything looks: theme, wallpaper, accent color, transparency, and the shape and border of the bar.
 Column {
     id: root
     signal pageRequested(string page)
     spacing: 10
 
-    ListRow {
+    Column {
         width: parent.width
-        glyph: Appearance.isLight ? "sun" : "moon"
-        title: Translations.t.theme
-        status: Settings.theme === "automatic" ? Translations.t.automatic : Appearance.isLight ? Translations.t.lightTheme : Translations.t.darkTheme
-        endGlyph: "chevron-right"
-        onClicked: root.pageRequested("theme")
+        spacing: 2
+        ListRow {
+            width: parent.width
+            last: false
+            glyph: Appearance.isLight ? "sun" : "moon"
+            title: Translations.t.theme
+            status: Settings.theme === "automatic" ? Translations.t.automatic : Appearance.isLight ? Translations.t.lightTheme : Translations.t.darkTheme
+            endGlyph: "chevron-right"
+            onClicked: root.pageRequested("theme")
+        }
+        ListRow {
+            width: parent.width
+            first: false
+            glyph: "image"
+            title: Translations.t.wallpaper
+            endGlyph: "chevron-right"
+            onClicked: root.pageRequested("wallpaper")
+        }
     }
 
     Column {
@@ -85,5 +98,34 @@ Column {
         }
         Behind { last: false; title: Translations.t.showWallpaperBehind }
         Behind { first: false; windows: true; title: Translations.t.showWindowsBehind }
+    }
+    Column {
+        width: parent.width
+        spacing: 2
+        Caption { text: Translations.t.bar }
+        ChoiceRow {
+            width: parent.width
+            last: false
+            title: Translations.t.barStyle
+            value: Settings.barStyle
+            options: [
+                { value: "full", glyph: "bar-full", name: Translations.t.fullBar },
+                { value: "floating", glyph: "bar-floating", name: Translations.t.floatingBar },
+                { value: "islands", glyph: "bar-islands", name: Translations.t.barIslands }
+            ]
+            onChosen: value => Settings.barStyle = value
+        }
+        ChoiceRow {
+            width: parent.width
+            first: false
+            title: Translations.t.barBorder
+            value: Settings.barBorder
+            options: [
+                { value: "subtle", glyph: "border-subtle", name: Translations.t.subtleBorder },
+                { value: "glass", glyph: "border-glass", name: Translations.t.glassBorder },
+                { value: "accent", glyph: "border-accent", name: Translations.t.accentBorder }
+            ]
+            onChosen: value => Settings.barBorder = value
+        }
     }
 }

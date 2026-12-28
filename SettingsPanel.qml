@@ -12,7 +12,7 @@ FocusScope {
     readonly property var pages: ({
         appearance: { title: Translations.t.appearance },
         theme: { title: Translations.t.theme, parent: "appearance" },
-        wallpaper: { title: Translations.t.wallpaper },
+        wallpaper: { title: Translations.t.wallpaper, parent: "appearance" },
         bar: { title: Translations.t.bar },
         windows: {
             title: Translations.t.windows,
@@ -116,7 +116,6 @@ FocusScope {
             width: parent.width
             spacing: 2
             Section { last: false; name: "appearance"; glyph: "palette"; status: Translations.t.appearanceSection }
-            Section { first: false; last: false; name: "wallpaper"; glyph: "image" }
             Section { first: false; last: false; name: "bar"; glyph: "bar"; status: Translations.t.barSection }
             Section { first: false; name: "categories"; glyph: "open"; status: Translations.t.categories }
         }
