@@ -10,6 +10,22 @@ Singleton {
     id: root
     readonly property string profile: "shell-hotspot"
     readonly property var device: Wifi.device
+    // It arrives after the device itself, so the programs that need it wait for it.
+    readonly property string deviceName: device?.name ?? ""
+    onDeviceNameChanged: {
+        available = false;
+        if (deviceName !== "") {
+            abilities.exec(["nmcli", "-g", "WIFI-PROPERTIES.AP,WIFI-PROPERTIES.5GHZ", "device", "show", deviceName]);
+        }
+    }
+    readonly property string sharingDevice: isOn ? deviceName : ""
+    onSharingDeviceChanged: {
+        if (sharingDevice !== "") {
+            counter.exec(["python3", Quickshell.shellPath("hotspot-clients.py"), sharingDevice]);
+        } else {
+            counter.running = false;
+        }
+    }
     property bool available: false
     readonly property bool isOn: Wifi.isUsedByHotspot
     property bool isBusy: false
@@ -89,15 +105,13 @@ Singleton {
         }
     }
     Process {
-        running: root.isOn
-        command: ["python3", Quickshell.shellPath("hotspot-clients.py"), root.device?.name ?? ""]
+        id: counter
         stdout: SplitParser { onRead: line => root.clients = JSON.parse(line) }
         stderr: SplitParser { onRead: line => console.warn("hotspot-clients:", line) }
         onExited: root.clients = null
     }
     Process {
-        running: root.device !== null
-        command: ["nmcli", "-g", "WIFI-PROPERTIES.AP,WIFI-PROPERTIES.5GHZ", "device", "show", root.device?.name ?? ""]
+        id: abilities
         stdout: StdioCollector {
             onStreamFinished: {
                 const [sharing, fast] = text.trim().split("\n");
