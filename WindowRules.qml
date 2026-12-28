@@ -8,7 +8,7 @@ import Quickshell
 Singleton {
     id: root
     // { app id: { workspace, opens, width, height, position, pinned, fixedResolution, titleBar, opacity, hidden } }, with only
-    // what was chosen. "opens" is "tiled", "floating", "maximized" or "fullscreen", and "position", an anchor of Umbriel.
+    // what was chosen, and "guessed" when no window has confirmed that id yet. "opens" is "tiled", "floating", "maximized" or "fullscreen", and "position", an anchor of Umbriel.
     readonly property var apps: JSON.parse(JSON.stringify(Settings.appRules))
     // False with an Umbriel that does not have that rule.
     property bool canFixResolution: true
@@ -17,8 +17,10 @@ Singleton {
         const app = Object.assign({}, apps[appId], values);
         // Without the ones that go back to undefined.
         const others = Object.assign({}, apps, { [appId]: JSON.parse(JSON.stringify(app)) });
-        if (Object.keys(others[appId]).length === 0) {
+        if (Object.keys(others[appId]).every(key => key === "guessed")) {
             delete others[appId];
+        } else if (guesses.includes(appId)) {
+            others[appId].guessed = true;
         }
         Settings.appRules = others;
     }
@@ -26,6 +28,37 @@ Singleton {
         const others = Object.assign({}, apps);
         delete others[appId];
         Settings.appRules = others;
+    }
+
+    // The id of the windows of an application, which may not be open. Then it is the one that it says, if it does.
+    property var guesses: []
+    function idOf(app) {
+        const isOfApp = id => Apps.ofWindow(id)?.id === app.id;
+        const known = openIds.find(isOfApp) ?? Object.keys(apps).find(isOfApp);
+        if (known) {
+            return known;
+        }
+        const id = app.startupClass || app.id;
+        guesses = [...guesses, id];
+        return id;
+    }
+    // Some say one id and use another: the first window tells the real one, and the rules are ready for the next.
+    readonly property var openIds: [...new Set(Umbriel.windows.map(w => w.app_id))].filter(id => id)
+    readonly property string confirmed: Settings.isLoaded ? openIds.join("\n") : ""
+    onConfirmedChanged: {
+        const all = Object.assign({}, apps);
+        for (const guess of Object.keys(all).filter(id => all[id].guessed)) {
+            const id = openIds.includes(guess) ? guess : openIds.find(o => Apps.ofWindow(o) && Apps.ofWindow(o).id === Apps.ofWindow(guess)?.id);
+            if (id) {
+                const rules = Object.assign({}, all[guess]);
+                delete rules.guessed;
+                delete all[guess];
+                // What was already chosen for the real one stays.
+                all[id] = all[id] ?? rules;
+                guesses = guesses.filter(g => g !== guess);
+                Settings.appRules = all;
+            }
+        }
     }
 
     // From the configuration; null until they are read.

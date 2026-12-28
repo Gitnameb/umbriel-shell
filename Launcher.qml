@@ -363,5 +363,9 @@ PanelWindow {
         id: appMenu
         anchors.fill: parent
         onLaunched: root.visible = false
+        onRulesRequested: appId => {
+            root.showTab("settings");
+            settings.openApp(appId);
+        }
     }
 }

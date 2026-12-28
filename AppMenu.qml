@@ -11,6 +11,7 @@ MouseArea {
     // Name of the category under the pointer.
     property string pointed: ""
     signal launched()
+    signal rulesRequested(string appId)
 
     function openAt(newApp, x, y) {
         app = newApp;
@@ -82,6 +83,14 @@ MouseArea {
                     onClicked: {
                         Apps.showLocation(root.app);
                         root.launched();
+                    }
+                }
+                Option {
+                    glyph: "gear"
+                    text: Translations.t.applicationRules
+                    onClicked: {
+                        root.visible = false;
+                        root.rulesRequested(WindowRules.idOf(root.app));
                     }
                 }
                 // Only icons, to take little space: the title says the name of the one pointed at.
