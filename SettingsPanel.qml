@@ -104,6 +104,19 @@ FocusScope {
         width: parent.width
         maxHeight: parent.height - y
 
+        // Pages only exist while open: together they took more memory than the rest of the launcher.
+        component Page: Loader {
+            property string name: ""
+            property bool staysLoaded: false
+            property bool wasOpen: false
+            default property alias component: loader.sourceComponent
+            id: loader
+            readonly property bool isOpen: root.page === name
+            onIsOpenChanged: wasOpen = wasOpen || isOpen
+            active: isOpen || staysLoaded && wasOpen
+            visible: isOpen
+            width: parent.width
+        }
         component Section: ListRow {
             property string name: ""
             width: parent.width
@@ -139,36 +152,38 @@ FocusScope {
             Section { first: false; name: "about"; glyph: "info" }
         }
 
-        AppearancePage { visible: root.page === "appearance"; width: parent.width; onPageRequested: page => root.openPage(page) }
-        ThemePage { visible: root.page === "theme"; width: parent.width }
-        WallpaperPage { visible: root.page === "wallpaper"; width: parent.width; onLeaving: root.leaving(); onReturning: root.returning("wallpaper") }
-        BarPage { visible: root.page === "bar"; width: parent.width }
-        WindowsPage { visible: root.page === "windows"; width: parent.width }
-        WindowButtonsPage { visible: root.page === "windowButtons"; width: parent.width }
-        WorkspacesPage { visible: root.page === "workspaces"; width: parent.width }
-        WindowRulesPage { visible: root.page === "windowRules"; width: parent.width; onChosen: (app, title) => root.openRules(app, title, "") }
-        CategoriesPage { visible: root.page === "categories"; width: parent.width; onChosen: id => root.openCategory(id) }
-        CategoryPage { visible: root.page === "category"; categoryId: root.categoryId; width: parent.width; onRemoved: root.back() }
-        WindowRulePage {
-            visible: root.page === "windowRule"
-            app: root.ruleApp
-            title: root.ruleTitle
-            titleToChoose: root.titleToChoose
-            width: parent.width
-            onTitleChosen: title => root.ruleTitle = title
-            onRemoved: root.back()
+        Page { name: "appearance"; AppearancePage { onPageRequested: page => root.openPage(page) } }
+        Page { name: "theme"; ThemePage {} }
+        // It waits for the folder to be chosen with the launcher hidden.
+        Page { name: "wallpaper"; staysLoaded: true; WallpaperPage { onLeaving: root.leaving(); onReturning: root.returning("wallpaper") } }
+        Page { name: "bar"; BarPage {} }
+        Page { name: "windows"; WindowsPage {} }
+        Page { name: "windowButtons"; WindowButtonsPage {} }
+        Page { name: "workspaces"; WorkspacesPage {} }
+        Page { name: "windowRules"; WindowRulesPage { onChosen: (app, title) => root.openRules(app, title, "") } }
+        Page { name: "categories"; CategoriesPage { onChosen: id => root.openCategory(id) } }
+        Page { name: "category"; CategoryPage { categoryId: root.categoryId; onRemoved: root.back() } }
+        Page {
+            name: "windowRule"
+            WindowRulePage {
+                app: root.ruleApp
+                title: root.ruleTitle
+                titleToChoose: root.titleToChoose
+                onTitleChosen: title => root.ruleTitle = title
+                onRemoved: root.back()
+            }
         }
-        ScreenPage { visible: root.page === "screen"; width: parent.width; onPageRequested: page => root.openPage(page) }
-        ScreenModeList { visible: root.page === "resolution"; width: parent.width }
-        ScreenModeList { visible: root.page === "refreshRate"; isRate: true; width: parent.width }
-        ScreenRotationList { visible: root.page === "rotation"; width: parent.width }
-        LockPage { visible: root.page === "lock"; width: parent.width; onPageRequested: page => root.openPage(page) }
-        MinutesList { visible: root.page === "lockAfter"; width: parent.width; key: "lockAfter" }
-        MinutesList { visible: root.page === "screenOffAfter"; width: parent.width; key: "screenOffAfter" }
-        MousePage { visible: root.page === "mouse"; width: parent.width }
-        KeyboardPage { visible: root.page === "keyboard"; width: parent.width; onLayoutsRequested: root.openPage("layouts") }
-        KeyboardSearch { visible: root.page === "layouts"; width: parent.width; height: scroll.maxHeight; onChosen: root.back() }
-        AboutPage { visible: root.page === "about"; width: parent.width }
+        Page { name: "screen"; ScreenPage { onPageRequested: page => root.openPage(page) } }
+        Page { name: "resolution"; ScreenModeList {} }
+        Page { name: "refreshRate"; ScreenModeList { isRate: true } }
+        Page { name: "rotation"; ScreenRotationList {} }
+        Page { name: "lock"; LockPage { onPageRequested: page => root.openPage(page) } }
+        Page { name: "lockAfter"; MinutesList { key: "lockAfter" } }
+        Page { name: "screenOffAfter"; MinutesList { key: "screenOffAfter" } }
+        Page { name: "mouse"; MousePage {} }
+        Page { name: "keyboard"; KeyboardPage { onLayoutsRequested: root.openPage("layouts") } }
+        Page { name: "layouts"; height: scroll.maxHeight; KeyboardSearch { onChosen: root.back() } }
+        Page { name: "about"; AboutPage {} }
         ListRow {
             visible: (root.current.isChanged ?? false) || (root.current.keys ?? []).some(key => key in UmbrielSettings.chosen)
             width: parent.width

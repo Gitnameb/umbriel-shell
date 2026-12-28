@@ -7,7 +7,10 @@ Item {
     readonly property var results: Keyboard.search(searchField.text)
     signal chosen()
 
-    onVisibleChanged: {
+    // It may also be created already visible.
+    onVisibleChanged: prepare()
+    Component.onCompleted: prepare()
+    function prepare() {
         if (visible) {
             searchField.text = "";
             list.positionViewAtBeginning();
