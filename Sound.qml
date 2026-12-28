@@ -17,4 +17,25 @@ Singleton {
     function microphoneGlyph(audio) {
         return audio?.muted ? "microphone-off" : "microphone";
     }
+
+    // What plays the sound of others: Easy Effects, or a virtual output.
+    function isPassedOn(node) {
+        const properties = node.properties;
+        return node.name.startsWith("ee_") || /easyeffects/i.test(node.name + properties["application.id"]) || properties["node.link-group"] !== undefined;
+    }
+    // Who plays something, by the properties of its node: { id, name, icon }.
+    function appOf(properties) {
+        // Those that use ALSA say "ALSA plug-in [name]", and the ones of Windows give their file.
+        const name = (properties["application.name"] ?? "").replace(/^ALSA plug-in \[(.*)\]$/, "$1").replace(/\.exe$/i, "");
+        const program = (properties["application.process.binary"] ?? "").replace(/^.*\//, "").replace(/\.exe$/i, "");
+        // The program goes before the name, which is "Chromium" in many that are made with it. These run others, and tell nothing.
+        const isRunner = /^(wine|python|java|electron|node|perl|sh$|bash$)/i.test(program);
+        const names = [properties["pipewire.access.portal.app_id"], properties["application.id"], isRunner ? "" : program, name];
+        const entry = names.filter(n => n).map(n => Apps.ofWindow(n)).find(found => found)
+            // Such as "brave", of brave-browser.
+            ?? (program && !isRunner ? DesktopEntries.applications.values.find(app => app.id.toLowerCase().startsWith(`${program.toLowerCase()}-`)) : null);
+        const title = entry?.name || name || program || properties["media.name"] || properties["node.name"] || "";
+        const icon = Quickshell.iconPath(entry?.icon ?? "", true) || Quickshell.iconPath(properties["application.icon-name"] ?? "", true);
+        return { id: entry?.id ?? title.toLowerCase(), name: title, icon: icon || Quickshell.iconPath("application-x-executable") };
+    }
 }

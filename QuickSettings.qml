@@ -26,7 +26,7 @@ Item {
         nightLight: { title: Translations.t.nightLight, tile: nightLightTile, hasSwitch: true },
         keyboard: { title: Translations.t.keyboard, tile: keyboardTile },
         layouts: { title: Translations.t.addLayout, parent: "keyboard" },
-        output: { title: Translations.t.audioOutput, tile: outputTile },
+        output: { title: Translations.t.sound, tile: outputTile },
         input: { title: Translations.t.audioInput, tile: inputTile }
     })
     readonly property var current: pages[page] ?? {}
@@ -369,6 +369,13 @@ Item {
                 height: scroll.maxHeight
                 onChosen: root.back()
             }
+            Loader {
+                active: root.page === "output"
+                visible: (item?.shown.length ?? 0) > 0
+                width: parent.width
+                sourceComponent: AppVolumes {}
+            }
+            Caption { visible: root.page === "output"; text: Translations.t.audioOutput }
             AudioList {
                 visible: root.page === "output" || root.page === "input"
                 isInput: root.page === "input"

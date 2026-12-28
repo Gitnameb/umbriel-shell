@@ -5,6 +5,8 @@ import QtQuick
 Rectangle {
     id: root
     property string glyph: ""
+    // An image instead of the glyph, such as the icon of an application.
+    property string icon: ""
     property string title: ""
     property real value: 0
     // How much each turn of the wheel or key moves it.
@@ -61,6 +63,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         activeFocusOnTab: root.hasSwitch
         glyph: root.glyph
+        icon: root.icon
         isSwitch: root.hasSwitch
         active: root.active && root.hasSwitch
         onToggled: root.toggled()
