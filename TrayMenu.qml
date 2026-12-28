@@ -78,11 +78,13 @@ BarMenu {
         onClicked: root.path = root.path.slice(0, -1)
     }
     Flickable {
+        id: scroller
         width: root.contentWidth
         height: root.shownHeight
         contentHeight: root.listHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+        SmoothWheel { list: scroller }
 
         Column {
             id: list

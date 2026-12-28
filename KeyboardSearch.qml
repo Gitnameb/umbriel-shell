@@ -61,6 +61,7 @@ Item {
         clip: true
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
+        SmoothWheel { list: list }
         model: ScriptModel { values: root.results; objectProp: "id" }
         delegate: ListRow {
             required property var modelData

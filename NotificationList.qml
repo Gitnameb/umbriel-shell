@@ -44,6 +44,7 @@ Item {
         contentHeight: groups.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+        SmoothWheel { list: list }
         Column {
             id: groups
             width: parent.width

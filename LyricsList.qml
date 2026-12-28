@@ -13,6 +13,7 @@ ListView {
 
     clip: true
     boundsBehavior: Flickable.StopAtBounds
+    SmoothWheel { list: root; onScrolled: browsing.restart() }
     model: Lyrics.lines
     // The current line stays in the middle, except for a while after looking for another one by hand.
     highlightRangeMode: ListView.NoHighlightRange

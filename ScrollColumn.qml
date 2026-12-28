@@ -24,6 +24,7 @@ Flickable {
     contentHeight: column.implicitHeight
     clip: true
     boundsBehavior: Flickable.StopAtBounds
+    SmoothWheel { list: root }
     Column {
         id: column
         width: root.width

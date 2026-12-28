@@ -57,6 +57,7 @@ Item {
         anchors { top: title.bottom; topMargin: 10; bottom: parent.bottom; left: parent.left; right: parent.right }
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+        SmoothWheel { list: list }
         spacing: 2
         highlightMoveDuration: 0
         bottomMargin: 8

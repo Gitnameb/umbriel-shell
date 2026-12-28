@@ -208,6 +208,8 @@ PanelWindow {
                 bottom: line.top; left: rail.right; right: divider.left; margins: 10
             }
             clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            SmoothWheel { list: appList }
             model: root.results
             highlightMoveDuration: 0
             delegate: ShellButton {
