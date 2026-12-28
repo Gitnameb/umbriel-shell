@@ -33,6 +33,8 @@ FocusScope {
         workspaces: { title: Translations.t.workspaces, keys: ["layout.mode", "workspace", "layout.master.max_tiled", "workspaces.back_and_forth", "hot_corners.top_left.enabled"] },
         applications: { title: Translations.t.applications },
         addApplication: { title: Translations.t.addApplication, parent: "applications" },
+        categories: { title: Translations.t.categories, parent: "applications" },
+        category: { title: Categories.own.find(c => c.id === categoryId)?.name ?? "", parent: "categories" },
         application: { title: Apps.ofWindow(appId)?.name ?? appId, parent: "applications" },
         screen: { title: Translations.t.screen, keys: Screens.keys },
         resolution: { title: Translations.t.resolution, parent: "screen" },
@@ -60,6 +62,12 @@ FocusScope {
     function openApp(id) {
         appId = id;
         openPage("application");
+    }
+    // The one of the page "category".
+    property string categoryId: ""
+    function openCategory(id) {
+        categoryId = id;
+        openPage("category");
     }
     function openPage(name) {
         const byKeyboard = activeFocus;
@@ -138,7 +146,10 @@ FocusScope {
             width: parent.width
             onChosen: appId => root.openApp(appId)
             onAddRequested: root.openPage("addApplication")
+            onCategoriesRequested: root.openPage("categories")
         }
+        CategoriesPage { visible: root.page === "categories"; width: parent.width; onChosen: id => root.openCategory(id) }
+        CategoryPage { visible: root.page === "category"; categoryId: root.categoryId; width: parent.width; onRemoved: root.back() }
         ApplicationsPage { visible: root.page === "addApplication"; adding: true; width: parent.width; onChosen: appId => root.openApp(appId) }
         ApplicationPage { visible: root.page === "application"; appId: root.appId; width: parent.width; onRemoved: root.back() }
         ScreenPage { visible: root.page === "screen"; width: parent.width; onPageRequested: page => root.openPage(page) }

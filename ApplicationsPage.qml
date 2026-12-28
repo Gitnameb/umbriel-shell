@@ -9,6 +9,7 @@ Column {
         ? [...new Set(Umbriel.windows.map(w => w.app_id))].filter(id => id && !(id in WindowRules.apps)) : Object.keys(WindowRules.apps)
     signal chosen(string appId)
     signal addRequested()
+    signal categoriesRequested()
     spacing: 10
 
     Hint { visible: root.adding; width: parent.width; height: implicitHeight; text: Translations.t.addApplicationAbout }
@@ -43,10 +44,9 @@ Column {
         visible: !root.adding
         width: parent.width
         glyph: "apps"
-        title: Translations.t.showCategories
-        status: Translations.t.showCategoriesAbout
-        hasSwitch: true
-        checked: Settings.showAppCategories
-        onClicked: Settings.showAppCategories = !checked
+        title: Translations.t.categories
+        status: Settings.showAppCategories ? Translations.t.on : Translations.t.off
+        endGlyph: "chevron-right"
+        onClicked: root.categoriesRequested()
     }
 }

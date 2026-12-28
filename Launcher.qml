@@ -17,7 +17,7 @@ PanelWindow {
         };
         return DesktopEntries.applications.values
             // Searching looks in all of them.
-            .filter(a => query !== "" || categories.chosen === "all" || Apps.categoriesOf(a).includes(categories.chosen))
+            .filter(a => query !== "" || categories.chosen === "all" || Categories.has(categories.chosen, a))
             .map(a => ({ app: a, score: score(a) }))
             .filter(r => r.score >= 0)
             .sort((x, y) => x.score - y.score || x.app.name.localeCompare(y.app.name))
@@ -41,6 +41,7 @@ PanelWindow {
         confirming = "";
         quickSettings.page = "";
         settings.page = "";
+        appMenu.visible = false;
         calendar.reset();
         searchField.forceActiveFocus();
         if (visible) {
@@ -137,7 +138,7 @@ PanelWindow {
             });
         }
         // Whatever the focused element does not handle.
-        Keys.onEscapePressed: root.tab === "settings" && settings.page !== "" ? settings.back() : quickSettings.page !== "" ? quickSettings.back() : root.visible = false
+        Keys.onEscapePressed: appMenu.visible ? appMenu.visible = false : root.tab === "settings" && settings.page !== "" ? settings.back() : quickSettings.page !== "" ? quickSettings.back() : root.visible = false
         Keys.onPressed: event => {
             if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && event.modifiers & Qt.ControlModifier) {
                 const step = event.key === Qt.Key_Tab ? 1 : root.tabs.length - 1;
@@ -156,6 +157,7 @@ PanelWindow {
             color: Theme.text
             font { family: Theme.fontFamily; pixelSize: 17 }
             onTextChanged: {
+                appMenu.visible = false;
                 appList.currentIndex = 0;
                 if (text !== "") {
                     root.tab = "apps";
@@ -193,7 +195,7 @@ PanelWindow {
         AppCategories {
             id: categories
             visible: Settings.showAppCategories && root.tab === "apps" && searchField.text === ""
-            anchors { top: searchField.bottom; topMargin: 12; left: rail.right; leftMargin: 10 }
+            anchors { top: searchField.bottom; topMargin: 12; left: rail.right; right: divider.left; leftMargin: 10; rightMargin: 10 }
             onChosenChanged: {
                 appList.currentIndex = 0;
                 appList.positionViewAtBeginning();
@@ -219,7 +221,15 @@ PanelWindow {
                 dot: Notifications.unseenApps.includes(modelData.id)
                 text: modelData.name
                 active: ListView.isCurrentItem
-                onClicked: root.launch(modelData)
+                buttons: Qt.LeftButton | Qt.RightButton
+                onClicked: event => {
+                    if (event.button === Qt.RightButton) {
+                        const place = mapToItem(appMenu, event.x, event.y);
+                        appMenu.openAt(modelData, place.x, place.y);
+                    } else {
+                        root.launch(modelData);
+                    }
+                }
             }
         }
 
@@ -346,6 +356,16 @@ PanelWindow {
                     onClicked: root.showTab(modelData.key)
                 }
             }
+        }
+    }
+
+    AppMenu {
+        id: appMenu
+        anchors.fill: parent
+        onLaunched: root.visible = false
+        onCategoryAdded: id => {
+            root.showTab("settings");
+            settings.openCategory(id);
         }
     }
 }

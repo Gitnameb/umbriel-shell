@@ -22,15 +22,6 @@ Column {
         Umbriel.action(action, { window: windowInfo.id });
     }
 
-    // The icons that applications give do not match the others, so the usual options are told by their names.
-    readonly property var actionGlyphs: [
-        [/private|incognito/i, "private-window"], [/new-.*window/i, "new-window"], [/^play/i, "play"], [/^stop/i, "stop"],
-        [/^next/i, "next"], [/^prev/i, "previous"], [/settings|preferences/i, "gear"], [/trash/i, "trash"]
-    ]
-    function actionGlyph(id) {
-        return actionGlyphs.find(pair => pair[0].test(id))?.[1] ?? "open";
-    }
-
     component Option: ShellButton {
         width: root.contentWidth
         maxWidth: root.contentWidth
@@ -47,7 +38,7 @@ Column {
         model: root.app?.actions ?? []
         Option {
             required property var modelData
-            glyph: root.actionGlyph(modelData.id)
+            glyph: Apps.actionGlyph(modelData.id)
             text: modelData.name
             onClicked: modelData.execute()
         }
