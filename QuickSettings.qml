@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell.Bluetooth
-import Quickshell.Services.UPower
 
 // Quick settings: tiles, brightness and sound. Some of them open a page with a list of networks or devices.
 Item {
@@ -32,8 +31,6 @@ Item {
     readonly property var current: pages[page] ?? {}
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var connectedDevices: (adapter?.devices.values ?? []).filter(d => d.connected)
-    // In the same order as Translations.t.powerProfiles.
-    readonly property var profiles: [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
 
     // To go back to the window that was in use.
     signal closeRequested()
@@ -109,12 +106,12 @@ Item {
                 onToggled: Notifications.doNotDisturb = !Notifications.doNotDisturb
             }
             QuickTile {
-                readonly property int current: root.profiles.indexOf(PowerProfiles.profile)
-                glyph: "bolt"
-                title: Translations.t.powerMode
-                status: Translations.t.powerProfiles[current] ?? ""
-                active: PowerProfiles.profile !== PowerProfile.Balanced
-                onToggled: PowerProfiles.profile = root.profiles[(current + 1) % (PowerProfiles.hasPerformanceProfile ? 3 : 2)]
+                visible: Airplane.available
+                glyph: "airplane"
+                title: Translations.t.airplaneMode
+                status: Airplane.keepsBluetooth ? Translations.t.airplaneKeepsBluetooth : active ? Translations.t.on : Translations.t.off
+                active: Airplane.isOn
+                onToggled: Airplane.toggle()
             }
             QuickTile {
                 id: nightLightTile

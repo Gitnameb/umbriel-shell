@@ -30,7 +30,7 @@ ShellButton {
 
     visible: cable !== null || Wired.phone !== null || Wifi.device !== null || hasBluetooth
     glyphs: {
-        const connected = isConnected ? [] : [{ name: "offline", color: Theme.text }];
+        const connected = Airplane.isOn ? [{ name: "airplane", color: Theme.text }] : isConnected ? [] : [{ name: "offline", color: Theme.text }];
         if (hasCable) {
             connected.push({ name: "ethernet", color: Theme.text });
         }
@@ -56,7 +56,7 @@ ShellButton {
         anchorItem: root
         visible: root.hovered && !menu.visible
         text: [
-            root.isConnected ? "" : Translations.t.notConnected,
+            Airplane.isOn ? Translations.t.airplaneMode : root.isConnected ? "" : Translations.t.notConnected,
             root.hasCable ? `${Translations.t.cable}: ${root.cableStatus}` : "",
             Wired.hasPhone ? `${Translations.t.usbInternet}: ${root.phoneStatus}` : "",
             Hotspot.isOn ? `${Translations.t.hotspot}: ${Hotspot.isUnused ? Translations.t.onUnused : root.hotspotStatus}` : Wifi.network ? `Wi-Fi: ${Wifi.network.name}`

@@ -100,6 +100,7 @@ ShellButton {
             label: Translations.t.networkTraffic
             value: root.traffic
         }
+        PowerModes { visible: root.chosen === null; width: 280 }
         PartDetails { visible: root.chosen !== null; width: 280; part: root.chosen?.part ?? Hardware.processor }
     }
 }

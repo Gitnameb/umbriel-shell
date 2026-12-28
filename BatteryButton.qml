@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell.Services.UPower
 
 // Battery of the computer, only in those that have one. Its color only changes when it runs low.
 ShellButton {
@@ -70,23 +69,6 @@ ShellButton {
             label: Translations.t.batteryHealth
             value: Battery.health > 0 ? `${Math.round(Battery.health)}%` : Translations.t.unknown
         }
-        Caption { topPadding: 10; text: Translations.t.powerMode }
-        Repeater {
-            // In the same order as Translations.t.powerProfiles.
-            model: [PowerProfile.PowerSaver, PowerProfile.Balanced, ...(PowerProfiles.hasPerformanceProfile ? [PowerProfile.Performance] : [])]
-            ListRow {
-                required property var modelData
-                required property int index
-                width: 280
-                isPlain: true
-                glyph: ["leaf", "gauge", "bolt"][index]
-                first: index === 0
-                last: index === (PowerProfiles.hasPerformanceProfile ? 2 : 1)
-                title: Translations.t.powerProfiles[index]
-                active: PowerProfiles.profile === modelData
-                endGlyph: active ? "check" : ""
-                onClicked: PowerProfiles.profile = modelData
-            }
-        }
+        PowerModes { width: 280 }
     }
 }
