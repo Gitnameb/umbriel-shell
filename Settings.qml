@@ -30,6 +30,8 @@ Singleton {
     property alias keyboardLayout: values.keyboardLayout
     property alias umbriel: values.umbriel
     property alias titleBarOnFloating: values.titleBarOnFloating
+    property alias windowOpacity: values.windowOpacity
+    property alias unfocusedOpacity: values.unfocusedOpacity
     property alias appRules: values.appRules
     property alias screenKeyboardSize: values.screenKeyboardSize
     property alias screenKeyboardMakesRoom: values.screenKeyboardMakesRoom
@@ -122,6 +124,9 @@ Singleton {
             property var umbriel: ({})
             // A title bar on the windows that are not tiled, when the rest only have buttons while holding Super.
             property bool titleBarOnFloating: false
+            // From 0.3 to 1. The second one is for the windows that are not focused, which are never more solid than the rest.
+            property real windowOpacity: 1
+            property real unfocusedOpacity: 1
             // What is chosen for each application, as WindowRules.qml explains.
             property var appRules: ({})
             property string virtualScreenSize: "1280x720"

@@ -17,7 +17,12 @@ FocusScope {
         windows: {
             title: Translations.t.windows,
             keys: ["layout.gap", "appearance.corner_radius", "appearance.border_width", "appearance.shadow.enabled",
-                "animation.enabled", "layout.stacking.drop_zones"]
+                "animation.enabled", "layout.stacking.drop_zones"],
+            isChanged: Settings.windowOpacity < 1 || Settings.unfocusedOpacity < 1,
+            restore: () => {
+                Settings.windowOpacity = 1;
+                Settings.unfocusedOpacity = 1;
+            }
         },
         windowButtons: {
             title: Translations.t.windowButtons,

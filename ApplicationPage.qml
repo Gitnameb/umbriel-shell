@@ -127,18 +127,11 @@ Column {
             onClicked: root.set({ hidden: checked ? undefined : true })
         }
     }
-    QuickSlider {
-        readonly property real least: 0.3
+    OpacitySlider {
         width: parent.width
-        glyph: "transparency"
-        title: Translations.t.opacity
-        value: ((root.chosen.opacity ?? 1) - least) / (1 - least)
-        stepSize: 0.05 / (1 - least)
-        valueText: `${Math.round((root.chosen.opacity ?? 1) * 100)}%`
-        onMoved: newValue => {
-            const opacity = Math.round((least + newValue * (1 - least)) * 20) / 20;
-            root.set({ opacity: opacity < 1 ? opacity : undefined });
-        }
+        opacityValue: root.chosen.opacity ?? Settings.windowOpacity
+        // Solid is also a choice when the others are not.
+        onChosen: newOpacity => root.set({ opacity: newOpacity < 1 || WindowRules.opacityRules.length > 0 ? newOpacity : undefined })
     }
     ListRow {
         visible: root.appId in WindowRules.apps

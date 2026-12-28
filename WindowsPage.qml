@@ -8,6 +8,17 @@ Column {
     ConfigSlider { width: parent.width; key: "layout.gap"; to: 40; suffix: " px"; glyph: "gap"; title: Translations.t.windowGap }
     ConfigSlider { width: parent.width; key: "appearance.corner_radius"; to: 30; suffix: " px"; glyph: "corner"; title: Translations.t.roundedCorners }
     ConfigSlider { width: parent.width; key: "appearance.border_width"; to: 8; suffix: " px"; glyph: "border"; title: Translations.t.border }
+    OpacitySlider {
+        width: parent.width
+        opacityValue: Settings.windowOpacity
+        onChosen: newOpacity => Settings.windowOpacity = newOpacity
+    }
+    OpacitySlider {
+        width: parent.width
+        title: Translations.t.unfocusedOpacity
+        opacityValue: Math.min(Settings.unfocusedOpacity, Settings.windowOpacity)
+        onChosen: newOpacity => Settings.unfocusedOpacity = newOpacity
+    }
     Column {
         width: parent.width
         spacing: 2

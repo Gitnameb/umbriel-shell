@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Window rules that the shell adds to the ones of the configuration of Umbriel: how the title bar looks, what is chosen for
+// Window rules that the shell adds to the ones of the configuration of Umbriel: how the title bar looks, the opacity, what is chosen for
 // each application, and the games of the virtual screen. A list replaces the one that was there, so everything goes together
 // and in order: when two rules say something different, the last one wins.
 Singleton {
@@ -52,6 +52,17 @@ Singleton {
         return titleBarMode === "mod_held" && Settings.titleBarOnFloating
             ? [{ is_floating: true }, { layout: "stacking" }].map(match => Object.assign({ match, title_bar: "on" }, sizes(true))) : [];
     }
+    readonly property var opacityRules: {
+        const rules = [];
+        if (Settings.windowOpacity < 1) {
+            rules.push({ opacity: Settings.windowOpacity });
+        }
+        if (Settings.unfocusedOpacity < Settings.windowOpacity) {
+            // Not the pinned ones, such as a floating video, which are there to be looked at from other windows.
+            rules.push({ match: { is_focused: false, is_pinned: false }, opacity: Settings.unfocusedOpacity });
+        }
+        return rules;
+    }
     function appRule(appId, app) {
         const rule = { match: { app_id: `^${appId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$` } };
         if (app.workspace) {
@@ -94,7 +105,7 @@ Singleton {
 
     property string sent: "[]"
     readonly property string wanted: Umbriel.isReady && Settings.isLoaded
-        ? JSON.stringify([barRules, appRules, VirtualScreen.hasGames ? VirtualScreen.gameRules : []]) : ""
+        ? JSON.stringify([[...barRules, ...opacityRules], appRules, VirtualScreen.hasGames ? VirtualScreen.gameRules : []]) : ""
     // Not restarted, so that it also changes while a slider moves.
     onWantedChanged: delay.start()
     Component.onCompleted: delay.start()
@@ -118,17 +129,17 @@ Singleton {
             });
             return;
         }
-        const [bar, apps, games] = JSON.parse(wanted);
-        const text = JSON.stringify([bar, apps, games]);
+        const [general, apps, games] = JSON.parse(wanted);
+        const text = JSON.stringify([general, apps, games]);
         if (text === sent) {
             return;
         }
         sent = text;
-        if (bar.length + apps.length + games.length === 0) {
+        if (general.length + apps.length + games.length === 0) {
             drop();
             return;
         }
-        Umbriel.setConfig("window_rule", [...bar, ...configured, ...apps, ...games], answer => {
+        Umbriel.setConfig("window_rule", [...general, ...configured, ...apps, ...games], answer => {
             if (answer.err && canFixResolution && text.includes("default_fixed_resolution")) {
                 canFixResolution = false;
             } else if (answer.err) {
