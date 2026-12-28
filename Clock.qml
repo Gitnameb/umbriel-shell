@@ -42,18 +42,19 @@ Rectangle {
         // As tall as the date: the time starts level with the day, and the weekday ends level with the year.
         Item {
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(time.implicitWidth, weekday.implicitWidth)
+            // Without the empty pixel that the letters leave at their right, for both sides of the line to look the same.
+            width: Math.max(time.implicitWidth, weekday.implicitWidth) - 1
             height: date.height
             Text {
                 id: time
-                anchors { right: parent.right; baseline: parent.top; baselineOffset: 23 }
+                anchors { right: parent.right; rightMargin: -1; baseline: parent.top; baselineOffset: 23 }
                 text: root.part("HH:mm")
                 color: Theme.text
                 font { family: Theme.fontFamily; weight: Font.DemiBold; pixelSize: 28 }
             }
             SmallText {
                 id: weekday
-                anchors { right: parent.right; bottom: parent.bottom }
+                anchors { right: parent.right; rightMargin: -1; bottom: parent.bottom }
                 text: root.part("dddd")
             }
         }
