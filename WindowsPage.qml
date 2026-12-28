@@ -8,6 +8,17 @@ Column {
     ConfigSlider { width: parent.width; key: "layout.gap"; to: 40; suffix: " px"; glyph: "gap"; title: Translations.t.windowGap }
     ConfigSlider { width: parent.width; key: "appearance.corner_radius"; to: 30; suffix: " px"; glyph: "corner"; title: Translations.t.roundedCorners }
     ConfigSlider { width: parent.width; key: "appearance.border_width"; to: 8; suffix: " px"; glyph: "border"; title: Translations.t.border }
+    // Of a tile that never floated: it keeps its shape.
+    ConfigSlider {
+        width: parent.width
+        key: "layout.first_float_size"
+        from: 0.3
+        to: 0.8
+        unit: 0.05
+        glyph: "float"
+        title: Translations.t.firstFloatSize
+        valueText: `${Math.round(number * 100)}%`
+    }
     OpacitySlider {
         width: parent.width
         opacityValue: Settings.windowOpacity

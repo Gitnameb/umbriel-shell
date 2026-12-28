@@ -24,6 +24,8 @@ enabled = false
 
 [layout]
 mode = "master"
+# Size of a tile that floats for the first time, in its own shape; 0 keeps the one of the tile.
+first_float_size = 0.55
 
 # The windows past this many float over the tiles.
 [layout.master]

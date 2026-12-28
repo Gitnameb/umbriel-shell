@@ -16,7 +16,7 @@ FocusScope {
         bar: { title: Translations.t.bar },
         windows: {
             title: Translations.t.windows,
-            keys: ["layout.gap", "appearance.corner_radius", "appearance.border_width", "appearance.shadow.enabled",
+            keys: ["layout.gap", "layout.first_float_size", "appearance.corner_radius", "appearance.border_width", "appearance.shadow.enabled",
                 "animation.enabled", "layout.stacking.drop_zones"],
             isChanged: Settings.windowOpacity < 1 || Settings.unfocusedOpacity < 1,
             restore: () => {
