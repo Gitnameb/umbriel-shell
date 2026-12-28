@@ -5,11 +5,32 @@ import Quickshell.Services.UPower
 ShellButton {
     id: root
     visible: Battery.available
-    glyphs: [{ name: Battery.glyph, color: Battery.color }]
-    text: Settings.showBatteryLevel ? Battery.levelText : ""
+    implicitWidth: content.implicitWidth + 2 * padding
     active: menu.visible
-    onClicked: Menus.toggle(menu)
+    buttons: Battery.preview ? Qt.LeftButton | Qt.MiddleButton : Qt.LeftButton
+    onClicked: event => {
+        if (event.button === Qt.MiddleButton) {
+            Battery.simulate(Battery.level, !Battery.isPlugged);
+        } else {
+            Menus.toggle(menu);
+        }
+    }
+    scrollable: Battery.preview !== null
+    onScrolled: steps => Battery.simulate(Battery.level + steps * 0.05, Battery.isPlugged)
 
+    Row {
+        id: content
+        anchors.centerIn: parent
+        spacing: 7
+        BatteryIcon { anchors.verticalCenter: parent.verticalCenter }
+        Text {
+            visible: Settings.showBatteryLevel
+            anchors.verticalCenter: parent.verticalCenter
+            text: Battery.levelText
+            color: Battery.color
+            font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
+        }
+    }
     Tooltip {
         anchorItem: root
         visible: root.hovered && !menu.visible
@@ -58,6 +79,7 @@ ShellButton {
                 required property int index
                 width: 280
                 isPlain: true
+                glyph: ["leaf", "gauge", "bolt"][index]
                 first: index === 0
                 last: index === (PowerProfiles.hasPerformanceProfile ? 2 : 1)
                 title: Translations.t.powerProfiles[index]

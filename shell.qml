@@ -62,6 +62,11 @@ ShellRoot {
             Quickshell.execDetached(["notify-send", "-u", "critical", "-i", "dialog-error", Translations.t.lockFailed, Translations.t.lockFailedAbout]);
         }
     }
+    IpcHandler {
+        target: "battery"
+        function preview(): void { Battery.simulate(0.73, false); }
+        function stop(): void { Battery.preview = null; }
+    }
     // qs -p ~/shell ipc call keyboard toggle
     IpcHandler {
         target: "keyboard"

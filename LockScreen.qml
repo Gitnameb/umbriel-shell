@@ -116,7 +116,7 @@ Item {
         anchors { top: parent.top; right: parent.right; margins: 24 }
         spacing: 8
         opacity: root.presence
-        Glyph { anchors.verticalCenter: parent.verticalCenter; name: Battery.glyph; color: Battery.color; size: 22 }
+        BatteryIcon { anchors.verticalCenter: parent.verticalCenter; size: 1.2 }
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: Battery.levelText

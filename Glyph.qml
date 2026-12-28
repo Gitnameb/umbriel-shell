@@ -137,21 +137,10 @@ Item {
         "image": ["M3.500 5h17v14h-17z M4 17.500l5 -5.500l4 4l2.500 -2.500l4.500 4.500 M15.500 9.300h0.01"],
         "folder": ["M3.500 5.500h6l2 2.500h9v11h-17z"],
         "bolt": ["M13 3l-8 11h6l-1 7l8 -11h-6z"],
+        "leaf": ["M19.500 4.500c-9 -0.500 -14 3.500 -14 9c0 3 2 5 5 5c5.500 0 9.500 -5 9 -14z M4 20.500c2 -5 5 -8 9 -10"],
         "lock": ["M6 11h12v9h-12z M8.5 11v-3a3.5 3.5 0 0 1 7 0v3"]
     })
-    // "battery-73" or "battery-plugged-73": as full as the number says, and with a bolt instead of its tip while plugged in.
-    function battery(name) {
-        const parts = name.split("-");
-        const plugged = parts[1] === "plugged";
-        const level = Math.max(0, Math.min(100, Number(parts[parts.length - 1])));
-        const width = plugged ? 13 : 17;
-        const corner = "a1.500 1.500 0 0 1 ";
-        const body = `M4 7.500h${width - 3}${corner}1.500 1.500v6${corner}-1.500 1.500h-${width - 3}${corner}-1.500 -1.500v-6${corner}1.500 -1.500z`;
-        // Never so thin that it cannot be seen.
-        const filled = level > 0 ? Math.max(1.5, (width - 4) * level / 100).toFixed(2) : 0;
-        return [body + (plugged ? " M20.300 7l-2.300 5h3.500l-2.300 5" : " M22 11v2"), "", filled > 0 ? `M4.500 9.500h${filled}v5h-${filled}z` : ""];
-    }
-    readonly property var drawing: name.startsWith("battery-") ? battery(name) : drawings[name] ?? []
+    readonly property var drawing: drawings[name] ?? []
 
     implicitWidth: size
     implicitHeight: size
