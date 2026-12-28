@@ -8,8 +8,10 @@ Scope {
     // 0 is never.
     property real minutes: 0
     property bool isAllowed: true
+    readonly property bool isOff: idle.isIdle
 
     IdleMonitor {
+        id: idle
         enabled: root.isAllowed && root.minutes > 0
         timeout: root.minutes * 60
         onIsIdleChanged: {

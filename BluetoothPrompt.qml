@@ -66,7 +66,7 @@ Scope {
         const texts = [received ? Translations.t.fileReceived : Translations.t.fileNotReceived, message.name];
         // A click on the notification opens the file.
         Quickshell.execDetached(received
-            ? ["sh", "-c", 'file=$1; shift; [ "$("$@")" = default ] && xdg-open "$file"', "sh", message.path,
+            ? ["sh", "-c", 'unset MALLOC_CONF; file=$1; shift; [ "$("$@")" = default ] && xdg-open "$file"', "sh", message.path,
                 ...command, "-A", `default=${Translations.t.open}`, "--", ...texts]
             : [...command, "--", ...texts]);
     }
@@ -95,16 +95,19 @@ Scope {
         request = null;
     }
 
+    // Nobody can ask for anything while Bluetooth is off.
+    readonly property bool isNeeded: BluetoothDevices.isOn
+    onIsNeededChanged: agent.running = isNeeded
+    Component.onCompleted: agent.running = isNeeded
     Process {
         id: agent
-        running: true
         stdinEnabled: true
         command: ["python3", Quickshell.shellPath("bluetooth-agent.py")]
         stdout: SplitParser { onRead: line => root.receive(JSON.parse(line)) }
         stderr: SplitParser { onRead: line => console.warn("bluetooth-agent:", line) }
         onExited: agentRestart.start()
     }
-    Timer { id: agentRestart; interval: 3000; onTriggered: agent.running = true }
+    Timer { id: agentRestart; interval: 3000; onTriggered: agent.running = root.isNeeded }
     Connections {
         target: BluetoothDevices
         // Without a code, the list of devices already tells.

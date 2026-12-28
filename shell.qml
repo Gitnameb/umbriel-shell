@@ -12,7 +12,7 @@ ShellRoot {
     Variants {
         // Not before knowing where it goes and how it looks: the space that it takes at first would stay.
         model: Settings.isLoaded ? Quickshell.screens : []
-        Bar { launcherOpen: launcher.visible; onLauncherRequested: tab => launcher.toggle(tab) }
+        Bar { launcherOpen: launcher.visible; screensAreOff: autoLock.screensAreOff; onLauncherRequested: tab => launcher.toggle(tab) }
     }
     Launcher { id: launcher }
     NotificationPopups {}
@@ -21,7 +21,7 @@ ShellRoot {
     HeatAlerts {}
     AppTheme {}
     AutoOff {}
-    AutoLock {}
+    AutoLock { id: autoLock }
     BluetoothPrompt {}
     ScreenPrompt {}
     ScreenKeyboardPanel {}

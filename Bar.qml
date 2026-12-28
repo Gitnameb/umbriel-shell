@@ -43,6 +43,7 @@ PanelWindow {
     readonly property int edge: 2
     readonly property bool wanted: !Settings.autoHideBar || hover.hovered || launcherOpen || Menus.open !== null
     property bool shown: true
+    property bool screensAreOff: false
     onWantedChanged: wait.restart()
     Timer {
         id: wait
@@ -271,7 +272,7 @@ PanelWindow {
                         }
                     }
                 }
-                HardwareButton { shown: bar.shown; height: bar.hasIslands ? panel.height : implicitHeight; radius: bar.hasIslands ? panel.corner : Theme.radius }
+                HardwareButton { shown: bar.shown && !bar.screensAreOff; height: bar.hasIslands ? panel.height : implicitHeight; radius: bar.hasIslands ? panel.corner : Theme.radius }
                 NetworkButton { height: bar.hasIslands ? panel.height : implicitHeight; radius: bar.hasIslands ? panel.corner : Theme.radius }
                 SoundButton { height: bar.hasIslands ? panel.height : implicitHeight; radius: bar.hasIslands ? panel.corner : Theme.radius }
                 NotificationButton { height: bar.hasIslands ? panel.height : implicitHeight; radius: bar.hasIslands ? panel.corner : Theme.radius; onClicked: bar.launcherRequested("notifications") }

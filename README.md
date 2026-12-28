@@ -2,7 +2,7 @@
 
 A basic desktop shell for Umbriel, built with Quickshell. It grows as needs come up.
 
-    qs -p ~/shell
+    ~/shell/start.sh
 
 To install it with its edit of Umbriel on a Debian 13 without any desktop, see [install/README.md](install/README.md).
 
@@ -99,7 +99,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `lock.sh`, `lock.qml`, `LockScreen.qml`, `pam/lock`: lock screen. It is a program apart from the shell, which `lock.sh` starts again if it stops:
   meanwhile Umbriel keeps everything hidden. `lock.sh preview` shows it in a window that Escape closes, to try changes or the password.
 - `AutoLock.qml`, `ScreenOff.qml`: lock the session and turn the screens off without use, unless a program
-  asks not to (`keep-awake.py`, needs `python3-gi`); `LockPage.qml` and `MinutesList.qml` are their settings.
+  asks not to (`usage-watch.py` tells); `LockPage.qml` and `MinutesList.qml` are their settings.
 - `BatteryAlerts.qml`: warns when a Bluetooth device runs low.
 - `Clipboard.qml`, `ClipboardList.qml`, `clipboard.py`: what was copied, in its tab of the launcher (needs `wl-clipboard`). It is only kept in
   memory, and never what password managers mark as secret.

@@ -4,7 +4,7 @@ import QtQuick
 // when it is filling up.
 ShellButton {
     id: root
-    // Whether the bar is on screen.
+    // Whether the bar can be seen: nothing is measured for nobody.
     property bool shown: true
     readonly property var parts: [
         { part: Hardware.processor, glyph: "cpu", title: Translations.t.processor },

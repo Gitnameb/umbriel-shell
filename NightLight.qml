@@ -10,6 +10,8 @@ Singleton {
     property bool available: false
     // The screen does not allow it, or another program is already doing it.
     property bool failed: false
+    // Its program already told whether it is available.
+    property bool wasAnswered: false
     readonly property bool isOn: Settings.nightLight
     // From 0 to 1. Kept here while it changes, and saved when it settles.
     property real warmth: Settings.nightLightWarmth
@@ -66,6 +68,20 @@ Singleton {
     }
     onKelvinChanged: agent.send()
 
+    // Its program runs to tell whether the screens allow it, and then only while there is something to change: without it, their
+    // colors are the normal ones.
+    onIsOnChanged: {
+        if (isOn) {
+            leaving.stop();
+            agent.running = true;
+        } else {
+            leaving.restart();
+        }
+    }
+    Component.onCompleted: agent.running = true
+    // Enough for the colors to fade back.
+    Timer { id: leaving; interval: 2000; onTriggered: agent.running = root.isOn }
+
     Timer { id: saveDelay; interval: 500; onTriggered: Settings.nightLightWarmth = root.warmth }
     Process {
         id: agent
@@ -75,7 +91,6 @@ Singleton {
                 write(`${root.kelvin}\n`);
             }
         }
-        running: true
         stdinEnabled: true
         command: ["python3", Quickshell.shellPath("night-light.py")]
         onStarted: send()
@@ -85,11 +100,15 @@ Singleton {
                     root.failed = true;
                 } else {
                     root.available = line === "ready";
+                    root.wasAnswered = true;
+                    if (!root.isOn && !leaving.running) {
+                        leaving.restart();
+                    }
                 }
             }
         }
         stderr: SplitParser { onRead: line => console.warn("night-light:", line) }
         onExited: agentRestart.start()
     }
-    Timer { id: agentRestart; interval: 3000; onTriggered: agent.running = true }
+    Timer { id: agentRestart; interval: 3000; onTriggered: agent.running = root.isOn || !root.wasAnswered }
 }
