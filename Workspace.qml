@@ -6,6 +6,8 @@ import Quickshell
 Rectangle {
     id: root
     required property string modelData
+    // It took to a window or to the workspace.
+    signal used()
     readonly property var info: Umbriel.workspaces.find(e => e.id === modelData) ?? {}
     // Only the ids, so that a title or position change does not rebuild the icons.
     readonly property var windows: Umbriel.order.filter(id => {
@@ -26,7 +28,10 @@ Rectangle {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        onClicked: Umbriel.action("workspace-switch", { workspace: root.info.index, output: root.info.output })
+        onClicked: {
+            Umbriel.action("workspace-switch", { workspace: root.info.index, output: root.info.output });
+            root.used();
+        }
     }
     Tooltip {
         anchorItem: root
@@ -95,8 +100,10 @@ Rectangle {
                             Umbriel.action("window-close", { window: icon.modelData });
                         } else if (icon.windowInfo.active && icon.windowInfo.minimizable) {
                             Umbriel.action("window-minimize", { window: icon.modelData });
+                            root.used();
                         } else {
                             Umbriel.action("window-focus", { window: icon.modelData });
+                            root.used();
                         }
                     }
                     onWheel: event => {
@@ -117,6 +124,7 @@ Rectangle {
                     anchorItem: icon
                     windowInfo: icon.windowInfo
                     app: icon.app
+                    onChosen: root.used()
                 }
             }
         }

@@ -30,6 +30,11 @@ PopupWindow {
             Menus.open = null;
         }
     }
+    Component.onDestruction: {
+        if (Menus.open === root) {
+            Menus.open = null;
+        }
+    }
     color: "transparent"
     BackgroundEffect.blurRegion: Appearance.hasBackdrop ? blurred : null
     PanelRegion { id: blurred; panel: panel }

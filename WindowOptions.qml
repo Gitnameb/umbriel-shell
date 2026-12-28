@@ -119,7 +119,10 @@ Column {
         }
     }
     Line {}
-    Option {
+    // It closes the menu by itself, and the launcher has to stay.
+    ShellButton {
+        width: root.contentWidth
+        maxWidth: root.contentWidth
         glyph: "gear"
         text: Translations.t.windowRulesOfThis
         onClicked: Menus.openRules(root.windowInfo)

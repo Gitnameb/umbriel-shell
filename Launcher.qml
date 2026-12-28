@@ -60,11 +60,11 @@ PanelWindow {
     Connections {
         target: Menus
         function onPageRequested(page) {
-            root.toggle("apps");
+            root.show("apps");
             quickSettings.openPage(page, false);
         }
         function onRulesRequested(windowInfo) {
-            root.toggle("settings");
+            root.show("settings");
             settings.openRules(windowInfo.app_id, WindowRules.titleFor(windowInfo), windowInfo.title);
         }
     }
@@ -79,6 +79,22 @@ PanelWindow {
         tab = initialTab ?? "apps";
         appList.currentIndex = 0;
         visible = !visible;
+    }
+    // Opens it, or changes the tab if it is open.
+    function show(key) {
+        if (visible) {
+            showTab(key);
+        } else {
+            toggle(key);
+        }
+    }
+    // From a button of the bar: the one of the tab on display closes it.
+    function request(key) {
+        if (visible && tab === key) {
+            visible = false;
+        } else {
+            show(key);
+        }
     }
     function showTab(key) {
         tab = key;
@@ -105,7 +121,31 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "shell-launcher"
 
-    MouseArea { anchors.fill: parent; onClicked: root.visible = false }
+    // The bar keeps working while it is open.
+    mask: Region {
+        y: Settings.barIsOnTop ? panel.barSpace : 0
+        width: root.width
+        height: root.height - panel.barSpace
+    }
+
+    // With a menu of the bar open, the first click only closes the menu.
+    MouseArea {
+        anchors.fill: parent
+        onClicked: {
+            if (Menus.justClosed === null) {
+                root.visible = false;
+            }
+        }
+    }
+    MouseArea {
+        z: 1
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: event => {
+            Menus.close();
+            event.accepted = false;
+        }
+    }
 
     Rectangle {
         id: panel
@@ -137,7 +177,7 @@ PanelWindow {
             });
         }
         // Whatever the focused element does not handle.
-        Keys.onEscapePressed: appMenu.visible ? appMenu.visible = false : root.tab === "settings" && settings.page !== "" ? settings.back() : quickSettings.page !== "" ? quickSettings.back() : root.visible = false
+        Keys.onEscapePressed: Menus.open !== null ? Menus.close() : appMenu.visible ? appMenu.visible = false : root.tab === "settings" && settings.page !== "" ? settings.back() : quickSettings.page !== "" ? quickSettings.back() : root.visible = false
         Keys.onPressed: event => {
             if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && event.modifiers & Qt.ControlModifier) {
                 const step = event.key === Qt.Key_Tab ? 1 : root.tabs.length - 1;

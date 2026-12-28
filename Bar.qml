@@ -7,6 +7,7 @@ PanelWindow {
     id: bar
     required property var modelData
     signal launcherRequested(string tab)
+    signal launcherDismissed()
     // Above what is in fullscreen, and without taking room.
     property bool isRaised: false
 
@@ -39,7 +40,8 @@ PanelWindow {
     implicitHeight: Theme.barHeight
     color: "transparent"
     WlrLayershell.namespace: "shell-bar"
-    WlrLayershell.layer: isRaised ? WlrLayer.Overlay : WlrLayer.Top
+    // Next to the launcher, for its menus to be over it. Not under what is in fullscreen, where the change would be lost.
+    WlrLayershell.layer: isRaised || launcherOpen && !Umbriel.hasFullscreen(modelData.name) ? WlrLayer.Overlay : WlrLayer.Top
 
     // Hidden, only the last pixels of the screen take the pointer, and touching them brings the bar back.
     property bool launcherOpen: false
@@ -79,7 +81,8 @@ PanelWindow {
     exclusionMode: isRaised || Settings.autoHideBar && keyboardHeight === 0 ? ExclusionMode.Ignore : ExclusionMode.Normal
     exclusiveZone: (Settings.autoHideBar ? 0 : implicitHeight) + keyboardHeight
     // What is not bar lets the mouse through. Hiding, all of it counts, or the edge would not keep it there.
-    mask: Settings.autoHideBar ? wholeRegion : hasIslands ? islandsRegion : panelRegion
+    // With the launcher open too, as a click out of it closes it.
+    mask: Settings.autoHideBar || launcherOpen ? wholeRegion : hasIslands ? islandsRegion : panelRegion
     Region {
         id: wholeRegion
         y: bar.isOnTop ? 0 : bar.height - height
@@ -91,6 +94,15 @@ PanelWindow {
         anchors.fill: parent
         // Around the bar and not above it, so that the buttons notice the mouse too.
         HoverHandler { id: hover }
+        MouseArea {
+            anchors.fill: parent
+            enabled: bar.launcherOpen
+            onClicked: {
+                if (Menus.justClosed === null) {
+                    bar.launcherDismissed();
+                }
+            }
+        }
 
         Rectangle {
             id: panel
@@ -168,6 +180,7 @@ PanelWindow {
                     model: ScriptModel { values: bar.workspaces.filter(e => e.active || e.occupied || e.index <= Settings.shownWorkspaces).map(e => e.id) }
                     Workspace {
                         anchors.verticalCenter: parent?.verticalCenter
+                        onUsed: bar.launcherDismissed()
                     }
                 }
                 // Next to the workspaces, as it is the mode of the one on screen.
