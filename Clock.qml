@@ -39,15 +39,23 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 8
 
-        Column {
+        // As tall as the date: the time starts level with the day, and the weekday ends level with the year.
+        Item {
             anchors.verticalCenter: parent.verticalCenter
-            ClockText {
-                anchors.right: parent.right
+            width: Math.max(time.implicitWidth, weekday.implicitWidth)
+            height: date.height
+            Text {
+                id: time
+                anchors { right: parent.right; baseline: parent.top; baselineOffset: 23 }
                 text: root.part("HH:mm")
-                lineHeight: 21
-                font.pixelSize: 21
+                color: Theme.text
+                font { family: Theme.fontFamily; weight: Font.DemiBold; pixelSize: 28 }
             }
-            SmallText { anchors.right: parent.right; text: root.part("dddd") }
+            SmallText {
+                id: weekday
+                anchors { right: parent.right; bottom: parent.bottom }
+                text: root.part("dddd")
+            }
         }
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
@@ -56,6 +64,7 @@ Rectangle {
             color: Theme.raise(Theme.highlight, 1.4)
         }
         Column {
+            id: date
             anchors.verticalCenter: parent.verticalCenter
             ClockText {
                 text: root.part("d")
