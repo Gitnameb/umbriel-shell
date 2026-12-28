@@ -16,7 +16,8 @@ Singleton {
     // For what has no panel behind.
     readonly property color solidSurface: isLight ? "#ffffff" : "#1f1f27"
     readonly property color text: isLight ? "#1b1b21" : "#e8e8ea"
-    readonly property color mutedText: isLight ? (Appearance.isTransparent ? "#484953" : "#62636e") : Appearance.isTransparent ? "#b4b4bd" : "#8a8a92"
+    readonly property color mutedText: Appearance.opacity < Appearance.faint ? Qt.tint(plainMutedText, Qt.alpha(text, 0.8 * (1 - Appearance.opacity / Appearance.faint))) : plainMutedText
+    readonly property color plainMutedText: isLight ? (Appearance.isTransparent ? "#484953" : "#62636e") : Appearance.isTransparent ? "#b4b4bd" : "#8a8a92"
     // Of the icons of what is on without any use.
     readonly property color idle: Qt.alpha(text, 0.4)
     // Behind the tray: the icons of the programs are made for dark bars.

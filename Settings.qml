@@ -106,7 +106,7 @@ Singleton {
             property string accent: "blue"
             property bool transparency: false
             // From 0 to 1.
-            property real transparencyLevel: 0.7
+            property real transparencyLevel: 0.25
             // Behind what is transparent.
             property bool blur: true
             // From 0 to 1.

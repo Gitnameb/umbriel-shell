@@ -25,9 +25,10 @@ Singleton {
     readonly property bool isTransparent: Settings.transparency
     // From 0 to 1. Kept here while it changes, and saved when it settles.
     property real transparency: Settings.transparencyLevel
-    // Enough is always left for the text to read well: more without blur, as what is behind is sharp.
-    readonly property real opacity: !isTransparent ? 1 : isLight ? 1 - 0.7 * (1 - darkOpacity) : darkOpacity
-    readonly property real darkOpacity: isBlurred ? 0.95 - 0.33 * transparency : 0.98 - 0.16 * transparency
+    // Down to nothing: how well the text reads is up to who chooses it.
+    // With less than this, TextShadow.qml makes up for it.
+    readonly property real faint: 0.5
+    readonly property real opacity: isTransparent ? 0.95 * (1 - transparency) : 1
 
     readonly property bool isBlurred: isTransparent && Settings.blur
     // Umbriel only draws the wallpaper over the windows as a blur, so without it that is the slightest one.
@@ -112,7 +113,12 @@ Singleton {
             // Only in this edit of Umbriel: in the original, menus always show what is behind.
             layer_popups_optimized: !Settings.showWindowsBehind,
             passes: isBlurred ? 3 : 1,
-            radius: isBlurred ? blurRadius : 2
+            radius: isBlurred ? blurRadius : 2,
+            // Umbriel tints it a little, which has to go away with the rest of the color.
+            brightness: 1 - 0.1 * opacity,
+            contrast: 1 - 0.1 * opacity,
+            saturation: 1 + 0.1 * opacity,
+            noise: 0.02 * opacity
         };
         for (const key in values) {
             if (sentBlur[key] !== values[key]) {
@@ -124,7 +130,7 @@ Singleton {
 
     // What Umbriel already has.
     property var sentBlur: ({})
-    readonly property string wantedBlur: [Umbriel.isReady, Settings.isLoaded, hasBackdrop, isBlurred, blurRadius, Settings.showWindowsBehind].join()
+    readonly property string wantedBlur: [Umbriel.isReady, Settings.isLoaded, hasBackdrop, isBlurred, blurRadius, opacity, Settings.showWindowsBehind].join()
     // Not restarted, so that it also changes while the slider moves.
     onWantedBlurChanged: blurDelay.start()
     readonly property string wanted: `${Umbriel.isReady} ${Settings.isLoaded} ${accent} ${Settings.accent === "blue"}`

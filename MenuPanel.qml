@@ -7,6 +7,8 @@ Rectangle {
     implicitWidth: column.implicitWidth + 12
     implicitHeight: column.implicitHeight + 12
     radius: Theme.radius
+    layer.enabled: Appearance.opacity < Appearance.faint
+    layer.effect: TextShadow {}
     color: Theme.panel
     border { width: 1; color: Theme.panelBorder }
     Column {

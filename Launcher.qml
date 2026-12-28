@@ -123,6 +123,8 @@ PanelWindow {
         width: isCompact ? Theme.launcherWidth - quickSettings.width - 28 : Theme.launcherWidth
         height: Math.min(Theme.launcherHeight, available)
         radius: Theme.radius + 4
+        layer.enabled: Appearance.opacity < Appearance.faint
+        layer.effect: TextShadow {}
         color: Theme.panel
         border { width: 1; color: Theme.panelBorder }
         MouseArea { anchors.fill: parent }

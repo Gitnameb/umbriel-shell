@@ -24,6 +24,8 @@ Rectangle {
 
     implicitHeight: Math.max(content.implicitHeight, picture.visible ? 32 : 0) + 24
     radius: Theme.radius
+    layer.enabled: floating && Appearance.opacity < Appearance.faint
+    layer.effect: TextShadow {}
     color: floating ? Theme.panel : Theme.surface
     border { width: activeFocus ? 2 : 1; color: activeFocus ? Theme.accent : critical ? Theme.warning : floating ? Theme.panelBorder : Theme.highlight }
     activeFocusOnTab: focusable

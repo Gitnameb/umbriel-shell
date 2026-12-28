@@ -149,14 +149,18 @@ Item {
         joinStyle: ShapePath.RoundJoin
         PathSvg { id: line }
     }
-    Shape {
-        width: 24
-        height: 24
-        scale: root.size / 24
-        transformOrigin: Item.TopLeft
-        preferredRendererType: Shape.CurveRenderer
-        Stroke { strokeColor: root.color; pathData: root.drawing[0] ?? "" }
-        Stroke { strokeColor: Qt.alpha(root.color, 0.3); pathData: root.drawing[1] ?? "" }
-        Stroke { strokeColor: "transparent"; fillColor: root.color; pathData: root.drawing[2] ?? "" }
+    // Only once it has something to draw: one that starts empty may never show inside a layer, such as with TextShadow.qml.
+    Loader {
+        active: root.drawing.length > 0
+        sourceComponent: Shape {
+            width: 24
+            height: 24
+            scale: root.size / 24
+            transformOrigin: Item.TopLeft
+            preferredRendererType: Shape.CurveRenderer
+            Stroke { strokeColor: root.color; pathData: root.drawing[0] ?? "" }
+            Stroke { strokeColor: Qt.alpha(root.color, 0.3); pathData: root.drawing[1] ?? "" }
+            Stroke { strokeColor: "transparent"; fillColor: root.color; pathData: root.drawing[2] ?? "" }
+        }
     }
 }
