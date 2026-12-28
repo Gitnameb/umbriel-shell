@@ -2,8 +2,13 @@
 . "$(dirname "$0")/../common.sh"
 
 step "Hardware of this computer" "Hardware de este equipo"
-if [ -z "${DRY:-}" ]; then
-    command -v python3 >/dev/null || apt_install python3
+if ! command -v python3 >/dev/null; then
+    if [ -n "${DRY:-}" ]; then
+        say "It cannot be looked at yet: it needs python3, which comes with the packages." \
+            "Todavía no se puede mirar: necesita python3, que viene con los paquetes."
+        exit 0
+    fi
+    apt_install python3
 fi
 packages=$(python3 -I "$(dirname "$0")/hardware.py" --packages)
 # Firmware is in a part of Debian that not everybody has enabled.

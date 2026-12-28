@@ -13,6 +13,8 @@ To update, run it again with a newer file. Your configuration is kept.
 ## What it does
 
 - Adds the backports of Debian and the [repository of Noctalia](https://docs.noctalia.dev/umbriel/), which has the libraries that Umbriel needs.
+- Tells apt, in `/etc/apt/preferences.d/umbriel-edit`, to take the whole family of those libraries from the backports, also in 32 bits.
+  Without it, Steam or Nautilus could not be installed. It stays after uninstalling, as the libraries do.
 - Finds out the hardware of the computer and installs the firmware that it needs, and only that.
 - Compiles this edit of Umbriel and installs it in `/usr/local`.
 - Puts the shell in `~/shell`. If there was another one, it is kept as `~/shell.before-…`; a git repository is
