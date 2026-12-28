@@ -56,7 +56,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `Screens.qml`: place, scale, mode and rotation of the screens; `ScreenMap.qml` is where they are dragged; `ScreenPrompt.qml` asks whether to keep a change, or it goes back.
 - `UmbrielSettings.qml`: options of Umbriel changed there; `ConfigSwitch.qml`, `ConfigChoice.qml` and `ConfigSlider.qml`
   change one by its key. To add another one, use one of them in a page and list its key in `SettingsPanel.qml`.
-- `Apps.qml`: which application a window belongs to. `AppMenu.qml` is the menu of each one in the launcher.
+- `Apps.qml`: which application a window belongs to. `AppMenu.qml` is the menu of each one in the launcher, and
+  `app-location.sh` shows where it is installed.
 - `Categories.qml`: categories of the applications, standard and own; `AppCategories.qml` filters the launcher by them, if chosen, and
   `CategoriesPage.qml` and `CategoryPage.qml` are their settings.
 - `WindowRules.qml`: window rules added to those of Umbriel, for the title bar, the opacity and each application; `ApplicationsPage.qml` and

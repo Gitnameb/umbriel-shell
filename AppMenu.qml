@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 
 // Right-click menu of an application of the launcher: what it offers and the categories it is in. Clicking outside closes it.
 MouseArea {
@@ -6,6 +7,7 @@ MouseArea {
     property var app: null
     property point place
     readonly property int contentWidth: 240
+    readonly property bool hasFileManager: DesktopEntries.applications.values.some(a => a.categories.includes("FileManager"))
     // Name of the category under the pointer.
     property string pointed: ""
     signal launched()
@@ -71,6 +73,15 @@ MouseArea {
                             modelData.execute();
                             root.launched();
                         }
+                    }
+                }
+                Option {
+                    visible: root.hasFileManager
+                    glyph: "folder"
+                    text: Translations.t.openLocation
+                    onClicked: {
+                        Apps.showLocation(root.app);
+                        root.launched();
                     }
                 }
                 // Only icons, to take little space: the title says the name of the one pointed at.

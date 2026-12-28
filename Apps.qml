@@ -1,7 +1,9 @@
 pragma Singleton
+import QtQuick
 import Quickshell
+import Quickshell.Io
 
-// Which application a window belongs to, and the icons of what each one offers.
+// Which application a window belongs to, the icons of what each one offers, and where it is installed.
 Singleton {
     // The icons that applications give to their options do not match the others, so the usual ones are told by their names.
     readonly property var actionGlyphs: [
@@ -15,5 +17,19 @@ Singleton {
         // X11 programs often give their name instead of the one of their menu entry, such as "AIMP" for ru.aimp.app.
         return DesktopEntries.heuristicLookup(appId ?? "")
             ?? DesktopEntries.applications.values.find(app => appId && app.name.toLowerCase() === appId.toLowerCase()) ?? null;
+    }
+    // In the file manager.
+    function showLocation(app) {
+        location.appName = app.name;
+        location.exec(["sh", Quickshell.shellPath("app-location.sh"), ...app.command]);
+    }
+    Process {
+        id: location
+        property string appName: ""
+        onExited: code => {
+            if (code !== 0) {
+                Quickshell.execDetached(["notify-send", "-a", appName, appName, Translations.t.locationNotFound]);
+            }
+        }
     }
 }
