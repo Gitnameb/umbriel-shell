@@ -55,14 +55,15 @@ PanelWindow {
     // A part of the bar with a background, without what is out of the screen while it hides.
     component Part: Region {
         required property Item part
-        readonly property real from: part === panel ? 0 : part.x
+        readonly property real fromX: part === panel ? 0 : part.x
+        readonly property real fromY: part === panel ? 0 : part.y
         // As in PanelBorder.qml.
         readonly property int inset: Settings.panelBorder === "subtle" || Settings.barStyle === "full" ? 0 : 1
-        x: panel.x + from + inset
-        y: Math.max(0, panel.y + inset)
+        x: panel.x + fromX + inset
+        y: Math.max(0, panel.y + fromY + inset)
         width: part.width - 2 * inset
-        height: Math.max(0, Math.min(bar.height, panel.y + panel.height - inset) - y)
-        radius: Math.max(0, panel.corner - inset)
+        height: Math.max(0, Math.min(bar.height, panel.y + fromY + part.height - inset) - y)
+        radius: Math.max(0, part.radius - inset)
     }
     BackgroundEffect.blurRegion: !Appearance.hasBackdrop ? null : hasIslands ? islandsRegion : panelRegion
     Part { id: panelRegion; part: panel }
@@ -114,7 +115,7 @@ PanelWindow {
                     event.accepted = false;
                 }
             }
-            // Each thing in the bar is an island as big as itself, which lights up whole, instead of putting groups inside of others.
+            // Each thing in the bar is an island as big as in the other styles, which lights up whole, instead of putting groups inside of others.
             readonly property var parts: !bar.hasIslands ? [] : [...Array.from(leftSide.children), music, clock, lyrics, ...Array.from(rightSide.children)]
                 .filter(item => item.visible && item.width > 0)
             Repeater {
@@ -126,8 +127,9 @@ PanelWindow {
                     readonly property Region region: Part { part: island }
                     x: modelData.x + (modelData.parent === panel ? 0 : modelData.parent?.x ?? 0)
                     width: modelData.width
-                    height: panel.height
-                    radius: panel.corner
+                    y: modelData.y + (modelData.parent === panel ? 0 : modelData.parent?.y ?? 0)
+                    height: modelData.height
+                    radius: modelData.radius
                     color: Theme.panel
                     border { width: Theme.panelBorderWidth; color: Theme.panelBorder }
                 }
@@ -143,9 +145,7 @@ PanelWindow {
                 // Each one centered: they are not all as tall.
                 ShellButton {
                     id: launcherButton
-                    width: bar.hasIslands ? Math.max(panel.height, implicitWidth) : implicitWidth
-                    height: bar.hasIslands ? panel.height : 34
-                    radius: bar.hasIslands ? panel.corner : Theme.radius
+                    height: 34
                     anchors.verticalCenter: parent.verticalCenter
                     // Almost as tall as the bar, like the clock.
                     icon: Distro.logo
@@ -165,17 +165,11 @@ PanelWindow {
                     model: ScriptModel { values: bar.workspaces.filter(e => e.active || e.occupied || e.index <= Settings.shownWorkspaces).map(e => e.id) }
                     Workspace {
                         anchors.verticalCenter: parent?.verticalCenter
-                        width: bar.hasIslands ? Math.max(panel.height, implicitWidth) : implicitWidth
-                        height: bar.hasIslands ? panel.height : implicitHeight
-                        radius: bar.hasIslands ? panel.corner : Theme.radius
                     }
                 }
                 // Next to the workspaces, as it is the mode of the one on screen.
                 ShellButton {
                     id: layoutButton
-                    width: bar.hasIslands ? Math.max(panel.height, implicitWidth) : implicitWidth
-                    height: bar.hasIslands ? panel.height : implicitHeight
-                    radius: bar.hasIslands ? panel.corner : Theme.radius
                     anchors.verticalCenter: parent.verticalCenter
                     glyph: bar.current?.layout ?? ""
                     Tooltip {
@@ -209,8 +203,6 @@ PanelWindow {
 
             // In the center of the screen; it only moves aside if one of the sides reaches it.
             Clock {
-                height: bar.hasIslands ? panel.height : implicitHeight
-                radius: bar.hasIslands ? panel.corner : Theme.radius
                 id: clock
                 anchors.verticalCenter: parent.verticalCenter
                 x: Math.round(Math.max(leftSide.x + leftSide.width + panel.space,
@@ -220,16 +212,12 @@ PanelWindow {
             // What is playing on one side of the clock, and its lyrics on the other.
             MusicButton {
                 id: music
-                height: bar.hasIslands ? panel.height : implicitHeight
-                radius: bar.hasIslands ? panel.corner : Theme.radius
                 anchors { right: clock.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
                 maximumWidth: Math.min(260, clock.x - leftSide.x - leftSide.width - panel.space - 6)
                 onClicked: bar.launcherRequested("music")
             }
             LyricsLine {
                 id: lyrics
-                height: bar.hasIslands ? panel.height : implicitHeight
-                radius: bar.hasIslands ? panel.corner : Theme.radius
                 anchors { left: clock.right; leftMargin: 6; verticalCenter: parent.verticalCenter }
                 maximumWidth: Math.min(420, rightSide.x - clock.x - clock.width - panel.space - 6)
                 shown: bar.shown
@@ -244,8 +232,7 @@ PanelWindow {
                     visible: SystemTray.items.values.length > 0
                     implicitWidth: trayRow.implicitWidth + 8
                     implicitHeight: 28
-                    height: bar.hasIslands ? panel.height : implicitHeight
-                    radius: bar.hasIslands ? panel.corner : Theme.radius
+                    radius: Theme.radius
                     color: Theme.tray
                     Row {
                         id: trayRow
@@ -275,10 +262,10 @@ PanelWindow {
                         }
                     }
                 }
-                HardwareButton { shown: bar.shown && !bar.screensAreOff; height: bar.hasIslands ? panel.height : implicitHeight; radius: bar.hasIslands ? panel.corner : Theme.radius }
-                NetworkButton { height: bar.hasIslands ? panel.height : implicitHeight; radius: bar.hasIslands ? panel.corner : Theme.radius }
-                SoundButton { height: bar.hasIslands ? panel.height : implicitHeight; radius: bar.hasIslands ? panel.corner : Theme.radius }
-                NotificationButton { height: bar.hasIslands ? panel.height : implicitHeight; radius: bar.hasIslands ? panel.corner : Theme.radius; onClicked: bar.launcherRequested("notifications") }
+                HardwareButton { shown: bar.shown && !bar.screensAreOff }
+                NetworkButton { }
+                SoundButton { }
+                NotificationButton { onClicked: bar.launcherRequested("notifications") }
             }
         }
         // Apart from the panel, or the shadow of its text would also fall on them.
@@ -300,8 +287,9 @@ PanelWindow {
                     required property Item modelData
                     x: modelData.x + (modelData.parent === panel ? 0 : modelData.parent?.x ?? 0)
                     width: modelData.width
-                    height: panel.height
-                    PanelBorder { radius: panel.corner }
+                    y: modelData.y + (modelData.parent === panel ? 0 : modelData.parent?.y ?? 0)
+                    height: modelData.height
+                    PanelBorder { radius: parent.modelData.radius }
                 }
             }
         }
