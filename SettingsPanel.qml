@@ -99,7 +99,6 @@ FocusScope {
     }
     ScrollColumn {
         id: scroll
-        keepsWheel: true
         y: 48
         width: parent.width
         maxHeight: parent.height - y

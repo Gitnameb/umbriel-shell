@@ -21,12 +21,17 @@ Rectangle {
     function step(steps) {
         moved(Math.max(0, Math.min(1, value + steps * stepSize)));
     }
-    function scroll(event) {
+    // area is what the wheel was turned on.
+    function scroll(event, area) {
         for (let item = parent; item; item = item.parent) {
-            if (item.keepsWheel && item.contentHeight > item.height) {
+            if (item.keepsWheel && item.keepsWheel(area.mapToItem(null, event.x, event.y))) {
                 event.accepted = false;
                 return;
             }
+        }
+        // Touchpads also tell when the fingers touch and leave.
+        if (event.angleDelta.y === 0) {
+            return;
         }
         step(event.angleDelta.y > 0 ? 1 : -1);
     }
@@ -48,7 +53,7 @@ Rectangle {
                 root.expanded(false);
             }
         }
-        onWheel: event => root.scroll(event)
+        onWheel: event => root.scroll(event, body)
     }
     TileSwitch {
         id: iconSwitch
@@ -100,9 +105,10 @@ Rectangle {
     }
     SliderTrack {
         anchors { left: iconSwitch.right; leftMargin: 8; right: parent.right; rightMargin: 12; bottom: parent.bottom; bottomMargin: 5 }
+        id: track
         value: root.value
         dimmed: root.dimmed
         onMoved: newValue => root.moved(newValue)
-        onScrolled: event => root.scroll(event)
+        onScrolled: event => root.scroll(event, track)
     }
 }

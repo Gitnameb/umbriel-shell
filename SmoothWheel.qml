@@ -12,7 +12,8 @@ WheelHandler {
     // Where it is going. Several turns in a row add up.
     property real goal
 
-    signal scrolled
+    // With the place of the pointer, in the window.
+    signal scrolled(point place)
 
     enabled: highest > lowest
     // Qt does not always tell the mouse from the touchpad.
@@ -23,11 +24,11 @@ WheelHandler {
         if (event.pixelDelta.y !== 0) {
             motion.stop();
             list.contentY = limited(list.contentY - event.pixelDelta.y);
-            scrolled();
+            scrolled(parent.mapToItem(null, event.x, event.y));
         } else if (event.angleDelta.y !== 0) {
             goal = limited((motion.running ? goal : list.contentY) - event.angleDelta.y / 120 * distance);
             motion.restart();
-            scrolled();
+            scrolled(parent.mapToItem(null, event.x, event.y));
         }
     }
 

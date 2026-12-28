@@ -4,8 +4,13 @@ import QtQuick
 Flickable {
     id: root
     property real maxHeight: 400
-    // The wheel moves the column and not the sliders in it, unless everything fits.
-    property bool keepsWheel: false
+    property real scrolledAt: 0
+    property point scrolledFrom
+    // A slider that ends up under the pointer while the column goes by must not take the wheel: only after a pause, and with the
+    // pointer taken to it. place is that of the pointer, in the window.
+    function keepsWheel(place) {
+        return scrolledAt > 0 && (Date.now() - scrolledAt < 300 || Math.hypot(place.x - scrolledFrom.x, place.y - scrolledFrom.y) < 8);
+    }
     default property alias rows: column.data
 
     // The keyboard brings its row into view.
@@ -24,7 +29,13 @@ Flickable {
     contentHeight: column.implicitHeight
     clip: true
     boundsBehavior: Flickable.StopAtBounds
-    SmoothWheel { list: root }
+    SmoothWheel {
+        list: root
+        onScrolled: place => {
+            root.scrolledAt = Date.now();
+            root.scrolledFrom = place;
+        }
+    }
     Column {
         id: column
         width: root.width
