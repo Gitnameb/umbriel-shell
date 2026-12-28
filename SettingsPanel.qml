@@ -52,6 +52,7 @@ FocusScope {
             keys: ["input.keyboard.repeat_delay", "input.keyboard.repeat_rate", "input.keyboard.numlock_toggle"]
         },
         layouts: { title: Translations.t.addLayout, parent: "keyboard" },
+        startup: { title: Translations.t.bootMenu },
         about: { title: Translations.t.about }
     })
     readonly property var current: pages[page] ?? {}
@@ -148,6 +149,7 @@ FocusScope {
             Section { first: false; last: false; name: "lock"; glyph: "lock"; status: Translations.t.lockSection }
             Section { first: false; last: false; name: "mouse"; glyph: "mouse"; status: Translations.t.mouseSection }
             Section { first: false; last: false; name: "keyboard"; glyph: "keyboard"; status: Translations.t.keyboardSection }
+            Section { first: false; last: false; name: "startup"; glyph: "power"; status: Translations.t.startup }
             Section { first: false; name: "about"; glyph: "info" }
         }
 
@@ -182,6 +184,8 @@ FocusScope {
         Page { name: "mouse"; MousePage {} }
         Page { name: "keyboard"; KeyboardPage { onLayoutsRequested: root.openPage("layouts") } }
         Page { name: "layouts"; height: scroll.maxHeight; KeyboardSearch { onChosen: root.back() } }
+        // It waits for the password with the launcher hidden.
+        Page { name: "startup"; staysLoaded: true; StartupPage { onLeaving: root.leaving(); onReturning: root.returning("startup") } }
         Page { name: "about"; AboutPage {} }
         ListRow {
             visible: (root.current.isChanged ?? false) || (root.current.keys ?? []).some(key => key in UmbrielSettings.chosen)

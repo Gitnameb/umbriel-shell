@@ -27,6 +27,10 @@ if [ -f "$state/files" ]; then
     done < "$state/files"
 fi
 find /usr/local/share/umbriel -depth -type d -empty -delete 2>/dev/null || true
+if [ -f /etc/default/grub.d/zz-umbriel-edit.cfg ]; then
+    rm -f /etc/default/grub.d/zz-umbriel-edit.cfg /var/lib/umbriel-edit/boot-menu
+    update-grub || true
+fi
 if [ -f "$state/greetd.before" ]; then
     systemctl disable greetd.service || true
     cp "$state/greetd.before" /etc/greetd/config.toml

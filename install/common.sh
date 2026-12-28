@@ -22,7 +22,7 @@ as_root() {
 }
 
 # Every part of the installer, in order. Each one is a file in modules/ and can be run on its own: ./install.sh --only NAME
-MODULES="packages hardware umbriel login network shutdown shell"
+MODULES="packages hardware umbriel login network shutdown startup shell"
 # The only one that does not need root.
 USER_MODULES="shell"
 about() {
@@ -33,6 +33,7 @@ about() {
         login) say "login screen on starting, if there is none" "pantalla de inicio de sesión al arrancar, si no hay ninguna" ;;
         network) say "let NetworkManager handle the network, for the shell to be able to" "dejar la red a NetworkManager, para que la shell pueda manejarla" ;;
         shutdown) say "wait 20 seconds and not 90 for a program that does not close" "esperar 20 segundos y no 90 a un programa que no se cierra" ;;
+        startup) say "hide the menu of GRUB while there is only one system" "ocultar el menú de GRUB mientras solo haya un sistema" ;;
         shell) say "the shell in ~/shell and its configuration in ~/.config" "la shell en ~/shell y su configuración en ~/.config" ;;
         *) return 1 ;;
     esac

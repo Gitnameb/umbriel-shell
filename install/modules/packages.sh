@@ -35,7 +35,7 @@ run apt-get update
 
 step "Installing the packages" "Instalando los paquetes"
 # Session, graphics and sound
-set -- dbus-user-session libpam-systemd polkitd xwayland \
+set -- dbus-user-session libpam-systemd polkitd pkexec xwayland \
     libgl1-mesa-dri libegl-mesa0 libgles2 mesa-vulkan-drivers mesa-va-drivers \
     pipewire-audio wireplumber rtkit xdg-desktop-portal xdg-desktop-portal-gtk
 # Network, Bluetooth and hardware

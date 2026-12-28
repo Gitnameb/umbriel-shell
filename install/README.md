@@ -25,6 +25,8 @@ To update, run it again with a newer file. Your configuration is kept.
 - Hands the network over to NetworkManager if it got its address by itself; a network configured by hand is left alone.
 
 - Makes the shutdown wait 20 seconds, and not 90, for a program that does not close.
+- Hides the menu of GRUB while there is only one system in the computer, and starts it directly; with another one, the menu is shown. It is
+  looked at again with each update of the kernel. If its time was already changed by hand, it is left alone.
 
 ## Already compiled, or compiling it
 
