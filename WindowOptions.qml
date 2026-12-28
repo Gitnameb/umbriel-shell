@@ -68,6 +68,7 @@ Column {
         onClicked: root.withId(root.windowInfo.minimized ? "window-focus" : "window-minimize")
     }
     Option {
+        visible: root.windowInfo.maximizable ?? true
         glyph: root.windowInfo.maximized ? "unmaximize" : "maximize"
         text: root.windowInfo.maximized ? Translations.t.unmaximize : Translations.t.maximize
         shortcut: Shortcuts.of(root.windowInfo.maximized_to_edges ? "window-toggle-maximize-to-edges" : "window-toggle-maximize")
