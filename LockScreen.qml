@@ -3,10 +3,11 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 
-// What the lock screen shows on each screen: time, password, what is playing and how many notifications there are.
+// What the lock screen shows on each screen: time, password, what is playing and how many notifications there are. The login screen is
+// the same one, with what there is before a session instead of the last two.
 Item {
     id: root
-    // The root of lock.qml.
+    // The root of lock.qml or of login.qml.
     required property var session
     // Escape, with nothing typed.
     signal escaped()
@@ -19,7 +20,7 @@ Item {
     }
     Connections {
         target: root.session
-        function onIsUnlockedChanged() { root.presence = 0; }
+        function onIsUnlockedChanged() { root.presence = root.session.isUnlocked ? 0 : 1; }
         function onRejected() { shake.restart(); }
         function onPasswordChanged() {
             if (field.text !== root.session.password) {
@@ -81,7 +82,14 @@ Item {
     }
 
     // A click anywhere goes back to the password.
-    MouseArea { anchors.fill: parent; onClicked: field.forceActiveFocus() }
+    MouseArea { anchors.fill: parent; onClicked: root.closeLists() }
+    function closeLists() {
+        people.isOpen = false;
+        if (loginTools.item) {
+            loginTools.item.isOpen = false;
+        }
+        field.forceActiveFocus();
+    }
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
     Column {
@@ -107,11 +115,25 @@ Item {
         id: entry
         anchors.horizontalCenter: parent.horizontalCenter
         // Above the keyboard.
-        y: Math.round(root.hasKeyboard ? Math.min(root.height * 0.56, keyboard.place - height - 8) : root.height * 0.56)
+        y: Math.round(root.hasKeyboard ? Math.min(boxPlace, keyboard.place - height - 8) : boxPlace)
+        readonly property real boxPlace: root.height * 0.56 - people.height - spacing
         Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         spacing: 12
         opacity: root.presence
 
+        LoginChoice {
+            id: people
+            anchors.horizontalCenter: parent.horizontalCenter
+            isCentered: true
+            fontSize: 17
+            options: root.session.isLogin ? root.session.users : []
+            chosen: root.session.isLogin ? root.session.user : root.session.userName
+            enabled: !root.session.isChecking && !root.session.isUnlocked
+            onPicked: id => {
+                root.session.chooseUser(id);
+                field.forceActiveFocus();
+            }
+        }
         Rectangle {
             id: box
             property real shift: 0
@@ -183,7 +205,7 @@ Item {
             Text {
                 visible: field.text === ""
                 anchors.centerIn: parent
-                text: root.session.isChecking ? "" : Translations.t.password
+                text: root.session.isChecking ? "" : root.session.question || Translations.t.password
                 color: Qt.alpha(Theme.text, 0.6)
                 font { family: Theme.fontFamily; pixelSize: 14 }
             }
@@ -231,77 +253,129 @@ Item {
         }
     }
 
-    Column {
+    // Before the session there is neither music nor notifications.
+    Loader {
+        active: !root.session.isLogin
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Math.round(root.height * 0.05) }
-        spacing: 14
         opacity: root.hasKeyboard ? 0 : root.presence
         enabled: !root.hasKeyboard
         Behavior on opacity { NumberAnimation { duration: 120 } }
+        sourceComponent: Column {
+            spacing: 14
 
-        Row {
-            // Written by Notifications.qml, in the shell.
-            readonly property int unseen: parseInt(count.text()) || 0
-            visible: unseen > 0
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 8
-            Glyph { anchors.verticalCenter: parent.verticalCenter; name: "bell" }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: parent.unseen === 1 ? Translations.t.oneNotification : Translations.t.someNotifications.arg(parent.unseen)
-                color: Theme.text
-                font { family: Theme.fontFamily; pixelSize: Theme.fontSize; weight: Font.Medium }
+            Row {
+                // Written by Notifications.qml, in the shell.
+                readonly property int unseen: parseInt(count.text()) || 0
+                visible: unseen > 0
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 8
+                Glyph { anchors.verticalCenter: parent.verticalCenter; name: "bell" }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: parent.unseen === 1 ? Translations.t.oneNotification : Translations.t.someNotifications.arg(parent.unseen)
+                    color: Theme.text
+                    font { family: Theme.fontFamily; pixelSize: Theme.fontSize; weight: Font.Medium }
+                }
+                FileView {
+                    id: count
+                    path: `${Quickshell.env("XDG_RUNTIME_DIR")}/umbriel-edit-notifications`
+                    watchChanges: true
+                    blockLoading: true
+                    printErrors: false
+                    onFileChanged: reload()
+                }
             }
-            FileView {
-                id: count
-                path: `${Quickshell.env("XDG_RUNTIME_DIR")}/umbriel-edit-notifications`
-                watchChanges: true
-                blockLoading: true
-                printErrors: false
-                onFileChanged: reload()
+            Rectangle {
+                visible: Music.current !== null
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 380
+                height: 68
+                radius: 20
+                color: Qt.alpha(Theme.background, 0.6)
+                Cover {
+                    id: cover
+                    x: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 48
+                    height: 48
+                    radius: 12
+                    source: Music.current?.trackArtUrl ?? ""
+                }
+                Column {
+                    anchors { left: cover.right; leftMargin: 12; right: controls.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    spacing: 2
+                    Text {
+                        width: parent.width
+                        text: Music.current?.trackTitle ?? ""
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        color: Theme.text
+                        font { family: Theme.fontFamily; pixelSize: Theme.fontSize; weight: Font.DemiBold }
+                    }
+                    Text {
+                        width: parent.width
+                        text: Music.artist(Music.current)
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        color: Qt.alpha(Theme.text, 0.7)
+                        font { family: Theme.fontFamily; pixelSize: 11 }
+                    }
+                }
+                Row {
+                    id: controls
+                    anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                    IconButton { activeFocusOnTab: false; glyph: "previous"; enabled: Music.current?.canGoPrevious ?? false; opacity: enabled ? 1 : 0.35; onClicked: Music.previous() }
+                    IconButton { activeFocusOnTab: false; glyph: Music.current?.isPlaying ? "pause" : "play"; onClicked: Music.toggle() }
+                    IconButton { activeFocusOnTab: false; glyph: "next"; enabled: Music.current?.canGoNext ?? false; opacity: enabled ? 1 : 0.35; onClicked: Music.next() }
+                }
             }
         }
-        Rectangle {
-            visible: Music.current !== null
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 380
-            height: 68
-            radius: 20
-            color: Qt.alpha(Theme.background, 0.6)
-            Cover {
-                id: cover
-                x: 10
-                anchors.verticalCenter: parent.verticalCenter
-                width: 48
-                height: 48
-                radius: 12
-                source: Music.current?.trackArtUrl ?? ""
-            }
-            Column {
-                anchors { left: cover.right; leftMargin: 12; right: controls.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                spacing: 2
-                Text {
-                    width: parent.width
-                    text: Music.current?.trackTitle ?? ""
-                    textFormat: Text.PlainText
-                    elide: Text.ElideRight
-                    color: Theme.text
-                    font { family: Theme.fontFamily; pixelSize: Theme.fontSize; weight: Font.DemiBold }
-                }
-                Text {
-                    width: parent.width
-                    text: Music.artist(Music.current)
-                    textFormat: Text.PlainText
-                    elide: Text.ElideRight
-                    color: Qt.alpha(Theme.text, 0.7)
-                    font { family: Theme.fontFamily; pixelSize: 11 }
+    }
+
+    Loader {
+        id: loginTools
+        active: root.session.isLogin
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 20 }
+        height: 34
+        opacity: root.hasKeyboard ? 0 : root.presence
+        enabled: !root.hasKeyboard && !root.session.isUnlocked
+        Behavior on opacity { NumberAnimation { duration: 120 } }
+        sourceComponent: Item {
+            property alias isOpen: desktops.isOpen
+            LoginChoice {
+                id: desktops
+                visible: hasChoice
+                glyph: "screen"
+                options: root.session.sessions
+                chosen: root.session.session?.id ?? ""
+                onPicked: id => {
+                    root.session.chosenSession = id;
+                    field.forceActiveFocus();
                 }
             }
             Row {
-                id: controls
-                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                IconButton { activeFocusOnTab: false; glyph: "previous"; enabled: Music.current?.canGoPrevious ?? false; opacity: enabled ? 1 : 0.35; onClicked: Music.previous() }
-                IconButton { activeFocusOnTab: false; glyph: Music.current?.isPlaying ? "pause" : "play"; onClicked: Music.toggle() }
-                IconButton { activeFocusOnTab: false; glyph: "next"; enabled: Music.current?.canGoNext ?? false; opacity: enabled ? 1 : 0.35; onClicked: Music.next() }
+                anchors.right: parent.right
+                spacing: 4
+                Repeater {
+                    model: [
+                        ...(root.session.hasFirmwareSetup ? [{ glyph: "cpu", name: Translations.t.enterFirmware, command: ["reboot", "--firmware-setup"] }] : []),
+                        { glyph: "restart", name: Translations.t.restart, command: ["reboot"] },
+                        { glyph: "power", name: Translations.t.shutDown, command: ["poweroff"] }
+                    ]
+                    ShellButton {
+                        required property var modelData
+                        implicitHeight: 34
+                        radius: 17
+                        padding: 12
+                        glyph: modelData.glyph
+                        text: modelData.name
+                        onClicked: {
+                            if (!root.session.isPreview) {
+                                Quickshell.execDetached(["systemctl", ...modelData.command]);
+                            }
+                        }
+                    }
+                }
             }
         }
     }

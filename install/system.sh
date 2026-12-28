@@ -1,11 +1,13 @@
 #!/bin/sh
-# Runs the modules that need root, for install.sh: system.sh UMBRIEL USER LANG DRY LATER MODULE...
+# Runs the modules that need root, for install.sh: system.sh UMBRIEL USER LANG DRY LATER REPLACE_LOGIN MODULE...
 # UMBRIEL is the folder of its source code, or its package.
 # LATER are the modules that go after these, for the message if one fails; "-" for none.
+# REPLACE_LOGIN is 1 to use our login screen even if there is another one, or "-".
 set -eu
 export umbriel="$1" user="$2" LANG="$3" DRY="${4#-}"
 later=${5#-}
-shift 5
+export replace_login="${6#-}"
+shift 6
 # "su" keeps the path of the user, without these.
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export DEBIAN_FRONTEND=noninteractive

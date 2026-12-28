@@ -21,7 +21,8 @@ To update, run it again with a newer file. Your configuration is kept.
   left alone.
 - Creates `~/.config/umbriel/config.toml`, with the keyboard of the system. It is yours: it includes `~/shell/config/umbriel.toml`, and
   what you add to it wins.
-- Installs greetd with tuigreet as login screen, only if there is none.
+- Installs the login screen, the same as the lock screen, only if there is none; `--replace-login` uses it anyway. It runs in greetd, with a copy
+  of the shell of its own in `/usr/local/share/umbriel-edit/login`, and leaves tuigreet for when it cannot be shown.
 - Hands the network over to NetworkManager if it got its address by itself; a network configured by hand is left alone.
 
 - Makes the shutdown wait 20 seconds, and not 90, for a program that does not close.
@@ -57,7 +58,7 @@ If one fails, it tells how to go on from there.
 cards, Wi-Fi, cable network, Bluetooth and sound. NVIDIA cards stay with the free driver: the one of NVIDIA depends on the model and
 is left [to each person](https://wiki.debian.org/NvidiaGraphicsDrivers). If yours is not right, open an issue with what it shows.
 
-`uninstall.sh` removes Umbriel and the login screen.
+`uninstall.sh` removes Umbriel and the login screen; `uninstall.sh --login`, only the login screen, and the one that there was before comes back.
 
 ## Files
 

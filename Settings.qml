@@ -5,6 +5,9 @@ import Quickshell.Io
 
 // What each person chooses, in ~/.config/umbriel-edit/shell.json. Changes to the file apply right away.
 Singleton {
+    readonly property string ownFolder: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/umbriel-edit`
+    // The login screen uses the one of whoever is going to enter.
+    property string folder: ownFolder
     // The file has been read, or there is none.
     property bool isLoaded: false
     property alias wallpaper: values.wallpaper
@@ -67,7 +70,7 @@ Singleton {
     Timer { id: saveDelay; interval: 100; onTriggered: file.writeAdapter() }
     FileView {
         id: file
-        path: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/umbriel-edit/shell.json`
+        path: `${folder}/shell.json`
         // So that nothing is drawn with the default values first.
         blockLoading: true
         watchChanges: true
@@ -79,8 +82,20 @@ Singleton {
             }
         }
         onLoaded: isLoaded = true
-        onLoadFailed: isLoaded = true
-        onAdapterUpdated: saveDelay.restart()
+        onLoadFailed: {
+            isLoaded = true;
+            // Not with those of the previous person.
+            if (folder !== ownFolder) {
+                values.wallpaper = "";
+                values.accent = "blue";
+                values.keyboardLayouts = [];
+            }
+        }
+        onAdapterUpdated: {
+            if (folder === ownFolder) {
+                saveDelay.restart();
+            }
+        }
         JsonAdapter {
             id: values
             // Path of an image; empty for the plain background.

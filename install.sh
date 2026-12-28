@@ -13,6 +13,7 @@ usage() {
   --prebuilt        Umbriel already compiled, without asking
   --build           compile Umbriel, without asking
   --yes             do not ask before starting
+  --replace-login   use the login screen of this shell even if there is another one
   --umbriel FOLDER  source code of Umbriel (by default, the \"umbriel\" folder next to this one)
 Parts:" \
         "Uso: ./install.sh [OPCIONES]
@@ -22,6 +23,7 @@ Parts:" \
   --prebuilt         Umbriel ya compilado, sin preguntar
   --build            compilar Umbriel, sin preguntar
   --yes              no preguntar antes de empezar
+  --replace-login    usar la pantalla de inicio de esta shell aunque haya otra
   --umbriel CARPETA  código de Umbriel (por defecto, la carpeta \"umbriel\" junto a esta)
 Partes:"
     for module in $MODULES; do printf '  %-10s %s\n' "$module" "$(about "$module")"; done
@@ -36,6 +38,7 @@ parts() {
 
 ask=true
 dry=
+replace_login=
 how=
 only=$MODULES
 skip=
@@ -44,6 +47,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --yes) ask=false ;;
         --dry-run) dry=1 ;;
+        --replace-login) replace_login=1 ;;
         --prebuilt | --build) how=${1#--} ;;
         --only | --skip | --umbriel)
             [ $# -ge 2 ] || { usage; exit 2; }
@@ -148,8 +152,12 @@ fi
 
 if [ -n "$system" ]; then
     # shellcheck disable=SC2086 # One word per module.
-    set -- /bin/sh "$here/install/system.sh" "$umbriel" "$(id -un)" "${LANG:-C}" "${dry:--}" "${later:--}" $system
+    set -- /bin/sh "$here/install/system.sh" "$umbriel" "$(id -un)" "${LANG:-C}" "${dry:--}" "${later:--}" "${replace_login:--}" $system
     if [ -n "$dry" ]; then "$@"; else as_root "$@"; fi
+fi
+if has "$chosen" login && [ -z "$dry" ]; then
+    # For the first start to have the wallpaper already, if the shell is in use.
+    qs -p "$here" ipc call loginLook save >/dev/null 2>&1 || true
 fi
 for module in $(echo "$later" | tr , ' '); do
     DRY=$dry sh -eu "$here/install/modules/$module.sh"

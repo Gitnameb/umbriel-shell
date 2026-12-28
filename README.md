@@ -98,7 +98,10 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   `NotificationCard.qml` each card. `NotificationDot.qml` marks the applications with unseen ones.
 - `lock.sh`, `lock.qml`, `LockScreen.qml`, `pam/lock`: lock screen. It is a program apart from the shell, which `lock.sh` starts again if it stops:
   meanwhile Umbriel keeps everything hidden. `lock.sh preview` shows it in a window that Escape closes, to try changes or the password.
+- `login.sh`, `login.qml`, `login-sessions.py`, `LoginChoice.qml`, `Users.qml`: the login screen, which is `LockScreen.qml` before a session. greetd runs a
+  copy that install/modules/login.sh makes, so changes need `./install.sh --only login`. `login.sh preview` shows it in a window.
 - `StartupPage.qml`, `boot-menu.sh`: show or hide the menu of GRUB.
+- `LoginLook.qml`, `login-look.sh`: leave the wallpaper, color and keyboards where the login screen can read them.
 - `Apps.qml`, `open-app.sh`: open each application under its own name, for portals to remember what each one was allowed to do.
 - `AutoLock.qml`, `ScreenOff.qml`: lock the session and turn the screens off without use, unless a program
   asks not to (`usage-watch.py` tells); `LockPage.qml` and `MinutesList.qml` are their settings.

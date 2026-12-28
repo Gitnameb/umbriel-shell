@@ -7,6 +7,9 @@ import Quickshell.Wayland
 
 ShellRoot {
     id: root
+    readonly property bool isLogin: false
+    readonly property string userName: Users.own
+    readonly property string question: ""
     readonly property bool isPreview: (Quickshell.env("LOCK_PREVIEW") ?? "") !== ""
     // The same one on every screen.
     property string password: ""

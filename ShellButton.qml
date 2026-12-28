@@ -17,6 +17,7 @@ Rectangle {
     // The keys that do the same: on the other side, only while it is pointed at. For the options of a menu.
     property string shortcut: ""
     property color textColor: Theme.text
+    property int fontSize: Theme.fontSize
     property int maxWidth: 220
     property int padding: 8
     property alias buttons: mouse.acceptedButtons
@@ -96,7 +97,7 @@ Rectangle {
             elide: Text.ElideRight
             color: root.textColor
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSize
+            font.pixelSize: root.fontSize
         }
     }
     Text {
