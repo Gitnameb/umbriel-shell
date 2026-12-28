@@ -49,7 +49,16 @@ Column {
         text: Translations.t.openAgain
         onClicked: Apps.open(root.app)
     }
-    Line { visible: root.app !== null }
+    Option {
+        id: muteOption
+        readonly property var sound: AppSounds.ofWindow(root.windowInfo)
+        readonly property bool isMuted: AppSounds.isMuted(sound)
+        visible: sound !== null
+        glyph: isMuted ? "volume-2" : "volume-off"
+        text: isMuted ? Translations.t.unmute : Translations.t.mute
+        onClicked: AppSounds.toggleMuted(sound)
+    }
+    Line { visible: root.app !== null || muteOption.sound !== null }
 
     Option {
         visible: (root.windowInfo.minimizable || root.windowInfo.minimized) ?? false

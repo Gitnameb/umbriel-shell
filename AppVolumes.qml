@@ -1,31 +1,10 @@
 import QtQuick
 import Quickshell
-import Quickshell.Services.Pipewire
 
-// Volume of each application that is playing something. WirePlumber remembers them. Only exists while its page is open.
+// Volume of each application that is playing something.
 Column {
     id: root
-    // Everything that applications play. What passes on the sound of others, such as Easy Effects, is told by its properties.
-    readonly property var streams: Pipewire.nodes.values.filter(n => (n.type & PwNodeType.AudioOutStream) === PwNodeType.AudioOutStream && n.audio)
-    // Its properties are only known while tracked.
-    PwObjectTracker { objects: root.streams }
-    // [{ id, name, icon, nodes }]
-    readonly property var playing: {
-        const apps = [];
-        for (const node of streams) {
-            if (!node.ready || Sound.isPassedOn(node)) {
-                continue;
-            }
-            const app = Sound.appOf(node.properties);
-            const known = apps.find(a => a.id === app.id);
-            if (known) {
-                known.nodes.push(node);
-            } else {
-                apps.push(Object.assign({ nodes: [node] }, app));
-            }
-        }
-        return apps;
-    }
+    readonly property var playing: AppSounds.playing
     // Some applications close their sound when paused: they stay for a moment, for the list not to jump.
     property var shown: []
     onPlayingChanged: {
@@ -51,31 +30,27 @@ Column {
         QuickSlider {
             id: slider
             required property var modelData
-            readonly property var nodes: root.playing.find(app => app.id === modelData.id)?.nodes ?? []
-            // Two sounds of the same application move together; the louder one is told.
-            readonly property real level: Math.min(1, Math.max(0, ...nodes.map(n => n.audio?.volume ?? 0)))
+            readonly property var app: AppSounds.find(modelData.id)
+            readonly property real level: AppSounds.volume(app)
             property real lastLevel: 0
             onLevelChanged: {
-                if (nodes.length > 0) {
+                if (app !== null) {
                     lastLevel = level;
                 }
             }
 
             width: root.width
-            enabled: nodes.length > 0
+            enabled: app !== null
             opacity: enabled ? 1 : 0.5
             icon: modelData.icon
             title: modelData.name
             hasSwitch: true
-            active: nodes.length === 0 || nodes.some(n => !n.audio?.muted)
+            active: !AppSounds.isMuted(app)
             value: enabled ? level : lastLevel
             valueText: active ? `${Math.round(value * 100)}%` : Translations.t.muted
             stepSize: Sound.stepSize
-            onMoved: newValue => nodes.forEach(n => n.audio.volume = newValue)
-            onToggled: {
-                const muted = active;
-                nodes.forEach(n => n.audio.muted = muted);
-            }
+            onMoved: newValue => AppSounds.setVolume(app, newValue)
+            onToggled: AppSounds.toggleMuted(app)
         }
     }
 }

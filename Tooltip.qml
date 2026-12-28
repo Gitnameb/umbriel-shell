@@ -8,6 +8,8 @@ PopupWindow {
     property string text: ""
     // The keys that do the same, dimmed after the text.
     property string shortcut: ""
+    // Something else about it, dimmed too.
+    property string detail: ""
 
     anchor.item: anchorItem
     anchor.edges: Settings.barIsOnTop ? Edges.Bottom : Edges.Top
@@ -46,6 +48,12 @@ PopupWindow {
             Text {
                 visible: text !== ""
                 text: root.shortcut
+                color: Theme.mutedText
+                font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
+            }
+            Text {
+                visible: text !== ""
+                text: root.detail
                 color: Theme.mutedText
                 font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
             }

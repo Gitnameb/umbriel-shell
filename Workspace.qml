@@ -57,6 +57,8 @@ Rectangle {
                 readonly property var windowInfo: Umbriel.windows.find(v => v.id === modelData) ?? {}
                 readonly property string appId: windowInfo.app_id ?? ""
                 readonly property var app: Apps.ofWindow(appId)
+                // What it is playing, if anything: the wheel moves its volume.
+                readonly property var sound: AppSounds.ofWindow(windowInfo)
                 width: 24
                 height: 28
 
@@ -97,11 +99,18 @@ Rectangle {
                             Umbriel.action("window-focus", { window: icon.modelData });
                         }
                     }
+                    onWheel: event => {
+                        if (icon.sound && event.angleDelta.y !== 0) {
+                            AppSounds.step(icon.sound, event.angleDelta.y > 0 ? 1 : -1);
+                        }
+                    }
                 }
                 Tooltip {
                     anchorItem: icon
                     visible: area.containsMouse && !menu.visible
                     text: icon.windowInfo.title || icon.appId
+                    detail: !icon.sound ? "" : AppSounds.isMuted(icon.sound) ? Translations.t.muted
+                        : `${Translations.t.volume}: ${Math.round(AppSounds.volume(icon.sound) * 100)}%`
                 }
                 WindowMenu {
                     id: menu

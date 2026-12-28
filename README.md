@@ -87,7 +87,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `PageHeader.qml`, `ListRow.qml`, `EditRow.qml`, `ItemPage.qml`, `PageButton.qml`, `ScrollColumn.qml`, `Hint.qml`: what the pages of the
   quick settings are made of. `BluetoothPairing.qml` and `BluetoothComputer.qml` are pages of their own.
 - `Sound.qml`: the icons of the volume and the microphone. `AudioSlider.qml`: volume of the sound output or input. `AudioList.qml`: choice of sound output or input.
-  `AppVolumes.qml`: volume of each application that is playing.
+  `AppSounds.qml`: who is playing something, and its volume; the wheel over a window icon in the bar moves it. `AppVolumes.qml`: the list of them.
 - `WifiPassword.qml`: window that asks for a network password.
 - `BluetoothPrompt.qml`: window to pair Bluetooth devices, with their codes, and to receive files.
   `bluetooth-agent.py` talks to BlueZ (needs `python3-gi`, and `bluez-obexd` for files).

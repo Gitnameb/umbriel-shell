@@ -6,9 +6,12 @@ Singleton {
     // How much each turn of the wheel or key moves the volume.
     readonly property real stepSize: 0.02
 
-    function step(audio, steps) {
+    function stepped(volume, steps) {
         // Rounded, not to gather decimals.
-        audio.volume = Math.max(0, Math.min(1, Math.round((audio.volume + steps * stepSize) * 100) / 100));
+        return Math.max(0, Math.min(1, Math.round((volume + steps * stepSize) * 100) / 100));
+    }
+    function step(audio, steps) {
+        audio.volume = stepped(audio.volume, steps);
     }
     function volumeGlyph(audio) {
         const volume = audio?.volume ?? 0;
@@ -30,11 +33,12 @@ Singleton {
         const program = (properties["application.process.binary"] ?? "").replace(/^.*\//, "").replace(/\.exe$/i, "");
         // The program goes before the name, which is "Chromium" in many that are made with it. These run others, and tell nothing.
         const isRunner = /^(wine|python|java|electron|node|perl|sh$|bash$)/i.test(program);
-        const names = [properties["pipewire.access.portal.app_id"], properties["application.id"], isRunner ? "" : program, name];
+        const isBorrowed = name === "Chromium" && !/^chrom/i.test(program);
+        const names = [properties["pipewire.access.portal.app_id"], properties["application.id"], isRunner ? "" : program, isBorrowed ? "" : name];
         const entry = names.filter(n => n).map(n => Apps.ofWindow(n)).find(found => found)
             // Such as "brave", of brave-browser.
             ?? (program && !isRunner ? DesktopEntries.applications.values.find(app => app.id.toLowerCase().startsWith(`${program.toLowerCase()}-`)) : null);
-        const title = entry?.name || name || program || properties["media.name"] || properties["node.name"] || "";
+        const title = entry?.name || (isBorrowed ? program : name) || program || properties["media.name"] || properties["node.name"] || "";
         const icon = Quickshell.iconPath(entry?.icon ?? "", true) || Quickshell.iconPath(properties["application.icon-name"] ?? "", true);
         return { id: entry?.id ?? title.toLowerCase(), name: title, icon: icon || Quickshell.iconPath("application-x-executable") };
     }
