@@ -1,5 +1,6 @@
 #!/bin/sh
-# Runs the modules that need root, for install.sh: system.sh UMBRIEL_FOLDER USER LANG DRY LATER MODULE...
+# Runs the modules that need root, for install.sh: system.sh UMBRIEL USER LANG DRY LATER MODULE...
+# UMBRIEL is the folder of its source code, or its package.
 # LATER are the modules that go after these, for the message if one fails; "-" for none.
 set -eu
 export umbriel="$1" user="$2" LANG="$3" DRY="${4#-}"
@@ -17,9 +18,11 @@ run mkdir -p "$state"
 
 while [ $# -gt 0 ]; do
     if ! sh -eu "$here/modules/$1.sh"; then
+        # The same choice as now, but if it is the package that failed.
+        case "$umbriel" in *.deb) how=--prebuilt; [ "$1" != umbriel ] || how=--build ;; *) how=--build ;; esac
         left=$(echo "$@" | tr ' ' ,)
-        say "The part \"$1\" failed; the previous ones are done. Once it is solved, go on with:  ./install.sh --only $left${later:+,$later}" \
-            "Falló la parte «$1»; las anteriores ya están. Cuando esté resuelto, sigue con:  ./install.sh --only $left${later:+,$later}" >&2
+        say "The part \"$1\" failed; the previous ones are done. Once it is solved, go on with:  ./install.sh $how --only $left${later:+,$later}" \
+            "Falló la parte «$1»; las anteriores ya están. Cuando esté resuelto, sigue con:  ./install.sh $how --only $left${later:+,$later}" >&2
         exit 1
     fi
     shift

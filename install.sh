@@ -10,6 +10,8 @@ usage() {
   --dry-run         only tell what it would do, without changing anything
   --only A,B        only these parts
   --skip A,B        all but these parts
+  --prebuilt        Umbriel already compiled, without asking
+  --build           compile Umbriel, without asking
   --yes             do not ask before starting
   --umbriel FOLDER  source code of Umbriel (by default, the \"umbriel\" folder next to this one)
 Parts:" \
@@ -17,6 +19,8 @@ Parts:" \
   --dry-run          solo decir qué haría, sin cambiar nada
   --only A,B         solo estas partes
   --skip A,B         todas menos estas partes
+  --prebuilt         Umbriel ya compilado, sin preguntar
+  --build            compilar Umbriel, sin preguntar
   --yes              no preguntar antes de empezar
   --umbriel CARPETA  código de Umbriel (por defecto, la carpeta \"umbriel\" junto a esta)
 Partes:"
@@ -32,6 +36,7 @@ parts() {
 
 ask=true
 dry=
+how=
 only=$MODULES
 skip=
 umbriel="$here/../umbriel"
@@ -39,6 +44,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --yes) ask=false ;;
         --dry-run) dry=1 ;;
+        --prebuilt | --build) how=${1#--} ;;
         --only | --skip | --umbriel)
             [ $# -ge 2 ] || { usage; exit 2; }
             case "$1" in
@@ -74,7 +80,36 @@ case "$(dpkg --print-architecture)" in
     amd64 | arm64) ;;
     *) fail "Only for 64-bit PCs and ARM (amd64, arm64)." "Solo para PC y ARM de 64 bits (amd64, arm64)." ;;
 esac
+# The package, if there is one for this kind of computer.
+package=
+for file in "$here"/../umbriel-edit_*_"$(dpkg --print-architecture)".deb; do
+    [ ! -f "$file" ] || package=$(cd "$(dirname "$file")" && pwd)/${file##*/}
+done
 if has "$chosen" umbriel; then
+    if [ -z "$package" ]; then
+        [ "$how" != prebuilt ] || fail "There is no compiled Umbriel for this computer next to this folder. Use --build." \
+            "No hay un Umbriel compilado para este equipo junto a esta carpeta. Usa --build."
+        [ "$how" = build ] || say "There is no compiled Umbriel for this computer: it will be compiled." \
+            "No hay un Umbriel compilado para este equipo: se compilará."
+        how=build
+    elif [ -z "$how" ]; then
+        how=prebuilt
+        if $ask && [ -z "$dry" ]; then
+            say "How do you want to install Umbriel?
+  1) Already compiled: some seconds (recommended)
+  2) Compile it here: some minutes and 600 MB of tools" "¿Cómo quieres instalar Umbriel?
+  1) Ya compilado: unos segundos (recomendado)
+  2) Compilarlo aquí: unos minutos y 600 MB de herramientas"
+            printf '[1] '
+            read -r answer
+            case "$answer" in "" | 1) ;; 2) how=build ;; *) fail "Choose 1 or 2." "Elige 1 o 2." ;; esac
+            echo
+        fi
+    fi
+fi
+if [ "$how" = prebuilt ]; then
+    umbriel=$package
+elif has "$chosen" umbriel; then
     [ -f "$umbriel/meson.build" ] || fail "The source code of Umbriel is not in $umbriel. Use --umbriel FOLDER." \
         "El código de Umbriel no está en $umbriel. Usa --umbriel CARPETA."
     umbriel=$(cd "$umbriel" && pwd)
@@ -82,8 +117,10 @@ if has "$chosen" umbriel; then
         || fail "$umbriel is not the edit of Umbriel that this shell needs." "$umbriel no es el edit de Umbriel que necesita esta shell."
 fi
 if has "$chosen" packages || has "$chosen" umbriel; then
-    [ "$(df --output=avail -k "$HOME" | tail -n 1)" -gt 1000000 ] && [ "$(df --output=avail -k /usr | tail -n 1)" -gt 4000000 ] \
-        || fail "4 GB of free space are needed." "Hacen falta 4 GB libres."
+    space=2
+    [ "$how" != build ] || space=4
+    [ "$(df --output=avail -k "$HOME" | tail -n 1)" -gt 1000000 ] && [ "$(df --output=avail -k /usr | tail -n 1)" -gt ${space}000000 ] \
+        || fail "$space GB of free space are needed." "Hacen falta $space GB libres."
 fi
 
 say "This will do:" "Esto va a hacer:"

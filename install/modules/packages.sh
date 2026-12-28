@@ -41,16 +41,11 @@ set -- dbus-user-session libpam-systemd polkitd xwayland \
 # Network, Bluetooth and hardware
 set -- "$@" network-manager wpasupplicant dnsmasq-base wireless-regdb bluez bluez-obexd rfkill ddcutil brightnessctl upower power-profiles-daemon
 # What the shell and its shortcuts use
-set -- "$@" python3 python3-gi libnotify-bin xdg-utils xdg-user-dirs openssl qrencode wayvnc grim slurp wl-clipboard \
+set -- "$@" python3 python3-gi libglib2.0-bin gsettings-desktop-schemas libnotify-bin xdg-utils xdg-user-dirs openssl qrencode wayvnc grim slurp wl-clipboard \
     qt6-wayland qt6-image-formats-plugins qml6-module-qtquick-shapes qml6-module-qtquick-effects qml6-module-qt-labs-folderlistmodel \
     fonts-inter-variable fonts-noto-color-emoji breeze-icon-theme adwaita-icon-theme librsvg2-common
 # The only application
 set -- "$@" foot
-# To compile Umbriel. They stay, for the updates.
-set -- "$@" g++ meson ninja-build pkg-config git libeis-dev libtomlplusplus-dev nlohmann-json3-dev libcairo2-dev libpango1.0-dev \
-    libgdk-pixbuf-2.0-dev libudev-dev liblcms2-dev libjemalloc-dev libegl-dev libgles-dev libgbm-dev \
-    libxcb1-dev libxcb-icccm4-dev libxcb-ewmh-dev libxcb-shape0-dev libxcb-randr0-dev
 apt_install "$@"
 # Those that Debian 13 has too old, or does not have.
-apt_install -t trixie-backports quickshell hyprpolkitagent xdg-desktop-portal-umbriel \
-    libwlroots-0.20-dev libwayland-dev wayland-protocols libdrm-dev libinput-dev libxkbcommon-dev libdisplay-info-dev libpixman-1-dev
+apt_install -t trixie-backports quickshell hyprpolkitagent xdg-desktop-portal-umbriel

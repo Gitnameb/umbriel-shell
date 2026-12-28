@@ -27,9 +27,9 @@ MODULES="packages hardware umbriel login network shutdown shell"
 USER_MODULES="shell"
 about() {
     case "$1" in
-        packages) say "repositories and packages of the desktop, about 2 GB" "repositorios y paquetes del escritorio, unos 2 GB" ;;
+        packages) say "repositories and packages of the desktop, about 1 GB" "repositorios y paquetes del escritorio, unos 1 GB" ;;
         hardware) say "what the hardware of this computer needs: firmware and video" "lo que necesita el hardware de este equipo: firmware y vídeo" ;;
-        umbriel) say "compile Umbriel and install it in /usr/local" "compilar Umbriel e instalarlo en /usr/local" ;;
+        umbriel) say "Umbriel in /usr/local, already compiled or compiling it here" "Umbriel en /usr/local, ya compilado o compilándolo aquí" ;;
         login) say "login screen on starting, if there is none" "pantalla de inicio de sesión al arrancar, si no hay ninguna" ;;
         network) say "let NetworkManager handle the network, for the shell to be able to" "dejar la red a NetworkManager, para que la shell pueda manejarla" ;;
         shutdown) say "wait 20 seconds and not 90 for a program that does not close" "esperar 20 segundos y no 90 a un programa que no se cierra" ;;
@@ -37,6 +37,9 @@ about() {
         *) return 1 ;;
     esac
 }
+# How it is compiled, here and in the package.
+UMBRIEL_OPTIONS="--buildtype=release --prefix=/usr/local -Dtests=disabled -Dharness=disabled -Dinit=systemd"
+name_session() { sed -i 's/^Name=.*/Name=Umbriel Edit/; s/^Comment=.*/Comment=A personal edit of Umbriel, with its own shell/' "$1"; }
 has() { case " $1 " in *" $2 "*) true ;; *) false ;; esac; }
 
 # With --dry-run (DRY=1) these only tell what they would do. Modules change nothing without them.

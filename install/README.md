@@ -1,7 +1,7 @@
 # Installing on Debian 13
 
 For a Debian 13 just installed, without any desktop ("Debian desktop environment" and the like unchecked in its installer),
-or for one already in use. It needs an Internet connection, 4 GB of free space and an Intel or AMD graphics card with the free drivers.
+or for one already in use. It needs an Internet connection, 2 GB of free space (4 to compile Umbriel) and an Intel or AMD graphics card with the free drivers.
 
     tar -xf umbriel-edit-debian13.tar.gz
     ./umbriel-edit/install.sh
@@ -16,7 +16,7 @@ To update, run it again with a newer file. Your configuration is kept.
 - Tells apt, in `/etc/apt/preferences.d/umbriel-edit`, to take the whole family of those libraries from the backports, also in 32 bits.
   Without it, Steam or Nautilus could not be installed. It stays after uninstalling, as the libraries do.
 - Finds out the hardware of the computer and installs the firmware that it needs, and only that.
-- Compiles this edit of Umbriel and installs it in `/usr/local`.
+- Installs this edit of Umbriel in `/usr/local`: already compiled, or compiling it there. See below.
 - Puts the shell in `~/shell`. If there was another one, it is kept as `~/shell.before-…`; a git repository is
   left alone.
 - Creates `~/.config/umbriel/config.toml`, with the keyboard of the system. It is yours: it includes `~/shell/config/umbriel.toml`, and
@@ -25,6 +25,18 @@ To update, run it again with a newer file. Your configuration is kept.
 - Hands the network over to NetworkManager if it got its address by itself; a network configured by hand is left alone.
 
 - Makes the shutdown wait 20 seconds, and not 90, for a program that does not close.
+
+## Already compiled, or compiling it
+
+The file has both the source code of Umbriel and a package with it compiled, for 64-bit PCs (amd64). The installer asks which one to
+use; `--prebuilt` and `--build` answer beforehand. On another kind of computer, or without the package, it is compiled.
+
+- **Already compiled** takes some seconds and needs no tools. It is the package `umbriel-edit`, that apt knows about; it is not the
+  official one, `umbriel`, and both can be installed.
+- **Compiling it** takes some minutes and 600 MB of tools, that stay for the updates. It is for who prefers to run what they compiled,
+  or changes the code.
+
+Changing from one to the other is running the installer again.
 
 ## Only some parts
 
@@ -50,6 +62,9 @@ is left [to each person](https://wiki.debian.org/NvidiaGraphicsDrivers). If your
 - `../install.sh`: options and checks. `modules/` has one file per part and `common.sh` their list, in order; `system.sh` runs those that
   need root. `modules/hardware.py` has the table of drivers and firmware.
 - `tests/test_hardware.py`: tries the hardware of other computers.
-- `make-bundle.sh`: makes the file to install on other computers, from the two repositories:
+- `make-deb.sh`: compiles the package of Umbriel. On a clean Debian 13, not to ask for more than it needs.
+- `make-bundle.sh`: makes the file to install on other computers, from the two repositories and the package:
 
-      install/make-bundle.sh ~/umbriel-edit
+      version=$(install/make-bundle.sh --version ~/umbriel-edit)
+      install/make-deb.sh ~/umbriel-edit "$version"
+      install/make-bundle.sh ~/umbriel-edit umbriel-edit-debian13.tar.gz "umbriel-edit_${version}_amd64.deb"
