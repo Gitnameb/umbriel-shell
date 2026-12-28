@@ -11,6 +11,7 @@ Item {
     readonly property string line: Lyrics.line
     // The two take turns: one leaves while the other comes in.
     property Line front: first
+    property real radius: Theme.radius
     signal clicked()
 
     visible: isShown
@@ -35,7 +36,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: Theme.radius
+        radius: root.radius
         color: mouse.containsMouse ? Theme.highlight : "transparent"
     }
     component Line: Text {

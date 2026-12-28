@@ -67,11 +67,8 @@ PanelWindow {
     Part { id: panelRegion; part: panel }
     Region {
         id: islandsRegion
-        regions: [leftRegion, middleRegion, rightRegion]
+        regions: Array.from({ length: islands.count }, (_, i) => islands.itemAt(i)?.region).filter(r => r)
     }
-    Part { id: leftRegion; part: leftIsland }
-    Part { id: middleRegion; part: middleIsland }
-    Part { id: rightRegion; part: rightIsland }
     // The on-screen keyboard goes above the bar, which makes room for both; at the top, ScreenKeyboardRoom.qml does it.
     readonly property int keyboardHeight: !isOnTop && Settings.screenKeyboardMakesRoom && ScreenKeyboard.output === modelData.name ? ScreenKeyboard.reservedHeight : 0
     exclusionMode: Settings.autoHideBar && keyboardHeight === 0 ? ExclusionMode.Ignore : ExclusionMode.Normal
@@ -116,30 +113,38 @@ PanelWindow {
                     event.accepted = false;
                 }
             }
-            component Island: Rectangle {
-                visible: bar.hasIslands
-                height: parent.height
-                radius: panel.corner
-                color: Theme.panel
-                border { width: Theme.panelBorderWidth; color: Theme.panelBorder }
+            // Each thing in the bar is an island as big as itself, which lights up whole, instead of putting groups inside of others.
+            readonly property var parts: !bar.hasIslands ? [] : [...Array.from(leftSide.children), music, clock, lyrics, ...Array.from(rightSide.children)]
+                .filter(item => item.visible && item.width > 0)
+            Repeater {
+                id: islands
+                model: ScriptModel { values: panel.parts }
+                Rectangle {
+                    id: island
+                    required property Item modelData
+                    readonly property Region region: Part { part: island }
+                    x: modelData.x + (modelData.parent === panel ? 0 : modelData.parent?.x ?? 0)
+                    width: modelData.width
+                    height: panel.height
+                    radius: panel.corner
+                    color: Theme.panel
+                    border { width: Theme.panelBorderWidth; color: Theme.panelBorder }
+                }
             }
-            Island { id: leftIsland; width: leftSide.width + 12 }
-            // What plays and its lyrics make it grow, each one to its side of the clock.
-            Island {
-                id: middleIsland
-                x: (music.visible ? music.x : clock.x) - 6
-                width: (lyrics.visible ? lyrics.x + lyrics.width : clock.x + clock.width) + 6 - x
-            }
-            Island { id: rightIsland; x: parent.width - width; width: rightSide.width + 12 }
+            readonly property int gap: bar.hasIslands ? 6 : 4
+            readonly property int edge: bar.hasIslands ? 0 : 6
             // From one side to what is in the middle.
-            readonly property int space: bar.hasIslands ? 20 : 12
+            readonly property int space: 12
             Row {
                 id: leftSide
-                anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
-                spacing: 4
+                anchors { left: parent.left; leftMargin: panel.edge; verticalCenter: parent.verticalCenter }
+                spacing: panel.gap
                 // Each one centered: they are not all as tall.
                 ShellButton {
                     id: launcherButton
+                    width: bar.hasIslands ? Math.max(panel.height, implicitWidth) : implicitWidth
+                    height: bar.hasIslands ? panel.height : implicitHeight
+                    radius: bar.hasIslands ? panel.corner : Theme.radius
                     anchors.verticalCenter: parent.verticalCenter
                     icon: Distro.logo
                     text: Distro.logo === "" ? Translations.t.applications : ""
@@ -154,11 +159,19 @@ PanelWindow {
                 Repeater {
                     // The first ones, and the rest only while in use: the shortcuts reach them.
                     model: ScriptModel { values: bar.workspaces.filter(e => e.active || e.occupied || e.index <= Settings.shownWorkspaces).map(e => e.id) }
-                    Workspace { anchors.verticalCenter: parent?.verticalCenter }
+                    Workspace {
+                        anchors.verticalCenter: parent?.verticalCenter
+                        width: bar.hasIslands ? Math.max(panel.height, implicitWidth) : implicitWidth
+                        height: bar.hasIslands ? panel.height : implicitHeight
+                        radius: bar.hasIslands ? panel.corner : Theme.radius
+                    }
                 }
                 // Next to the workspaces, as it is the mode of the one on screen.
                 ShellButton {
                     id: layoutButton
+                    width: bar.hasIslands ? Math.max(panel.height, implicitWidth) : implicitWidth
+                    height: bar.hasIslands ? panel.height : implicitHeight
+                    radius: bar.hasIslands ? panel.corner : Theme.radius
                     anchors.verticalCenter: parent.verticalCenter
                     glyph: bar.current?.layout ?? ""
                     Tooltip {
@@ -192,6 +205,8 @@ PanelWindow {
 
             // In the center of the screen; it only moves aside if one of the sides reaches it.
             Clock {
+                height: bar.hasIslands ? panel.height : implicitHeight
+                radius: bar.hasIslands ? panel.corner : Theme.radius
                 id: clock
                 anchors.verticalCenter: parent.verticalCenter
                 x: Math.round(Math.max(leftSide.x + leftSide.width + panel.space,
@@ -201,12 +216,16 @@ PanelWindow {
             // What is playing on one side of the clock, and its lyrics on the other.
             MusicButton {
                 id: music
+                height: bar.hasIslands ? panel.height : implicitHeight
+                radius: bar.hasIslands ? panel.corner : Theme.radius
                 anchors { right: clock.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
                 maximumWidth: Math.min(260, clock.x - leftSide.x - leftSide.width - panel.space - 6)
                 onClicked: bar.launcherRequested("music")
             }
             LyricsLine {
                 id: lyrics
+                height: bar.hasIslands ? panel.height : implicitHeight
+                radius: bar.hasIslands ? panel.corner : Theme.radius
                 anchors { left: clock.right; leftMargin: 6; verticalCenter: parent.verticalCenter }
                 maximumWidth: Math.min(420, rightSide.x - clock.x - clock.width - panel.space - 6)
                 shown: bar.shown
@@ -214,14 +233,15 @@ PanelWindow {
             }
             Row {
                 id: rightSide
-                anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
-                spacing: 4
+                anchors { right: parent.right; rightMargin: panel.edge; verticalCenter: parent.verticalCenter }
+                spacing: panel.gap
                 // System tray: background applications, grouped like the windows of a workspace.
                 Rectangle {
                     visible: SystemTray.items.values.length > 0
                     implicitWidth: trayRow.implicitWidth + 8
                     implicitHeight: 28
-                    radius: Theme.radius
+                    height: bar.hasIslands ? panel.height : implicitHeight
+                    radius: bar.hasIslands ? panel.corner : Theme.radius
                     color: Theme.tray
                     Row {
                         id: trayRow
@@ -230,6 +250,7 @@ PanelWindow {
                             model: SystemTray.items
                             ShellButton {
                                 id: trayItem
+                                anchors.verticalCenter: parent?.verticalCenter
                                 required property var modelData
                                 padding: 4
                                 color: hovered ? Qt.lighter(Theme.tray, 1.4) : "transparent"
@@ -250,10 +271,10 @@ PanelWindow {
                         }
                     }
                 }
-                HardwareButton { shown: bar.shown }
-                NetworkButton {}
-                SoundButton {}
-                NotificationButton { onClicked: bar.launcherRequested("notifications") }
+                HardwareButton { shown: bar.shown; height: bar.hasIslands ? panel.height : implicitHeight; radius: bar.hasIslands ? panel.corner : Theme.radius }
+                NetworkButton { height: bar.hasIslands ? panel.height : implicitHeight; radius: bar.hasIslands ? panel.corner : Theme.radius }
+                SoundButton { height: bar.hasIslands ? panel.height : implicitHeight; radius: bar.hasIslands ? panel.corner : Theme.radius }
+                NotificationButton { height: bar.hasIslands ? panel.height : implicitHeight; radius: bar.hasIslands ? panel.corner : Theme.radius; onClicked: bar.launcherRequested("notifications") }
             }
         }
         // Apart from the panel, or the shadow of its text would also fall on them.
@@ -270,12 +291,12 @@ PanelWindow {
                 lineIsAtBottom: bar.isOnTop
             }
             Repeater {
-                model: bar.hasIslands ? [leftIsland, middleIsland, rightIsland] : []
+                model: ScriptModel { values: panel.parts }
                 Item {
                     required property Item modelData
-                    x: modelData.x
+                    x: modelData.x + (modelData.parent === panel ? 0 : modelData.parent?.x ?? 0)
                     width: modelData.width
-                    height: modelData.height
+                    height: panel.height
                     PanelBorder { radius: panel.corner }
                 }
             }
