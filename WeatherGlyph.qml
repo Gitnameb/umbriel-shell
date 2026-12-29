@@ -1,5 +1,8 @@
+import QtQuick
+
 // An icon of the weather, with its sun, moon, drops, flakes or lightning in color. The fog lets see what it covers.
 Glyph {
+    id: root
     readonly property string kind: name.slice(8)
     accentColor: {
         if (kind.startsWith("fog"))
@@ -14,5 +17,10 @@ Glyph {
         if (kind.startsWith("snow"))
             return Theme.isLight ? "#2f83ab" : "#b4e6ff";
         return Theme.isLight ? "#b87a00" : "#ffd257";
+    }
+
+    Loader {
+        active: root.kind.endsWith("frozen")
+        sourceComponent: Ice { size: root.size }
     }
 }

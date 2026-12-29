@@ -15,5 +15,12 @@ Each drawing is shown large and, under it, at the size of the bar.
 
 ## Freezing drizzle and rain
 
-They fall as water and turn to ice on what they touch, so [these drawings](freezing-drizzle/1-ice.svg) show the ice. The one in use is the fourth, whose ice looks like the ground, with a name such as `weather-drizzle-light-frozen`.
-The glint of the third one looks best when large, but looks like a broken line at the size of the bar.
+They fall as water and turn to ice on what they touch, so the ice is on the ground. The one in use is the fifth of `7-light.svg`, drawn by `Ice.qml`.
+
+- [Ice](freezing-drizzle/1-ice.svg): flat, with a glint, cracked or with icicles. The cracked one looks like the ground.
+- [See-through](freezing-drizzle/2-see-through.svg): so that it is not taken for the drops.
+- [Gray](freezing-drizzle/3-gray.svg): ice has no color of its own.
+- [Reflections](freezing-drizzle/4-reflections.svg): from edge to edge, and not all the same.
+- [Liquid](freezing-drizzle/5-liquid.svg): with curves it looks like a puddle.
+- [Glass](freezing-drizzle/6-glass.svg): with the edge of the panels.
+- [Light](freezing-drizzle/7-light.svg): only on the side that faces it, and a little on the other corner.
