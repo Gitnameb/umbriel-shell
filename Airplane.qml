@@ -16,7 +16,9 @@ Singleton {
     // Not when one of them changes later by itself.
     property bool isSwitching: false
     readonly property bool isBusy: isSwitching && (BluetoothDevices.isSwitching || Hotspot.isBusy)
-    onIsBusyChanged: {
+    // Later, as it is part of what was just worked out.
+    onIsBusyChanged: Qt.callLater(finish)
+    function finish() {
         if (!isBusy) {
             isSwitching = false;
         }
