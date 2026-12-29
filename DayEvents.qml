@@ -48,7 +48,7 @@ Item {
         visible: weather !== null && status.text === ""
         anchors { right: addButton.visible ? addButton.left : parent.right; rightMargin: 8; verticalCenter: addButton.verticalCenter }
         spacing: 6
-        Glyph { anchors.verticalCenter: parent.verticalCenter; size: 18; name: parent.weather?.glyph ?? "" }
+        WeatherGlyph { anchors.verticalCenter: parent.verticalCenter; size: 18; name: parent.weather?.glyph ?? "" }
         Text {
             text: parent.weather ? Weather.degrees(parent.weather.high) : ""
             color: Theme.text

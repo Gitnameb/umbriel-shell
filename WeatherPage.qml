@@ -120,7 +120,7 @@ Item {
                         elide: Text.ElideRight
                         font.weight: row.isChosen ? Font.DemiBold : Font.Normal
                     }
-                    Glyph {
+                    WeatherGlyph {
                         id: symbol
                         x: 112
                         anchors.verticalCenter: parent.verticalCenter
@@ -181,7 +181,7 @@ Item {
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 18
-                Glyph {
+                WeatherGlyph {
                     anchors.verticalCenter: parent.verticalCenter
                     size: 84
                     name: root.now?.glyph ?? root.day?.glyph ?? ""
@@ -222,7 +222,7 @@ Item {
                         width: parent.width / 8
                         height: parent.height
                         Small { anchors.horizontalCenter: parent.horizontalCenter; y: 14; text: modelData.time.slice(11) }
-                        Glyph { anchors.horizontalCenter: parent.horizontalCenter; y: 37; size: 24; name: modelData.glyph }
+                        WeatherGlyph { anchors.horizontalCenter: parent.horizontalCenter; y: 37; size: 24; name: modelData.glyph }
                         // Centered without its sign.
                         Label { anchors { horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: 2 } y: 70; text: Weather.degrees(modelData.temperature); font.weight: Font.DemiBold }
                     }

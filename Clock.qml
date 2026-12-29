@@ -109,7 +109,7 @@ Rectangle {
                 id: conditions
                 anchors.centerIn: parent
                 spacing: 6
-                Glyph { anchors.verticalCenter: parent.verticalCenter; size: 25; name: Weather.now?.glyph ?? "" }
+                WeatherGlyph { anchors.verticalCenter: parent.verticalCenter; size: 25; name: Weather.now?.glyph ?? "" }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Weather.now ? Weather.degrees(Weather.now.temperature) : ""
