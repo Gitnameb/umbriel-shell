@@ -14,7 +14,7 @@ Item {
     readonly property string loop: "M5 11.500v-1.500a3 3 0 0 1 3 -3h11 M16 4l3 3l-3 3 M19 12.500v1.500a3 3 0 0 1 -3 3h-11 M8 20l-3 -3l3 -3"
     readonly property string slash: " M4 4l16 16"
     readonly property var waves: ["M12 19h0.01", "M8.8 15.4a4.5 4.5 0 0 1 6.4 0", "M5.8 12a8.8 8.8 0 0 1 12.4 0", "M2.8 8.6a13 13 0 0 1 18.4 0"]
-    // Each icon: the part in full color and, optionally, the dimmed part and the filled one.
+    // Each icon: the part in full color and, optionally, the dimmed part, the filled one, and what is dimmed and filled behind it.
     readonly property var drawings: ({
         "volume-0": [speaker],
         "volume-1": [speaker + " M15.5 9.2a4 4 0 0 1 0 5.6"],
@@ -97,7 +97,7 @@ Item {
         "weather-moon": ["", "", "M20.500 14.500a9 9 0 1 1 -11 -11a7.300 7.300 0 0 0 11 11z"],
         "weather-partly": ["M16.500 1.500v1.300 M22.500 7.500h-1.300 M20.700 3.300l-0.900 0.900 M12.300 3.300l0.900 0.900", "", "M7 20.500a4.200 4.200 0 0 1 -0.500 -8.350a5.500 5.500 0 0 1 10.400 1a3.700 3.700 0 0 1 0.100 7.350z M12.900 6.600a4 4 0 1 1 6.600 4.400q-0.900 -0.500 -1.600 -0.500q-1.800 -3.100 -5 -3.900z"],
         "weather-partly-night": ["", "", "M7 20.500a4.200 4.200 0 0 1 -0.500 -8.350a5.500 5.500 0 0 1 10.400 1a3.700 3.700 0 0 1 0.100 7.350z M22.600 6.200a3.700 3.700 0 1 1 -4.600 -4.600a3 3 0 0 0 4.600 4.600z"],
-        "weather-cloud": ["", "", "M4.936 20.600a4.136 4.136 0 0 1 -0.528 -8.228a5.280 5.280 0 0 1 10.032 0.924a3.696 3.696 0 0 1 0 7.304z M15.950 9.050a2.350 2.350 0 0 1 -0.300 -4.675a3.000 3.000 0 0 1 5.700 0.525a2.100 2.100 0 0 1 0 4.150z"],
+        "weather-cloud": ["", "", "M4.600 19.800A3.900 3.900 0 1 1 4.609 12.000A5.100 5.100 0 0 1 14.294 10.085A3.400 3.400 0 0 1 18.800 13.275A3.300 3.300 0 0 1 18.100 19.800z", "M15.200 11.500A2.400 2.400 0 0 1 15.013 6.707A3.300 3.300 0 0 1 21.588 6.717A2.400 2.400 0 0 1 21.300 11.500z"],
         "weather-fog": ["M5 18.300h14 M8 21.800h8", "", "M7 15a4.300 4.300 0 0 1 -0.600 -8.550a5.700 5.700 0 0 1 10.900 1a3.800 3.800 0 0 1 0.200 7.550z"],
         "weather-rain": ["M8 18.500l-1 2.500 M12.500 18.500l-1 2.500 M17 18.500l-1 2.500", "", "M7 15a4.300 4.300 0 0 1 -0.600 -8.550a5.700 5.700 0 0 1 10.900 1a3.800 3.800 0 0 1 0.200 7.550z"],
         "weather-snow": ["M7.500 19h0.010 M12 21.500h0.010 M16.500 19h0.010", "", "M7 15a4.300 4.300 0 0 1 -0.600 -8.550a5.700 5.700 0 0 1 10.900 1a3.800 3.800 0 0 1 0.200 7.550z"],
@@ -182,6 +182,8 @@ Item {
             scale: root.size / 24
             transformOrigin: Item.TopLeft
             preferredRendererType: Shape.CurveRenderer
+            // Behind the rest, which covers it.
+            Stroke { strokeColor: "transparent"; fillColor: Qt.alpha(root.color, 0.6); pathData: root.drawing[3] ?? "" }
             Stroke { strokeColor: root.color; pathData: root.drawing[0] ?? "" }
             Stroke { strokeColor: Qt.alpha(root.color, 0.3); pathData: root.drawing[1] ?? "" }
             Stroke { strokeColor: "transparent"; fillColor: root.color; pathData: root.drawing[2] ?? "" }
