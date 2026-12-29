@@ -11,7 +11,7 @@ Singleton {
     property bool isLinked: false
     // One of the names in google-calendar.py; empty when all is well.
     property string error: ""
-    // What it is doing: "status", "link", "sync", "add", "remove", "unlink", "forget-key", or nothing.
+    // What it is doing: "status", "link", "sync", "add", "edit", "remove", "unlink", "forget-key", or nothing.
     readonly property string task: tool.running ? tool.task : ""
     // The user is in the browser.
     readonly property bool isLinking: task === "link"
@@ -20,7 +20,7 @@ Singleton {
     property bool isInBrowser: false
     // [{ id, name, color, isMain, canWrite, isShown }]
     property var calendars: []
-    // [{ id, calendar, title, place, start, end, color, reminders, canRemove, link }], by their start. The times are "2026-12-28T16:00", or
+    // [{ id, calendar, title, place, start, end, color, reminders, canRemove, canEdit, repeats, link }], by their start. The times are "2026-12-28T16:00", or
     // "2026-12-28" for a whole day; the end is not included.
     property var events: []
     // In seconds.
@@ -28,7 +28,8 @@ Singleton {
     // There were some, and they are still on display although Google does not let us in any more.
     readonly property bool needsLinkAgain: !isLinked && hasKey && synced > 0
     readonly property var writable: calendars.filter(c => c.canWrite)
-    signal added()
+    // An event was added or changed.
+    signal saved()
     // The browser is about to open, and nothing should cover it.
     signal leaving()
 
@@ -112,7 +113,7 @@ Singleton {
         }
         tool.task = task;
         tool.input = "";
-        if (task === "add") {
+        if (task === "add" || task === "edit") {
             tool.input = JSON.stringify(options[0]);
             options = [];
         }
@@ -140,9 +141,18 @@ Singleton {
             sync();
         }
     }
-    // { calendar, title, date, time, endTime, repeat }, as google-calendar.py explains.
-    function add(event) {
-        return run("add", event);
+    // { calendar, title, date, time, endTime, days, repeat }, as google-calendar.py explains; with an id, it changes that one.
+    function save(event) {
+        return run(event.id ? "edit" : "add", event);
+    }
+    // How many days it goes on for after the first one. Not those that only go past midnight.
+    function daysAfter(event) {
+        const start = date(event.start);
+        const minutes = Math.round((date(event.end) - start) / 60000);
+        if (event.start.includes("T")) {
+            return minutes <= 1440 ? 0 : Math.round((date(event.end.slice(0, 10)) - date(event.start.slice(0, 10))) / 86400000);
+        }
+        return Math.max(0, Math.round(minutes / 1440) - 1);
     }
     function remove(event) {
         return run("remove", event.calendar, event.id);
@@ -211,8 +221,8 @@ Singleton {
                 tell("Google Calendar", t.errors[error]);
             }
             isInBrowser = false;
-        } else if (task === "add" && !error) {
-            added();
+        } else if ((task === "add" || task === "edit") && !error) {
+            saved();
         } else if (task === "sync" && wasLinked && !isLinked) {
             tell("Google Calendar", t.errors.unlinked);
         }

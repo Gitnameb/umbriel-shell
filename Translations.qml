@@ -129,7 +129,7 @@ Singleton {
                 calendars: "Calendars", reminders: "Reminders", syncNow: "Update now", syncing: "Updating…", syncedAgo: "Updated %1 ago", syncedNow: "Updated",
                 unlink: "Unlink", unlinkAbout: "The events stay in your account", otherKey: "Use another key", otherKeyAbout: "Forgets the current one",
                 noEvents: "Nothing for this day", untitled: "Untitled", allDay: "All day", inMinutes: "In %1", now: "Now", until: "Until %1",
-                add: "Add event", newEvent: "New event", title: "Title", hour: "Time", end: "End", oneHour: "1 h later", repeats: "Repeats", calendar: "Calendar", save: "Save",
+                add: "Add event", edit: "Edit", changeDay: "To change the date, choose another day in the month.", lasts: "It still lasts %1 days.", onlyThisDay: "Only this day changes, not the other repetitions.", newEvent: "New event", title: "Title", hour: "Time", end: "End", oneHour: "1 h later", repeats: "Repeats", calendar: "Calendar", save: "Save",
                 repetitions: ["Never", "Daily", "Weekly", "Monthly", "Yearly"], openInGoogle: "Open in Google", remove: "Delete",
                 errors: {
                     noKey: "The key is not in your downloads. It is a file that starts with client_secret.",
@@ -269,7 +269,7 @@ Singleton {
                 calendars: "Calendarios", reminders: "Avisos", syncNow: "Actualizar ahora", syncing: "Actualizando…", syncedAgo: "Actualizado hace %1", syncedNow: "Actualizado",
                 unlink: "Desvincular", unlinkAbout: "Los eventos siguen en tu cuenta", otherKey: "Usar otra llave", otherKeyAbout: "Olvida la actual",
                 noEvents: "Nada para este día", untitled: "Sin título", allDay: "Todo el día", inMinutes: "En %1", now: "Ahora", until: "Hasta el %1",
-                add: "Añadir evento", newEvent: "Evento nuevo", title: "Título", hour: "Hora", end: "Fin", oneHour: "1 h después", repeats: "Se repite", calendar: "Calendario", save: "Guardar",
+                add: "Añadir evento", edit: "Editar", changeDay: "Para cambiar la fecha, elige otro día en el mes.", lasts: "Sigue durando %1 días.", onlyThisDay: "Solo cambia este día, no las demás repeticiones.", newEvent: "Evento nuevo", title: "Título", hour: "Hora", end: "Fin", oneHour: "1 h después", repeats: "Se repite", calendar: "Calendario", save: "Guardar",
                 repetitions: ["Nunca", "Cada día", "Cada semana", "Cada mes", "Cada año"], openInGoogle: "Abrir en Google", remove: "Borrar",
                 errors: {
                     noKey: "La llave no está en tus descargas. Es un archivo que empieza por client_secret.",

@@ -7,6 +7,7 @@ Usage: google-calendar.py status        {"hasKey", "isLinked"}
                                         newest one in the downloads folder
        google-calendar.py sync          brings the events to events.json
        google-calendar.py add           creates the event that comes as JSON in the standard input
+       google-calendar.py edit          changes one, in the same way
        google-calendar.py remove CALENDAR EVENT
        google-calendar.py unlink        gives the permission back and forgets the events; "forget-key" also the key
 
@@ -231,6 +232,9 @@ def read_events(calendar, token, start, end):
             "start": moment(event["start"]), "end": moment(event.get("end", event["start"])), "color": COLORS.get(event.get("colorId"), ""),
             "isBirthday": kind == "birthday" or "#contacts@" in calendar["id"], "reminders": popups(event, calendar),
             "canRemove": calendar.get("accessRole") in ("owner", "writer") and kind == "default" and "recurringEventId" not in event,
+            # Those of somebody else are only changed by who organizes them.
+            "canEdit": calendar.get("accessRole") in ("owner", "writer") and kind == "default" and not event.get("locked")
+                and event.get("organizer", {}).get("self", True), "repeats": "recurringEventId" in event,
             "link": event.get("htmlLink", "")
         }
 
@@ -269,23 +273,40 @@ def sync():
     })
 
 
-def add(event):
-    """{ calendar, title, date, time, endTime, repeat }; without a time it takes the whole day, and repeat is "", "WEEKLY"..."""
+def times(event):
+    """{ date, time, endTime, days }: without a time it takes the whole day, and days are those that it goes on for after the first one.
+    What is empty takes away what there was before."""
     day = date.fromisoformat(event["date"])
-    body = {"summary": event["title"], "reminders": {"useDefault": True}}
+    days = timedelta(days=event.get("days", 0))
     if event.get("time"):
         start = datetime.fromisoformat(f"{event['date']}T{event['time']}")
-        end = datetime.fromisoformat(f"{event['date']}T{event['endTime']}") if event.get("endTime") else start + timedelta(hours=1)
+        end = (datetime.fromisoformat(f"{event['date']}T{event['endTime']}") if event.get("endTime") else start + timedelta(hours=1)) + days
         if end <= start:
             end += timedelta(days=1)
         zone = zone_name()
         # What repeats needs the name of the zone, for the changes of hour along the year.
-        body["start"], body["end"] = ({"dateTime": m.astimezone().isoformat(), **({"timeZone": zone} if zone else {})} for m in (start, end))
-    else:
-        body["start"], body["end"] = {"date": day.isoformat()}, {"date": (day + timedelta(days=1)).isoformat()}
+        return ({"dateTime": m.astimezone().isoformat(), "date": None, **({"timeZone": zone} if zone else {})} for m in (start, end))
+    return ({"date": d.isoformat(), "dateTime": None, "timeZone": None} for d in (day, day + days + timedelta(days=1)))
+
+
+def address(calendar, event=""):
+    return f"{API}/calendars/{urllib.parse.quote(calendar, safe='')}/events" + (f"/{urllib.parse.quote(event, safe='')}" if event else "")
+
+
+def add(event):
+    """{ calendar, title, repeat } and those of times(); repeat is "", "WEEKLY"..."""
+    body = {"summary": event["title"], "reminders": {"useDefault": True}}
+    body["start"], body["end"] = ({key: value for key, value in when.items() if value} for when in times(event))
     if event.get("repeat"):
         body["recurrence"] = [f"RRULE:FREQ={event['repeat']}"]
-    request(f"{API}/calendars/{urllib.parse.quote(event['calendar'], safe='')}/events", body, access(), as_json=True)
+    request(address(event["calendar"]), body, access(), as_json=True)
+
+
+def edit(event):
+    """{ calendar, id, title } and those of times(). What is not here, such as the place or the guests, stays as it was."""
+    body = {"summary": event["title"]}
+    body["start"], body["end"] = times(event)
+    request(address(event["calendar"], event["id"]), body, access(), "PATCH", as_json=True)
 
 
 def zone_name():
@@ -294,7 +315,7 @@ def zone_name():
 
 
 def remove(calendar, event):
-    request(f"{API}/calendars/{urllib.parse.quote(calendar, safe='')}/events/{urllib.parse.quote(event, safe='')}", token=access(), method="DELETE")
+    request(address(calendar, event), token=access(), method="DELETE")
 
 
 def sync_after():
@@ -323,8 +344,8 @@ def main(command, *rest):
         sync()
     elif command == "sync":
         sync()
-    elif command == "add":
-        add(json.loads(sys.stdin.readline()))
+    elif command in ("add", "edit"):
+        (add if command == "add" else edit)(json.loads(sys.stdin.readline()))
         sync_after()
     elif command == "remove":
         remove(*rest)

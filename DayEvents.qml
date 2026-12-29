@@ -14,6 +14,7 @@ Item {
     // Deleting asks for a second click.
     property bool isRemoving: false
     signal addRequested()
+    signal editRequested(var event)
     signal linkRequested()
     signal leaving()
 
@@ -37,7 +38,7 @@ Item {
     Text {
         id: status
         anchors { right: addButton.left; rightMargin: 6; verticalCenter: addButton.verticalCenter }
-        text: GoogleCalendar.task === "add" || GoogleCalendar.task === "remove" ? root.texts.syncing
+        text: ["add", "edit", "remove"].includes(GoogleCalendar.task) ? root.texts.syncing
             : GoogleCalendar.isLinked && GoogleCalendar.error ? root.texts.errors[GoogleCalendar.error] : ""
         color: Theme.mutedText
         font { family: Theme.fontFamily; pixelSize: 11 }
@@ -120,6 +121,13 @@ Item {
                                     root.leaving();
                                     Quickshell.execDetached(["xdg-open", entry.modelData.link]);
                                 }
+                            }
+                            ShellButton {
+                                visible: (entry.modelData.canEdit ?? false) && GoogleCalendar.isLinked
+                                focusable: true
+                                glyph: "pencil"
+                                text: root.texts.edit
+                                onClicked: root.editRequested(entry.modelData)
                             }
                             ShellButton {
                                 visible: entry.modelData.canRemove && GoogleCalendar.isLinked

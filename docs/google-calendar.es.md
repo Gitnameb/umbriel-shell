@@ -2,7 +2,7 @@
 
 [In English](google-calendar.md)
 
-Con esto, el calendario de la shell muestra tus eventos y cumpleaños, te avisa y deja crear y borrar eventos, que también cambian en tu teléfono.
+Con esto, el calendario de la shell muestra tus eventos y cumpleaños, te avisa y deja crear, editar y borrar eventos, que también cambian en tu teléfono.
 Se tarda unos 15 minutos, es gratis y no hace falta tarjeta.
 
 ## Qué vas a hacer, y por qué

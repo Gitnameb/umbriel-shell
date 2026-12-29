@@ -1,10 +1,15 @@
 import QtQuick
 
-// A new event for Google Calendar. Without a time, it takes the whole day.
+// A new event for Google Calendar, or one that is changed. Without a time, it takes the whole day.
 FocusScope {
     id: root
     property date day
     property string title: ""
+    // The one to change; without it, it is a new one.
+    property var event: null
+    // The month is next to it.
+    property bool canChangeDay: false
+    readonly property int days: event ? GoogleCalendar.daysAfter(event) : 0
     readonly property var texts: Translations.t.googleCalendar
     property string calendar: (GoogleCalendar.writable.find(c => c.isMain) ?? GoogleCalendar.writable[0])?.id ?? ""
     property int repeat: 0
@@ -26,16 +31,26 @@ FocusScope {
     }
     function save() {
         if (canSave) {
-            wasSent = GoogleCalendar.add({
-                calendar: calendar, title: titleField.text.trim(), date: GoogleCalendar.key(day), time: time, endTime: time ? endTime : "", repeat: repetitions[repeat]
+            wasSent = GoogleCalendar.save({
+                id: event?.id ?? "", calendar: event?.calendar ?? calendar, title: titleField.text.trim(), date: GoogleCalendar.key(day), time: time,
+                endTime: time ? endTime : "", days: days, repeat: repetitions[repeat]
             });
         }
     }
     Connections {
         target: GoogleCalendar
-        function onAdded() { root.back(); }
+        function onSaved() { root.back(); }
     }
-    Component.onCompleted: titleField.focusField()
+    Component.onCompleted: {
+        if (event) {
+            titleField.text = event.title;
+            if (event.start.includes("T")) {
+                timeField.text = event.start.slice(11);
+                endField.text = event.end.slice(11);
+            }
+        }
+        titleField.focusField();
+    }
 
     component Field: Rectangle {
         id: field
@@ -147,6 +162,7 @@ FocusScope {
                 }
             }
             Choices {
+                visible: !root.event
                 label: root.texts.repeats
                 Repeater {
                     model: root.texts.repetitions
@@ -162,7 +178,7 @@ FocusScope {
                 }
             }
             Choices {
-                visible: GoogleCalendar.writable.length > 1
+                visible: !root.event && GoogleCalendar.writable.length > 1
                 label: root.texts.calendar
                 Repeater {
                     model: GoogleCalendar.writable
@@ -185,6 +201,15 @@ FocusScope {
                 status: root.wasSent && GoogleCalendar.task === "" && GoogleCalendar.error ? root.texts.errors[GoogleCalendar.error] : ""
                 onClicked: root.save()
             }
+        }
+        Hint {
+            visible: text !== ""
+            width: parent.width
+            height: implicitHeight
+            text: !root.event ? "" : [
+                root.event.repeats ? root.texts.onlyThisDay : "", root.days > 0 ? root.texts.lasts.arg(root.days + 1) : "",
+                root.canChangeDay ? root.texts.changeDay : ""
+            ].filter(part => part).join("\n")
         }
     }
 }

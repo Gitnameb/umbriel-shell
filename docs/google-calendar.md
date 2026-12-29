@@ -2,7 +2,7 @@
 
 [En español](google-calendar.es.md)
 
-With this, the calendar of the shell shows your events and birthdays, reminds you of them, and lets you add and delete events, which also change on your
+With this, the calendar of the shell shows your events and birthdays, reminds you of them, and lets you add, edit and delete events, which also change on your
 phone. It takes about 15 minutes, it is free and it needs no card.
 
 ## What you are going to do, and why

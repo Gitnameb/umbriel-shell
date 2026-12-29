@@ -9,8 +9,9 @@ Item {
     // First day of the month on display.
     property date month: new Date(today.getFullYear(), today.getMonth(), 1)
     property date chosen: today
-    // "month", "year" to choose another month, or "add" for a new event.
+    // "month", "year" to choose another month, or "add" for a new event, or one that is changed.
     property string view: "month"
+    property var editing: null
     readonly property bool isInside: view !== "month"
     readonly property bool hasEvents: GoogleCalendar.isLinked || GoogleCalendar.synced > 0
     readonly property bool isOnToday: isSameDay(chosen, today) && month.getMonth() === today.getMonth() && month.getFullYear() === today.getFullYear()
@@ -51,8 +52,14 @@ Item {
     }
     function add() {
         if (view === "month" && GoogleCalendar.isLinked) {
+            editing = null;
             view = "add";
         }
+    }
+    function edit(event) {
+        choose(GoogleCalendar.date(event.start.slice(0, 10)));
+        editing = event;
+        view = "add";
     }
     function back() {
         view = "month";
@@ -157,7 +164,7 @@ Item {
                         text: cell.day.getDate()
                         color: cell.isToday ? Theme.background : cell.isOfMonth ? Theme.text : Theme.mutedText
                         opacity: cell.isToday || cell.isOfMonth ? 1 : 0.5
-                        font.weight: cell.isToday ? Font.Bold : Font.Normal
+                        font.weight: cell.isToday ? Font.Medium : Font.Normal
                     }
                     Row {
                         anchors { horizontalCenter: parent.horizontalCenter; top: parent.verticalCenter; topMargin: 9 }
@@ -233,6 +240,7 @@ Item {
         isToday: root.isSameDay(root.chosen, root.today)
         title: root.named(root.chosen, dayFormat)
         onAddRequested: root.add()
+        onEditRequested: event => root.edit(event)
         onLinkRequested: root.linkRequested()
         onLeaving: root.leaving()
     }
@@ -254,6 +262,8 @@ Item {
         anchors { fill: parent; leftMargin: root.isSplit ? root.splitAt + 10 : 0; topMargin: root.isSplit ? -6 : 0 }
         sourceComponent: EventForm {
             day: root.chosen
+            event: root.editing
+            canChangeDay: root.isSplit
             title: root.named(root.chosen, dayFormat)
             onBack: root.back()
         }
