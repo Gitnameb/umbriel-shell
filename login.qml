@@ -32,6 +32,10 @@ ShellRoot {
     Component.onCompleted: {
         Appearance.isLockScreen = true;
         ScreenKeyboard.isOwn = true;
+        if (!isPreview) {
+            // With the scale of each screen, as in the session.
+            Screens.read();
+        }
     }
     onPasswordChanged: {
         if (password !== "") {

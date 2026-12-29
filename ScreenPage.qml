@@ -81,17 +81,28 @@ Column {
         width: parent.width
         spacing: 2
         Caption { text: Translations.t.scale }
+        ListRow {
+            visible: Screens.canBeAutomatic
+            width: root.width
+            last: false
+            title: Translations.t.automatic
+            status: Translations.t.automaticScale
+            active: Screens.isAutomatic
+            endText: active ? `${Math.round((Screens.current?.scale ?? 1) * 100)} %` : ""
+            endGlyph: active ? "check" : ""
+            onClicked: Screens.setAutomatic()
+        }
         Repeater {
             model: Screens.scales
             ListRow {
                 required property real modelData
                 required property int index
                 width: root.width
-                first: index === 0
+                first: index === 0 && !Screens.canBeAutomatic
                 last: index === Screens.scales.length - 1
                 title: `${Math.round(modelData * 100)} %`
                 status: Screens.mode ? Translations.t.roomFor.arg(Screens.roomText(modelData)) : ""
-                active: Math.abs(modelData - (Screens.current?.scale ?? 1)) < 0.01
+                active: !Screens.isAutomatic && Math.abs(modelData - (Screens.current?.scale ?? 1)) < 0.01
                 endGlyph: active ? "check" : ""
                 onClicked: Screens.setScale(modelData)
             }

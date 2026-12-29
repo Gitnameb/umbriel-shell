@@ -21,7 +21,7 @@ Singleton {
 
     // One of each size, the largest first. Without those where the launcher does not fit, as there would be no way back
     // from here.
-    readonly property var resolutions: modes.filter((m, i) => modes.findIndex(o => sameSize(o, m)) === i && (m.current || fits(m, 1)))
+    readonly property var resolutions: modes.filter((m, i) => modes.findIndex(o => sameSize(o, m)) === i && (m.current || fits(m, scaleFor(m))))
         .sort((a, b) => b.width * b.height - a.width * a.height)
     // Those of the resolution in use, the fastest first.
     readonly property var rates: {
@@ -30,16 +30,20 @@ Singleton {
     }
     // Only those that leave room for the launcher, and always the one in use.
     readonly property var scales: {
-        const found = [1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3].filter(s => s === 1 || mode && fits(mode, s));
-        const own = current?.scale ?? 1;
+        const found = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3].filter(s => mode && fits(mode, s));
+        const own = current && !isAutomatic ? current.scale : found[0] ?? 1;
         return (found.some(s => Math.abs(s - own) < 0.01) ? found : [...found, own]).sort((a, b) => a - b);
     }
 
+    // Without a scale of its own, everything takes the same part of the screen as in one of 1920 × 1080, whatever the resolution.
+    readonly property bool canBeAutomatic: current !== null && key(current, "scale") in (UmbrielSettings.automatic ?? {})
+    readonly property bool isAutomatic: canBeAutomatic && !(key(current, "scale") in UmbrielSettings.chosen) && trial?.key !== key(current, "scale")
+
     // Without those where the launcher does not fit, as with the sizes.
     readonly property var rotations: ["normal", "90", "180", "270"]
-        .filter(r => r === current?.transform || r === "normal" || mode && fits(mode, 1, isSideways(r)))
+        .filter(r => r === current?.transform || r === "normal" || mode && fits(mode, scaleFor(mode), isSideways(r)))
 
-    // The change that waits for an answer: { key, value }.
+    // The change that waits for an answer: { key, value, mode }, with the mode only when that is what changes.
     property var trial: null
     property int secondsLeft: 0
 
@@ -79,11 +83,46 @@ Singleton {
     function setScale(scale) {
         if (Math.abs(scale - current.scale) > 0.001) {
             tryOut(key(current, "scale"), scale);
+        } else if (isAutomatic) {
+            // The same for now, but it stays when the resolution changes.
+            UmbrielSettings.set(key(current, "scale"), scale);
+        }
+    }
+    function automaticScale(m) {
+        const scale = Math.min(Math.max(m.width, m.height) / 1920, Math.min(m.width, m.height) / 1080);
+        // Smaller letters could not be read. Programs draw in steps of 1/120.
+        return Math.round(Math.max(0.5, Math.min(3, scale)) * 120) / 120;
+    }
+    // The one that a mode of the screen in use would have.
+    function scaleFor(m) {
+        return isAutomatic ? automaticScale(m) : current.scale;
+    }
+    function setAutomatic() {
+        revert();
+        UmbrielSettings.reset([key(current, "scale")]);
+    }
+    function updateAutomatic() {
+        const found = {};
+        for (const screen of all) {
+            const own = key(screen, "scale");
+            const m = trial?.mode && trial.key === key(screen, "mode") ? trial.mode : screen.modes.find(m => m.current);
+            // The size of the virtual one is chosen for what shows it.
+            if (!m || isVirtual(screen)) {
+                continue;
+            }
+            const scale = automaticScale(m);
+            // One written by hand in the configuration of Umbriel is respected.
+            if (Math.abs(screen.scale - 1) < 0.01 || Math.abs(screen.scale - scale) < 0.01 || own in UmbrielSettings.chosen || UmbrielSettings.isSent(own)) {
+                found[own] = scale;
+            }
+        }
+        if (JSON.stringify(found) !== JSON.stringify(UmbrielSettings.automatic)) {
+            UmbrielSettings.automatic = found;
         }
     }
     function setMode(m) {
         if (m !== mode) {
-            tryOut(key(current, "mode"), `${m.width}x${m.height}@${m.refresh_mhz / 1000}`);
+            tryOut(key(current, "mode"), `${m.width}x${m.height}@${m.refresh_mhz / 1000}`, m);
         }
     }
     // The fastest one of that size.
@@ -207,11 +246,13 @@ Singleton {
         }
     }
 
-    function tryOut(key, value) {
+    function tryOut(key, value, mode) {
         revert();
-        trial = { key, value };
+        trial = { key, value, mode };
         secondsLeft = trialSeconds;
         Umbriel.setConfig(key, value);
+        // At once, not to see the new size with the scale of the other.
+        updateAutomatic();
         readAgain.restart();
     }
     function keep() {
@@ -225,8 +266,8 @@ Singleton {
         }
         const { key } = trial;
         trial = null;
-        if (key in UmbrielSettings.chosen) {
-            Umbriel.setConfig(key, UmbrielSettings.chosen[key]);
+        if (key in UmbrielSettings.all) {
+            Umbriel.setConfig(key, UmbrielSettings.all[key]);
         } else {
             Umbriel.unsetConfig(key);
         }
@@ -235,6 +276,7 @@ Singleton {
     function read() {
         Umbriel.request({ cmd: "outputs" }, answer => {
             known = answer.ok ?? [];
+            updateAutomatic();
             settle();
         });
     }
@@ -256,8 +298,19 @@ Singleton {
         target: Quickshell
         function onScreensChanged() { readAgain.restart(); }
     }
+    // Something else can change the resolution, such as wlr-randr.
+    readonly property string sizes: Quickshell.screens.map(s => `${s.name} ${s.width}x${s.height}`).join()
+    onSizesChanged: readAgain.restart()
     Connections {
         target: UmbrielSettings
-        function onChosenChanged() { readAgain.restart(); }
+        function onApplied() { readAgain.restart(); }
+    }
+    readonly property bool isReady: Umbriel.isReady
+    onIsReadyChanged: start()
+    Component.onCompleted: start()
+    function start() {
+        if (isReady) {
+            read();
+        }
     }
 }

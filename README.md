@@ -55,7 +55,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `Keyboard.qml`: keyboard layouts, applied through Umbriel; `KeyboardList.qml` and `KeyboardSearch.qml` are their pages.
 - `SettingsPanel.qml`: settings tab of the launcher, with a page for each section: `AppearancePage.qml`, `WallpaperPage.qml`, `BarPage.qml`, `WindowsPage.qml`,
   `WindowButtonsPage.qml`, `WorkspacesPage.qml` (with `WorkspaceModes.qml`), `ScreenPage.qml` (with `ScreenModeList.qml` and `ScreenRotationList.qml`), `MousePage.qml`, `KeyboardPage.qml` and `AboutPage.qml`.
-- `Screens.qml`: place, scale, mode and rotation of the screens; `ScreenMap.qml` is where they are dragged; `ScreenPrompt.qml` asks whether to keep a change, or it goes back.
+- `Screens.qml`: place, scale, mode and rotation of the screens. Without a scale chosen, it follows the resolution so that everything looks as in 1920 × 1080; `ScreenMap.qml` is where they are dragged; `ScreenPrompt.qml` asks whether to keep a change, or it goes back.
 - `UmbrielSettings.qml`: options of Umbriel changed there; `ConfigSwitch.qml`, `ConfigChoice.qml` and `ConfigSlider.qml`
   change one by its key. To add another one, use one of them in a page and list its key in `SettingsPanel.qml`.
 - `Apps.qml`: which application a window belongs to. `AppMenu.qml` is the menu of each one in the launcher, and
