@@ -42,10 +42,10 @@ Item {
         const humidity = now ? now.humidity : all.reduce((sum, entry) => sum + entry.humidity, 0) / Math.max(1, all.length);
         const wind = now ? now.wind : Math.max(0, ...all.map(entry => entry.wind));
         return [
-            { name: texts.rain, value: day.rain === null ? "–" : `${day.rain}%` },
-            { name: texts.wind, value: Weather.speed(wind) },
-            { name: texts.humidity, value: `${Math.round(humidity)}%` },
-            { name: texts.sun, value: `${day.sunrise} – ${day.sunset}` }
+            { glyph: "umbrella", name: texts.rain, value: day.rain === null ? "–" : `${day.rain}%` },
+            { glyph: "wind", name: texts.wind, value: Weather.speed(wind) },
+            { glyph: "drop", name: texts.humidity, value: `${Math.round(humidity)}%` },
+            { glyph: "sunrise", name: texts.sun, value: `${day.sunrise} – ${day.sunset}` }
         ];
     }
 
@@ -249,8 +249,16 @@ Item {
                         // The sun has two hours.
                         width: parent.width * (index === 3 ? 0.31 : 0.23)
                         height: parent.height
-                        Small { anchors.horizontalCenter: parent.horizontalCenter; y: 13; text: modelData.name }
-                        Label { anchors.horizontalCenter: parent.horizontalCenter; y: 32; text: modelData.value; font { pixelSize: 12; weight: Font.DemiBold } }
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 7
+                            Glyph { anchors.verticalCenter: parent.verticalCenter; size: 20; name: modelData.glyph }
+                            Column {
+                                spacing: 3
+                                Small { text: modelData.name }
+                                Label { text: modelData.value; font { pixelSize: 12; weight: Font.DemiBold } }
+                            }
+                        }
                     }
                 }
             }
