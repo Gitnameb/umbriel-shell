@@ -129,11 +129,11 @@ Column {
         onClicked: Menus.openRules(root.windowInfo)
     }
     Option {
-        readonly property string pinId: PinnedApps.idOf(root.windowInfo)
-        visible: pinId !== ""
+        readonly property var pin: PinnedApps.ofWindow(root.windowInfo)
+        visible: PinnedApps.idOf(root.windowInfo) !== ""
         glyph: "pin"
-        text: PinnedApps.find(pinId) ? Translations.t.unpinApp : Translations.t.pinApp
-        onClicked: PinnedApps.find(pinId) ? PinnedApps.unpin(pinId) : PinnedApps.pin(root.windowInfo)
+        text: pin ? Translations.t.unpinApp : Translations.t.pinApp
+        onClicked: pin ? PinnedApps.unpin(pin.key) : PinnedApps.pin(root.windowInfo)
     }
     Option {
         glyph: "close"

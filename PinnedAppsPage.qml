@@ -4,7 +4,7 @@ import Quickshell
 // The applications pinned in the bar. They are pinned from there.
 Column {
     id: root
-    signal chosen(string id)
+    signal chosen(string key)
     spacing: 10
 
     Column {
@@ -21,10 +21,10 @@ Column {
                 first: index === 0
                 last: index === PinnedApps.installed.length - 1
                 icon: Quickshell.iconPath(app?.icon ?? "", "application-x-executable")
-                title: app?.name ?? ""
+                title: PinnedApps.name(modelData)
                 status: [Translations.t.workspace.arg(modelData.workspace), ...(modelData.opensAtStart ? [Translations.t.opensAtStart] : [])].join(" · ")
                 endGlyph: "chevron-right"
-                onClicked: root.chosen(modelData.id)
+                onClicked: root.chosen(modelData.key)
             }
         }
     }

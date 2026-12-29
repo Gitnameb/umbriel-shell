@@ -3,8 +3,8 @@ import QtQuick
 // What a pinned application does.
 Column {
     id: root
-    property string pinId: ""
-    readonly property var pin: PinnedApps.find(pinId) ?? {}
+    property string pinKey: ""
+    readonly property var pin: PinnedApps.find(pinKey) ?? {}
     signal removed()
     spacing: 10
 
@@ -17,7 +17,7 @@ Column {
             title: Translations.t.openAtStart
             hasSwitch: true
             checked: root.pin.opensAtStart ?? false
-            onClicked: PinnedApps.change(root.pinId, { opensAtStart: !checked })
+            onClicked: PinnedApps.change(root.pinKey, { opensAtStart: !checked })
         }
         ListRow {
             width: parent.width
@@ -27,7 +27,7 @@ Column {
             status: Translations.t.rememberPlaceAbout
             hasSwitch: true
             checked: root.pin.remembers ?? false
-            onClicked: PinnedApps.change(root.pinId, { remembers: !checked })
+            onClicked: PinnedApps.change(root.pinKey, { remembers: !checked })
         }
         // A click goes to the next one.
         ListRow {
@@ -36,7 +36,7 @@ Column {
             first: false
             title: Translations.t.workspaceName
             endText: workspace
-            onClicked: PinnedApps.change(root.pinId, { workspace: workspace >= Settings.shownWorkspaces ? 1 : workspace + 1 })
+            onClicked: PinnedApps.change(root.pinKey, { workspace: workspace >= Settings.shownWorkspaces ? 1 : workspace + 1 })
         }
     }
     ListRow {
@@ -44,7 +44,7 @@ Column {
         glyph: "trash"
         title: Translations.t.unpinApp
         onClicked: {
-            PinnedApps.unpin(root.pinId);
+            PinnedApps.unpin(root.pinKey);
             root.removed();
         }
     }

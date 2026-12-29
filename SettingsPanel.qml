@@ -34,7 +34,7 @@ FocusScope {
         windowRules: { title: Translations.t.windowRules },
         categories: { title: Translations.t.launcher },
         pinnedApps: { title: Translations.t.pinnedApps, parent: "workspaces" },
-        pinnedApp: { title: PinnedApps.entry(pinnedId)?.name ?? "", parent: "pinnedApps" },
+        pinnedApp: { title: PinnedApps.name(PinnedApps.find(pinnedKey)), parent: "pinnedApps" },
         category: { title: Categories.own.find(c => c.id === categoryId)?.name ?? "", parent: "categories" },
         windowRule: { title: Apps.ofWindow(ruleApp)?.name ?? (ruleApp || ruleTitle), parent: "windowRules" },
         screen: { title: Translations.t.screen, keys: Screens.keys },
@@ -71,9 +71,9 @@ FocusScope {
         openPage("windowRule");
     }
     // The one of the page "pinnedApp".
-    property string pinnedId: ""
-    function openPinned(id) {
-        pinnedId = id;
+    property string pinnedKey: ""
+    function openPinned(key) {
+        pinnedKey = key;
         openPage("pinnedApp");
     }
     // The one of the page "category".
@@ -171,8 +171,8 @@ FocusScope {
         Page { name: "workspaces"; WorkspacesPage { onPinnedAppsRequested: root.openPage("pinnedApps") } }
         Page { name: "windowRules"; WindowRulesPage { onChosen: (app, title) => root.openRules(app, title, "") } }
         Page { name: "categories"; CategoriesPage { onChosen: id => root.openCategory(id) } }
-        Page { name: "pinnedApps"; PinnedAppsPage { onChosen: id => root.openPinned(id) } }
-        Page { name: "pinnedApp"; PinnedAppPage { pinId: root.pinnedId; onRemoved: root.back() } }
+        Page { name: "pinnedApps"; PinnedAppsPage { onChosen: key => root.openPinned(key) } }
+        Page { name: "pinnedApp"; PinnedAppPage { pinKey: root.pinnedKey; onRemoved: root.back() } }
         Page { name: "category"; CategoryPage { categoryId: root.categoryId; onRemoved: root.back() } }
         Page {
             name: "windowRule"

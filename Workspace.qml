@@ -12,7 +12,6 @@ Rectangle {
     // Only the ids, so that a title or position change does not rebuild the icons. A pinned application without windows is "pin:" and its id.
     readonly property var icons: PinnedApps.icons(info)
     readonly property var windows: icons.filter(id => !id.startsWith("pin:"))
-    readonly property var pins: PinnedApps.of(info)
     readonly property bool showsWindows: (info.active ?? false) && icons.length > 0
     // The applications of its windows, for when they are not on sight.
     readonly property var apps: showsWindows ? [] : windows.map(id => Umbriel.windows.find(w => w.id === id)?.app_id ?? "")
@@ -62,8 +61,8 @@ Rectangle {
                 readonly property string appId: windowInfo.app_id ?? ""
                 // A pinned one without windows.
                 readonly property bool isClosed: modelData.startsWith("pin:")
-                readonly property var app: isClosed ? PinnedApps.entry(modelData.slice(4)) : Apps.ofWindow(appId)
-                readonly property var pin: isClosed || !windowInfo.parent ? root.pins.find(p => p.id === app?.id) ?? null : null
+                readonly property var pin: isClosed ? PinnedApps.find(modelData.slice(4)) : PinnedApps.ofWindow(windowInfo)
+                readonly property var app: isClosed ? PinnedApps.entry(pin?.id) : Apps.ofWindow(appId)
                 // It was asked to open: it blinks until its window comes.
                 property bool isOpening: false
                 Timer { interval: 10000; running: icon.isOpening; onTriggered: icon.isOpening = false }
@@ -107,7 +106,7 @@ Rectangle {
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     // Pinned ones change places by dragging, except for the tiled ones, which are where their window is.
-                    readonly property bool canDrag: icon.pin !== null && (icon.isClosed || PinnedApps.isLoose(icon.windowInfo))
+                    readonly property bool canDrag: icon.pin !== null && (icon.isClosed || PinnedApps.isMovable(icon.pin, icon.windowInfo))
                     property bool isDragging: false
                     property bool wasDragged: false
                     property real start: 0
@@ -127,7 +126,7 @@ Rectangle {
                         wasDragged = isDragging;
                         isDragging = false;
                         if (wasDragged && steps !== 0) {
-                            PinnedApps.move(icon.pin.id, root.info, steps);
+                            PinnedApps.move(icon.pin.key, root.info, steps);
                         }
                     }
                     onCanceled: isDragging = false

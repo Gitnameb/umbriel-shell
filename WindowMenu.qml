@@ -46,9 +46,9 @@ BarMenu {
             glyph: "pin"
             text: Translations.t.unpinApp
             onClicked: {
-                const id = root.pin.id;
+                const key = root.pin.key;
                 root.finish();
-                PinnedApps.unpin(id);
+                PinnedApps.unpin(key);
             }
         }
     }
