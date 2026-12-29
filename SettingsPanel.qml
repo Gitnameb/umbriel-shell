@@ -33,6 +33,7 @@ FocusScope {
         workspaces: { title: Translations.t.workspaces, keys: ["layout.mode", "workspace", "layout.master.max_tiled", "workspaces.back_and_forth", "hot_corners.top_left.enabled"] },
         windowRules: { title: Translations.t.windowRules },
         categories: { title: Translations.t.launcher },
+        googleCalendar: { title: "Google Calendar" },
         pinnedApps: { title: Translations.t.pinnedApps, parent: "workspaces" },
         pinnedApp: { title: PinnedApps.name(PinnedApps.find(pinnedKey)), parent: "pinnedApps" },
         category: { title: Categories.own.find(c => c.id === categoryId)?.name ?? "", parent: "categories" },
@@ -138,7 +139,8 @@ FocusScope {
             spacing: 2
             Section { last: false; name: "appearance"; glyph: "palette"; status: Translations.t.appearanceSection }
             Section { first: false; last: false; name: "bar"; glyph: "bar"; status: Translations.t.barSection }
-            Section { first: false; name: "categories"; glyph: "open"; status: Translations.t.categories }
+            Section { first: false; last: false; name: "categories"; glyph: "open"; status: Translations.t.categories }
+            Section { first: false; name: "googleCalendar"; glyph: "calendar"; status: Translations.t.googleCalendar.section }
         }
         Column {
             visible: root.page === ""
@@ -196,6 +198,7 @@ FocusScope {
         Page { name: "layouts"; height: scroll.maxHeight; KeyboardSearch { onChosen: root.back() } }
         // It waits for the password with the launcher hidden.
         Page { name: "startup"; staysLoaded: true; StartupPage { onLeaving: root.leaving(); onReturning: root.returning("startup") } }
+        Page { name: "googleCalendar"; GoogleCalendarPage { onLeaving: root.leaving() } }
         Page { name: "about"; AboutPage {} }
         ListRow {
             visible: (root.current.isChanged ?? false) || (root.current.keys ?? []).some(key => key in UmbrielSettings.chosen)

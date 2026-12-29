@@ -110,6 +110,38 @@ Singleton {
             fullscreen: "Fullscreen", exitFullscreen: "Exit fullscreen",
             float: "Float", tile: "Tile",
             fixedResolution: "Fixed resolution", turnOffFixedResolution: "Turn off fixed resolution",
+            googleCalendar: {
+                section: "Events and reminders of your account", about: "Your events, birthdays and reminders, here and on the phone.",
+                link: "Link", linkCalendar: "Link Google Calendar", linkAgain: "Link again", linkAgainAbout: "Google no longer lets the shell in. The events are from the last time.",
+                guide: "Google asks for a key of your own to let the shell in. It is free and only done once.",
+                steps: [
+                    { title: "1. Create a project", status: "With any name, such as My calendar" },
+                    { title: "2. Turn on the calendar", status: "Press Enable" },
+                    { title: "3. Fill in the application", status: "Get started, a name, your email, External" },
+                    { title: "4. Publish it", status: "Press Publish app, or you would have to link again every week" },
+                    { title: "5. Create the key", status: "Create client, Desktop app, Create, Download JSON" }
+                ],
+                linkStatus: "Takes the key from your downloads and opens the browser",
+                unverified: "Google will say that it has not verified the application, because it is yours: press Advanced and continue. Accept all the permissions.",
+                waiting: "Accept in the browser", linked: "Google Calendar linked", linkedAbout: "Your events are in the calendar.",
+                privacy: "The key and the permission stay on this computer. The shell never sees your password.",
+                calendars: "Calendars", reminders: "Reminders", syncNow: "Update now", syncing: "Updating…", syncedAgo: "Updated %1 ago", syncedNow: "Updated",
+                unlink: "Unlink", unlinkAbout: "The events stay in your account", otherKey: "Use another key", otherKeyAbout: "Forgets the current one",
+                noEvents: "Nothing for this day", untitled: "Untitled", allDay: "All day", inMinutes: "In %1", now: "Now", until: "Until %1",
+                add: "Add event", newEvent: "New event", title: "Title", hour: "Time", end: "End", oneHour: "1 h later", repeats: "Repeats", calendar: "Calendar", save: "Save",
+                repetitions: ["Never", "Daily", "Weekly", "Monthly", "Yearly"], openInGoogle: "Open in Google", remove: "Delete",
+                errors: {
+                    noKey: "The key is not in your downloads. It is a file that starts with client_secret.",
+                    wrongKey: "That key does not work. It has to be of the type Desktop app.",
+                    denied: "The permission was not given in the browser.",
+                    missingPermission: "A permission is missing. Link again and mark all of them.",
+                    timeout: "Nobody answered in the browser. Try again.",
+                    offline: "There is no connection with Google.",
+                    unlinked: "Google no longer lets the shell in. Link again.",
+                    apiDisabled: "The calendar is not on yet: do step 2 and wait a few minutes.",
+                    failed: "Google did not accept it. Try again."
+                }
+            },
             keys: { Return: "Enter", Escape: "Esc" },
             moveToWorkspace: "Move to workspace", close: "Close"
         },
@@ -217,6 +249,38 @@ Singleton {
             fullscreen: "Pantalla completa", exitFullscreen: "Salir de pantalla completa",
             float: "Flotar", tile: "Volver al mosaico",
             fixedResolution: "Resolución fija", turnOffFixedResolution: "Quitar resolución fija",
+            googleCalendar: {
+                section: "Eventos y avisos de tu cuenta", about: "Tus eventos, cumpleaños y avisos, aquí y en el teléfono.",
+                link: "Vincular", linkCalendar: "Vincular Google Calendar", linkAgain: "Volver a vincular", linkAgainAbout: "Google ya no deja entrar a la shell. Los eventos son los de la última vez.",
+                guide: "Google pide una llave propia para dejar entrar a la shell. Es gratis y solo se hace una vez.",
+                steps: [
+                    { title: "1. Crear un proyecto", status: "Con cualquier nombre, por ejemplo Mi calendario" },
+                    { title: "2. Activar el calendario", status: "Pulsa Habilitar (Enable)" },
+                    { title: "3. Rellenar la aplicación", status: "Comenzar (Get started), un nombre, tu correo, Externo (External)" },
+                    { title: "4. Publicarla", status: "Publicar (Publish app), o habría que vincular cada semana" },
+                    { title: "5. Crear la llave", status: "Crear cliente, App de escritorio (Desktop app), Descargar JSON" }
+                ],
+                linkStatus: "Toma la llave de tus descargas y abre el navegador",
+                unverified: "Google dirá que no ha verificado la aplicación, porque es tuya: pulsa Configuración avanzada y continúa. Acepta todos los permisos.",
+                waiting: "Acepta en el navegador", linked: "Google Calendar vinculado", linkedAbout: "Tus eventos están en el calendario.",
+                privacy: "La llave y el permiso se quedan en este equipo. La shell nunca ve tu contraseña.",
+                calendars: "Calendarios", reminders: "Avisos", syncNow: "Actualizar ahora", syncing: "Actualizando…", syncedAgo: "Actualizado hace %1", syncedNow: "Actualizado",
+                unlink: "Desvincular", unlinkAbout: "Los eventos siguen en tu cuenta", otherKey: "Usar otra llave", otherKeyAbout: "Olvida la actual",
+                noEvents: "Nada para este día", untitled: "Sin título", allDay: "Todo el día", inMinutes: "En %1", now: "Ahora", until: "Hasta el %1",
+                add: "Añadir evento", newEvent: "Evento nuevo", title: "Título", hour: "Hora", end: "Fin", oneHour: "1 h después", repeats: "Se repite", calendar: "Calendario", save: "Guardar",
+                repetitions: ["Nunca", "Cada día", "Cada semana", "Cada mes", "Cada año"], openInGoogle: "Abrir en Google", remove: "Borrar",
+                errors: {
+                    noKey: "La llave no está en tus descargas. Es un archivo que empieza por client_secret.",
+                    wrongKey: "Esa llave no sirve. Tiene que ser del tipo App de escritorio (Desktop app).",
+                    denied: "No se dio el permiso en el navegador.",
+                    missingPermission: "Falta un permiso. Vuelve a vincular y márcalos todos.",
+                    timeout: "Nadie respondió en el navegador. Inténtalo otra vez.",
+                    offline: "No hay conexión con Google.",
+                    unlinked: "Google ya no deja entrar a la shell. Vuelve a vincular.",
+                    apiDisabled: "El calendario aún no está activado: haz el paso 2 y espera unos minutos.",
+                    failed: "Google no lo aceptó. Inténtalo otra vez."
+                }
+            },
             keys: { Shift: "Mayús", Return: "Intro", Escape: "Esc", space: "Espacio", Space: "Espacio" },
             moveToWorkspace: "Mover al escritorio", close: "Cerrar"
         }

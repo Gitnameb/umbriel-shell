@@ -69,6 +69,10 @@ PanelWindow {
         }
     }
     Connections {
+        target: GoogleCalendar
+        function onLeaving() { root.visible = false; }
+    }
+    Connections {
         target: Wifi
         function onAboutToAskPassword() { root.visible = false; }
     }
@@ -177,7 +181,7 @@ PanelWindow {
             });
         }
         // Whatever the focused element does not handle.
-        Keys.onEscapePressed: Menus.open !== null ? Menus.close() : appMenu.visible ? appMenu.visible = false : root.tab === "settings" && settings.page !== "" ? settings.back() : quickSettings.page !== "" ? quickSettings.back() : root.visible = false
+        Keys.onEscapePressed: Menus.open !== null ? Menus.close() : appMenu.visible ? appMenu.visible = false : root.tab === "settings" && settings.page !== "" ? settings.back() : root.tab === "calendar" && calendar.isInside ? calendar.back() : quickSettings.page !== "" ? quickSettings.back() : root.visible = false
         Keys.onPressed: event => {
             if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && event.modifiers & Qt.ControlModifier) {
                 const step = event.key === Qt.Key_Tab ? 1 : root.tabs.length - 1;
@@ -205,7 +209,11 @@ PanelWindow {
             Keys.onPressed: event => {
                 const step = { [Qt.Key_Left]: -1, [Qt.Key_PageUp]: -1, [Qt.Key_Right]: 1, [Qt.Key_PageDown]: 1 }[event.key];
                 if (root.tab === "calendar" && step) {
-                    calendar.move(step);
+                    if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
+                        calendar.moveDay(step);
+                    } else {
+                        calendar.move(step);
+                    }
                     event.accepted = true;
                 } else if (categories.visible && step) {
                     categories.move(step);
@@ -215,11 +223,13 @@ PanelWindow {
                     event.accepted = true;
                 }
             }
-            Keys.onDownPressed: root.tab === "clipboard" ? clipboardList.move(1) : appList.incrementCurrentIndex()
-            Keys.onUpPressed: root.tab === "clipboard" ? clipboardList.move(-1) : appList.decrementCurrentIndex()
+            Keys.onDownPressed: root.tab === "clipboard" ? clipboardList.move(1) : root.tab === "calendar" ? calendar.moveDay(7) : appList.incrementCurrentIndex()
+            Keys.onUpPressed: root.tab === "clipboard" ? clipboardList.move(-1) : root.tab === "calendar" ? calendar.moveDay(-7) : appList.decrementCurrentIndex()
             onAccepted: {
                 if (root.tab === "apps") {
                     root.launch(root.results[appList.currentIndex]);
+                } else if (root.tab === "calendar") {
+                    calendar.add();
                 } else if (root.tab === "clipboard") {
                     clipboardList.chooseCurrent();
                 }
@@ -283,6 +293,16 @@ PanelWindow {
             id: calendar
             visible: root.tab === "calendar"
             anchors { top: parent.top; bottom: line.top; left: rail.right; right: divider.left; margins: 10 }
+            onLeaving: root.visible = false
+            onIsInsideChanged: {
+                if (!isInside) {
+                    searchField.forceActiveFocus();
+                }
+            }
+            onLinkRequested: {
+                root.showTab("settings");
+                settings.openPage("googleCalendar");
+            }
         }
 
         ClipboardList {

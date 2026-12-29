@@ -68,6 +68,9 @@ Singleton {
     property alias airplaneReturns: values.airplaneReturns
     property alias lockAfter: values.lockAfter
     property alias screenOffAfter: values.screenOffAfter
+    property alias shownCalendars: values.shownCalendars
+    property alias calendarReminders: values.calendarReminders
+    property alias calendarRemindedUntil: values.calendarRemindedUntil
     property alias nightLight: values.nightLight
     property alias nightLightWarmth: values.nightLightWarmth
     property alias nightLightSchedule: values.nightLightSchedule
@@ -200,6 +203,11 @@ Singleton {
             // Minutes without use; 0 is never.
             property real lockAfter: 10
             property real screenOffAfter: 15
+            // Of Google Calendar: what is chosen here instead of what the web of Google shows, { id: whether it is shown }.
+            property var shownCalendars: ({})
+            property bool calendarReminders: true
+            // In milliseconds: the reminders until then were already given.
+            property real calendarRemindedUntil: 0
             property bool nightLight: false
             // From 0 to 1.
             property real nightLightWarmth: 0.5

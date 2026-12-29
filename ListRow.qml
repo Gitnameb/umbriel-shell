@@ -5,6 +5,8 @@ import QtQuick
 Rectangle {
     id: root
     property string glyph: ""
+    // A colored dot instead of the glyph.
+    property var dotColor: null
     // An image instead of the glyph, such as the icon of an application.
     property string icon: ""
     property string title: ""
@@ -53,6 +55,15 @@ Rectangle {
         name: root.glyph
         color: root.active ? Theme.accent : root.enabled || root.isPlain ? Theme.text : Theme.mutedText
     }
+    Rectangle {
+        visible: root.dotColor !== null
+        x: 18
+        anchors.verticalCenter: parent.verticalCenter
+        width: 12
+        height: 12
+        radius: 6
+        color: root.dotColor ?? "transparent"
+    }
     Image {
         visible: root.icon !== ""
         x: 13
@@ -64,7 +75,7 @@ Rectangle {
     }
     Column {
         anchors {
-            left: parent.left; leftMargin: symbol.visible || root.icon !== "" ? 46 : 16
+            left: parent.left; leftMargin: symbol.visible || root.icon !== "" || root.dotColor !== null ? 46 : 16
             right: end.left; rightMargin: 8
             verticalCenter: parent.verticalCenter
         }
