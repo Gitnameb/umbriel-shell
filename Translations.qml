@@ -118,11 +118,12 @@ Singleton {
                     { title: "1. Create a project", status: "With any name, such as My calendar" },
                     { title: "2. Turn on the calendar", status: "Press Enable" },
                     { title: "3. Fill in the application", status: "Get started, a name, your email, External" },
-                    { title: "4. Publish it", status: "Press Publish app, or you would have to link again every week" },
+                    { title: "4. Add yourself as a test user", status: "Test users, Add users, your email, Save" },
                     { title: "5. Create the key", status: "Create client, Desktop app, Create, Download JSON" }
                 ],
                 linkStatus: "Takes the key from your downloads and opens the browser",
-                unverified: "Google will say that it has not verified the application, because it is yours: press Advanced and continue. Accept all the permissions.",
+                unverified: "Google will say that it has not verified the application, because it is yours: continue and mark all the permissions. In testing, it asks to link again every 7 days.",
+                fullGuide: "Detailed guide", fullGuideAbout: "Each step explained, and what to do if something fails", guideFile: "docs/google-calendar.md",
                 waiting: "Accept in the browser", linked: "Google Calendar linked", linkedAbout: "Your events are in the calendar.",
                 privacy: "The key and the permission stay on this computer. The shell never sees your password.",
                 calendars: "Calendars", reminders: "Reminders", syncNow: "Update now", syncing: "Updating…", syncedAgo: "Updated %1 ago", syncedNow: "Updated",
@@ -137,7 +138,7 @@ Singleton {
                     missingPermission: "A permission is missing. Link again and mark all of them.",
                     timeout: "Nobody answered in the browser. Try again.",
                     offline: "There is no connection with Google.",
-                    unlinked: "Google no longer lets the shell in. Link again.",
+                    unlinked: "The permission of Google ended: in testing it lasts 7 days. Link again.",
                     apiDisabled: "The calendar is not on yet: do step 2 and wait a few minutes.",
                     failed: "Google did not accept it. Try again."
                 }
@@ -256,12 +257,13 @@ Singleton {
                 steps: [
                     { title: "1. Crear un proyecto", status: "Con cualquier nombre, por ejemplo Mi calendario" },
                     { title: "2. Activar el calendario", status: "Pulsa Habilitar (Enable)" },
-                    { title: "3. Rellenar la aplicación", status: "Comenzar (Get started), un nombre, tu correo, Externo (External)" },
-                    { title: "4. Publicarla", status: "Publicar (Publish app), o habría que vincular cada semana" },
+                    { title: "3. Rellenar la aplicación", status: "Comenzar (Get started), un nombre, tu correo, Usuarios externos (External)" },
+                    { title: "4. Agregarte como usuario de prueba", status: "Usuarios de prueba (Test users), Agregar usuarios, tu correo, Guardar" },
                     { title: "5. Crear la llave", status: "Crear cliente, App de escritorio (Desktop app), Descargar JSON" }
                 ],
                 linkStatus: "Toma la llave de tus descargas y abre el navegador",
-                unverified: "Google dirá que no ha verificado la aplicación, porque es tuya: pulsa Configuración avanzada y continúa. Acepta todos los permisos.",
+                unverified: "Google dirá que no ha verificado la aplicación, porque es tuya: continúa y marca todos los permisos. En prueba, pide vincular otra vez cada 7 días.",
+                fullGuide: "Guía detallada", fullGuideAbout: "Cada paso explicado, y qué hacer si algo falla", guideFile: "docs/google-calendar.es.md",
                 waiting: "Acepta en el navegador", linked: "Google Calendar vinculado", linkedAbout: "Tus eventos están en el calendario.",
                 privacy: "La llave y el permiso se quedan en este equipo. La shell nunca ve tu contraseña.",
                 calendars: "Calendarios", reminders: "Avisos", syncNow: "Actualizar ahora", syncing: "Actualizando…", syncedAgo: "Actualizado hace %1", syncedNow: "Actualizado",
@@ -276,7 +278,7 @@ Singleton {
                     missingPermission: "Falta un permiso. Vuelve a vincular y márcalos todos.",
                     timeout: "Nadie respondió en el navegador. Inténtalo otra vez.",
                     offline: "No hay conexión con Google.",
-                    unlinked: "Google ya no deja entrar a la shell. Vuelve a vincular.",
+                    unlinked: "Terminó el permiso de Google: en prueba dura 7 días. Vuelve a vincular.",
                     apiDisabled: "El calendario aún no está activado: haz el paso 2 y espera unos minutos.",
                     failed: "Google no lo aceptó. Inténtalo otra vez."
                 }

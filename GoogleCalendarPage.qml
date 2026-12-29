@@ -26,6 +26,18 @@ Column {
         height: implicitHeight
         text: root.texts.guide
     }
+    ListRow {
+        visible: !GoogleCalendar.isLinked
+        width: parent.width
+        glyph: "info"
+        title: root.texts.fullGuide
+        status: root.texts.fullGuideAbout
+        endGlyph: "open"
+        onClicked: {
+            root.leaving();
+            Quickshell.execDetached(["xdg-open", Quickshell.shellPath(root.texts.guideFile)]);
+        }
+    }
     // Once there is a key, linking again does not need them. Only the one that is still to be done, if there is one.
     Column {
         visible: !GoogleCalendar.isLinked && !GoogleCalendar.hasKey || root.isTurnedOff

@@ -93,7 +93,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   `bluetooth-agent.py` talks to BlueZ (needs `python3-gi`, and `bluez-obexd` for files).
 - `Calendar.qml`: the calendar of the launcher, with `DayEvents.qml` for what there is on a day and `EventForm.qml` to add something.
   `GoogleCalendar.qml` keeps the events and gives the reminders, `google-calendar.py` talks to Google and `GoogleCalendarPage.qml` explains how
-  to link it: each person makes a free key of their own. The key and the permission are only readable by the user, in
+  to link it, and [docs/google-calendar.md](docs/google-calendar.md) in detail: each person makes a free key of their own. The key and the permission are only readable by the user, in
   `~/.local/share/umbriel-edit/calendar`. With `GOOGLE_CALENDAR_HOST` it uses another server, to try it without an account.
 - `Brightness.qml`: brightness of the monitor (needs `ddcutil`) or of a laptop (needs `brightnessctl`), also with
   `qs -p ~/shell ipc call brightness up` or `down`.

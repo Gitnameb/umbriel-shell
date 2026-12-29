@@ -1,0 +1,112 @@
+# Vincular Google Calendar
+
+[In English](google-calendar.md)
+
+Con esto, el calendario de la shell muestra tus eventos y cumpleaños, te avisa y deja crear y borrar eventos, que también cambian en tu teléfono.
+Se tarda unos 15 minutos, es gratis y no hace falta tarjeta.
+
+## Qué vas a hacer, y por qué
+
+Google no deja que cualquier programa lea un calendario. Pide dos cosas:
+
+- **Una llave**, que dice qué programa llama a la puerta. La shell no trae ninguna: cada persona crea la suya en Google Cloud, la web de Google para
+  quien hace programas. Por eso verás palabras como «proyecto» o «desarrollador»: para Google, quien desarrolla la app eres tú.
+- **Un permiso**, que das al iniciar sesión en el navegador. La shell nunca ve tu contraseña: Google le entrega un pase que solo sirve para el calendario.
+
+La llave se crea una vez. Los nombres de los botones pueden cambiar un poco, porque Google retoca su web a menudo.
+
+## Antes de empezar
+
+- Usa la **misma cuenta** que tu calendario del teléfono, en todos los pasos. Si tienes varias en el navegador, mira cuál está arriba a la derecha.
+- Activa la **verificación en 2 pasos** en <https://myaccount.google.com/signinoptions/twosv>. Sin ella, Google Cloud no deja entrar. Tarda unos minutos
+  en surtir efecto.
+- Google Cloud ofrece una prueba gratuita con crédito de 300 $. **Ignórala**: es para servicios de pago.
+
+## Crear la llave
+
+En la shell: pulsa el reloj → **Vincular Google Calendar**. Los pasos de esa página abren las mismas direcciones que estos. Arriba, junto al logo de
+Google Cloud, sale el proyecto elegido: desde el paso 2 tiene que ser siempre el tuyo.
+
+### 1. Crear un proyecto
+
+<https://console.cloud.google.com/projectcreate>
+
+Es la carpeta donde queda guardado lo demás. Pon cualquier nombre, por ejemplo `Shell Calendar`, y pulsa **Crear**.
+
+### 2. Activar el calendario
+
+<https://console.cloud.google.com/apis/library/calendar-json.googleapis.com>
+
+Pulsa **Habilitar**. Así tu proyecto puede hablar con Google Calendar.
+
+### 3. Rellenar la aplicación
+
+<https://console.cloud.google.com/auth/overview>
+
+Pulsa **Comenzar** y rellena:
+
+1. **Información de la app**: un nombre y tu correo.
+2. **Público**: **Usuarios externos**. «Interno» es solo para organizaciones. Que diga «externos» no da acceso a nadie a tu calendario.
+3. **Información de contacto**: tu correo.
+4. **Finalizar**: acepta la política y pulsa **Crear**.
+
+### 4. Agregarte como usuario de prueba
+
+<https://console.cloud.google.com/auth/audience>
+
+La app empieza «en prueba» y solo entra quien esté en su lista: haberla creado no basta.
+
+1. En **Usuarios de prueba**, pulsa **Agregar usuarios**.
+2. Escribe tu correo, pulsa Intro y después **Guardar**.
+3. Comprueba que tu correo sale en la tabla y que pone **1 usuario**.
+
+### 5. Crear la llave
+
+<https://console.cloud.google.com/auth/clients>
+
+1. Pulsa **Crear cliente**.
+2. En el tipo, elige **App de escritorio**. Los demás tipos no sirven.
+3. Pulsa **Crear** y, en la ventana que sale, **Descargar JSON**. Hazlo en ese momento: puede que después no te deje.
+
+Se descarga un archivo que empieza por `client_secret`. No lo compartas ni lo pegues en ningún sitio.
+
+## Vincular
+
+1. En la shell: reloj → **Vincular Google Calendar** → **Vincular**. La shell mueve la llave de tus descargas a una carpeta privada y abre el navegador.
+2. Elige tu cuenta.
+3. Google dirá que **no verificó esta app**. Es normal, porque es la tuya. Pulsa **Continuar**; si no lo ves, está en **Configuración avanzada**.
+4. Marca **las dos casillas** y continúa: ver y editar los eventos, y ver la lista de tus calendarios. La shell no pide nada más.
+5. Cuando la página diga que ya puedes cerrarla, abre el reloj: tus eventos están ahí.
+
+Qué calendarios se ven y si hay avisos se elige en Ajustes → Google Calendar.
+
+## Cada 7 días hay que vincular otra vez
+
+Mientras la app está en prueba, Google retira el permiso a los 7 días. La shell avisa y conserva los últimos eventos: pulsa **Volver a vincular** y repite
+solo la parte de «Vincular». La llave sigue valiendo.
+
+Para que no caduque hay que publicar la app: **Público** → **Publicar la app**. El botón no se activa hasta que en **Desarrollo de la marca** haya una
+página web pública, una política de privacidad y su dominio, [obligatorios desde hace poco](https://support.google.com/cloud/answer/15549049) aunque la app sea
+solo para ti. En el [foro de Google](https://discuss.google.dev/t/personal-use-external-oauth-publish-app-disabled-with-blank-privacy-policy-url/414366)
+proponen hacerlas en un alojamiento gratuito. Nosotros todavía no lo hemos comprobado.
+
+## Si algo falla
+
+| Qué sale | Qué hacer |
+| --- | --- |
+| «Se bloqueó el acceso a Google Cloud» | Activa la verificación en 2 pasos, espera unos minutos y recarga. |
+| «Error 403: access_denied», la app «no completó el proceso de verificación» | Tu correo no está en los usuarios de prueba: paso 4. |
+| «Para publicar tu app, debes completar la configuración» | No hace falta publicarla: sigue con el paso 4. |
+| La llave no está en tus descargas | Descárgala otra vez en el paso 5, con el nombre que trae, en tu carpeta de descargas. |
+| Esa llave no sirve | No es del tipo App de escritorio. Pulsa **Usar otra llave** y repite el paso 5. |
+| Falta un permiso | Vincula otra vez y marca las dos casillas. |
+| El calendario aún no está activado | Haz el paso 2 en el mismo proyecto y espera unos minutos. |
+| Un evento nuevo del teléfono no sale | Se actualiza cada 15 minutos. Para no esperar: Ajustes → Google Calendar → **Actualizar ahora**. |
+
+## Dónde queda todo, y cómo quitarlo
+
+La llave, el permiso y una copia de los eventos están en `~/.local/share/umbriel-edit/calendar`, que solo puede leer tu usuario. La shell habla
+directamente con Google, sin nadie en medio.
+
+**Desvincular**, en Ajustes → Google Calendar, devuelve el permiso y borra la copia; tus eventos siguen en tu cuenta. También puedes retirarlo desde
+<https://myaccount.google.com/connections>. Para borrar además la llave, desvincula, pulsa **Usar otra llave** y elimina el proyecto en Google Cloud.
