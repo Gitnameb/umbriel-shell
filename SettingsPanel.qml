@@ -142,7 +142,7 @@ FocusScope {
             Section { first: false; last: false; name: "bar"; glyph: "bar"; status: Translations.t.barSection }
             Section { first: false; last: false; name: "categories"; glyph: "open"; status: Translations.t.categories }
             Section { first: false; last: false; name: "googleCalendar"; glyph: "calendar"; status: Translations.t.googleCalendar.section }
-            Section { first: false; name: "weather"; glyph: "weather-mostly"; status: Translations.t.weather.section }
+            Section { first: false; name: "weather"; glyph: "cloud"; status: Translations.t.weather.section }
         }
         Column {
             visible: root.page === ""
