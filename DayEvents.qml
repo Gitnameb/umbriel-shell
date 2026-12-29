@@ -83,7 +83,9 @@ Item {
                         width: parent.width
                         first: entry.index === 0
                         last: entry.index === root.events.length - 1 && !entry.isOpen
-                        dotColor: entry.modelData.color
+                        dotColor: entry.modelData.isBirthday ? null : entry.modelData.color
+                        glyph: entry.modelData.isBirthday ? "cake" : ""
+                        glyphColor: entry.modelData.color
                         title: entry.modelData.title || root.texts.untitled
                         status: [GoogleCalendar.hours(entry.modelData, root.day), entry.modelData.place].filter(part => part).join(" · ")
                         onClicked: {

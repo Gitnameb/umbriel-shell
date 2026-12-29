@@ -5,6 +5,8 @@ import QtQuick
 Rectangle {
     id: root
     property string glyph: ""
+    // Its own color, instead of that of the text.
+    property var glyphColor: null
     // A colored dot instead of the glyph.
     property var dotColor: null
     // An image instead of the glyph, such as the icon of an application.
@@ -53,7 +55,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         size: 20
         name: root.glyph
-        color: root.active ? Theme.accent : root.enabled || root.isPlain ? Theme.text : Theme.mutedText
+        color: root.glyphColor ? root.glyphColor : root.active ? Theme.accent : root.enabled || root.isPlain ? Theme.text : Theme.mutedText
     }
     Rectangle {
         visible: root.dotColor !== null

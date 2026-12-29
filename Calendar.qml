@@ -138,8 +138,9 @@ Item {
                     readonly property bool isToday: root.isSameDay(day, root.today)
                     readonly property bool isChosen: root.isSameDay(day, root.chosen)
                     readonly property bool isOfMonth: day.getMonth() === root.month.getMonth()
-                    // One for each calendar or color, not for each event.
-                    readonly property var colors: GoogleCalendar.on(day).map(e => e.color).filter((color, i, all) => all.indexOf(color) === i).slice(0, 3)
+                    // One for each calendar or color, not for each event. Birthdays have a cake instead.
+                    readonly property var birthday: GoogleCalendar.on(day).find(e => e.isBirthday) ?? null
+                    readonly property var colors: GoogleCalendar.on(day).filter(e => !e.isBirthday).map(e => e.color).filter((color, i, all) => all.indexOf(color) === i).slice(0, 3)
                     visible: index < days.weeks * 7
                     width: days.cellWidth
                     height: days.cellHeight
@@ -180,6 +181,15 @@ Item {
                                 color: cell.isToday ? Theme.background : modelData
                             }
                         }
+                    }
+                    // Out of the square of today, not to cover the number.
+                    Glyph {
+                        visible: cell.birthday !== null
+                        anchors { horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: 21; verticalCenter: parent.verticalCenter; verticalCenterOffset: -18 }
+                        opacity: cell.isOfMonth ? 1 : 0.5
+                        size: 16
+                        name: "cake"
+                        color: cell.birthday?.color ?? "transparent"
                     }
                     MouseArea {
                         id: mouse

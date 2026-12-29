@@ -259,7 +259,6 @@ def sync():
             mark = (event["title"], event["start"]) if event["isBirthday"] else (calendar["id"], event["id"])
             if mark not in seen:
                 seen.add(mark)
-                del event["isBirthday"]
                 events.append(event)
     events.sort(key=lambda e: (e["start"], e["title"]))
     save(EVENTS, {

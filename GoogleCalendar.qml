@@ -20,7 +20,7 @@ Singleton {
     property bool isInBrowser: false
     // [{ id, name, color, isMain, canWrite, isShown }]
     property var calendars: []
-    // [{ id, calendar, title, place, start, end, color, reminders, canRemove, canEdit, repeats, link }], by their start. The times are "2026-12-28T16:00", or
+    // [{ id, calendar, title, place, start, end, color, reminders, canRemove, canEdit, repeats, isBirthday, link }], by their start. The times are "2026-12-28T16:00", or
     // "2026-12-28" for a whole day; the end is not included.
     property var events: []
     // In seconds.
