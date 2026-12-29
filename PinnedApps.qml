@@ -51,6 +51,8 @@ Singleton {
     function ofWindow(window) {
         return find(owners[window?.id] ?? "");
     }
+    // While starting, the windows may be known before the pins: the ones left without a slot get another chance.
+    property bool isSettled: false
     // A new window takes the slot that was opening, or the first free one that its application has in that workspace.
     function claim() {
         if (!isReady || Umbriel.windows.length === 0) {
@@ -61,7 +63,7 @@ Singleton {
             const window = Umbriel.windows.find(w => w.id === id);
             const app = idOf(window);
             const workspace = Umbriel.workspaces.find(w => w.id === window.workspace);
-            if (id in owners) {
+            if (owners[id] || id in owners && isSettled) {
                 next[id] = owners[id];
             // At first the windows are known before the workspaces.
             } else if (app !== "" && workspace) {
@@ -197,7 +199,12 @@ Singleton {
     }
     readonly property bool canRemember: isReady && !isStarting && installed.length > 0
     onCanRememberChanged: rememberDelay.start()
-    Timer { id: rememberDelay; interval: 1000; onTriggered: root.remember() }
+    Timer { id: rememberDelay; interval: 1000; onTriggered: root.settle() }
+    function settle() {
+        claim();
+        isSettled = isReady;
+        remember();
+    }
     // How the master layout is configured.
     property var master: ({})
     function remember() {
@@ -238,6 +245,7 @@ Singleton {
     function start() {
         if (isReady) {
             claim();
+            rememberDelay.start();
             firstTime.running = true;
         }
     }
