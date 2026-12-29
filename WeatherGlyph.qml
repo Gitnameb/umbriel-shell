@@ -12,7 +12,7 @@ Glyph {
         // Its drops are as small as a pixel in the bar, so they are lighter.
         if (kind.startsWith("drizzle"))
             return Theme.isLight ? "#1f6fc4" : "#a9dcff";
-        if (kind.startsWith("rain"))
+        if (kind.startsWith("rain") || kind.startsWith("showers"))
             return Theme.isLight ? "#1f6fc4" : "#7cc4ff";
         if (kind.startsWith("snow"))
             return Theme.isLight ? "#2f83ab" : "#b4e6ff";

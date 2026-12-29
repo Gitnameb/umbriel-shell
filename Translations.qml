@@ -267,7 +267,7 @@ Singleton {
                 name: "Clima", section: "En el reloj, el calendario y su pestaña", loading: "Buscando el pronóstico…",
                 codes: {
                     0: "Despejado", 1: "Mayormente despejado", 2: "Parcialmente nublado", 3: "Nublado", 45: "Niebla", 48: "Niebla con escarcha", 51: "Llovizna ligera", 53: "Llovizna", 55: "Llovizna densa", 56: "Llovizna helada ligera", 57: "Llovizna helada densa",
-                    61: "Lluvia ligera", 63: "Lluvia", 65: "Lluvia fuerte", 66: "Lluvia helada ligera", 67: "Lluvia helada fuerte", 71: "Nevada ligera", 73: "Nevada", 75: "Nevada fuerte", 77: "Nieve granulada",
+                    61: "Lluvia ligera", 63: "Lluvia", 65: "Lluvia fuerte", 66: "Lluvia helada ligera", 67: "Lluvia helada fuerte", 71: "Nevada ligera", 73: "Nevada", 75: "Nevada fuerte", 77: "Nieve muy fina",
                     80: "Chubascos ligeros", 81: "Chubascos", 82: "Chubascos violentos", 85: "Chubascos de nieve ligeros", 86: "Chubascos de nieve fuertes", 95: "Tormenta", 96: "Tormenta con granizo ligero", 97: "Tormenta fuerte", 99: "Tormenta con granizo fuerte"
                 },
                 feels: "Se siente como %1", lowest: "Mínima %1", rain: "Lluvia", wind: "Viento", humidity: "Humedad", sun: "Sol", updatedAgo: "De hace %1",
