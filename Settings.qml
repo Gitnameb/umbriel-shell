@@ -179,7 +179,7 @@ Singleton {
             property real wifiAutoOff: 0
             property real hotspotAutoOff: 15
             property real bluetoothAutoOff: 0
-            property bool bluetoothReconnect: false
+            property bool bluetoothReconnect: true
             // Addresses of the last devices connected, the newest first.
             property var bluetoothRecent: []
             // One of the names in WifiBand.qml.

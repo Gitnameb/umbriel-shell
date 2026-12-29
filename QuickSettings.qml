@@ -66,8 +66,13 @@ Item {
         });
     }
 
+    readonly property int ownHeight: 470
+    // A computer with everything has one more row of tiles, and the launcher grows for it. On a screen without room, the tiles are lower.
+    readonly property int tileCount: 3 + [Wifi.device, Mobile.available, adapter, Airplane.available, NightLight.available, Hotspot.available].filter(t => t).length
+    readonly property int moreHeight: tileCount > 8 ? 64 : 0
+    readonly property int tileHeight: 56 - Math.ceil(Math.max(0, ownHeight + moreHeight - height) / 5)
     width: 320
-    height: 470
+    height: ownHeight
 
     Column {
         visible: root.page === ""
@@ -77,6 +82,7 @@ Item {
             columns: 2
             spacing: 8
             QuickTile {
+                height: root.tileHeight
                 id: wifiTile
                 visible: Wifi.device !== null
                 glyph: Wifi.glyph
@@ -88,6 +94,16 @@ Item {
                 onExpanded: byKeyboard => root.openPage("wifi", byKeyboard)
             }
             QuickTile {
+                height: root.tileHeight
+                visible: Mobile.available
+                glyph: "mobile"
+                title: Translations.t.mobileNetwork
+                status: Mobile.status
+                active: Mobile.isOn
+                onToggled: Mobile.toggle()
+            }
+            QuickTile {
+                height: root.tileHeight
                 id: bluetoothTile
                 visible: root.adapter !== null
                 glyph: "bluetooth"
@@ -99,6 +115,7 @@ Item {
                 onExpanded: byKeyboard => root.openPage("bluetooth", byKeyboard)
             }
             QuickTile {
+                height: root.tileHeight
                 glyph: active ? "bell-off" : "bell"
                 title: Translations.t.doNotDisturb
                 status: active ? Translations.t.on : Translations.t.off
@@ -106,6 +123,7 @@ Item {
                 onToggled: Notifications.doNotDisturb = !Notifications.doNotDisturb
             }
             QuickTile {
+                height: root.tileHeight
                 visible: Airplane.available
                 glyph: "airplane"
                 title: Translations.t.airplaneMode
@@ -114,6 +132,7 @@ Item {
                 onToggled: Airplane.toggle()
             }
             QuickTile {
+                height: root.tileHeight
                 id: nightLightTile
                 visible: NightLight.available
                 glyph: "moon"
@@ -125,6 +144,7 @@ Item {
                 onExpanded: byKeyboard => root.openPage("nightLight", byKeyboard)
             }
             QuickTile {
+                height: root.tileHeight
                 id: hotspotTile
                 visible: Hotspot.available
                 glyph: "hotspot"
@@ -137,6 +157,7 @@ Item {
                 onExpanded: byKeyboard => root.openPage("hotspot", byKeyboard)
             }
             QuickTile {
+                height: root.tileHeight
                 id: virtualScreenTile
                 glyph: "virtual-screen"
                 title: Translations.t.virtualScreen
@@ -157,6 +178,7 @@ Item {
                 onExpanded: byKeyboard => root.openPage("virtualScreen", byKeyboard)
             }
             QuickTile {
+                height: root.tileHeight
                 id: keyboardTile
                 glyph: "keyboard"
                 title: Translations.t.keyboard
