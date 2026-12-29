@@ -96,6 +96,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   `GoogleCalendar.qml` keeps the events and gives the reminders, `google-calendar.py` talks to Google and `GoogleCalendarPage.qml` explains how
   to link it, and [docs/google-calendar.md](docs/google-calendar.md) in detail: each person makes a free key of their own. The key and the permission are only readable by the user, in
   `~/.local/share/umbriel-edit/calendar`. With `GOOGLE_CALENDAR_HOST` it uses another server, to try it without an account.
+- `Weather.qml`: the weather, from [Open-Meteo](https://open-meteo.com), every half hour and only with a city chosen in `WeatherSettings.qml`.
+  It is in the clock, on each day of the calendar and in `WeatherPage.qml`, a tab of the launcher. With `WEATHER_HOST` it uses another server, to try it.
 - `Brightness.qml`: brightness of the monitor (needs `ddcutil`) or of a laptop (needs `brightnessctl`), also with
   `qs -p ~/shell ipc call brightness up` or `down`.
 - `AppTheme.qml`: tells the applications whether the theme is light or dark. `Sun.qml`: when the sun sets and rises.

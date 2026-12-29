@@ -71,6 +71,8 @@ Singleton {
     property alias shownCalendars: values.shownCalendars
     property alias calendarReminders: values.calendarReminders
     property alias calendarRemindedUntil: values.calendarRemindedUntil
+    property alias weatherPlace: values.weatherPlace
+    property alias weatherInFahrenheit: values.weatherInFahrenheit
     property alias nightLight: values.nightLight
     property alias nightLightWarmth: values.nightLightWarmth
     property alias nightLightSchedule: values.nightLightSchedule
@@ -208,6 +210,9 @@ Singleton {
             property bool calendarReminders: true
             // In milliseconds: the reminders until then were already given.
             property real calendarRemindedUntil: 0
+            // { name, region, latitude, longitude }; without it there is no weather.
+            property var weatherPlace: null
+            property bool weatherInFahrenheit: false
             property bool nightLight: false
             // From 0 to 1.
             property real nightLightWarmth: 0.5

@@ -3,9 +3,16 @@ import Quickshell
 
 // Bar clock: time and weekday on one side; day, month and year on the other. The calendar is in the launcher.
 // On a birthday, the time is made of candles, and the rest takes their colors.
+// With a place in the settings, the weather is at the other side of the date, and opens its own tab.
 Rectangle {
     id: root
     signal clicked()
+    signal weatherClicked()
+    readonly property bool overWeather: mouse.containsMouse && weather.visible && mouse.mouseX > row.x + weather.x - row.spacing
+    // The weather takes as much as the time, for the date to stay in the middle.
+    readonly property real sideWidth: Math.max(timeWidth, weather.visible ? conditions.width : 0)
+    // Without the empty pixel that the letters leave at their right, for both sides of the line to look the same.
+    readonly property real timeWidth: Math.max(isBirthday ? candles.width + 1 : time.implicitWidth, weekday.implicitWidth) - 1
     property bool launcherOpen: false
     readonly property var birthdays: GoogleCalendar.on(clock.date).filter(e => e.isBirthday).map(e => e.title)
     readonly property bool isBirthday: birthdays.length > 0
@@ -38,13 +45,19 @@ Rectangle {
         font { pixelSize: 8; letterSpacing: 0.6 }
     }
 
+    component Line: Rectangle {
+        width: 1
+        height: root.textHeight
+        color: Theme.raise(Theme.highlight, 1.4)
+    }
+
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
     MouseArea {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        onClicked: root.clicked()
+        onClicked: root.overWeather ? root.weatherClicked() : root.clicked()
     }
     Row {
         id: row
@@ -53,8 +66,7 @@ Rectangle {
 
         // The time starts level with the day, and the weekday ends level with the year.
         Item {
-            // Without the empty pixel that the letters leave at their right, for both sides of the line to look the same.
-            width: Math.max(root.isBirthday ? candles.width + 1 : time.implicitWidth, weekday.implicitWidth) - 1
+            width: root.sideWidth
             height: root.textHeight
             Loader {
                 id: candles
@@ -79,11 +91,7 @@ Rectangle {
                 color: root.festive(2, Theme.mutedText)
             }
         }
-        Rectangle {
-            width: 1
-            height: root.textHeight
-            color: Theme.raise(Theme.highlight, 1.4)
-        }
+        Line {}
         Item {
             width: Math.max(day.implicitWidth, month.implicitWidth, year.implicitWidth)
             height: root.textHeight
@@ -91,10 +99,30 @@ Rectangle {
             SmallText { id: month; base: 20; text: root.part("MMM"); color: root.festive(1, Theme.mutedText) }
             SmallText { id: year; base: root.textHeight; text: root.part("yyyy"); color: root.festive(3, Theme.mutedText) }
         }
+        Line { visible: weather.visible }
+        Item {
+            id: weather
+            visible: Weather.now !== null
+            width: root.sideWidth
+            height: root.textHeight
+            Row {
+                id: conditions
+                anchors.centerIn: parent
+                spacing: 6
+                Glyph { anchors.verticalCenter: parent.verticalCenter; size: 25; name: Weather.now?.glyph ?? "" }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Weather.now ? Weather.degrees(Weather.now.temperature) : ""
+                    color: Theme.text
+                    font { family: Theme.fontFamily; pixelSize: 19; weight: Font.DemiBold }
+                }
+            }
+        }
     }
     Tooltip {
         anchorItem: root
-        visible: mouse.containsMouse && root.isBirthday && !root.launcherOpen
-        text: root.birthdays.join(", ")
+        visible: mouse.containsMouse && (root.isBirthday || root.overWeather) && !root.launcherOpen
+        text: root.overWeather ? Weather.now.text : root.birthdays.join(", ")
+        detail: root.overWeather ? Weather.place.name : ""
     }
 }

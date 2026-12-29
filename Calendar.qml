@@ -15,8 +15,6 @@ Item {
     readonly property bool isInside: view !== "month"
     readonly property bool hasEvents: GoogleCalendar.isLinked || GoogleCalendar.synced > 0
     readonly property bool isOnToday: isSameDay(chosen, today) && month.getMonth() === today.getMonth() && month.getFullYear() === today.getFullYear()
-    // As a long date is written in the language of the system, without the year.
-    readonly property string dayFormat: Qt.locale().dateFormat(Locale.LongFormat).replace(/(,|'?\s*'?de'?)?\s*'?y+.*$/, "")
     // Where the line of the launcher is: the month goes to its left and the events to its right. With 0 there is no line, and they go below.
     property real splitAt: 0
     readonly property bool isSplit: splitAt > 0
@@ -248,7 +246,7 @@ Item {
         anchors { top: root.isSplit ? parent.top : days.bottom; topMargin: root.isSplit ? -8 : 8; bottom: parent.bottom; left: parent.left; leftMargin: root.isSplit ? root.splitAt + 10 : 0; right: parent.right }
         day: root.chosen
         isToday: root.isSameDay(root.chosen, root.today)
-        title: root.named(root.chosen, dayFormat)
+        title: root.named(root.chosen, Translations.dayFormat)
         onAddRequested: root.add()
         onEditRequested: event => root.edit(event)
         onLinkRequested: root.linkRequested()
@@ -274,7 +272,7 @@ Item {
             day: root.chosen
             event: root.editing
             canChangeDay: root.isSplit
-            title: root.named(root.chosen, dayFormat)
+            title: root.named(root.chosen, Translations.dayFormat)
             onBack: root.back()
         }
     }

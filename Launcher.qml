@@ -30,10 +30,13 @@ PanelWindow {
         { key: "apps", glyph: "apps", name: Translations.t.applications },
         { key: "notifications", glyph: "bell", name: Translations.t.notifications },
         { key: "calendar", glyph: "calendar", name: Translations.t.calendar },
+        ...(Weather.isOn ? [{ key: "weather", glyph: "weather-partly", name: Translations.t.weather.name }] : []),
         { key: "clipboard", glyph: "clipboard", name: Translations.t.clipboard },
         { key: "music", glyph: "music", name: Translations.t.music },
         { key: "settings", glyph: "gear", name: Translations.t.settings }
     ]
+    // The two sides are for the same thing, instead of having the quick settings in one.
+    readonly property bool isSplit: ["calendar", "weather"].includes(tab)
     // Restart and shut down ask for a second click.
     property string confirming: ""
     onVisibleChanged: {
@@ -43,6 +46,7 @@ PanelWindow {
         settings.page = "";
         appMenu.visible = false;
         calendar.reset();
+        weather.reset();
         searchField.forceActiveFocus();
         if (visible) {
             Brightness.read();
@@ -80,7 +84,7 @@ PanelWindow {
     function toggle(initialTab) {
         searchField.text = "";
         categories.chosen = "all";
-        tab = initialTab ?? "apps";
+        tab = tabs.some(t => t.key === initialTab) ? initialTab : "apps";
         appList.currentIndex = 0;
         visible = !visible;
     }
@@ -215,6 +219,9 @@ PanelWindow {
                         calendar.move(step);
                     }
                     event.accepted = true;
+                } else if (root.tab === "weather" && step) {
+                    weather.move(step);
+                    event.accepted = true;
                 } else if (categories.visible && step) {
                     categories.move(step);
                     event.accepted = true;
@@ -223,8 +230,8 @@ PanelWindow {
                     event.accepted = true;
                 }
             }
-            Keys.onDownPressed: root.tab === "clipboard" ? clipboardList.move(1) : root.tab === "calendar" ? calendar.moveDay(7) : appList.incrementCurrentIndex()
-            Keys.onUpPressed: root.tab === "clipboard" ? clipboardList.move(-1) : root.tab === "calendar" ? calendar.moveDay(-7) : appList.decrementCurrentIndex()
+            Keys.onDownPressed: root.tab === "clipboard" ? clipboardList.move(1) : root.tab === "calendar" ? calendar.moveDay(7) : root.tab === "weather" ? weather.move(1) : appList.incrementCurrentIndex()
+            Keys.onUpPressed: root.tab === "clipboard" ? clipboardList.move(-1) : root.tab === "calendar" ? calendar.moveDay(-7) : root.tab === "weather" ? weather.move(-1) : appList.decrementCurrentIndex()
             onAccepted: {
                 if (root.tab === "apps") {
                     root.launch(root.results[appList.currentIndex]);
@@ -306,6 +313,16 @@ PanelWindow {
             }
         }
 
+        WeatherPage {
+            id: weather
+            visible: root.tab === "weather"
+            anchors { top: parent.top; bottom: line.top; left: rail.right; right: panel.isCompact ? divider.left : parent.right; margins: 10 }
+            splitAt: panel.isCompact ? 0 : divider.x - x
+            onSettingsRequested: {
+                root.showTab("settings");
+                settings.openPage("weather");
+            }
+        }
         ClipboardList {
             id: clipboardList
             visible: root.tab === "clipboard"
@@ -332,7 +349,7 @@ PanelWindow {
 
         Rectangle {
             id: divider
-            anchors { top: parent.top; bottom: line.top; right: parent.right; rightMargin: panel.isCompact ? 0 : root.tab === "calendar" ? Math.round((panel.width - rail.width) / 2) : quickSettings.width + 28 }
+            anchors { top: parent.top; bottom: line.top; right: parent.right; rightMargin: panel.isCompact ? 0 : root.isSplit ? Math.round((panel.width - rail.width) / 2) : quickSettings.width + 28 }
             visible: !panel.isCompact
             width: 1
             color: Theme.highlight
@@ -342,7 +359,7 @@ PanelWindow {
             onCloseRequested: root.visible = false
             anchors { top: parent.top; topMargin: 14; right: parent.right; rightMargin: 14 }
             open: root.visible
-            visible: !panel.isCompact && root.tab !== "calendar"
+            visible: !panel.isCompact && !root.isSplit
         }
 
         Rectangle {
@@ -401,6 +418,8 @@ PanelWindow {
             id: rail
             anchors { top: parent.top; bottom: line.top; left: parent.left }
             width: 52
+            // Closer together when they do not fit, with the on-screen keyboard.
+            readonly property real step: Math.min(46, (height - 14) / root.tabs.length)
             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.highlight }
             Repeater {
                 model: root.tabs
@@ -409,7 +428,8 @@ PanelWindow {
                     required property int index
                     x: 6
                     // The settings, apart at the bottom.
-                    y: modelData.key === "settings" ? rail.height - height - 10 : 10 + index * (height + 6)
+                    y: modelData.key === "settings" ? rail.height - height - 10 : 10 + index * rail.step
+                    height: Math.min(40, rail.step - 2)
                     glyph: modelData.glyph
                     name: modelData.name
                     shortcut: Shortcuts.of(modelData.key === "apps" ? "launcher toggle" : `launcher open ${modelData.key}`)

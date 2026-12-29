@@ -43,6 +43,23 @@ Item {
         color: Theme.mutedText
         font { family: Theme.fontFamily; pixelSize: 11 }
     }
+    Row {
+        readonly property var weather: Weather.on(root.day)
+        visible: weather !== null && status.text === ""
+        anchors { right: addButton.visible ? addButton.left : parent.right; rightMargin: 8; verticalCenter: addButton.verticalCenter }
+        spacing: 6
+        Glyph { anchors.verticalCenter: parent.verticalCenter; size: 18; name: parent.weather?.glyph ?? "" }
+        Text {
+            text: parent.weather ? Weather.degrees(parent.weather.high) : ""
+            color: Theme.text
+            font { family: Theme.fontFamily; pixelSize: Theme.fontSize; weight: Font.DemiBold }
+        }
+        Text {
+            text: parent.weather ? Weather.degrees(parent.weather.low) : ""
+            color: Theme.mutedText
+            font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
+        }
+    }
     IconButton {
         id: addButton
         visible: GoogleCalendar.isLinked && GoogleCalendar.writable.length > 0

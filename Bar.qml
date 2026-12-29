@@ -225,6 +225,7 @@ PanelWindow {
                     Math.min((parent.width - width) / 2, rightSide.x - width - panel.space)))
                 launcherOpen: bar.launcherOpen
                 onClicked: bar.launcherRequested("calendar")
+                onWeatherClicked: bar.launcherRequested("weather")
             }
             // What is playing on one side of the clock, and its lyrics on the other.
             MusicButton {

@@ -110,6 +110,15 @@ Singleton {
             fullscreen: "Fullscreen", exitFullscreen: "Exit fullscreen",
             float: "Float", tile: "Tile",
             fixedResolution: "Fixed resolution", turnOffFixedResolution: "Turn off fixed resolution",
+            weather: {
+                name: "Weather", section: "In the clock, the calendar and its own tab", loading: "Getting the forecast…",
+                kinds: { clear: "Clear", partly: "Partly cloudy", cloud: "Cloudy", fog: "Fog", drizzle: "Drizzle", rain: "Rain", snow: "Snow", storm: "Storm" },
+                feels: "Feels like %1", lowest: "Lowest %1", rain: "Rain", wind: "Wind", humidity: "Humidity", sun: "Sun", updatedAgo: "From %1 ago",
+                search: "Search for your city", searchAnother: "Search for another city", searching: "Searching…", notFound: "There is no place with that name.",
+                offline: "The weather service does not answer. Check the connection.",
+                fahrenheit: "Degrees Fahrenheit", turnOff: "Turn off", turnOffAbout: "Forgets the city and stops asking",
+                privacy: "The forecast is from Open-Meteo.com, without an account. It receives what you search for here and where the city is, not your exact location."
+            },
             googleCalendar: {
                 section: "Events and reminders of your account", about: "Your events, birthdays and reminders, here and on the phone.",
                 link: "Link", linkCalendar: "Link Google Calendar", linkAgain: "Link again", linkAgainAbout: "Google no longer lets the shell in. The events are from the last time.",
@@ -250,6 +259,15 @@ Singleton {
             fullscreen: "Pantalla completa", exitFullscreen: "Salir de pantalla completa",
             float: "Flotar", tile: "Volver al mosaico",
             fixedResolution: "Resolución fija", turnOffFixedResolution: "Quitar resolución fija",
+            weather: {
+                name: "Clima", section: "En el reloj, el calendario y su pestaña", loading: "Buscando el pronóstico…",
+                kinds: { clear: "Despejado", partly: "Parcialmente nublado", cloud: "Nublado", fog: "Niebla", drizzle: "Llovizna", rain: "Lluvia", snow: "Nieve", storm: "Tormenta" },
+                feels: "Se siente como %1", lowest: "Mínima %1", rain: "Lluvia", wind: "Viento", humidity: "Humedad", sun: "Sol", updatedAgo: "De hace %1",
+                search: "Busca tu ciudad", searchAnother: "Buscar otra ciudad", searching: "Buscando…", notFound: "No hay ningún lugar con ese nombre.",
+                offline: "El servicio del clima no responde. Revisa la conexión.",
+                fahrenheit: "Grados Fahrenheit", turnOff: "Desactivar", turnOffAbout: "Olvida la ciudad y deja de consultar",
+                privacy: "El pronóstico es de Open-Meteo.com, sin cuenta. Recibe lo que buscas aquí y dónde está la ciudad, no tu ubicación exacta."
+            },
             googleCalendar: {
                 section: "Eventos y avisos de tu cuenta", about: "Tus eventos, cumpleaños y avisos, aquí y en el teléfono.",
                 link: "Vincular", linkCalendar: "Vincular Google Calendar", linkAgain: "Volver a vincular", linkAgainAbout: "Google ya no deja entrar a la shell. Los eventos son los de la última vez.",
@@ -288,6 +306,9 @@ Singleton {
         }
     })
     readonly property var t: languages[Qt.locale().name.split("_")[0]] ?? languages.en
+
+    // As a long date is written in the language of the system, without the year.
+    readonly property string dayFormat: Qt.locale().dateFormat(Locale.LongFormat).replace(/(,|'?\s*'?de'?)?\s*'?y+.*$/, "")
 
     function duration(seconds) {
         const minutes = Math.max(1, Math.round(seconds / 60));
