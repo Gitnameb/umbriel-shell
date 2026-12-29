@@ -10,7 +10,8 @@ Rectangle {
     signal weatherClicked()
     readonly property bool overWeather: mouse.containsMouse && weather.visible && mouse.mouseX > row.x + weather.x - row.spacing
     // The weather takes as much as the time, for the date to stay in the middle.
-    readonly property real sideWidth: Math.max(timeWidth, weather.visible ? conditions.width : 0)
+    // Whole pixels: the letters have decimals, and what comes after them would be blurred at some hours.
+    readonly property real sideWidth: Math.ceil(Math.max(timeWidth, weather.visible ? conditions.width : 0))
     // Without the empty pixel that the letters leave at their right, for both sides of the line to look the same.
     readonly property real timeWidth: Math.max(isBirthday ? candles.width + 1 : time.implicitWidth, weekday.implicitWidth) - 1
     property bool launcherOpen: false
@@ -107,7 +108,7 @@ Rectangle {
         }
         Line {}
         Item {
-            width: Math.max(day.implicitWidth, month.implicitWidth, year.implicitWidth)
+            width: Math.ceil(Math.max(day.implicitWidth, month.implicitWidth, year.implicitWidth))
             height: root.textHeight
             ClockText { id: day; base: 10; text: root.part("d"); color: root.festive(0, Theme.text); font.pixelSize: 13 }
             SmallText { id: month; base: 20; text: root.part("MMM"); color: root.festive(1, Theme.mutedText) }
