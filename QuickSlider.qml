@@ -113,7 +113,12 @@ Rectangle {
         id: track
         value: root.value
         dimmed: root.dimmed
-        onMoved: newValue => root.moved(newValue)
+        // A dot for each step, or for every few of them when they would be too many.
+        parts: {
+            const steps = Math.round(1 / root.stepSize);
+            return steps / ([1, 2, 5, 10].find(n => steps % n === 0 && steps / n <= 20) ?? steps);
+        }
+        onMoved: newValue => root.moved(Math.min(1, Math.round(newValue / root.stepSize) * root.stepSize))
         onScrolled: event => root.scroll(event, track)
     }
 }
