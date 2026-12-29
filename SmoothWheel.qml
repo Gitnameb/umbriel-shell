@@ -7,8 +7,8 @@ WheelHandler {
     required property Flickable list
     readonly property real lowest: list.originY - list.topMargin
     readonly property real highest: Math.max(lowest, list.originY + list.contentHeight + list.bottomMargin - list.height)
-    // Three rows, as anywhere else.
-    readonly property real distance: 24 * Qt.styleHints.wheelScrollLines
+    // What a click of the wheel moves: three rows, as anywhere else.
+    property real distance: 24 * Qt.styleHints.wheelScrollLines
     // Where it is going. Several turns in a row add up.
     property real goal
 
@@ -32,6 +32,12 @@ WheelHandler {
         }
     }
 
+    function goTo(y) {
+        goal = limited(y);
+        if (goal !== list.contentY) {
+            motion.restart();
+        }
+    }
     function limited(y) {
         return Math.max(lowest, Math.min(highest, y));
     }

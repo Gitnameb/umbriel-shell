@@ -50,7 +50,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `WindowMenu.qml`: menu on right click on a window icon, with the options of `WindowOptions.qml`.
 - `Launcher.qml`: tabs with applications, notifications and `Calendar.qml`, quick settings and session actions; `RailTab.qml`
   is each tab.
-- `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml` and `QuickSlider.qml`;
+- `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml`, `TileGrid.qml` and `QuickSlider.qml`;
   `TileSwitch.qml` is the icon of both.
 - `Keyboard.qml`: keyboard layouts, applied through Umbriel; `KeyboardList.qml` and `KeyboardSearch.qml` are their pages.
 - `SettingsPanel.qml`: settings tab of the launcher, with a page for each section: `AppearancePage.qml`, `WallpaperPage.qml`, `BarPage.qml`, `WindowsPage.qml`,

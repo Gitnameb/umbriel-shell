@@ -157,7 +157,7 @@ PanelWindow {
         readonly property int available: root.height - barSpace - 16
         readonly property bool isCompact: available < Theme.launcherHeight
         width: isCompact ? Theme.launcherWidth - quickSettings.width - 28 : Theme.launcherWidth
-        height: Math.min(Theme.launcherHeight + quickSettings.moreHeight, available)
+        height: Math.min(Theme.launcherHeight, available)
         // Not rounder than the windows, or the corner of the one behind would show.
         radius: Theme.radius
         layer.enabled: Appearance.hasTextShadow
@@ -322,7 +322,6 @@ PanelWindow {
             anchors { top: parent.top; topMargin: 14; right: parent.right; rightMargin: 14 }
             open: root.visible
             visible: !panel.isCompact
-            height: ownHeight + Math.max(0, panel.height - Theme.launcherHeight)
         }
 
         Rectangle {
