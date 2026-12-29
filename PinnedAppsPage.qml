@@ -7,6 +7,13 @@ Column {
     signal chosen(string key)
     spacing: 10
 
+    ListRow {
+        width: parent.width
+        title: Translations.t.openAtStart
+        hasSwitch: true
+        checked: Settings.opensPinnedApps
+        onClicked: Settings.opensPinnedApps = !checked
+    }
     Column {
         visible: PinnedApps.installed.length > 0
         width: parent.width
@@ -22,7 +29,7 @@ Column {
                 last: index === PinnedApps.installed.length - 1
                 icon: Quickshell.iconPath(app?.icon ?? "", "application-x-executable")
                 title: PinnedApps.name(modelData)
-                status: [Translations.t.workspace.arg(modelData.workspace), ...(modelData.opensAtStart ? [Translations.t.opensAtStart] : [])].join(" · ")
+                status: Translations.t.workspace.arg(modelData.workspace)
                 endGlyph: "chevron-right"
                 onClicked: root.chosen(modelData.key)
             }

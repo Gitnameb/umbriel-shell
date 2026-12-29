@@ -4,10 +4,10 @@ import Quickshell
 import Quickshell.Io
 
 // Windows whose icon stays in the bar when they are closed. Each pin is a slot for one window of an application, so two pinned terminals
-// are two slots, each with its place among the others, where its window floated, and whether it opens when the session starts.
+// are two slots, each with its place among the others and where its window floated. All of them can open when the session starts.
 Singleton {
     id: root
-    // [{ key, id, app, workspace, output, opensAtStart, remembers, floats, overflows, width, height, x, y, place }], in order. "id" is that of
+    // [{ key, id, app, workspace, output, remembers, floats, overflows, width, height, x, y, place }], in order. "id" is that of
     // the menu entry and "app" the one that its windows say. "floats" is by choice, and "overflows", for not fitting among the tiled ones.
     // Copied because the lists that come from the file are not arrays.
     readonly property var all: JSON.parse(JSON.stringify(Settings.pinnedApps)).map(p => Object.assign({ key: p.id }, p))
@@ -99,7 +99,7 @@ Singleton {
             key = `${id} ${n}`;
         }
         const before = workspace ? icons(workspace) : [];
-        Settings.pinnedApps = [...all, { key, id, app: window.app_id, workspace: workspace?.index ?? 1, output: window.output, opensAtStart: false, remembers: true }];
+        Settings.pinnedApps = [...all, { key, id, app: window.app_id, workspace: workspace?.index ?? 1, output: window.output, remembers: true }];
         owners = Object.assign({}, owners, { [window.id]: key });
         // Its icon does not move.
         if (workspace) {
@@ -267,7 +267,7 @@ Singleton {
                 if (first === "first") {
                     Umbriel.getConfig("layout.master", value => {
                         root.master = value ?? {};
-                        root.waiting = root.installed.filter(p => p.opensAtStart && !files.includes(`${p.id}.desktop`));
+                        root.waiting = root.installed.filter(p => Settings.opensPinnedApps && !files.includes(`${p.id}.desktop`));
                         root.isStarting = root.waiting.length > 0;
                     });
                 }

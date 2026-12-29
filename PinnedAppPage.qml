@@ -14,15 +14,6 @@ Column {
         ListRow {
             width: parent.width
             last: false
-            title: Translations.t.openAtStart
-            hasSwitch: true
-            checked: root.pin.opensAtStart ?? false
-            onClicked: PinnedApps.change(root.pinKey, { opensAtStart: !checked })
-        }
-        ListRow {
-            width: parent.width
-            first: false
-            last: false
             title: Translations.t.rememberPlace
             status: Translations.t.rememberPlaceAbout
             hasSwitch: true

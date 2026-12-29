@@ -43,6 +43,7 @@ Singleton {
     property alias showAppCategories: values.showAppCategories
     property alias ownCategories: values.ownCategories
     property alias hiddenCategories: values.hiddenCategories
+    property alias opensPinnedApps: values.opensPinnedApps
     property alias pinnedApps: values.pinnedApps
     property alias categoryChanges: values.categoryChanges
     property alias screenKeyboardSize: values.screenKeyboardSize
@@ -171,6 +172,7 @@ Singleton {
             // As Categories.qml explains.
             property var ownCategories: []
             property var hiddenCategories: []
+            property bool opensPinnedApps: true
             // As in PinnedApps.qml.
             property var pinnedApps: []
             property var categoryChanges: ({})
