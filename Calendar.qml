@@ -187,7 +187,7 @@ Item {
                         visible: cell.birthday !== null
                         anchors { horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: 21; verticalCenter: parent.verticalCenter; verticalCenterOffset: -18 }
                         opacity: cell.isOfMonth ? 1 : 0.5
-                        size: 16
+                        size: 18
                         name: "cake"
                         color: cell.birthday?.color ?? "transparent"
                     }
