@@ -12,3 +12,8 @@ Each drawing is shown large and, under it, at the size of the bar.
 - [Around](fog/3-around.svg): the fog goes behind and in front.
 - [Higher](fog/4-higher.svg): it covers more of the buildings and the tree.
 - [Blurred](fog/5-blurred.svg): as little can be seen in the fog. At the size of the bar only the fading ones look different. Blurring would need an effect, as `Glyph.qml` only draws plain fills.
+
+## Freezing drizzle and rain
+
+They fall as water and turn to ice on what they touch, so [these drawings](freezing-drizzle/1-ice.svg) show the ice. The one in use is the fourth, whose ice looks like the ground, with a name such as `weather-drizzle-light-frozen`.
+The glint of the third one looks best when large, but looks like a broken line at the size of the bar.

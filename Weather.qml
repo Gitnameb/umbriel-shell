@@ -51,8 +51,8 @@ Singleton {
     }
 
     // The codes are those of the World Meteorological Organization.
-    readonly property var glyphs: ({ 0: "sun", 1: "mostly", 2: "partly", 3: "cloud", 45: "fog", 48: "fog-frost", 51: "drizzle-light", 53: "drizzle", 55: "drizzle-dense", 56: "drizzle-light", 57: "drizzle-dense",
-        61: "rain-light", 63: "rain", 65: "rain-heavy", 66: "rain-light", 67: "rain-heavy", 71: "snow-light", 73: "snow", 75: "snow", 77: "snow-grains",
+    readonly property var glyphs: ({ 0: "sun", 1: "mostly", 2: "partly", 3: "cloud", 45: "fog", 48: "fog-frost", 51: "drizzle-light", 53: "drizzle", 55: "drizzle-dense", 56: "drizzle-light-frozen", 57: "drizzle-dense-frozen",
+        61: "rain-light", 63: "rain", 65: "rain-heavy", 66: "rain-light-frozen", 67: "rain-heavy-frozen", 71: "snow-light", 73: "snow", 75: "snow", 77: "snow-grains",
         80: "rain-light", 81: "rain", 82: "rain-heavy", 85: "snow-light", 86: "snow", 95: "storm", 96: "hail", 97: "storm", 99: "hail" })
     function glyph(code, isDay) {
         const name = glyphs[code] ?? "cloud";
