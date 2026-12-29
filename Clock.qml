@@ -2,9 +2,13 @@ import QtQuick
 import Quickshell
 
 // Bar clock: time and weekday on one side; day, month and year on the other. The calendar is in the launcher.
+// On a birthday, the time is made of candles.
 Rectangle {
     id: root
     signal clicked()
+    property bool launcherOpen: false
+    readonly property var birthdays: GoogleCalendar.on(clock.date).filter(e => e.isBirthday).map(e => e.title)
+    readonly property bool isBirthday: birthdays.length > 0
 
     implicitWidth: row.implicitWidth + 12
     implicitHeight: 34
@@ -45,10 +49,18 @@ Rectangle {
         // The time starts level with the day, and the weekday ends level with the year.
         Item {
             // Without the empty pixel that the letters leave at their right, for both sides of the line to look the same.
-            width: Math.max(time.implicitWidth, weekday.implicitWidth) - 1
+            width: Math.max(root.isBirthday ? candles.width + 1 : time.implicitWidth, weekday.implicitWidth) - 1
             height: root.textHeight
+            Loader {
+                id: candles
+                active: root.isBirthday
+                visible: active
+                anchors.right: parent.right
+                sourceComponent: CandleTime { text: time.text }
+            }
             ClockText {
                 id: time
+                visible: !root.isBirthday
                 anchors { right: parent.right; rightMargin: -1 }
                 base: 21
                 text: root.part("HH:mm")
@@ -73,5 +85,10 @@ Rectangle {
             SmallText { id: month; base: 20; text: root.part("MMM") }
             SmallText { id: year; base: root.textHeight; text: root.part("yyyy") }
         }
+    }
+    Tooltip {
+        anchorItem: root
+        visible: mouse.containsMouse && root.isBirthday && !root.launcherOpen
+        text: root.birthdays.join(", ")
     }
 }

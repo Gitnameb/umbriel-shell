@@ -223,6 +223,7 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 x: Math.round(Math.max(leftSide.x + leftSide.width + panel.space,
                     Math.min((parent.width - width) / 2, rightSide.x - width - panel.space)))
+                launcherOpen: bar.launcherOpen
                 onClicked: bar.launcherRequested("calendar")
             }
             // What is playing on one side of the clock, and its lyrics on the other.
