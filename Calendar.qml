@@ -83,7 +83,7 @@ Column {
                     anchors.centerIn: parent
                     width: 36
                     height: 36
-                    radius: 18
+                    radius: Theme.radius
                     color: Theme.accent
                 }
                 Label {
