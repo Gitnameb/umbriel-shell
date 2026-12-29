@@ -188,12 +188,17 @@ Singleton {
         return rule;
     }
     // The ones with a title go last, to win.
-    readonly property var windowRules: [...windows.filter(r => !r.title), ...windows.filter(r => r.title)]
+    readonly property var windowRules: [...PinnedApps.windowRules, ...windows.filter(r => !r.title), ...windows.filter(r => r.title)]
         .reduce((rules, r) => rules.concat([openingRule(r), lookRule(r)].filter(rule => Object.keys(rule).length > 1)), [])
+
+    // Of the ones that open with the session. They go before what is chosen for each window.
+    readonly property var startRules: PinnedApps.startRules.map(p => Object.assign({
+        match: Object.assign(match(p), { is_dialog: false }), default_workspace: p.workspace, default_focused: false
+    }, Umbriel.workspaces.some(w => w.output === p.output) ? { default_output: p.output } : {}))
 
     property string sent: "[]"
     readonly property string wanted: Umbriel.isReady && Settings.isLoaded
-        ? JSON.stringify([[...barRules, ...opacityRules], windowRules, VirtualScreen.hasGames ? VirtualScreen.gameRules : []]) : ""
+        ? JSON.stringify([[...barRules, ...opacityRules, ...startRules], windowRules, VirtualScreen.hasGames ? VirtualScreen.gameRules : []]) : ""
     // Not restarted, so that it also changes while a slider moves.
     onWantedChanged: delay.start()
     Component.onCompleted: delay.start()

@@ -129,6 +129,13 @@ Column {
         onClicked: Menus.openRules(root.windowInfo)
     }
     Option {
+        readonly property string pinId: PinnedApps.idOf(root.windowInfo)
+        visible: pinId !== ""
+        glyph: "pin"
+        text: PinnedApps.find(pinId) ? Translations.t.unpinApp : Translations.t.pinApp
+        onClicked: PinnedApps.find(pinId) ? PinnedApps.unpin(pinId) : PinnedApps.pin(root.windowInfo)
+    }
+    Option {
         glyph: "close"
         text: Translations.t.close
         shortcut: Shortcuts.of("window-close")

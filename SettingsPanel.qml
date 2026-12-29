@@ -34,6 +34,7 @@ FocusScope {
         windowRules: { title: Translations.t.windowRules },
         categories: { title: Translations.t.launcher },
         pinnedApps: { title: Translations.t.pinnedApps },
+        pinnedApp: { title: PinnedApps.entry(pinnedId)?.name ?? "", parent: "pinnedApps" },
         category: { title: Categories.own.find(c => c.id === categoryId)?.name ?? "", parent: "categories" },
         windowRule: { title: Apps.ofWindow(ruleApp)?.name ?? (ruleApp || ruleTitle), parent: "windowRules" },
         screen: { title: Translations.t.screen, keys: Screens.keys },
@@ -68,6 +69,12 @@ FocusScope {
         ruleTitle = title;
         titleToChoose = windowTitle;
         openPage("windowRule");
+    }
+    // The one of the page "pinnedApp".
+    property string pinnedId: ""
+    function openPinned(id) {
+        pinnedId = id;
+        openPage("pinnedApp");
     }
     // The one of the page "category".
     property string categoryId: ""
@@ -131,8 +138,8 @@ FocusScope {
             spacing: 2
             Section { last: false; name: "appearance"; glyph: "palette"; status: Translations.t.appearanceSection }
             Section { first: false; last: false; name: "bar"; glyph: "bar"; status: Translations.t.barSection }
-            Section { first: false; last: false; name: "categories"; glyph: "open"; status: Translations.t.categories }
-            Section { first: false; name: "pinnedApps"; glyph: "pin"; status: Translations.t.openAtStart }
+            Section { first: false; last: false; name: "pinnedApps"; glyph: "pin"; status: Translations.t.pinnedAppsSection }
+            Section { first: false; name: "categories"; glyph: "open"; status: Translations.t.categories }
         }
         Column {
             visible: root.page === ""
@@ -165,7 +172,8 @@ FocusScope {
         Page { name: "workspaces"; WorkspacesPage {} }
         Page { name: "windowRules"; WindowRulesPage { onChosen: (app, title) => root.openRules(app, title, "") } }
         Page { name: "categories"; CategoriesPage { onChosen: id => root.openCategory(id) } }
-        Page { name: "pinnedApps"; PinnedAppsPage {} }
+        Page { name: "pinnedApps"; PinnedAppsPage { onChosen: id => root.openPinned(id) } }
+        Page { name: "pinnedApp"; PinnedAppPage { pinId: root.pinnedId; onRemoved: root.back() } }
         Page { name: "category"; CategoryPage { categoryId: root.categoryId; onRemoved: root.back() } }
         Page {
             name: "windowRule"

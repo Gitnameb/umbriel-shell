@@ -14,7 +14,17 @@ Rectangle {
         const v = Umbriel.windows.find(w => w.id === id);
         return v && v.workspace === modelData && !v.scratchpad;
     })
-    readonly property bool showsWindows: (info.active ?? false) && windows.length > 0
+    // First the pinned applications, each with its windows, or "pin:" and its id without them; then the other windows.
+    readonly property var pins: PinnedApps.of(info)
+    readonly property var icons: {
+        const owners = windows.map(id => PinnedApps.idOf(Umbriel.windows.find(w => w.id === id)));
+        const pinned = pins.map(p => {
+            const theirs = windows.filter((id, i) => owners[i] === p.id);
+            return theirs.length > 0 ? theirs : [`pin:${p.id}`];
+        });
+        return [].concat(...pinned, windows.filter((id, i) => !pins.some(p => p.id === owners[i])));
+    }
+    readonly property bool showsWindows: (info.active ?? false) && icons.length > 0
     // The applications of its windows, for when they are not on sight.
     readonly property var apps: showsWindows ? [] : windows.map(id => Umbriel.windows.find(w => w.id === id)?.app_id ?? "")
         .map(id => ({ id, app: Apps.ofWindow(id) }))
@@ -55,13 +65,20 @@ Rectangle {
             font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
         }
         Repeater {
-            model: ScriptModel { values: root.showsWindows ? root.windows : [] }
+            model: ScriptModel { values: root.showsWindows ? root.icons : [] }
             Item {
                 id: icon
                 required property string modelData
                 readonly property var windowInfo: Umbriel.windows.find(v => v.id === modelData) ?? {}
                 readonly property string appId: windowInfo.app_id ?? ""
-                readonly property var app: Apps.ofWindow(appId)
+                // A pinned one without windows.
+                readonly property bool isClosed: modelData.startsWith("pin:")
+                readonly property var app: isClosed ? PinnedApps.entry(modelData.slice(4)) : Apps.ofWindow(appId)
+                readonly property var pin: isClosed || !windowInfo.parent ? root.pins.find(p => p.id === app?.id) ?? null : null
+                // It was asked to open: it blinks until its window comes.
+                property bool isOpening: false
+                Timer { interval: 10000; running: icon.isOpening; onTriggered: icon.isOpening = false }
+                z: area.isDragging ? 1 : 0
                 // What it is playing, if anything: the wheel moves its volume.
                 readonly property var sound: AppSounds.ofWindow(windowInfo)
                 width: 24
@@ -70,11 +87,18 @@ Rectangle {
                 Image {
                     id: picture
                     anchors.centerIn: parent
+                    anchors.horizontalCenterOffset: area.isDragging ? area.shift : 0
                     width: 18
                     height: 18
                     sourceSize: Qt.size(36, 36)
                     source: Quickshell.iconPath(icon.app?.icon ?? icon.appId, "application-x-executable")
-                    opacity: icon.windowInfo.minimized ? 0.4 : 1
+                    opacity: icon.windowInfo.minimized || icon.isClosed ? 0.4 : 1
+                    SequentialAnimation on opacity {
+                        running: icon.isOpening
+                        loops: Animation.Infinite
+                        NumberAnimation { to: 1; duration: 550; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: 0.4; duration: 550; easing.type: Easing.InOutSine }
+                    }
                 }
                 NotificationDot {
                     visible: Notifications.unseenApps.includes(icon.app?.id)
@@ -93,9 +117,40 @@ Rectangle {
                     anchors.fill: parent
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+                    // Pinned ones change places by dragging.
+                    property bool isDragging: false
+                    property bool wasDragged: false
+                    property real start: 0
+                    property real shift: 0
+                    onPressed: event => {
+                        start = event.x;
+                        wasDragged = false;
+                    }
+                    onPositionChanged: event => {
+                        shift = event.x - start;
+                        if (pressedButtons & Qt.LeftButton && icon.pin && Math.abs(shift) > 10) {
+                            isDragging = true;
+                        }
+                    }
+                    onReleased: {
+                        const steps = Math.round(shift / (icon.width + row.spacing));
+                        wasDragged = isDragging;
+                        isDragging = false;
+                        if (wasDragged && steps !== 0) {
+                            PinnedApps.move(icon.pin.id, steps);
+                        }
+                    }
+                    onCanceled: isDragging = false
                     onClicked: event => {
+                        if (wasDragged) {
+                            return;
+                        }
                         if (event.button === Qt.RightButton) {
                             Menus.toggle(menu);
+                        } else if (icon.isClosed) {
+                            icon.isOpening = PinnedApps.windowOf(icon.pin) === null;
+                            PinnedApps.open(icon.pin);
+                            root.used();
                         } else if (event.button === Qt.MiddleButton) {
                             Umbriel.action("window-close", { window: icon.modelData });
                         } else if (icon.windowInfo.active && icon.windowInfo.minimizable) {
@@ -115,7 +170,7 @@ Rectangle {
                 Tooltip {
                     anchorItem: icon
                     visible: area.containsMouse && !menu.visible
-                    text: icon.windowInfo.title || icon.appId
+                    text: icon.isClosed ? icon.app?.name ?? "" : icon.windowInfo.title || icon.appId
                     detail: !icon.sound ? "" : AppSounds.isMuted(icon.sound) ? Translations.t.muted
                         : `${Translations.t.volume}: ${Math.round(AppSounds.volume(icon.sound) * 100)}%`
                 }
@@ -123,6 +178,7 @@ Rectangle {
                     id: menu
                     anchorItem: icon
                     windowInfo: icon.windowInfo
+                    pin: icon.isClosed ? icon.pin : null
                     app: icon.app
                     onChosen: root.used()
                 }

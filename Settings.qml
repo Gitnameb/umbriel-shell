@@ -171,7 +171,7 @@ Singleton {
             // As Categories.qml explains.
             property var ownCategories: []
             property var hiddenCategories: []
-            // [{ id, opensAtStart }]
+            // As in PinnedApps.qml.
             property var pinnedApps: []
             property var categoryChanges: ({})
             property string virtualScreenSize: "1280x720"

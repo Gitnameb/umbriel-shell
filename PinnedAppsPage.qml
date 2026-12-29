@@ -1,32 +1,30 @@
 import QtQuick
 import Quickshell
 
-// The pinned applications, and which ones open by themselves. They are pinned from the launcher.
+// The applications pinned in the bar. They are pinned from there.
 Column {
     id: root
+    signal chosen(string id)
     spacing: 10
 
     Column {
-        visible: PinnedApps.all.length > 0
+        visible: PinnedApps.installed.length > 0
         width: parent.width
         spacing: 2
         Repeater {
-            model: PinnedApps.all
+            model: PinnedApps.installed
             ListRow {
                 required property var modelData
                 required property int index
+                readonly property var app: PinnedApps.entry(modelData.id)
                 width: root.width
                 first: index === 0
-                last: index === PinnedApps.all.length - 1
-                icon: Quickshell.iconPath(modelData.app.icon, "application-x-executable")
-                title: modelData.app.name
-                status: Translations.t.openAtStart
-                hasSwitch: true
-                checked: modelData.opensAtStart
-                hasOptions: true
-                optionsGlyph: "close"
-                onClicked: PinnedApps.setOpensAtStart(modelData.app, !checked)
-                onOptionsRequested: PinnedApps.toggle(modelData.app)
+                last: index === PinnedApps.installed.length - 1
+                icon: Quickshell.iconPath(app?.icon ?? "", "application-x-executable")
+                title: app?.name ?? ""
+                status: [Translations.t.workspace.arg(modelData.workspace), ...(modelData.opensAtStart ? [Translations.t.opensAtStart] : [])].join(" · ")
+                endGlyph: "chevron-right"
+                onClicked: root.chosen(modelData.id)
             }
         }
     }

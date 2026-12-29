@@ -3,30 +3,113 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The applications that go first in the launcher, and opening some of them when the session starts.
+// Applications with a place of their own in the bar: which workspace, in which order, where their loose windows were, and whether
+// they open when the session starts.
 Singleton {
     id: root
-    // [{ id, opensAtStart }], in the order they were pinned. Copied because the lists that come from the file are not arrays.
-    readonly property var pinned: JSON.parse(JSON.stringify(Settings.pinnedApps))
-    // [{ app, opensAtStart }], without the ones that were uninstalled, which come back if they are installed again.
-    readonly property var all: pinned.map(p => ({ app: DesktopEntries.applications.values.find(a => a.id === p.id), opensAtStart: p.opensAtStart })).filter(p => p.app)
+    // [{ id, app, workspace, output, opensAtStart, remembers, floats, width, height, x, y }], in order. "id" is that of the menu entry and
+    // "app" the one that its windows say. Copied because the lists that come from the file are not arrays.
+    readonly property var all: JSON.parse(JSON.stringify(Settings.pinnedApps))
+    // Without the ones that were uninstalled, which come back if they are installed again.
+    readonly property var installed: all.filter(p => entry(p.id))
 
-    // From 0; negative when it is not pinned.
-    function place(app) {
-        return pinned.findIndex(p => p.id === app?.id);
+    function entry(id) {
+        return DesktopEntries.applications.values.find(a => a.id === id) ?? null;
     }
-    function toggle(app) {
-        Settings.pinnedApps = place(app) < 0 ? [...pinned, { id: app.id, opensAtStart: false }] : pinned.filter(p => p.id !== app.id);
+    function find(id) {
+        return installed.find(p => p.id === id) ?? null;
     }
-    function setOpensAtStart(app, opens) {
-        Settings.pinnedApps = pinned.map(p => p.id === app.id ? { id: p.id, opensAtStart: opens } : p);
+    // Those of a workspace, as Umbriel describes it.
+    function of(workspace) {
+        const outputs = Umbriel.workspaces.map(w => w.output);
+        // Without its screen, in the first one.
+        return installed.filter(p => p.workspace === workspace.index && (outputs.includes(p.output) ? p.output : outputs[0]) === workspace.output);
+    }
+    function idOf(window) {
+        return window && !window.parent ? Apps.ofWindow(window.app_id)?.id ?? "" : "";
+    }
+    function windowOf(pin) {
+        const theirs = Umbriel.windows.filter(w => idOf(w) === pin.id);
+        return theirs.find(w => w.active) ?? theirs[0] ?? null;
+    }
+    function change(id, values) {
+        Settings.pinnedApps = all.map(p => p.id === id ? Object.assign({}, p, values) : p);
+    }
+    function pin(window) {
+        const workspace = Umbriel.workspaces.find(w => w.id === window.workspace);
+        const id = idOf(window);
+        if (id !== "" && !find(id)) {
+            Settings.pinnedApps = [...all, { id, app: window.app_id, workspace: workspace?.index ?? 1, output: window.output, opensAtStart: false, remembers: true }];
+            remember();
+        }
+    }
+    function unpin(id) {
+        Settings.pinnedApps = all.filter(p => p.id !== id);
+    }
+    // To the left or to the right of the others in its workspace.
+    function move(id, steps) {
+        const moved = find(id);
+        const isNear = p => p.workspace === moved.workspace && p.output === moved.output;
+        const near = all.filter(isNear);
+        const from = near.findIndex(p => p.id === id);
+        const [taken] = near.splice(from, 1);
+        near.splice(Math.max(0, Math.min(near.length, from + steps)), 0, taken);
+        Settings.pinnedApps = all.map(p => isNear(p) ? near.shift() : p);
+    }
+    // The window it has, wherever it is, or a new one.
+    function open(pin) {
+        const window = windowOf(pin);
+        if (window) {
+            Umbriel.action("window-focus", { window: window.id });
+        } else {
+            Apps.open(entry(pin.id));
+        }
+    }
+
+    // Loose windows open where they were and with their size. The tiled ones go where the layout says.
+    readonly property var windowRules: installed.filter(p => p.remembers && p.floats)
+        .map(p => ({ app: p.app, opens: "floating", width: p.width, height: p.height, position: "saved", x: p.x, y: p.y }))
+    readonly property bool canRemember: Settings.isLoaded && installed.some(p => p.remembers)
+    Connections {
+        target: Umbriel
+        enabled: root.canRemember
+        function onWindowsChanged() { rememberDelay.start(); }
+    }
+    Timer { id: rememberDelay; interval: 1000; onTriggered: root.remember() }
+    // How the master layout is configured.
+    property var master: ({})
+    function remember() {
+        Umbriel.getConfig("layout.master", value => master = value ?? {});
+        Umbriel.request({ cmd: "outputs" }, answer => {
+            const changed = all.map(p => {
+                const w = p.remembers ? windowOf(p) : null;
+                const output = (answer.ok ?? []).find(o => o.name === w?.output);
+                if (!output || w.minimized || w.scratchpad || w.fullscreen || w.maximized || w.maximized_to_edges) {
+                    return p;
+                }
+                // In stacking no window is tiled, and Umbriel does not call them floating.
+                const layout = Umbriel.workspaces.find(e => e.id === w.workspace)?.layout;
+                const floats = w.floating || layout === "stacking";
+                // It may float only because there was no room left among the tiled ones, which is not for the next time.
+                const tiled = Umbriel.windows.filter(o => o.workspace === w.workspace && !o.floating).length;
+                if (floats && !p.floats && layout === "master" && master.max_tiled > 0 && tiled >= master.max_tiled) {
+                    return p;
+                }
+                return Object.assign({}, p, floats ? {
+                    floats, width: w.w, height: w.h, x: w.x - output.position.x - output.usable_area.x, y: w.y - output.position.y - output.usable_area.y
+                } : { floats });
+            });
+            if (JSON.stringify(changed) !== JSON.stringify(all)) {
+                Settings.pinnedApps = changed;
+            }
+        });
     }
 
     readonly property bool isReady: Settings.isLoaded && Umbriel.isReady && DesktopEntries.applications.values.length > 0
     onIsReadyChanged: start()
     Component.onCompleted: start()
     function start() {
-        if (isReady && !firstTime.running) {
+        if (isReady) {
             firstTime.running = true;
         }
     }
@@ -46,24 +129,57 @@ Singleton {
             onStreamFinished: {
                 const [first, ...files] = text.split("\n");
                 if (first === "first") {
-                    opening.queue = root.all.filter(p => p.opensAtStart && !files.includes(`${p.app.id}.desktop`)).map(p => p.app);
-                    opening.running = opening.queue.length > 0;
+                    Umbriel.getConfig("layout.master", value => {
+                        root.master = value ?? {};
+                        root.waiting = root.inOpeningOrder(root.installed.filter(p => p.opensAtStart && !files.includes(`${p.id}.desktop`)));
+                        root.isStarting = root.waiting.length > 0;
+                    });
                 }
             }
         }
     }
-    // One at a time, when the bar is already there, and not those that something else has opened.
+    property var waiting: []
+    property bool isStarting: false
+    // Each one goes to its workspace, without taking the view there.
+    readonly property var startRules: !isStarting ? [] : installed.filter(p => p.opensAtStart).map(p => ({ app: p.app, workspace: p.workspace, output: p.output }))
+    // So that they end up on screen as in the bar: the master layout puts each new window before the others, except for the first.
+    function inOpeningOrder(pins) {
+        const places = pins.map(p => `${p.output} ${p.workspace}`).filter((place, i, places) => places.indexOf(place) === i);
+        return [].concat(...places.map(place => {
+            const [first, ...rest] = pins.filter(p => `${p.output} ${p.workspace}` === place);
+            const layout = Umbriel.workspaces.find(w => `${w.output} ${w.index}` === place)?.layout;
+            if (layout !== "master" || master.new_on_top === false) {
+                return [first, ...rest];
+            }
+            // The ones that do not fit float, and go last.
+            const fit = master.max_tiled > 0 ? master.max_tiled - 1 : rest.length;
+            return [first, ...rest.slice(0, fit).reverse(), ...rest.slice(fit)];
+        }));
+    }
+    // One at a time, each when the one before has its window or is taking too long.
     Timer {
-        id: opening
-        property var queue: []
-        interval: 1200
+        property var current: null
+        property int checks: 0
+        interval: 300
         repeat: true
+        running: root.isStarting
+        onRunningChanged: checks = 0
         onTriggered: {
-            const [app, ...rest] = queue;
-            queue = rest;
-            running = rest.length > 0;
-            if (!Umbriel.windows.some(w => Apps.ofWindow(w.app_id)?.id === app.id)) {
-                Apps.open(app);
+            checks += 1;
+            // The bar, and the rules, go first.
+            if (current === null ? checks < 4 : !root.windowOf(current) && checks < 30) {
+                return;
+            }
+            checks = 0;
+            if (root.waiting.length === 0) {
+                root.isStarting = false;
+                current = null;
+                return;
+            }
+            current = root.waiting[0];
+            root.waiting = root.waiting.slice(1);
+            if (!root.windowOf(current)) {
+                Apps.open(root.entry(current.id));
             }
         }
     }
