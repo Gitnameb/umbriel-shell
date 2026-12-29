@@ -62,6 +62,7 @@ Singleton {
     property alias bluetoothRecent: values.bluetoothRecent
     property alias hotspotBand: values.hotspotBand
     property alias airplaneMode: values.airplaneMode
+    property alias airplaneSparesBluetooth: values.airplaneSparesBluetooth
     property alias airplaneReturns: values.airplaneReturns
     property alias lockAfter: values.lockAfter
     property alias screenOffAfter: values.screenOffAfter
@@ -187,6 +188,8 @@ Singleton {
             // One of the names in WifiBand.qml.
             property string hotspotBand: "bg"
             property bool airplaneMode: false
+            // Whether it leaves Bluetooth on for what is connected.
+            property bool airplaneSparesBluetooth: true
             // What it turned off, to turn it on again: "mobile", "wifi" and "bluetooth".
             property var airplaneReturns: []
             // Minutes without use; 0 is never.

@@ -23,6 +23,7 @@ Item {
         computer: { title: Translations.t.thisComputer, parent: "bluetooth" },
         hotspot: { title: Translations.t.hotspot, tile: hotspotTile, hasSwitch: true, toggle: Hotspot.toggle },
         virtualScreen: { title: Translations.t.virtualScreen, tile: virtualScreenTile, hasSwitch: true, toggle: VirtualScreen.toggle },
+        airplane: { title: Translations.t.airplaneMode, tile: airplaneTile, hasSwitch: true, toggle: Airplane.toggle },
         nightLight: { title: Translations.t.nightLight, tile: nightLightTile, hasSwitch: true },
         keyboard: { title: Translations.t.keyboard, tile: keyboardTile },
         layouts: { title: Translations.t.addLayout, parent: "keyboard" },
@@ -115,12 +116,15 @@ Item {
                 onToggled: Notifications.doNotDisturb = !Notifications.doNotDisturb
             }
             QuickTile {
+                id: airplaneTile
                 visible: Airplane.available
                 glyph: "airplane"
                 title: Translations.t.airplaneMode
                 status: Airplane.keepsBluetooth ? Translations.t.airplaneKeepsBluetooth : active ? Translations.t.on : Translations.t.off
                 active: Airplane.isOn
+                hasDetails: true
                 onToggled: Airplane.toggle()
+                onExpanded: byKeyboard => root.openPage("airplane", byKeyboard)
             }
             QuickTile {
                 id: nightLightTile
@@ -185,7 +189,7 @@ Item {
         QuickSlider {
             visible: Brightness.available
             glyph: Brightness.isAutomatic ? "sun-auto" : "sun"
-            title: LightSensor.preview === null ? Translations.t.brightness : `${Translations.t.brightness} · ${LightSensor.preview} lx`
+            title: Translations.t.brightness
             hasSwitch: LightSensor.available
             worksWhenOff: true
             active: Brightness.isAutomatic
@@ -351,6 +355,10 @@ Item {
             }
             BluetoothComputer {
                 visible: root.page === "computer"
+                width: parent.width
+            }
+            AirplanePage {
+                visible: root.page === "airplane"
                 width: parent.width
             }
             NightLightPage {

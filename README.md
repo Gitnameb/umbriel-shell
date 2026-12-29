@@ -111,7 +111,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   `qs -p ~/shell ipc call mobile preview` shows a simulated one until `stop`.
 - `LightSensor.qml`: light around, for the automatic brightness of `Brightness.qml` in laptops with a sensor (needs `iio-sensor-proxy`, which
   the installer adds where there is one); `qs -p ~/shell ipc call light preview` simulates one until `stop`: the wheel over the icon changes the light.
-- `Airplane.qml`: airplane mode. `PowerModes.qml`: the power modes, in the menu of the performance (needs `power-profiles-daemon`).
+- `Airplane.qml`, `AirplanePage.qml`: airplane mode. `PowerModes.qml`: the power modes, in the menu of the performance (needs `power-profiles-daemon`).
 - `Battery.qml`, `BatteryButton.qml`, `BatteryIcon.qml`: battery of a laptop, in the bar and on the lock screen (needs `upower`). In a computer without one,
   `qs -p ~/shell ipc call battery preview` shows a simulated one until `stop`: the wheel over its icon changes the level and the middle button plugs it in. `BatteryAlerts.qml`: warns when it or a Bluetooth device runs low.
 - `Clipboard.qml`, `ClipboardList.qml`, `clipboard.py`: what was copied, in its tab of the launcher (needs `wl-clipboard`). It is only kept in

@@ -8,10 +8,22 @@ Singleton {
     id: root
     readonly property bool available: Wifi.device !== null || Mobile.available || BluetoothDevices.adapter !== null || isOn
     readonly property bool isOn: Settings.airplaneMode
-    // Without its keyboard there would be no way to use the computer, and headphones are for the whole flight.
-    readonly property bool needsBluetooth: BluetoothDevices.paired.some(d => d.connected && ["keyboard", "mouse", "headphones", "speaker"].includes(BluetoothDevices.glyph(d)))
+    // Without its keyboard there would be no way to use the computer. The rest, such as headphones for the whole flight, can be chosen.
+    readonly property bool hasInput: isConnected(["keyboard", "mouse"])
+    readonly property bool needsBluetooth: hasInput || Settings.airplaneSparesBluetooth && isConnected(["headphones", "speaker", "gamepad"])
     readonly property bool keepsBluetooth: isOn && BluetoothDevices.isOn && needsBluetooth
 
+    function isConnected(kinds) {
+        return BluetoothDevices.paired.some(d => d.connected && kinds.includes(BluetoothDevices.glyph(d)));
+    }
+    function setSparesBluetooth(spares) {
+        Settings.airplaneSparesBluetooth = spares;
+        // What was only on because of this goes off as well.
+        if (isOn && BluetoothDevices.isOn && !needsBluetooth) {
+            Settings.airplaneReturns = [...Settings.airplaneReturns, "bluetooth"];
+            BluetoothDevices.toggle();
+        }
+    }
     function toggle() {
         if (isOn) {
             turnOff();
