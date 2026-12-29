@@ -7,7 +7,8 @@ Row {
     property string text: ""
     // Where the numbers end.
     property int base: 21
-    readonly property var colors: ["#ff8fb1", "#7cc4ff", "#ffd166", "#8ee6a8"]
+    // One for each number.
+    required property var colors
     spacing: 2
     component Flame: Item {
         property real size: 1
