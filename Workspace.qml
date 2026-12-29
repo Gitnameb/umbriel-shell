@@ -9,21 +9,10 @@ Rectangle {
     // It took to a window or to the workspace.
     signal used()
     readonly property var info: Umbriel.workspaces.find(e => e.id === modelData) ?? {}
-    // Only the ids, so that a title or position change does not rebuild the icons.
-    readonly property var windows: Umbriel.order.filter(id => {
-        const v = Umbriel.windows.find(w => w.id === id);
-        return v && v.workspace === modelData && !v.scratchpad;
-    })
-    // First the pinned applications, each with its windows, or "pin:" and its id without them; then the other windows.
+    // Only the ids, so that a title or position change does not rebuild the icons. A pinned application without windows is "pin:" and its id.
+    readonly property var icons: PinnedApps.icons(info)
+    readonly property var windows: icons.filter(id => !id.startsWith("pin:"))
     readonly property var pins: PinnedApps.of(info)
-    readonly property var icons: {
-        const owners = windows.map(id => PinnedApps.idOf(Umbriel.windows.find(w => w.id === id)));
-        const pinned = pins.map(p => {
-            const theirs = windows.filter((id, i) => owners[i] === p.id);
-            return theirs.length > 0 ? theirs : [`pin:${p.id}`];
-        });
-        return [].concat(...pinned, windows.filter((id, i) => !pins.some(p => p.id === owners[i])));
-    }
     readonly property bool showsWindows: (info.active ?? false) && icons.length > 0
     // The applications of its windows, for when they are not on sight.
     readonly property var apps: showsWindows ? [] : windows.map(id => Umbriel.windows.find(w => w.id === id)?.app_id ?? "")
@@ -117,7 +106,8 @@ Rectangle {
                     anchors.fill: parent
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
-                    // Pinned ones change places by dragging.
+                    // Pinned ones change places by dragging, except for the tiled ones, which are where their window is.
+                    readonly property bool canDrag: icon.pin !== null && (icon.isClosed || PinnedApps.isLoose(icon.windowInfo))
                     property bool isDragging: false
                     property bool wasDragged: false
                     property real start: 0
@@ -128,7 +118,7 @@ Rectangle {
                     }
                     onPositionChanged: event => {
                         shift = event.x - start;
-                        if (pressedButtons & Qt.LeftButton && icon.pin && Math.abs(shift) > 10) {
+                        if (pressedButtons & Qt.LeftButton && canDrag && Math.abs(shift) > 10) {
                             isDragging = true;
                         }
                     }
@@ -137,7 +127,7 @@ Rectangle {
                         wasDragged = isDragging;
                         isDragging = false;
                         if (wasDragged && steps !== 0) {
-                            PinnedApps.move(icon.pin.id, steps);
+                            PinnedApps.move(icon.pin.id, root.info, steps);
                         }
                     }
                     onCanceled: isDragging = false

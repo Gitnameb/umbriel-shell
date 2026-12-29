@@ -3,11 +3,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Applications with a place of their own in the bar: which workspace, in which order, where their loose windows were, and whether
+// Applications whose icon stays in the bar when they are closed: in which workspace and in which place, where their loose windows were, and whether
 // they open when the session starts.
 Singleton {
     id: root
-    // [{ id, app, workspace, output, opensAtStart, remembers, floats, width, height, x, y }], in order. "id" is that of the menu entry and
+    // [{ id, app, workspace, output, opensAtStart, remembers, floats, width, height, x, y, place }], in order. "id" is that of the menu entry and
     // "app" the one that its windows say. Copied because the lists that come from the file are not arrays.
     readonly property var all: JSON.parse(JSON.stringify(Settings.pinnedApps))
     // Without the ones that were uninstalled, which come back if they are installed again.
@@ -39,22 +39,55 @@ Singleton {
         const workspace = Umbriel.workspaces.find(w => w.id === window.workspace);
         const id = idOf(window);
         if (id !== "" && !find(id)) {
+            const before = workspace ? icons(workspace) : [];
             Settings.pinnedApps = [...all, { id, app: window.app_id, workspace: workspace?.index ?? 1, output: window.output, opensAtStart: false, remembers: true }];
+            // Its icon does not move.
+            if (workspace) {
+                Settings.pinnedApps = arranged(all, workspace, before);
+            }
             remember();
         }
     }
     function unpin(id) {
         Settings.pinnedApps = all.filter(p => p.id !== id);
     }
-    // To the left or to the right of the others in its workspace.
-    function move(id, steps) {
-        const moved = find(id);
-        const isNear = p => p.workspace === moved.workspace && p.output === moved.output;
-        const near = all.filter(isNear);
-        const from = near.findIndex(p => p.id === id);
-        const [taken] = near.splice(from, 1);
-        near.splice(Math.max(0, Math.min(near.length, from + steps)), 0, taken);
-        Settings.pinnedApps = all.map(p => isNear(p) ? near.shift() : p);
+    // The icons of a workspace: the ids of its windows, and "pin:" with the id of each pinned application without them. The tiled ones
+    // follow the screen. The closed and the floating ones stay where they were among the others.
+    function icons(workspace) {
+        const windows = Umbriel.order.map(id => Umbriel.windows.find(w => w.id === id)).filter(w => w && w.workspace === workspace.id && !w.scratchpad);
+        const pins = of(workspace).map(p => ({ id: p.id, place: p.place ?? 100, theirs: windows.filter(w => idOf(w) === p.id) }))
+            .map(p => Object.assign(p, { isFree: p.theirs.every(w => isLoose(w)) }));
+        const free = pins.filter(p => p.isFree);
+        const list = windows.filter(w => !free.some(p => p.theirs.includes(w))).map(w => w.id);
+        const first = p => list.indexOf(p.theirs[0]?.id ?? `pin:${p.id}`);
+        pins.forEach((p, i) => {
+            if (p.isFree) {
+                const after = Math.max(-1, ...pins.slice(0, i).map(first)) + 1;
+                const before = Math.min(list.length, ...pins.slice(i + 1).map(first).filter(n => n >= 0));
+                list.splice(Math.max(after, Math.min(before, p.place)), 0, ...(p.theirs.length > 0 ? p.theirs.map(w => w.id) : [`pin:${p.id}`]));
+            }
+        });
+        return list;
+    }
+    // In stacking no window is tiled, and Umbriel does not call them floating.
+    function isLoose(window) {
+        return window.floating || Umbriel.workspaces.find(e => e.id === window.workspace)?.layout === "stacking";
+    }
+    // The pins with the order and the places of those icons.
+    function arranged(pins, workspace, icons) {
+        const place = p => icons.findIndex(icon => icon === `pin:${p.id}` || idOf(Umbriel.windows.find(w => w.id === icon)) === p.id);
+        const theirs = of(workspace).map(p => p.id);
+        const isHere = p => theirs.includes(p.id) && place(p) >= 0;
+        const sorted = pins.filter(isHere).map(p => Object.assign({}, p, { place: place(p) })).sort((a, b) => a.place - b.place);
+        return pins.map(p => isHere(p) ? sorted.shift() : p);
+    }
+    // Among the icons of its workspace. Only for those that do not follow the screen.
+    function move(id, workspace, steps) {
+        const before = icons(workspace);
+        const isIts = icon => icon === `pin:${id}` || idOf(Umbriel.windows.find(w => w.id === icon)) === id;
+        const rest = before.filter(icon => !isIts(icon));
+        rest.splice(Math.max(0, Math.min(rest.length, before.findIndex(isIts) + steps)), 0, ...before.filter(isIts));
+        Settings.pinnedApps = arranged(all, workspace, rest);
     }
     // The window it has, wherever it is, or a new one.
     function open(pin) {
@@ -69,7 +102,8 @@ Singleton {
     // Loose windows open where they were and with their size. The tiled ones go where the layout says.
     readonly property var windowRules: installed.filter(p => p.remembers && p.floats)
         .map(p => ({ app: p.app, opens: "floating", width: p.width, height: p.height, position: "saved", x: p.x, y: p.y }))
-    readonly property bool canRemember: Settings.isLoaded && installed.some(p => p.remembers)
+    readonly property bool canRemember: Settings.isLoaded && !isStarting && installed.length > 0
+    onCanRememberChanged: rememberDelay.start()
     Connections {
         target: Umbriel
         enabled: root.canRemember
@@ -79,17 +113,20 @@ Singleton {
     // How the master layout is configured.
     property var master: ({})
     function remember() {
+        if (!canRemember) {
+            return;
+        }
         Umbriel.getConfig("layout.master", value => master = value ?? {});
         Umbriel.request({ cmd: "outputs" }, answer => {
-            const changed = all.map(p => {
+            const placed = Umbriel.workspaces.reduce((pins, workspace) => arranged(pins, workspace, icons(workspace)), all);
+            const changed = placed.map(p => {
                 const w = p.remembers ? windowOf(p) : null;
                 const output = (answer.ok ?? []).find(o => o.name === w?.output);
                 if (!output || w.minimized || w.scratchpad || w.fullscreen || w.maximized || w.maximized_to_edges) {
                     return p;
                 }
-                // In stacking no window is tiled, and Umbriel does not call them floating.
                 const layout = Umbriel.workspaces.find(e => e.id === w.workspace)?.layout;
-                const floats = w.floating || layout === "stacking";
+                const floats = isLoose(w);
                 // It may float only because there was no room left among the tiled ones, which is not for the next time.
                 const tiled = Umbriel.windows.filter(o => o.workspace === w.workspace && !o.floating).length;
                 if (floats && !p.floats && layout === "master" && master.max_tiled > 0 && tiled >= master.max_tiled) {
@@ -131,7 +168,7 @@ Singleton {
                 if (first === "first") {
                     Umbriel.getConfig("layout.master", value => {
                         root.master = value ?? {};
-                        root.waiting = root.inOpeningOrder(root.installed.filter(p => p.opensAtStart && !files.includes(`${p.id}.desktop`)));
+                        root.waiting = root.installed.filter(p => p.opensAtStart && !files.includes(`${p.id}.desktop`));
                         root.isStarting = root.waiting.length > 0;
                     });
                 }
@@ -146,14 +183,19 @@ Singleton {
     function inOpeningOrder(pins) {
         const places = pins.map(p => `${p.output} ${p.workspace}`).filter((place, i, places) => places.indexOf(place) === i);
         return [].concat(...places.map(place => {
-            const [first, ...rest] = pins.filter(p => `${p.output} ${p.workspace}` === place);
+            const here = pins.filter(p => `${p.output} ${p.workspace}` === place);
+            const floating = here.filter(p => p.remembers && p.floats);
+            const [first, ...rest] = here.filter(p => !floating.includes(p));
+            if (!first) {
+                return floating;
+            }
             const layout = Umbriel.workspaces.find(w => `${w.output} ${w.index}` === place)?.layout;
             if (layout !== "master" || master.new_on_top === false) {
-                return [first, ...rest];
+                return [first, ...rest, ...floating];
             }
             // The ones that do not fit float, and go last.
             const fit = master.max_tiled > 0 ? master.max_tiled - 1 : rest.length;
-            return [first, ...rest.slice(0, fit).reverse(), ...rest.slice(fit)];
+            return [first, ...rest.slice(0, fit).reverse(), ...rest.slice(fit), ...floating];
         }));
     }
     // One at a time, each when the one before has its window or is taking too long.
@@ -175,6 +217,10 @@ Singleton {
                 root.isStarting = false;
                 current = null;
                 return;
+            }
+            if (current === null) {
+                // Not before: the workspaces may have just got their layout.
+                root.waiting = root.inOpeningOrder(root.waiting);
             }
             current = root.waiting[0];
             root.waiting = root.waiting.slice(1);

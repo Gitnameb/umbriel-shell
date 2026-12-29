@@ -109,7 +109,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `BluetoothReconnect.qml`: connects to the saved devices when Bluetooth turns on, if chosen.
 - `Mobile.qml`: mobile network of a laptop with a SIM card (needs `modemmanager`, which the installer adds where there is a modem);
   `qs -p ~/shell ipc call mobile preview` shows a simulated one until `stop`.
-- `PinnedApps.qml`, `PinnedAppsPage.qml`, `PinnedAppPage.qml`: applications with a place of their own in the bar, kept in order; their
+- `PinnedApps.qml`, `PinnedAppsPage.qml`, `PinnedAppPage.qml`: applications whose icon stays in its place of the bar when they are closed; their
   floating windows open where they were, and some open when the session starts, once in each.
 - `LightSensor.qml`: light around, for the automatic brightness of `Brightness.qml` in laptops with a sensor (needs `iio-sensor-proxy`, which
   the installer adds where there is one); `qs -p ~/shell ipc call light preview` simulates one until `stop`: the wheel over the icon changes the light.
