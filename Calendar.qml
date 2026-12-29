@@ -16,6 +16,10 @@ Item {
     readonly property bool isOnToday: isSameDay(chosen, today) && month.getMonth() === today.getMonth() && month.getFullYear() === today.getFullYear()
     // As a long date is written in the language of the system, without the year.
     readonly property string dayFormat: Qt.locale().dateFormat(Locale.LongFormat).replace(/(,|'?\s*'?de'?)?\s*'?y+.*$/, "")
+    // Where the line of the launcher is: the month goes to its left and the events to its right. With 0 there is no line, and they go below.
+    property real splitAt: 0
+    readonly property bool isSplit: splitAt > 0
+    readonly property real monthWidth: isSplit ? splitAt - 10 : width
     signal leaving()
     signal linkRequested()
 
@@ -29,7 +33,8 @@ Item {
         return a.toDateString() === b.toDateString();
     }
     function move(months) {
-        if (view === "add") {
+        // With the month next to the new event, it can still be moved to another day.
+        if (view === "add" && !isSplit) {
             return;
         }
         month = new Date(month.getFullYear(), month.getMonth() + (view === "year" ? 12 * months : months), 1);
@@ -72,18 +77,20 @@ Item {
 
     Item {
         id: header
-        visible: root.view !== "add"
-        width: parent.width
+        visible: root.view !== "add" || root.isSplit
+        width: root.monthWidth
         height: 28
         ShellButton {
             focusable: true
             text: root.view === "year" ? root.month.getFullYear() : root.named(root.month, "MMMM yyyy")
             fontSize: 17
+            // It would lose what is written.
+            enabled: root.view !== "add"
             onClicked: root.view = root.view === "year" ? "month" : "year"
         }
         Row {
             anchors.right: parent.right
-            ShellButton { focusable: true; visible: !root.isOnToday; text: Translations.t.today; textColor: Theme.accent; onClicked: root.reset() }
+            ShellButton { focusable: true; visible: !root.isOnToday; text: Translations.t.today; textColor: Theme.accent; onClicked: root.view === "add" ? root.choose(root.today) : root.reset() }
             ShellButton { focusable: true; glyph: "chevron-left"; padding: 5; onClicked: root.move(-1) }
             ShellButton { focusable: true; glyph: "chevron-right"; padding: 5; onClicked: root.move(1) }
         }
@@ -91,14 +98,14 @@ Item {
 
     Column {
         id: days
-        visible: root.view === "month"
-        y: 32
-        width: parent.width
+        visible: root.view === "month" || root.isSplit && root.view === "add"
+        y: root.isSplit ? 40 : 32
+        width: root.monthWidth
         readonly property real cellWidth: width / 7
         readonly property int offset: (root.month.getDay() - root.firstDay + 7) % 7
         // Only the weeks that the month has: the rest is for the events.
         readonly property int weeks: Math.ceil((offset + new Date(root.month.getFullYear(), root.month.getMonth() + 1, 0).getDate()) / 7)
-        readonly property real cellHeight: root.hasEvents ? 40 : Math.min(56, (root.height - y - 24 - 58) / weeks)
+        readonly property real cellHeight: root.isSplit ? Math.min(62, (root.height - y - 24) / weeks) : root.hasEvents ? 40 : Math.min(56, (root.height - y - 24 - 58) / weeks)
         spacing: 2
         Row {
             Repeater {
@@ -146,14 +153,14 @@ Item {
                         border { width: 1; color: Theme.accent }
                     }
                     Label {
-                        anchors { fill: parent; bottomMargin: cell.colors.length > 0 ? 6 : 0 }
+                        anchors.fill: parent
                         text: cell.day.getDate()
                         color: cell.isToday ? Theme.background : cell.isOfMonth ? Theme.text : Theme.mutedText
                         opacity: cell.isToday || cell.isOfMonth ? 1 : 0.5
                         font.weight: cell.isToday ? Font.Bold : Font.Normal
                     }
                     Row {
-                        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 6 }
+                        anchors { horizontalCenter: parent.horizontalCenter; top: parent.verticalCenter; topMargin: 9 }
                         spacing: 3
                         opacity: cell.isOfMonth ? 1 : 0.5
                         Repeater {
@@ -183,7 +190,7 @@ Item {
     Grid {
         visible: root.view === "year"
         y: 44
-        width: parent.width
+        width: root.monthWidth
         columns: 3
         Repeater {
             model: 12
@@ -219,8 +226,9 @@ Item {
     }
 
     DayEvents {
-        visible: root.view === "month" && root.hasEvents
-        anchors { top: days.bottom; topMargin: 8; bottom: parent.bottom; left: parent.left; right: parent.right }
+        visible: root.view !== "add" && root.hasEvents
+        hasLine: !root.isSplit
+        anchors { top: root.isSplit ? parent.top : days.bottom; topMargin: root.isSplit ? -8 : 8; bottom: parent.bottom; left: parent.left; leftMargin: root.isSplit ? root.splitAt + 10 : 0; right: parent.right }
         day: root.chosen
         isToday: root.isSameDay(root.chosen, root.today)
         title: root.named(root.chosen, dayFormat)
@@ -229,8 +237,10 @@ Item {
         onLeaving: root.leaving()
     }
     ListRow {
-        visible: root.view === "month" && !root.hasEvents
-        anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
+        visible: root.view !== "add" && !root.hasEvents
+        x: root.isSplit ? root.splitAt + 10 : 0
+        y: root.isSplit ? 0 : parent.height - height
+        width: parent.width - x
         glyph: "calendar"
         title: Translations.t.googleCalendar.linkCalendar
         status: Translations.t.googleCalendar.about
@@ -241,7 +251,7 @@ Item {
     // It starts empty each time.
     Loader {
         active: root.view === "add"
-        anchors.fill: parent
+        anchors { fill: parent; leftMargin: root.isSplit ? root.splitAt + 10 : 0; topMargin: root.isSplit ? -6 : 0 }
         sourceComponent: EventForm {
             day: root.chosen
             title: root.named(root.chosen, dayFormat)

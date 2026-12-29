@@ -181,7 +181,7 @@ PanelWindow {
             });
         }
         // Whatever the focused element does not handle.
-        Keys.onEscapePressed: Menus.open !== null ? Menus.close() : appMenu.visible ? appMenu.visible = false : root.tab === "settings" && settings.page !== "" ? settings.back() : root.tab === "calendar" && calendar.isInside ? calendar.back() : quickSettings.page !== "" ? quickSettings.back() : root.visible = false
+        Keys.onEscapePressed: Menus.open !== null ? Menus.close() : appMenu.visible ? appMenu.visible = false : root.tab === "settings" && settings.page !== "" ? settings.back() : root.tab === "calendar" && calendar.isInside ? calendar.back() : quickSettings.visible && quickSettings.page !== "" ? quickSettings.back() : root.visible = false
         Keys.onPressed: event => {
             if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && event.modifiers & Qt.ControlModifier) {
                 const step = event.key === Qt.Key_Tab ? 1 : root.tabs.length - 1;
@@ -292,7 +292,8 @@ PanelWindow {
         Calendar {
             id: calendar
             visible: root.tab === "calendar"
-            anchors { top: parent.top; bottom: line.top; left: rail.right; right: divider.left; margins: 10 }
+            anchors { top: parent.top; bottom: line.top; left: rail.right; right: panel.isCompact ? divider.left : parent.right; margins: 10 }
+            splitAt: panel.isCompact ? 0 : divider.x - x
             onLeaving: root.visible = false
             onIsInsideChanged: {
                 if (!isInside) {
@@ -331,7 +332,7 @@ PanelWindow {
 
         Rectangle {
             id: divider
-            anchors { top: parent.top; bottom: line.top; right: parent.right; rightMargin: panel.isCompact ? 0 : quickSettings.width + 28 }
+            anchors { top: parent.top; bottom: line.top; right: parent.right; rightMargin: panel.isCompact ? 0 : root.tab === "calendar" ? Math.round((panel.width - rail.width) / 2) : quickSettings.width + 28 }
             visible: !panel.isCompact
             width: 1
             color: Theme.highlight
@@ -341,7 +342,7 @@ PanelWindow {
             onCloseRequested: root.visible = false
             anchors { top: parent.top; topMargin: 14; right: parent.right; rightMargin: 14 }
             open: root.visible
-            visible: !panel.isCompact
+            visible: !panel.isCompact && root.tab !== "calendar"
         }
 
         Rectangle {

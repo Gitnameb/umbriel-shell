@@ -24,7 +24,8 @@ Item {
         isRemoving = false;
     }
 
-    Rectangle { width: parent.width; height: 1; color: Theme.highlight }
+    property bool hasLine: true
+    Rectangle { visible: root.hasLine; width: parent.width; height: 1; color: Theme.highlight }
     Text {
         id: heading
         anchors { left: parent.left; leftMargin: 8; right: status.left; rightMargin: 8; verticalCenter: addButton.verticalCenter }
