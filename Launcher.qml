@@ -30,7 +30,7 @@ PanelWindow {
         { key: "apps", glyph: "apps", name: Translations.t.applications },
         { key: "notifications", glyph: "bell", name: Translations.t.notifications },
         { key: "calendar", glyph: "calendar", name: Translations.t.calendar },
-        ...(Weather.isOn ? [{ key: "weather", glyph: "weather-partly", name: Translations.t.weather.name }] : []),
+        ...(Weather.isOn ? [{ key: "weather", glyph: "weather-mostly", name: Translations.t.weather.name }] : []),
         { key: "clipboard", glyph: "clipboard", name: Translations.t.clipboard },
         { key: "music", glyph: "music", name: Translations.t.music },
         { key: "settings", glyph: "gear", name: Translations.t.settings }

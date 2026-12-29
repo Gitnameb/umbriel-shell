@@ -51,17 +51,15 @@ Singleton {
     }
 
     // The codes are those of the World Meteorological Organization.
-    function kind(code) {
-        return code <= 1 ? "clear" : code === 2 ? "partly" : code === 3 ? "cloud" : code <= 48 ? "fog" : code <= 57 ? "drizzle"
-            : code <= 67 || code >= 80 && code <= 82 ? "rain" : code <= 86 ? "snow" : "storm";
-    }
+    readonly property var glyphs: ({ 0: "sun", 1: "mostly", 2: "partly", 3: "cloud", 45: "fog", 48: "fog", 51: "drizzle", 53: "drizzle", 55: "drizzle", 56: "drizzle", 57: "drizzle",
+        61: "rain", 63: "rain", 65: "rain-heavy", 66: "rain", 67: "rain-heavy", 71: "snow-light", 73: "snow", 75: "snow", 77: "snow-grains",
+        80: "rain", 81: "rain", 82: "rain-heavy", 85: "snow-light", 86: "snow", 95: "storm", 96: "hail", 97: "storm", 99: "hail" })
     function glyph(code, isDay) {
-        const name = kind(code);
-        return name === "clear" ? (isDay ? "weather-sun" : "weather-moon") : name === "partly" && !isDay ? "weather-partly-night"
-            : name === "drizzle" ? "weather-rain" : `weather-${name}`;
+        const name = glyphs[code] ?? "cloud";
+        return `weather-${isDay ? name : { sun: "moon", mostly: "mostly-night", partly: "partly-night" }[name] ?? name}`;
     }
     function text(code) {
-        return Translations.t.weather.kinds[kind(code)];
+        return Translations.t.weather.codes[code] ?? "";
     }
     function degrees(value) {
         // Without "-0".

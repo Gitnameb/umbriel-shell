@@ -112,7 +112,11 @@ Singleton {
             fixedResolution: "Fixed resolution", turnOffFixedResolution: "Turn off fixed resolution",
             weather: {
                 name: "Weather", section: "In the clock, the calendar and its own tab", loading: "Getting the forecast…",
-                kinds: { clear: "Clear", partly: "Partly cloudy", cloud: "Cloudy", fog: "Fog", drizzle: "Drizzle", rain: "Rain", snow: "Snow", storm: "Storm" },
+                codes: {
+                    0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog with frost", 51: "Light drizzle", 53: "Drizzle", 55: "Dense drizzle", 56: "Light freezing drizzle", 57: "Dense freezing drizzle",
+                    61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Light freezing rain", 67: "Heavy freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains",
+                    80: "Light showers", 81: "Showers", 82: "Violent showers", 85: "Light snow showers", 86: "Heavy snow showers", 95: "Thunderstorm", 96: "Thunderstorm with light hail", 97: "Heavy thunderstorm", 99: "Thunderstorm with heavy hail"
+                },
                 feels: "Feels like %1", lowest: "Lowest %1", rain: "Rain", wind: "Wind", humidity: "Humidity", sun: "Sun", updatedAgo: "From %1 ago",
                 search: "Search for your city", searchAnother: "Search for another city", searching: "Searching…", notFound: "There is no place with that name.",
                 offline: "The weather service does not answer. Check the connection.",
@@ -261,7 +265,11 @@ Singleton {
             fixedResolution: "Resolución fija", turnOffFixedResolution: "Quitar resolución fija",
             weather: {
                 name: "Clima", section: "En el reloj, el calendario y su pestaña", loading: "Buscando el pronóstico…",
-                kinds: { clear: "Despejado", partly: "Parcialmente nublado", cloud: "Nublado", fog: "Niebla", drizzle: "Llovizna", rain: "Lluvia", snow: "Nieve", storm: "Tormenta" },
+                codes: {
+                    0: "Despejado", 1: "Mayormente despejado", 2: "Parcialmente nublado", 3: "Nublado", 45: "Niebla", 48: "Niebla con escarcha", 51: "Llovizna ligera", 53: "Llovizna", 55: "Llovizna densa", 56: "Llovizna helada ligera", 57: "Llovizna helada densa",
+                    61: "Lluvia ligera", 63: "Lluvia", 65: "Lluvia fuerte", 66: "Lluvia helada ligera", 67: "Lluvia helada fuerte", 71: "Nevada ligera", 73: "Nevada", 75: "Nevada fuerte", 77: "Nieve granulada",
+                    80: "Chubascos ligeros", 81: "Chubascos", 82: "Chubascos violentos", 85: "Chubascos de nieve ligeros", 86: "Chubascos de nieve fuertes", 95: "Tormenta", 96: "Tormenta con granizo ligero", 97: "Tormenta fuerte", 99: "Tormenta con granizo fuerte"
+                },
                 feels: "Se siente como %1", lowest: "Mínima %1", rain: "Lluvia", wind: "Viento", humidity: "Humedad", sun: "Sol", updatedAgo: "De hace %1",
                 search: "Busca tu ciudad", searchAnother: "Buscar otra ciudad", searching: "Buscando…", notFound: "No hay ningún lugar con ese nombre.",
                 offline: "El servicio del clima no responde. Revisa la conexión.",
