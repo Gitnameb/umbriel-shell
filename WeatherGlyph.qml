@@ -3,7 +3,7 @@ Glyph {
     readonly property string kind: name.slice(8)
     accentColor: {
         if (kind.startsWith("fog"))
-            return Qt.alpha(kind === "fog-frost" ? (Theme.isLight ? "#5fa9cc" : "#9fdcff") : Theme.isLight ? "#8d94a6" : "#a3abbd", 0.82);
+            return Qt.alpha(kind === "fog-frost" ? (Theme.isLight ? "#5fa9cc" : "#9fdcff") : Theme.isLight ? "#8d94a6" : "#a3abbd", 0.8);
         if (kind === "moon" || kind.endsWith("night"))
             return Theme.isLight ? "#6c62ad" : "#f4e6ae";
         if (kind === "drizzle" || kind.startsWith("rain"))
