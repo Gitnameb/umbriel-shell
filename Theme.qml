@@ -34,6 +34,11 @@ Singleton {
     function raise(color, factor) {
         return !isLight ? Qt.lighter(color, factor) : color.a < 1 ? Qt.alpha(color, Math.min(1, color.a * factor)) : Qt.darker(color, 1 + (factor - 1) / 2);
     }
+    // From one color to another; amount goes from 0 to 1.
+    function mix(from, to, amount) {
+        const at = name => from[name] + (to[name] - from[name]) * amount;
+        return Qt.rgba(at("r"), at("g"), at("b"), at("a"));
+    }
     readonly property string fontFamily: "Inter Variable"
     readonly property int fontSize: 13
     readonly property int barPanelHeight: 38

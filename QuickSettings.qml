@@ -83,8 +83,9 @@ Item {
                 visible: Wifi.device !== null
                 glyph: Wifi.glyph
                 title: "Wi-Fi"
-                status: !Wifi.isOn ? Translations.t.off : Wifi.network?.name ?? Translations.t.notConnected
+                status: !Wifi.isOn ? Translations.t.off : Wifi.isBusy ? Translations.t.connecting : Wifi.network?.name ?? Translations.t.notConnected
                 active: Wifi.isOn
+                isBusy: Wifi.isBusy
                 hasDetails: true
                 onToggled: Wifi.toggle()
                 onExpanded: byKeyboard => root.openPage("wifi", byKeyboard)
@@ -95,6 +96,7 @@ Item {
                 title: Translations.t.mobileNetwork
                 status: Mobile.status
                 active: Mobile.isOn
+                isBusy: Mobile.isBusy
                 onToggled: Mobile.toggle()
             }
             QuickTile {
@@ -104,6 +106,7 @@ Item {
                 title: "Bluetooth"
                 status: root.connectedDevices.map(d => d.name).join(", ") || (active ? Translations.t.on : Translations.t.off)
                 active: root.adapter?.enabled ?? false
+                isBusy: BluetoothDevices.isBusy
                 hasDetails: true
                 onToggled: BluetoothDevices.toggle()
                 onExpanded: byKeyboard => root.openPage("bluetooth", byKeyboard)
@@ -122,6 +125,7 @@ Item {
                 title: Translations.t.airplaneMode
                 status: Airplane.keepsBluetooth ? Translations.t.airplaneKeepsBluetooth : active ? Translations.t.on : Translations.t.off
                 active: Airplane.isOn
+                isBusy: Airplane.isBusy
                 hasDetails: true
                 onToggled: Airplane.toggle()
                 onExpanded: byKeyboard => root.openPage("airplane", byKeyboard)
@@ -144,6 +148,7 @@ Item {
                 title: Translations.t.hotspot
                 status: Hotspot.isBusy ? Translations.t.connecting : active ? Hotspot.name : Translations.t.off
                 active: Hotspot.isOn
+                isBusy: Hotspot.isBusy
                 hasDetails: true
                 // Not without warning when it takes the internet away.
                 onToggled: Hotspot.cutsWifi ? root.openPage("hotspot", false) : Hotspot.toggle()
@@ -159,6 +164,7 @@ Item {
                     : VirtualScreen.viewers > 0 ? Translations.t.connected
                     : active ? Translations.t.waitingDevice : Translations.t.off
                 active: VirtualScreen.isOn
+                isBusy: VirtualScreen.isBusy
                 hasDetails: true
                 // With what is needed to connect at sight.
                 onToggled: {

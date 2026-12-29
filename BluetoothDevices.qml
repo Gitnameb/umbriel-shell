@@ -86,7 +86,12 @@ Singleton {
 
     // Turned off, the radio is also blocked: the system remembers that until the next start, when it would turn Bluetooth on again.
     property bool isTurningOff: false
+    // From the click until it is on or off, unless it cannot.
+    readonly property bool isSwitching: switching.running
+    readonly property bool isBusy: isSwitching || isOn && paired.some(d => d.state === BluetoothDeviceState.Connecting)
+    Timer { id: switching; interval: 5000 }
     function toggle() {
+        switching.restart();
         isTurningOff = isOn;
         if (isOn) {
             adapter.enabled = false;
@@ -95,6 +100,7 @@ Singleton {
         }
     }
     onIsOnChanged: {
+        switching.stop();
         if (!isOn && isTurningOff) {
             isTurningOff = false;
             radio.set("block");

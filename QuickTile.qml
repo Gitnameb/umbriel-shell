@@ -9,8 +9,11 @@ Rectangle {
     property string status: ""
     property bool active: false
     property bool hasDetails: false
+    // On its way to be on or off.
+    property alias isBusy: iconSwitch.isBusy
     readonly property bool filled: active && !hasDetails
-    readonly property color ink: filled ? Theme.background : Theme.text
+    readonly property real fill: hasDetails ? 0 : iconSwitch.fill
+    readonly property color ink: Theme.mix(Theme.text, Theme.background, fill)
     signal toggled()
     signal expanded(bool byKeyboard)
 
@@ -21,8 +24,7 @@ Rectangle {
     implicitWidth: 156
     implicitHeight: 56
     radius: 14
-    color: filled ? (body.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent)
-        : body.containsMouse ? Theme.highlight : Theme.surface
+    color: Theme.mix(body.containsMouse ? Theme.highlight : Theme.surface, body.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent, fill)
 
     MouseArea {
         id: body

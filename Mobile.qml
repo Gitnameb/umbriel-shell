@@ -6,18 +6,29 @@ import Quickshell.Io
 // Mobile network of a laptop with a SIM card, as NetworkManager tells it. Computers without a modem have nothing to show.
 Singleton {
     id: root
-    property var real: ({ available: false, isOn: false, isConnected: false, name: "" })
+    property var real: ({ available: false, isOn: false, isConnected: false, isBusy: false, name: "" })
     // One that is not real, to see it in a computer without a modem: qs -p ~/shell ipc call mobile preview, or stop
     property var preview: null
     readonly property var network: preview ?? real
     readonly property bool available: network.available
     readonly property bool isOn: available && network.isOn
     readonly property bool isConnected: isOn && network.isConnected
+    readonly property bool isBusy: isOn && network.isBusy
     readonly property string name: network.name
-    readonly property string status: !isOn ? Translations.t.off : isConnected ? name || Translations.t.connected : Translations.t.notConnected
+    readonly property string status: !isOn ? Translations.t.off : isBusy ? Translations.t.connecting : isConnected ? name || Translations.t.connected : Translations.t.notConnected
 
     function simulate(isOn) {
-        preview = { available: true, isOn: isOn, isConnected: isOn, name: "Movistar" };
+        preview = { available: true, isOn: isOn, isConnected: false, isBusy: isOn, name: "Movistar" };
+        connecting.restart();
+    }
+    Timer {
+        id: connecting
+        interval: 4000
+        onTriggered: {
+            if (root.preview) {
+                root.preview = Object.assign({}, root.preview, { isConnected: root.preview.isOn, isBusy: false });
+            }
+        }
     }
     function set(on) {
         if (preview) {
@@ -48,6 +59,7 @@ Singleton {
                     available: modem !== undefined || hardware === "enabled" || hardware === "disabled",
                     isOn: hardware !== "disabled" && isOn === "enabled",
                     isConnected: modem?.[1] === "connected",
+                    isBusy: modem?.[1].startsWith("connecting") ?? false,
                     // A ":" in the name comes with a "\" before.
                     name: (modem?.slice(2).join(":") ?? "").replace(/\\(.)/g, "$1")
                 };

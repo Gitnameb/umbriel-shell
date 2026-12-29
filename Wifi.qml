@@ -43,7 +43,13 @@ Singleton {
     }
     function toggle() {
         Networking.wifiEnabled = !Networking.wifiEnabled;
+        if (Networking.wifiEnabled) {
+            looking.restart();
+        }
     }
+    // Just turned on, it takes a few seconds to find a network.
+    Timer { id: looking; interval: 6000 }
+    readonly property bool isBusy: isOn && network === null && !isUsedByHotspot && (looking.running || device?.state === ConnectionState.Connecting)
     function askPassword(r, failed) {
         askDelay.network = r;
         askDelay.failed = failed;

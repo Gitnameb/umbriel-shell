@@ -13,6 +13,14 @@ Singleton {
     readonly property bool needsBluetooth: hasInput || Settings.airplaneSparesBluetooth && isConnected(["headphones", "speaker", "gamepad"])
     readonly property bool keepsBluetooth: isOn && BluetoothDevices.isOn && needsBluetooth
 
+    // Not when one of them changes later by itself.
+    property bool isSwitching: false
+    readonly property bool isBusy: isSwitching && (BluetoothDevices.isSwitching || Hotspot.isBusy)
+    onIsBusyChanged: {
+        if (!isBusy) {
+            isSwitching = false;
+        }
+    }
     function isConnected(kinds) {
         return BluetoothDevices.paired.some(d => d.connected && kinds.includes(BluetoothDevices.glyph(d)));
     }
@@ -30,6 +38,7 @@ Singleton {
         } else {
             turnOn();
         }
+        isSwitching = BluetoothDevices.isSwitching || Hotspot.isBusy;
     }
     function turnOn() {
         const stopsBluetooth = BluetoothDevices.isOn && !needsBluetooth;
