@@ -74,21 +74,40 @@ You get a file that starts with `client_secret`. Do not share it or paste it any
 
 1. In the shell: clock → **Link Google Calendar** → **Link**. The shell moves the key from your downloads to a private folder and opens the browser.
 2. Choose your account.
-3. Google will say that it **hasn't verified this app**. That is normal, because it is yours. Press **Continue**; if it is not there, it is under **Advanced**.
+3. Google will say that it **hasn't verified this app**. That is normal, because it is yours. Press **Continue**; if it is not there, it is under
+   **Advanced**, as **Go to Shell Calendar (unsafe)**.
 4. Mark **both boxes** and continue: see and edit events, and see the list of your calendars. The shell asks for nothing else.
 5. When the page says that you can close it, open the clock: your events are there.
 
 Which calendars are shown, and whether there are reminders, is chosen in Settings → Google Calendar.
 
-## It has to be linked again every 7 days
+## For it not to expire every 7 days
 
 While the app is in testing, Google takes the permission back after 7 days. The shell says so and keeps the last events: press **Link again** and repeat only
 the "Link" part. The key is still good.
 
-For it not to expire, the app has to be published: **Audience** → **Publish app**. The button stays off until **Branding** has a public home page, a privacy
-policy and their domain, [which are now required](https://support.google.com/cloud/answer/15549049) even if the app is only for you. On the
-[forum of Google](https://discuss.google.dev/t/personal-use-external-oauth-publish-app-disabled-with-blank-privacy-policy-url/414366) they suggest free hosting
-for them. We have not tried it yet.
+Not to repeat it, the app has to be published, and Google requires a public home page and privacy policy, even if the app is only for you. They are already
+written: you copy them with a fork, for free, and they work without changing anything. Only your GitHub user will be seen.
+
+1. At <https://github.com/Gitnameb/shell-calendar>, press **Fork**.
+2. In your copy: **Settings** → **Pages** → **Deploy from a branch** → `main`, `/ (root)` → **Save**. In a few minutes
+   `https://YOUR-USER.github.io/shell-calendar/` opens.
+3. At <https://console.cloud.google.com/auth/branding>, with your project chosen, fill in and press **Save**:
+   - App name: `Shell Calendar`, as in the pages.
+   - Application home page: `https://YOUR-USER.github.io/shell-calendar/`
+   - Privacy policy: `https://YOUR-USER.github.io/shell-calendar/privacy.html`
+   - Authorized domains: `YOUR-USER.github.io`, without `https://`.
+   - Developer contact: your email.
+   - The logo and the terms of service, empty. A logo would require a verification.
+4. At <https://console.cloud.google.com/auth/audience>, press **Publish app** and confirm. It has to say **In production**.
+5. In the shell, **Unlink** and **Link** again: the previous permission would still expire.
+
+Google says that the app "will be available to any user". Nobody sees your calendar because of that: each person can only give permission over their own
+account, and they would need your key. There is no need to submit it for verification either: [those for personal use are
+exempt](https://support.google.com/cloud/answer/13464323). In return, the notice that Google hasn't verified it still shows when linking; check that the email it
+names is yours.
+
+The permission also ends if it is not used for 6 months, or if you take it back from your account.
 
 ## If something fails
 
@@ -96,7 +115,8 @@ for them. We have not tried it yet.
 | --- | --- |
 | Access to Google Cloud is blocked | Turn on 2-Step Verification, wait a few minutes and reload. |
 | "Error 403: access_denied", the app "has not completed the Google verification process" | Your email is not among the test users: step 4. |
-| "To publish your app, you must complete the configuration" | There is no need to publish it: go on with step 4. |
+| "To publish your app, you must complete the configuration" | The pages are missing: "For it not to expire every 7 days". To try it, step 4 is enough. |
+| "Missing domain…" | Add it to **Authorized domains**, on the same page. |
 | The key is not in your downloads | Download it again in step 5, with the name it comes with, to your downloads folder. |
 | That key does not work | It is not of the type Desktop app. Press **Use another key** and repeat step 5. |
 | A permission is missing | Link again and mark both boxes. |

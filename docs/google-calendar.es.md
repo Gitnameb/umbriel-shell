@@ -74,21 +74,39 @@ Se descarga un archivo que empieza por `client_secret`. No lo compartas ni lo pe
 
 1. En la shell: reloj → **Vincular Google Calendar** → **Vincular**. La shell mueve la llave de tus descargas a una carpeta privada y abre el navegador.
 2. Elige tu cuenta.
-3. Google dirá que **no verificó esta app**. Es normal, porque es la tuya. Pulsa **Continuar**; si no lo ves, está en **Configuración avanzada**.
+3. Google dirá que **no verificó esta app**. Es normal, porque es la tuya. Pulsa **Continuar**; si no lo ves, está en
+   **Configuración avanzada**, como **Ir a Shell Calendar (no es seguro)**.
 4. Marca **las dos casillas** y continúa: ver y editar los eventos, y ver la lista de tus calendarios. La shell no pide nada más.
 5. Cuando la página diga que ya puedes cerrarla, abre el reloj: tus eventos están ahí.
 
 Qué calendarios se ven y si hay avisos se elige en Ajustes → Google Calendar.
 
-## Cada 7 días hay que vincular otra vez
+## Que no caduque cada 7 días
 
 Mientras la app está en prueba, Google retira el permiso a los 7 días. La shell avisa y conserva los últimos eventos: pulsa **Volver a vincular** y repite
 solo la parte de «Vincular». La llave sigue valiendo.
 
-Para que no caduque hay que publicar la app: **Público** → **Publicar la app**. El botón no se activa hasta que en **Desarrollo de la marca** haya una
-página web pública, una política de privacidad y su dominio, [obligatorios desde hace poco](https://support.google.com/cloud/answer/15549049) aunque la app sea
-solo para ti. En el [foro de Google](https://discuss.google.dev/t/personal-use-external-oauth-publish-app-disabled-with-blank-privacy-policy-url/414366)
-proponen hacerlas en un alojamiento gratuito. Nosotros todavía no lo hemos comprobado.
+Para no repetirlo hay que publicar la app, y Google exige que tenga una página de inicio y una política de privacidad públicas, aunque la app sea solo para
+ti. Ya están escritas: se copian con un fork, gratis, y sirven sin cambiar nada. Solo se verá tu usuario de GitHub.
+
+1. En <https://github.com/Gitnameb/shell-calendar>, pulsa **Fork**.
+2. En tu copia: **Settings** → **Pages** → **Deploy from a branch** → `main`, `/ (root)` → **Save**. En unos minutos se abre
+   `https://TU-USUARIO.github.io/shell-calendar/`.
+3. En <https://console.cloud.google.com/auth/branding>, con tu proyecto elegido, rellena y pulsa **Guardar**:
+   - Nombre de la aplicación: `Shell Calendar`, como en las páginas.
+   - Página principal: `https://TU-USUARIO.github.io/shell-calendar/`
+   - Política de privacidad: `https://TU-USUARIO.github.io/shell-calendar/privacy.html`
+   - Dominios autorizados: `TU-USUARIO.github.io`, sin `https://`.
+   - Contacto del desarrollador: tu correo.
+   - El logotipo y las condiciones del servicio, vacíos. Un logotipo obligaría a pasar una verificación.
+4. En <https://console.cloud.google.com/auth/audience>, pulsa **Publicar la app** y confirma. Tiene que poner **En producción**.
+5. En la shell, **Desvincular** y **Vincular** otra vez: el permiso anterior seguiría caducando.
+
+Google dice que la app «estará disponible para cualquier usuario». Nadie ve por eso tu calendario: cada persona solo puede dar permiso sobre su propia cuenta,
+y haría falta tu llave. Tampoco hay que enviarla a verificar: [las de uso personal están exentas](https://support.google.com/cloud/answer/13464323). A cambio,
+al vincular sigue saliendo el aviso de que Google no la verificó; comprueba que el correo que nombra es el tuyo.
+
+El permiso también se pierde si pasa 6 meses sin usarse o si lo retiras desde tu cuenta.
 
 ## Si algo falla
 
@@ -96,7 +114,8 @@ proponen hacerlas en un alojamiento gratuito. Nosotros todavía no lo hemos comp
 | --- | --- |
 | «Se bloqueó el acceso a Google Cloud» | Activa la verificación en 2 pasos, espera unos minutos y recarga. |
 | «Error 403: access_denied», la app «no completó el proceso de verificación» | Tu correo no está en los usuarios de prueba: paso 4. |
-| «Para publicar tu app, debes completar la configuración» | No hace falta publicarla: sigue con el paso 4. |
+| «Para publicar tu app, debes completar la configuración» | Faltan las páginas: «Que no caduque cada 7 días». Para probar, basta con el paso 4. |
+| «Falta el dominio…» | Agrégalo en **Dominios autorizados**, en la misma página. |
 | La llave no está en tus descargas | Descárgala otra vez en el paso 5, con el nombre que trae, en tu carpeta de descargas. |
 | Esa llave no sirve | No es del tipo App de escritorio. Pulsa **Usar otra llave** y repite el paso 5. |
 | Falta un permiso | Vincula otra vez y marca las dos casillas. |
