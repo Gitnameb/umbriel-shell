@@ -33,6 +33,7 @@ FocusScope {
         workspaces: { title: Translations.t.workspaces, keys: ["layout.mode", "workspace", "layout.master.max_tiled", "workspaces.back_and_forth", "hot_corners.top_left.enabled"] },
         windowRules: { title: Translations.t.windowRules },
         categories: { title: Translations.t.launcher },
+        pinnedApps: { title: Translations.t.pinnedApps },
         category: { title: Categories.own.find(c => c.id === categoryId)?.name ?? "", parent: "categories" },
         windowRule: { title: Apps.ofWindow(ruleApp)?.name ?? (ruleApp || ruleTitle), parent: "windowRules" },
         screen: { title: Translations.t.screen, keys: Screens.keys },
@@ -130,7 +131,8 @@ FocusScope {
             spacing: 2
             Section { last: false; name: "appearance"; glyph: "palette"; status: Translations.t.appearanceSection }
             Section { first: false; last: false; name: "bar"; glyph: "bar"; status: Translations.t.barSection }
-            Section { first: false; name: "categories"; glyph: "open"; status: Translations.t.categories }
+            Section { first: false; last: false; name: "categories"; glyph: "open"; status: Translations.t.categories }
+            Section { first: false; name: "pinnedApps"; glyph: "pin"; status: Translations.t.openAtStart }
         }
         Column {
             visible: root.page === ""
@@ -163,6 +165,7 @@ FocusScope {
         Page { name: "workspaces"; WorkspacesPage {} }
         Page { name: "windowRules"; WindowRulesPage { onChosen: (app, title) => root.openRules(app, title, "") } }
         Page { name: "categories"; CategoriesPage { onChosen: id => root.openCategory(id) } }
+        Page { name: "pinnedApps"; PinnedAppsPage {} }
         Page { name: "category"; CategoryPage { categoryId: root.categoryId; onRemoved: root.back() } }
         Page {
             name: "windowRule"

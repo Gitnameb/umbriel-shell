@@ -77,6 +77,14 @@ MouseArea {
                     }
                 }
                 Option {
+                    glyph: "pin"
+                    text: PinnedApps.place(root.app) < 0 ? Translations.t.pinApp : Translations.t.unpinApp
+                    onClicked: {
+                        PinnedApps.toggle(root.app);
+                        root.visible = false;
+                    }
+                }
+                Option {
                     visible: root.hasFileManager
                     glyph: "folder"
                     text: Translations.t.openLocation

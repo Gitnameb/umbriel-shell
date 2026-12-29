@@ -15,12 +15,14 @@ PanelWindow {
                 : name.includes(query) ? 1
                 : normalized(`${a.genericName} ${a.comment} ${a.keywords.join(" ")}`).includes(query) ? 2 : -1;
         };
+        const rank = a => PinnedApps.place(a) < 0 ? 1000 : PinnedApps.place(a);
         return DesktopEntries.applications.values
             // Searching looks in all of them.
             .filter(a => query !== "" || categories.chosen === "all" || Categories.has(categories.chosen, a))
             .map(a => ({ app: a, score: score(a) }))
             .filter(r => r.score >= 0)
-            .sort((x, y) => x.score - y.score || x.app.name.localeCompare(y.app.name))
+            // Pinned ones first, except when searching.
+            .sort((x, y) => x.score - y.score || (query === "" ? rank(x.app) - rank(y.app) : 0) || x.app.name.localeCompare(y.app.name))
             .map(r => r.app);
     }
 
@@ -257,11 +259,19 @@ PanelWindow {
                 required property int index
                 width: ListView.view.width
                 height: 36
-                maxWidth: width
+                readonly property bool isPinned: PinnedApps.place(modelData) >= 0
+                maxWidth: (ListView.view?.width ?? 0) - (isPinned ? 24 : 0)
                 icon: Quickshell.iconPath(modelData.icon, "application-x-executable")
                 dot: Notifications.unseenApps.includes(modelData.id)
                 text: modelData.name
                 active: ListView.isCurrentItem
+                Glyph {
+                    visible: parent.isPinned
+                    anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                    size: 14
+                    name: "pin"
+                    color: Theme.mutedText
+                }
                 buttons: Qt.LeftButton | Qt.RightButton
                 onClicked: event => {
                     if (event.button === Qt.RightButton) {

@@ -43,6 +43,7 @@ Singleton {
     property alias showAppCategories: values.showAppCategories
     property alias ownCategories: values.ownCategories
     property alias hiddenCategories: values.hiddenCategories
+    property alias pinnedApps: values.pinnedApps
     property alias categoryChanges: values.categoryChanges
     property alias screenKeyboardSize: values.screenKeyboardSize
     property alias screenKeyboardMakesRoom: values.screenKeyboardMakesRoom
@@ -170,6 +171,8 @@ Singleton {
             // As Categories.qml explains.
             property var ownCategories: []
             property var hiddenCategories: []
+            // [{ id, opensAtStart }]
+            property var pinnedApps: []
             property var categoryChanges: ({})
             property string virtualScreenSize: "1280x720"
             // One typed by hand, to choose it again; empty without any.
