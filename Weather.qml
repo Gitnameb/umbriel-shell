@@ -20,6 +20,24 @@ Singleton {
     readonly property bool isFresh: forecast !== null && age < 2 * 3600 * 1000
     readonly property string units: Settings.weatherInFahrenheit ? "fahrenheit" : "celsius"
 
+    // To see how each weather looks, by turning the wheel over the one of the bar. Only today's icon and name change. It is
+    // not saved and does not last, for nobody to take it for the real one days later.
+    property bool isDemo: false
+    property int demoIndex: 0
+    // [code, isDay], in the order of the table of codes. Only the clear skies change at night.
+    readonly property var demos: [].concat(...Object.keys(glyphs).map(code => code <= 2 ? [[code, 1], [code, 0]] : [[code, 1]]))
+    // Its code and whether it is day, or null for the real one.
+    readonly property var demo: isDemo ? demos[demoIndex] : null
+    onIsDemoChanged: {
+        demoIndex = Math.max(0, demos.findIndex(entry => Number(entry[0]) === forecast?.current.weather_code && entry[1] === forecast?.current.is_day));
+        isDemo ? demoEnd.restart() : demoEnd.stop();
+    }
+    function moveDemo(step) {
+        demoIndex = (demoIndex + step + demos.length) % demos.length;
+        demoEnd.restart();
+    }
+    Timer { id: demoEnd; interval: 3600 * 1000; onTriggered: root.isDemo = false }
+
     // The hour there, which may not be the one here: "2026-12-29T15".
     readonly property string hour: forecast ? new Date(clock.date.getTime() + forecast.utc_offset_seconds * 1000).toISOString().slice(0, 13) : ""
     readonly property string today: hour.slice(0, 10)
@@ -30,7 +48,7 @@ Singleton {
         }
         const c = forecast.current;
         return { temperature: c.temperature_2m, feels: c.apparent_temperature, humidity: c.relative_humidity_2m, wind: c.wind_speed_10m,
-            glyph: glyph(c.weather_code, c.is_day), text: text(c.weather_code) };
+            glyph: glyph(demo?.[0] ?? c.weather_code, demo?.[1] ?? c.is_day), text: text(demo?.[0] ?? c.weather_code) };
     }
     // [{ time, temperature, humidity, wind, glyph }], of all the days.
     readonly property var hours: {
@@ -41,8 +59,9 @@ Singleton {
     // [{ day, low, high, rain, sunrise, sunset, glyph, text }], from today on.
     readonly property var days: {
         const d = forecast?.daily;
+        const code = i => demo && d.time[i] === today ? demo[0] : d.weather_code[i];
         return !d ? [] : d.time.map((day, i) => ({ day: day, low: d.temperature_2m_min[i], high: d.temperature_2m_max[i], rain: d.precipitation_probability_max[i],
-            sunrise: d.sunrise[i].slice(11), sunset: d.sunset[i].slice(11), glyph: glyph(d.weather_code[i], 1), text: text(d.weather_code[i]) }))
+            sunrise: d.sunrise[i].slice(11), sunset: d.sunset[i].slice(11), glyph: glyph(code(i), 1), text: text(code(i)) }))
             .filter(entry => entry.day >= today && entry.high !== null && entry.low !== null);
     }
     function on(date) {

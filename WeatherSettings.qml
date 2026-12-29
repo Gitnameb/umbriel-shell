@@ -129,6 +129,17 @@ Column {
         ListRow {
             width: parent.width
             first: false
+            last: false
+            glyph: "weather-rain"
+            title: root.texts.demo
+            status: root.texts.demoAbout
+            hasSwitch: true
+            checked: Weather.isDemo
+            onClicked: Weather.isDemo = !Weather.isDemo
+        }
+        ListRow {
+            width: parent.width
+            first: false
             glyph: "close"
             title: root.texts.turnOff
             status: root.texts.turnOffAbout

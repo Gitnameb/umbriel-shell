@@ -58,6 +58,20 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         onClicked: root.overWeather ? root.weatherClicked() : root.clicked()
+        // A touchpad sends many small steps.
+        property real turned: 0
+        onWheel: event => {
+            if (!Weather.isDemo || !root.overWeather) {
+                event.accepted = false;
+                return;
+            }
+            turned += event.angleDelta.y;
+            const steps = Math.trunc(turned / 120);
+            if (steps !== 0) {
+                turned -= steps * 120;
+                Weather.moveDemo(-steps);
+            }
+        }
     }
     Row {
         id: row
@@ -123,6 +137,6 @@ Rectangle {
         anchorItem: root
         visible: mouse.containsMouse && (root.isBirthday || root.overWeather) && !root.launcherOpen
         text: root.overWeather ? Weather.now.text : root.birthdays.join(", ")
-        detail: root.overWeather ? Weather.place.name : ""
+        detail: !root.overWeather ? "" : Weather.isDemo ? Translations.t.weather.demo : Weather.place.name
     }
 }

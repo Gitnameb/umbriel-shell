@@ -74,7 +74,7 @@ Item {
             id: status
             anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
             // Only when it matters: half an hour is normal.
-            text: Weather.hasFailed && !Weather.isBusy && Weather.forecast ? root.texts.updatedAgo.arg(Translations.duration(Weather.age / 1000)) : ""
+            text: Weather.isDemo ? root.texts.demo : Weather.hasFailed && !Weather.isBusy && Weather.forecast ? root.texts.updatedAgo.arg(Translations.duration(Weather.age / 1000)) : ""
         }
     }
     Hint {

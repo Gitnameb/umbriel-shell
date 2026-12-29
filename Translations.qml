@@ -120,6 +120,7 @@ Singleton {
                 feels: "Feels like %1", lowest: "Lowest %1", rain: "Rain", wind: "Wind", humidity: "Humidity", sun: "Sun", updatedAgo: "From %1 ago",
                 search: "Search for your city", searchAnother: "Search for another city", searching: "Searching…", notFound: "There is no place with that name.",
                 offline: "The weather service does not answer. Check the connection.",
+                demo: "Demo mode", demoAbout: "Turn the wheel over the weather of the bar to see them all",
                 fahrenheit: "Degrees Fahrenheit", turnOff: "Turn off", turnOffAbout: "Forgets the city and stops asking",
                 privacy: "The forecast is from Open-Meteo.com, without an account. It receives what you search for here and where the city is, not your exact location."
             },
@@ -273,6 +274,7 @@ Singleton {
                 feels: "Se siente como %1", lowest: "Mínima %1", rain: "Lluvia", wind: "Viento", humidity: "Humedad", sun: "Sol", updatedAgo: "De hace %1",
                 search: "Busca tu ciudad", searchAnother: "Buscar otra ciudad", searching: "Buscando…", notFound: "No hay ningún lugar con ese nombre.",
                 offline: "El servicio del clima no responde. Revisa la conexión.",
+                demo: "Modo demo", demoAbout: "Gira la rueda sobre el clima de la barra para verlos todos",
                 fahrenheit: "Grados Fahrenheit", turnOff: "Desactivar", turnOffAbout: "Olvida la ciudad y deja de consultar",
                 privacy: "El pronóstico es de Open-Meteo.com, sin cuenta. Recibe lo que buscas aquí y dónde está la ciudad, no tu ubicación exacta."
             },
