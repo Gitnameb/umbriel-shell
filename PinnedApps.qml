@@ -41,7 +41,7 @@ Singleton {
     onOwnersChanged: saved.owners = JSON.stringify(owners)
     PersistentProperties {
         id: saved
-        reloadableId: "pinnedApps"
+        reloadableId: "pinnedWindows"
         property string owners: "{}"
         onReloaded: root.owners = JSON.parse(owners)
     }
@@ -60,12 +60,13 @@ Singleton {
         for (const id of Umbriel.order) {
             const window = Umbriel.windows.find(w => w.id === id);
             const app = idOf(window);
+            const workspace = Umbriel.workspaces.find(w => w.id === window.workspace);
             if (id in owners) {
                 next[id] = owners[id];
-            } else if (app !== "") {
+            // At first the windows are known before the workspaces.
+            } else if (app !== "" && workspace) {
                 const isFree = p => p.id === app && !Object.values(owners).includes(p.key) && !Object.values(next).includes(p.key);
-                const workspace = Umbriel.workspaces.find(w => w.id === window.workspace);
-                next[id] = (opening.map(key => find(key)).find(p => p && isFree(p)) ?? (workspace ? of(workspace).find(isFree) : null))?.key ?? "";
+                next[id] = (opening.map(key => find(key)).find(p => p && isFree(p)) ?? of(workspace).find(isFree))?.key ?? "";
             }
         }
         if (JSON.stringify(next) !== JSON.stringify(owners)) {
@@ -79,6 +80,7 @@ Singleton {
             root.claim();
             rememberDelay.start();
         }
+        function onWorkspacesChanged() { root.claim(); }
     }
 
     function change(key, values) {
