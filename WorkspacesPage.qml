@@ -3,6 +3,7 @@ import QtQuick
 // How many workspaces are always on sight, the mode they start with, and how to move around them.
 Column {
     id: root
+    signal pinnedAppsRequested()
     spacing: 8
 
     QuickSlider {
@@ -20,6 +21,14 @@ Column {
         spacing: 2
         Caption { text: Translations.t.eachWorkspace }
         WorkspaceModes { width: parent.width }
+    }
+    ListRow {
+        width: parent.width
+        glyph: "pin"
+        title: Translations.t.pinnedApps
+        status: Translations.t.pinnedAppsSection
+        endGlyph: "chevron-right"
+        onClicked: root.pinnedAppsRequested()
     }
     // How many windows the master layout tiles. The last step is no limit, which is 0 for Umbriel.
     QuickSlider {

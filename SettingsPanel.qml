@@ -33,7 +33,7 @@ FocusScope {
         workspaces: { title: Translations.t.workspaces, keys: ["layout.mode", "workspace", "layout.master.max_tiled", "workspaces.back_and_forth", "hot_corners.top_left.enabled"] },
         windowRules: { title: Translations.t.windowRules },
         categories: { title: Translations.t.launcher },
-        pinnedApps: { title: Translations.t.pinnedApps },
+        pinnedApps: { title: Translations.t.pinnedApps, parent: "workspaces" },
         pinnedApp: { title: PinnedApps.entry(pinnedId)?.name ?? "", parent: "pinnedApps" },
         category: { title: Categories.own.find(c => c.id === categoryId)?.name ?? "", parent: "categories" },
         windowRule: { title: Apps.ofWindow(ruleApp)?.name ?? (ruleApp || ruleTitle), parent: "windowRules" },
@@ -138,7 +138,6 @@ FocusScope {
             spacing: 2
             Section { last: false; name: "appearance"; glyph: "palette"; status: Translations.t.appearanceSection }
             Section { first: false; last: false; name: "bar"; glyph: "bar"; status: Translations.t.barSection }
-            Section { first: false; last: false; name: "pinnedApps"; glyph: "pin"; status: Translations.t.pinnedAppsSection }
             Section { first: false; name: "categories"; glyph: "open"; status: Translations.t.categories }
         }
         Column {
@@ -169,7 +168,7 @@ FocusScope {
         Page { name: "bar"; BarPage {} }
         Page { name: "windows"; WindowsPage {} }
         Page { name: "windowButtons"; WindowButtonsPage {} }
-        Page { name: "workspaces"; WorkspacesPage {} }
+        Page { name: "workspaces"; WorkspacesPage { onPinnedAppsRequested: root.openPage("pinnedApps") } }
         Page { name: "windowRules"; WindowRulesPage { onChosen: (app, title) => root.openRules(app, title, "") } }
         Page { name: "categories"; CategoriesPage { onChosen: id => root.openCategory(id) } }
         Page { name: "pinnedApps"; PinnedAppsPage { onChosen: id => root.openPinned(id) } }
