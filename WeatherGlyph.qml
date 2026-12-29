@@ -7,7 +7,7 @@ Glyph {
         if (kind === "moon" || kind.endsWith("night"))
             return Theme.isLight ? "#6c62ad" : "#f4e6ae";
         // Its drops are as small as a pixel in the bar, so they are lighter.
-        if (kind === "drizzle")
+        if (kind.startsWith("drizzle"))
             return Theme.isLight ? "#1f6fc4" : "#a9dcff";
         if (kind.startsWith("rain"))
             return Theme.isLight ? "#1f6fc4" : "#7cc4ff";
