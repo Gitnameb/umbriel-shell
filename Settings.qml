@@ -57,6 +57,8 @@ Singleton {
     property alias wifiAutoOff: values.wifiAutoOff
     property alias hotspotAutoOff: values.hotspotAutoOff
     property alias bluetoothAutoOff: values.bluetoothAutoOff
+    property alias bluetoothReconnect: values.bluetoothReconnect
+    property alias bluetoothRecent: values.bluetoothRecent
     property alias hotspotBand: values.hotspotBand
     property alias airplaneMode: values.airplaneMode
     property alias airplaneReturns: values.airplaneReturns
@@ -177,10 +179,13 @@ Singleton {
             property real wifiAutoOff: 0
             property real hotspotAutoOff: 15
             property real bluetoothAutoOff: 0
+            property bool bluetoothReconnect: false
+            // Addresses of the last devices connected, the newest first.
+            property var bluetoothRecent: []
             // One of the names in WifiBand.qml.
             property string hotspotBand: "bg"
             property bool airplaneMode: false
-            // What it turned off, to turn it on again: "wifi" and "bluetooth".
+            // What it turned off, to turn it on again: "mobile", "wifi" and "bluetooth".
             property var airplaneReturns: []
             // Minutes without use; 0 is never.
             property real lockAfter: 10

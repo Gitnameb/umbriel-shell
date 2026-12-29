@@ -106,6 +106,9 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `Apps.qml`, `open-app.sh`: open each application under its own name, for portals to remember what each one was allowed to do.
 - `AutoLock.qml`, `ScreenOff.qml`: lock the session and turn the screens off without use, unless a program
   asks not to (`usage-watch.py` tells); `LockPage.qml` and `MinutesList.qml` are their settings.
+- `BluetoothReconnect.qml`: connects to the saved devices when Bluetooth turns on, if chosen.
+- `Mobile.qml`: mobile network of a laptop with a SIM card (needs `modemmanager`, which the installer adds where there is a modem);
+  `qs -p ~/shell ipc call mobile preview` shows a simulated one until `stop`.
 - `Airplane.qml`: airplane mode. `PowerModes.qml`: the power modes, in the menu of the performance (needs `power-profiles-daemon`).
 - `Battery.qml`, `BatteryButton.qml`, `BatteryIcon.qml`: battery of a laptop, in the bar and on the lock screen (needs `upower`). In a computer without one,
   `qs -p ~/shell ipc call battery preview` shows a simulated one until `stop`: the wheel over its icon changes the level and the middle button plugs it in. `BatteryAlerts.qml`: warns when it or a Bluetooth device runs low.

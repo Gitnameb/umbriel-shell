@@ -50,6 +50,16 @@ Column {
         endText: seconds === 0 ? Translations.t.always : `${Math.round(seconds / 60)} min`
         onClicked: root.nextTimeout()
     }
+    ListRow {
+        width: root.width
+        first: false
+        last: false
+        title: Translations.t.reconnect
+        status: Translations.t.reconnectAbout
+        hasSwitch: true
+        checked: Settings.bluetoothReconnect
+        onClicked: Settings.bluetoothReconnect = !checked
+    }
     AutoOffRow {
         width: root.width
         first: false

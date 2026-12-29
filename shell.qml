@@ -27,6 +27,7 @@ ShellRoot {
     HeatAlerts {}
     AppTheme {}
     AutoOff {}
+    BluetoothReconnect {}
     AutoLock { id: autoLock }
     BluetoothPrompt {}
     ScreenPrompt {}
@@ -66,6 +67,11 @@ ShellRoot {
         target: "battery"
         function preview(): void { Battery.simulate(0.73, false); }
         function stop(): void { Battery.preview = null; }
+    }
+    IpcHandler {
+        target: "mobile"
+        function preview(): void { Mobile.simulate(true); }
+        function stop(): void { Mobile.preview = null; }
     }
     // qs -p ~/shell ipc call keyboard toggle
     IpcHandler {

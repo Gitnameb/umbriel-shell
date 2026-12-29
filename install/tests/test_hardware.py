@@ -55,6 +55,9 @@ COMPUTERS = {
     "adapters of Wi-Fi by USB": (
         "GenuineIntel", False, False, [pci("1002:67df", GRAPHICS), usb("0bda:8179"), usb("0cf3:9271"), usb("148f:5370"), usb("0e8d:7612")],
         "intel-microcode firmware-amd-graphics firmware-realtek firmware-ath9k-htc firmware-mediatek", []),
+    "laptop with a modem for a SIM card": (
+        "GenuineIntel", True, False, [pci("8086:5917", GRAPHICS), "usb:v1199p9079d0006dc00dsc00dp00ic02isc0Eip00in0C"],
+        "intel-microcode firmware-intel-graphics intel-media-va-driver i965-va-driver modemmanager", []),
     "virtual machine": ("GenuineIntel", False, True, [pci("1af4:1050", "0380"), pci("1af4:1000", CABLE)], "", []),
     "something that Debian does not know": (
         "AuthenticAMD", False, False, [pci("1002:67df", GRAPHICS), pci("abcd:1234", WIFI)],

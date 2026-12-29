@@ -39,6 +39,8 @@ DRIVERS = {
     "firmware-sof-signed": "snd_sof_pci_* snd_sof_amd_*",
     "firmware-intel-sound": "snd_soc_avs",
 }
+# Modems for a SIM card. NetworkManager handles them through ModemManager.
+MODEMS = {"qmi_wwan", "cdc_mbim", "iosm", "mtk_t7xx", "mhi_pci_generic"}
 # One driver handles the Bluetooth of every maker, and its firmware goes with the one of their Wi-Fi.
 BLUETOOTH = {"8087": "firmware-iwlwifi", "0bda": "firmware-realtek", "0cf3": "firmware-atheros", "0e8d": "firmware-mediatek",
              "0a5c": "firmware-brcm80211"}
@@ -53,8 +55,8 @@ def tr(english, spanish):
     return spanish if SPANISH else english
 
 
-GRAPHICS, WIFI, CABLE, SOUND, BLUETOOTH_KIND, PROCESSOR = (
-    tr("Graphics", "Gráfica"), tr("Wi-Fi", "Wifi"), tr("Cable network", "Red por cable"), tr("Sound", "Sonido"), "Bluetooth",
+GRAPHICS, WIFI, MOBILE, CABLE, SOUND, BLUETOOTH_KIND, PROCESSOR = (
+    tr("Graphics", "Gráfica"), tr("Wi-Fi", "Wifi"), tr("Mobile network", "Red móvil"), tr("Cable network", "Red por cable"), tr("Sound", "Sonido"), "Bluetooth",
     tr("Processor", "Procesador"))
 
 
@@ -90,11 +92,15 @@ def drivers_of(modalias):
 def kind_of(modalias, drivers):
     """What a device is, by the class that it declares; empty for what never needs anything from here."""
     pci = re.match(r"pci:v0000(\w{4})d\w+sv\w+sd\w+bc(\w\w)sc(\w\w)", modalias)
+    if pci and MODEMS.intersection(drivers):
+        return pci.group(1).lower(), MOBILE
     if pci:
         maker, group, kind = pci.group(1).lower(), pci.group(2), pci.group(3)
         return maker, {"03": GRAPHICS, "04": SOUND if kind in ("01", "03", "80") else ""}.get(group) or (
             {"00": CABLE, "80": WIFI}.get(kind, "") if group == "02" else "")
     usb = re.match(r"usb:v(\w{4})p", modalias)
+    if usb and MODEMS.intersection(drivers):
+        return usb.group(1).lower(), MOBILE
     if usb:
         wireless = "btusb" in drivers or "ath3k" in drivers
         # Any network adapter: the drivers of Wi-Fi are the ones in DRIVERS.
@@ -119,6 +125,8 @@ def needs(computer):
         if not kind:
             continue
         packages = [BLUETOOTH[maker]] if kind == BLUETOOTH_KIND and maker in BLUETOOTH else packages_of(drivers)
+        if kind == MOBILE:
+            packages = ["modemmanager"]
         name = MAKERS.get(maker, maker)
         if kind == GRAPHICS and maker == "8086":
             # Video with the graphics card: one is for those since 2014 and the other for the previous ones.
@@ -142,7 +150,7 @@ def needs(computer):
     if not any(kind == GRAPHICS for kind, _, _ in rows):
         warnings.append(tr("No graphics card was found: the desktop may not start.",
                            "No se encontró ninguna gráfica: el escritorio puede no arrancar."))
-    order = [PROCESSOR, GRAPHICS, WIFI, CABLE, BLUETOOTH_KIND, SOUND]
+    order = [PROCESSOR, GRAPHICS, WIFI, MOBILE, CABLE, BLUETOOTH_KIND, SOUND]
     return sorted(rows, key=lambda row: order.index(row[0])), list(dict.fromkeys(warnings))
 
 

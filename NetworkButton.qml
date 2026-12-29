@@ -2,13 +2,13 @@ import QtQuick
 import Quickshell.Bluetooth
 import Quickshell.Networking
 
-// Cable, phone over USB, Wi-Fi, hotspot and Bluetooth in one button. What is connected shows as usual, what is on without any use is dimmed, and
+// Cable, phone over USB, mobile network, Wi-Fi, hotspot and Bluetooth in one button. What is connected shows as usual, what is on without any use is dimmed, and
 // what is off is not there. Its menu has a page for each.
 ShellButton {
     id: root
     readonly property var cable: Wired.cable
     readonly property bool hasCable: Wired.hasCable
-    readonly property bool isConnected: hasCable || Wired.hasPhone || Wifi.network !== null
+    readonly property bool isConnected: hasCable || Wired.hasPhone || Mobile.isConnected || Wifi.network !== null
     readonly property string phoneStatus: Wired.hasPhone ? Wired.phoneName || Translations.t.connected
         : Wired.phone?.state === ConnectionState.Connecting ? Translations.t.connecting : Translations.t.notConnected
     readonly property string cableStatus: !cable ? "" : hasCable ? `${Translations.t.connected} · ${cable.linkSpeed} Mb/s`
@@ -28,7 +28,7 @@ ShellButton {
     // Page of the menu; empty for the list.
     property string page: ""
 
-    visible: cable !== null || Wired.phone !== null || Wifi.device !== null || hasBluetooth
+    visible: cable !== null || Wired.phone !== null || Mobile.available || Wifi.device !== null || hasBluetooth
     glyphs: {
         const connected = Airplane.isOn ? [{ name: "airplane", color: Theme.text }] : isConnected ? [] : [{ name: "offline", color: Theme.text }];
         if (hasCable) {
@@ -36,6 +36,9 @@ ShellButton {
         }
         if (Wired.hasPhone) {
             connected.push({ name: "usb", color: Theme.text });
+        }
+        if (Mobile.isOn) {
+            connected.push({ name: "mobile", color: Mobile.isConnected ? Theme.text : Theme.idle });
         }
         if (Hotspot.isOn) {
             connected.push({ name: "hotspot", color: Hotspot.isUnused ? Theme.idle : Theme.text });
@@ -59,6 +62,7 @@ ShellButton {
             Airplane.isOn ? Translations.t.airplaneMode : root.isConnected ? "" : Translations.t.notConnected,
             root.hasCable ? `${Translations.t.cable}: ${root.cableStatus}` : "",
             Wired.hasPhone ? `${Translations.t.usbInternet}: ${root.phoneStatus}` : "",
+            Mobile.isOn ? `${Translations.t.mobileNetwork}: ${Mobile.isConnected ? Mobile.status : Translations.t.onUnused}` : "",
             Hotspot.isOn ? `${Translations.t.hotspot}: ${Hotspot.isUnused ? Translations.t.onUnused : root.hotspotStatus}` : Wifi.network ? `Wi-Fi: ${Wifi.network.name}`
                 : root.isIdleWifi ? `Wi-Fi: ${Translations.t.onUnused}` : "",
             root.isIdleBluetooth ? `Bluetooth: ${Translations.t.onUnused}` : BluetoothDevices.isOn ? `Bluetooth: ${root.bluetoothStatus}` : ""
@@ -69,6 +73,7 @@ ShellButton {
         anchorItem: root
         onVisibleChanged: {
             if (visible) {
+                Mobile.refresh();
                 root.page = "";
             }
         }
@@ -95,7 +100,7 @@ ShellButton {
         ListRow {
             visible: root.page === "" && root.cable !== null
             width: 300
-            last: !phoneRow.visible && !wifiRow.visible && !hotspotRow.visible && !bluetoothRow.visible
+            last: !phoneRow.visible && !mobileRow.visible && !wifiRow.visible && !hotspotRow.visible && !bluetoothRow.visible
             glyph: "ethernet"
             title: Translations.t.cable
             status: root.cableStatus
@@ -108,7 +113,7 @@ ShellButton {
             visible: root.page === "" && Wired.phone !== null
             width: 300
             first: root.cable === null
-            last: !wifiRow.visible && !hotspotRow.visible && !bluetoothRow.visible
+            last: !mobileRow.visible && !wifiRow.visible && !hotspotRow.visible && !bluetoothRow.visible
             glyph: "usb"
             title: Translations.t.usbInternet
             status: root.phoneStatus
@@ -117,10 +122,24 @@ ShellButton {
             onClicked: root.page = "usb"
         }
         ListRow {
+            id: mobileRow
+            visible: root.page === "" && Mobile.available
+            width: 300
+            first: root.cable === null && Wired.phone === null
+            last: !wifiRow.visible && !hotspotRow.visible && !bluetoothRow.visible
+            glyph: "mobile"
+            title: Translations.t.mobileNetwork
+            status: Mobile.status
+            active: Mobile.isConnected
+            hasSwitch: true
+            checked: Mobile.isOn
+            onClicked: Mobile.toggle()
+        }
+        ListRow {
             id: wifiRow
             visible: root.page === "" && Wifi.device !== null
             width: 300
-            first: root.cable === null && Wired.phone === null
+            first: root.cable === null && Wired.phone === null && !Mobile.available
             last: !hotspotRow.visible && !bluetoothRow.visible
             glyph: Wifi.glyph
             title: "Wi-Fi"
@@ -146,7 +165,7 @@ ShellButton {
             id: bluetoothRow
             visible: root.page === "" && root.hasBluetooth
             width: 300
-            first: root.cable === null && Wired.phone === null && Wifi.device === null
+            first: root.cable === null && Wired.phone === null && !Mobile.available && Wifi.device === null
             glyph: "bluetooth"
             title: "Bluetooth"
             status: root.bluetoothStatus
