@@ -15,7 +15,9 @@ Rectangle {
     property bool hasSwitch: false
     property bool active: true
     property bool hasDetails: false
-    readonly property bool dimmed: hasSwitch && !active
+    // Off is not without use: the slider still works.
+    property bool worksWhenOff: false
+    readonly property bool dimmed: hasSwitch && !active && !worksWhenOff
     signal moved(real newValue)
     signal toggled()
     signal expanded(bool byKeyboard)

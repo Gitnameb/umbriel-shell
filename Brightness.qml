@@ -15,17 +15,85 @@ Singleton {
     property bool isLaptop: false
     // Asked for before knowing the value.
     property int pendingSteps: 0
+    // It follows the light around, until someone changes it by hand.
+    readonly property bool isAutomatic: Settings.isLoaded && Settings.automaticBrightness && LightSensor.available
+    // What it was before a simulation, as the screen is real.
+    property real before: -1
     // The keys changed it.
     signal stepped()
 
     function read() {
-        if (!reader.running && !writer.running) {
+        if (!reader.running && !writer.running && !glide.running) {
             reader.running = true;
         }
     }
+    // By hand.
     function setValue(newValue) {
+        Settings.automaticBrightness = false;
+        glide.stop();
         value = Math.max(0, Math.min(1, newValue));
         send();
+    }
+    function toggleAutomatic() {
+        if (LightSensor.preview !== null && before < 0) {
+            before = value;
+        }
+        Settings.automaticBrightness = !isAutomatic;
+    }
+    function simulateLight() {
+        if (!LightSensor.hasSensor) {
+            Settings.automaticBrightness = false;
+        }
+        LightSensor.preview = 120;
+    }
+    function stopSimulation() {
+        if (before >= 0) {
+            setValue(before);
+            before = -1;
+        }
+        LightSensor.preview = null;
+    }
+    // A shadow that goes by, or a small change, is not followed.
+    function follow() {
+        if (!isAutomatic || LightSensor.level < 0 || Math.abs(LightSensor.level - glide.to) < 0.06) {
+            settle.stop();
+        } else if (!available) {
+            read();
+        } else if (glide.to < 0) {
+            glideTo(LightSensor.level);
+        } else {
+            settle.start();
+        }
+    }
+    function glideTo(level) {
+        glide.stop();
+        glide.to = level;
+        glide.start();
+    }
+    readonly property string followed: `${isAutomatic} ${available} ${LightSensor.level}`
+    onFollowedChanged: follow()
+    onIsAutomaticChanged: {
+        LightSensor.isUsed = isAutomatic;
+        if (!isAutomatic) {
+            glide.stop();
+            glide.to = -1;
+        }
+    }
+    onValueChanged: {
+        // Monitors are too slow to go little by little.
+        if (glide.running && isLaptop) {
+            send();
+        }
+    }
+    Timer { id: settle; interval: 1500; onTriggered: root.glideTo(LightSensor.level) }
+    NumberAnimation {
+        id: glide
+        target: root
+        property: "value"
+        to: -1
+        duration: 800
+        easing.type: Easing.InOutQuad
+        onFinished: root.send()
     }
     function step(steps) {
         if (available) {
@@ -55,7 +123,7 @@ Singleton {
                 // "VCP 10 C current maximum"
                 const info = laptop ?? text.match(/^VCP 10 C (\d+) (\d+)/m);
                 root.isLaptop = laptop !== null;
-                if (info && !writer.running) {
+                if (info && !writer.running && !glide.running) {
                     root.maximum = Number(info[2]) || 100;
                     root.sent = Number(info[1]);
                     root.value = root.sent / root.maximum;

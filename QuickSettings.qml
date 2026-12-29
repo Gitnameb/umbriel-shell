@@ -184,10 +184,23 @@ Item {
         }
         QuickSlider {
             visible: Brightness.available
-            glyph: "sun"
-            title: Translations.t.brightness
+            glyph: Brightness.isAutomatic ? "sun-auto" : "sun"
+            title: LightSensor.preview === null ? Translations.t.brightness : `${Translations.t.brightness} · ${LightSensor.preview} lx`
+            hasSwitch: LightSensor.available
+            worksWhenOff: true
+            active: Brightness.isAutomatic
+            onToggled: Brightness.toggleAutomatic()
             value: Math.max(0, Brightness.value)
             onMoved: newValue => Brightness.setValue(newValue)
+            // In a simulation, the wheel over the icon is the light.
+            MouseArea {
+                visible: LightSensor.preview !== null
+                x: 7
+                width: 42
+                height: parent.height
+                acceptedButtons: Qt.NoButton
+                onWheel: event => LightSensor.simulateStep(event.angleDelta.y)
+            }
         }
         AudioSlider {
             id: outputTile

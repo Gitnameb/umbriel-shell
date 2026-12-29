@@ -109,6 +109,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `BluetoothReconnect.qml`: connects to the saved devices when Bluetooth turns on, if chosen.
 - `Mobile.qml`: mobile network of a laptop with a SIM card (needs `modemmanager`, which the installer adds where there is a modem);
   `qs -p ~/shell ipc call mobile preview` shows a simulated one until `stop`.
+- `LightSensor.qml`: light around, for the automatic brightness of `Brightness.qml` in laptops with a sensor (needs `iio-sensor-proxy`, which
+  the installer adds where there is one); `qs -p ~/shell ipc call light preview` simulates one until `stop`: the wheel over the icon changes the light.
 - `Airplane.qml`: airplane mode. `PowerModes.qml`: the power modes, in the menu of the performance (needs `power-profiles-daemon`).
 - `Battery.qml`, `BatteryButton.qml`, `BatteryIcon.qml`: battery of a laptop, in the bar and on the lock screen (needs `upower`). In a computer without one,
   `qs -p ~/shell ipc call battery preview` shows a simulated one until `stop`: the wheel over its icon changes the level and the middle button plugs it in. `BatteryAlerts.qml`: warns when it or a Bluetooth device runs low.

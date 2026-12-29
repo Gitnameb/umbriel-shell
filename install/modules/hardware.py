@@ -39,6 +39,8 @@ DRIVERS = {
     "firmware-sof-signed": "snd_sof_pci_* snd_sof_amd_*",
     "firmware-intel-sound": "snd_soc_avs",
 }
+# Files of a sensor of light, those that iio-sensor-proxy looks for.
+LIGHT_SENSORS = ("in_illuminance*_input", "in_illuminance*_raw", "in_intensity_clear_raw", "scan_elements/in_intensity_both_en")
 # Modems for a SIM card. NetworkManager handles them through ModemManager.
 MODEMS = {"qmi_wwan", "cdc_mbim", "iosm", "mtk_t7xx", "mhi_pci_generic"}
 # One driver handles the Bluetooth of every maker, and its firmware goes with the one of their Wi-Fi.
@@ -55,8 +57,9 @@ def tr(english, spanish):
     return spanish if SPANISH else english
 
 
-GRAPHICS, WIFI, MOBILE, CABLE, SOUND, BLUETOOTH_KIND, PROCESSOR = (
-    tr("Graphics", "Gráfica"), tr("Wi-Fi", "Wifi"), tr("Mobile network", "Red móvil"), tr("Cable network", "Red por cable"), tr("Sound", "Sonido"), "Bluetooth",
+GRAPHICS, WIFI, MOBILE, CABLE, SOUND, LIGHT, BLUETOOTH_KIND, PROCESSOR = (
+    tr("Graphics", "Gráfica"), tr("Wi-Fi", "Wifi"), tr("Mobile network", "Red móvil"), tr("Cable network", "Red por cable"), tr("Sound", "Sonido"),
+    tr("Light sensor", "Sensor de luz"), "Bluetooth",
     tr("Processor", "Procesador"))
 
 
@@ -76,6 +79,7 @@ def this_computer():
         "devices": sorted({read(path) for bus in ("pci", "usb", "sdio") for path in glob.glob(f"/sys/bus/{bus}/devices/*/modalias")} - {""}),
         "cpu": cpu.group(1) if cpu else "",
         "laptop": any(read(f"{path}/type") == "Battery" and read(f"{path}/scope") != "Device" for path in glob.glob("/sys/class/power_supply/*")),
+        "light": any(glob.glob(f"/sys/bus/iio/devices/*/{name}") for name in LIGHT_SENSORS) or bool(glob.glob("/sys/class/hwmon/*/light")),
         "virtual": virtual,
     }
 
@@ -147,10 +151,12 @@ def needs(computer):
         row = (kind, f"{name}, {'/'.join(drivers)}" if drivers else name, packages)
         if row not in rows:
             rows.append(row)
+    if computer.get("light"):
+        rows.append((LIGHT, tr("for the automatic brightness", "para el brillo automático"), ["iio-sensor-proxy"]))
     if not any(kind == GRAPHICS for kind, _, _ in rows):
         warnings.append(tr("No graphics card was found: the desktop may not start.",
                            "No se encontró ninguna gráfica: el escritorio puede no arrancar."))
-    order = [PROCESSOR, GRAPHICS, WIFI, MOBILE, CABLE, BLUETOOTH_KIND, SOUND]
+    order = [PROCESSOR, GRAPHICS, WIFI, MOBILE, CABLE, BLUETOOTH_KIND, SOUND, LIGHT]
     return sorted(rows, key=lambda row: order.index(row[0])), list(dict.fromkeys(warnings))
 
 

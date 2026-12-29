@@ -35,7 +35,7 @@ ShellRoot {
     ScreenKeyboardRoom {}
 
     // Singletons only start when something uses them, and these cannot wait for the launcher.
-    readonly property var started: [Keyboard.current, NightLight.isOn, Appearance.accent, UmbrielSettings.chosen, Screens.known, WindowRules.windows, VirtualScreen.isOn, Clipboard.entries, LoginLook.look]
+    readonly property var started: [Keyboard.current, NightLight.isOn, Appearance.accent, UmbrielSettings.chosen, Screens.known, WindowRules.windows, VirtualScreen.isOn, Clipboard.entries, LoginLook.look, Brightness.value]
 
     // qs -p ~/shell ipc call launcher toggle, or open with the key of a tab in Launcher.qml
     IpcHandler {
@@ -67,6 +67,11 @@ ShellRoot {
         target: "battery"
         function preview(): void { Battery.simulate(0.73, false); }
         function stop(): void { Battery.preview = null; }
+    }
+    IpcHandler {
+        target: "light"
+        function preview(): void { Brightness.simulateLight(); }
+        function stop(): void { Brightness.stopSimulation(); }
     }
     IpcHandler {
         target: "mobile"

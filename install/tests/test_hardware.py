@@ -76,6 +76,12 @@ class Hardware(unittest.TestCase):
                 for word, warning in zip(warnings, told):
                     self.assertIn(word.lower(), warning.lower())
 
+    def test_light_sensor(self):
+        computer = {"cpu": "GenuineIntel", "laptop": True, "virtual": False, "devices": [pci("8086:5917", GRAPHICS)]}
+        for has_light in (True, False):
+            rows, _ = hardware.needs(dict(computer, light=has_light))
+            self.assertEqual(any("iio-sensor-proxy" in packages for _, _, packages in rows), has_light)
+
 
 if __name__ == "__main__":
     unittest.main()
