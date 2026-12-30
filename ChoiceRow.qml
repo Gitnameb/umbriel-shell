@@ -46,7 +46,8 @@ Rectangle {
                 id: button
                 required property var modelData
                 glyph: modelData.glyph
-                tint: root.value === modelData.value ? Theme.accentText : Theme.mutedText
+                isChosen: root.value === modelData.value
+                tint: isChosen ? Theme.background : Theme.mutedText
                 onClicked: root.chosen(modelData.value)
                 Tooltip { anchorItem: button; visible: button.hovered; text: button.modelData.name }
             }
