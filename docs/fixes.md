@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## Letters missing in the on-screen keyboard
+
+2026-12-30 · `screen-keyboard.py`, `Keyboard.qml`
+
+- **What.** Russian had no ё, Hindi and Thai lacked most vowels, and without a real keyboard the globe key never left the first layout.
+- **Why.** The rows only had the keys of the letters in a Latin layout, and only what Python calls letters, which leaves out the signs that are written over another one. Without a real keyboard, Umbriel does not tell the layout in use, so the next one was always the first.
+- **How.** Other alphabets also take the key next to the 1 and the ones of the digits, which go to the corners, and signs count as letters, shown over a dotted circle. The globe key starts from the layout in the settings when Umbriel does not tell it.
+
 ## Pinned applications remembered what happened in another workspace
 
 2026-12-30 · `PinnedApps.qml`

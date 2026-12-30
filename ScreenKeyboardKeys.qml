@@ -85,6 +85,30 @@ Item {
             }
             refresh();
         }
+        // From the space bar it moves the cursor, and from the backspace to the left it erases words.
+        function slide(touch, distance) {
+            const key = touch.item.key;
+            const isSpace = key.role === "space";
+            if (ScreenKeyboard.isOwn || !isSpace && key.key !== "BackSpace") {
+                return;
+            }
+            const step = isSpace ? 12 : 34;
+            const steps = Math.trunc(distance / step);
+            if (steps === touch.steps || !isSpace && steps >= touch.steps) {
+                return;
+            }
+            // What starts as a slide is not a press.
+            touch.isDone = true;
+            hold.stop();
+            if (isSpace) {
+                ScreenKeyboard.moveCursor(steps - touch.steps);
+            } else {
+                for (let i = steps; i < touch.steps; i++) {
+                    ScreenKeyboard.eraseWord();
+                }
+            }
+            touch.steps = steps;
+        }
         onPressed: points => {
             for (const point of points) {
                 const item = keyAt(point.x, point.y);
@@ -93,7 +117,10 @@ Item {
                 }
                 // The one before is typed first, although its finger is still down.
                 Object.keys(touches).forEach(id => finish(Number(id)));
-                touches[point.pointId] = { item, isDone: false };
+                touches[point.pointId] = { item, isDone: false, x: point.x, steps: 0 };
+                if (item.key.role === "character" && !ScreenKeyboard.isOwn) {
+                    bubble.show(item);
+                }
                 hold.finger = point.pointId;
                 hold.interval = 380;
                 hold.restart();
@@ -104,6 +131,11 @@ Item {
             for (const point of points) {
                 if (choices.finger === point.pointId) {
                     choices.moveTo(point.x);
+                    continue;
+                }
+                const touch = touches[point.pointId];
+                if (touch) {
+                    slide(touch, point.x - touch.x);
                 }
             }
         }
@@ -136,6 +168,37 @@ Item {
         }
     }
     HoverHandler { id: pointer; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad }
+
+    // The character being pressed, larger over its key, as the finger covers it. Not with a password.
+    Rectangle {
+        id: bubble
+        property Item item: null
+        readonly property bool isHeld: item !== null && fingers.pressed.includes(item) && choices.finger === -1
+        function show(key) {
+            const position = key.mapToItem(root, 0, 0);
+            label.text = key.key.label;
+            width = Math.max(key.width, root.rowHeight * 1.15);
+            x = Math.max(2, Math.min(root.width - width - 2, position.x + (key.width - width) / 2));
+            y = Math.max(2, position.y - height + 4);
+            item = key;
+            lingering.restart();
+        }
+        // A quick touch would not let it be seen.
+        Timer { id: lingering; interval: 90 }
+        visible: opacity > 0
+        opacity: isHeld || lingering.running && choices.finger === -1 ? 1 : 0
+        Behavior on opacity { enabled: !bubble.isHeld; NumberAnimation { duration: 90 } }
+        height: root.rowHeight * 1.15
+        radius: 14
+        color: Theme.raise(Theme.solidSurface, 1.8)
+        Text {
+            id: label
+            anchors.centerIn: parent
+            textFormat: Text.PlainText
+            color: Theme.text
+            font { family: Theme.fontFamily; pixelSize: Math.round(root.rowHeight * 0.6) }
+        }
+    }
 
     // The other characters of a key, above it: slide to one and let go.
     Rectangle {

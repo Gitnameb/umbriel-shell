@@ -14,6 +14,8 @@ Singleton {
         runner.queue = [...runner.queue, args];
         runner.next();
     }
+    // What was asked with copy() can be pasted.
+    signal copied()
     function copy(id) {
         run(["copy", id]);
     }
@@ -48,7 +50,12 @@ Singleton {
             }
         }
         Component.onCompleted: next()
-        onExited: next()
+        onExited: {
+            if (command[2] === "copy") {
+                root.copied();
+            }
+            next();
+        }
         stdout: Reader {}
     }
 }

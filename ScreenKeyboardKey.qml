@@ -13,6 +13,15 @@ Item {
     readonly property color base: isMain ? Theme.accent : isSmall ? "transparent" : isQuiet ? Theme.surface : Theme.highlight
     readonly property color ink: isMain ? Theme.background : key.role === "space" ? Theme.mutedText : Theme.text
 
+    Text {
+        visible: text !== ""
+        z: 1
+        anchors { right: parent.right; rightMargin: 9; top: parent.top; topMargin: 5 }
+        text: root.key.corner ?? ""
+        textFormat: Text.PlainText
+        color: Theme.mutedText
+        font { family: Theme.fontFamily; pixelSize: Math.max(9, Math.round(root.height * 0.22)) }
+    }
     Rectangle {
         anchors { fill: parent; margins: 3 }
         radius: Math.min(height / 2, root.key.role === "main" || root.key.role === "space" ? 24 : 10)

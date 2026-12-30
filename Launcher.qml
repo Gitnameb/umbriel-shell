@@ -99,6 +99,10 @@ PanelWindow {
             show(key);
         }
     }
+    function openKeyboardSettings() {
+        show("settings");
+        settings.openPage("keyboard");
+    }
     function showTab(key) {
         tab = key;
         searchField.text = "";

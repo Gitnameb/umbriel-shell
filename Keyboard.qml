@@ -28,7 +28,8 @@ Singleton {
         apply(layouts, id);
     }
     function next() {
-        use(chosen[(chosen.indexOf(current) + 1) % chosen.length]);
+        // Without a real keyboard, Umbriel does not tell the current one.
+        use(chosen[(chosen.indexOf(current || Settings.keyboardLayout) + 1) % chosen.length]);
     }
     // Not the one in use.
     function remove(id) {

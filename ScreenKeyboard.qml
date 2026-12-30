@@ -28,6 +28,16 @@ Singleton {
 
     // "letters" or "symbols".
     property string page: "letters"
+    // What was copied is over the keys, to paste it.
+    property bool showsClipboard: false
+    onIsOpenChanged: showsClipboard = false
+    signal settingsRequested()
+    // The row with Escape, Tab and the modifiers. In the lock screen it has no use.
+    readonly property bool hasTools: Settings.screenKeyboardHasTools && !isOwn
+    // The last characters typed here in a row, for what depends on them.
+    property string recent: ""
+    readonly property bool isTerminal: Apps.ofWindow(Umbriel.windows.find(w => w.active)?.app_id)?.categories.includes("TerminalEmulator") ?? false
+    readonly property bool helps: Settings.screenKeyboardHelps && !isOwn && !isTerminal
     // Turns the numbers into F1 to F12, the arrows into Home, End and pages, and the backspace into Delete.
     property bool hasFunctions: false
     // 1 for the next key only, 2 until pressed again.
@@ -42,13 +52,16 @@ Singleton {
         if (!keys) {
             return [];
         }
-        const letter = ([lower, upper, others]) => character(isUpper ? upper : lower, lower, others.map(o => o[isUpper ? 1 : 0]));
+        // Holding a letter gives its accents and then a symbol, which is the one in its corner.
+        const corners = [`%\\|=[]<>{}`, `@#${keys.symbols[0][2][0]}_&-+()*`, `"':;!?/`];
+        const letter = ([lower, upper, others], symbol) => Object.assign(character(isUpper ? upper : lower, lower, [...others.map(o => o[isUpper ? 1 : 0]), ...(symbol ? [symbol] : [])]), { corner: symbol });
         const symbol = ([text, _, others]) => character(text, text, others.map(o => o[0]));
-        const top = hasFunctions ? Array.from({ length: 12 }, (_, i) => special(`F${i + 1}`, { label: `F${i + 1}` })) : keys.digits.map(symbol);
+        const top = hasFunctions ? Array.from({ length: 12 }, (_, i) => special(`F${i + 1}`, { label: `F${i + 1}` }))
+            : page === "letters" && keys.top.length > 0 ? keys.top.map((key, i) => letter(key, keys.digits[i]?.[0])) : keys.digits.map(symbol);
         const erase = hasFunctions ? special("Delete", { label: Translations.t.deleteKey, repeats: true, width: 1.5 })
             : special("BackSpace", { glyph: "backspace", repeats: true, width: 1.5 });
         const isLetters = page === "letters";
-        const [first, second, third] = isLetters ? keys.letters.map(row => row.map(letter)) : keys.symbols.map(row => row.map(symbol));
+        const [first, second, third] = isLetters ? keys.letters.map((row, r) => row.map((key, i) => letter(key, corners[r][i]))) : keys.symbols.map(row => row.map(symbol));
         const [comma, period] = keys.punctuation.map(symbol);
         return [
             toolRow,
@@ -76,12 +89,12 @@ Singleton {
         ...(hasFunctions ? [["Home", Translations.t.homeKey], ["Page_Down", Translations.t.pageDownKey], ["Page_Up", Translations.t.pageUpKey],
             ["End", Translations.t.endKey]].map(([key, label]) => special(key, { label, repeats: key.startsWith("Page") }))
             : [["Left", "chevron-left"], ["Down", "chevron-down"], ["Up", "chevron-up"], ["Right", "chevron-right"]]
-            .map(([key, glyph]) => special(key, { glyph, repeats: true }))),
-        { action: "close", role: "function", glyph: "keyboard-hide" }
+            .map(([key, glyph]) => special(key, { glyph, repeats: true })))
     ]
 
     function character(label, text, others) {
-        return { action: "text", label, text, role: "character", others };
+        // The ones that are written over another need one to be seen.
+        return { action: "text", label: keys.marks.includes(label) ? `◌${label}` : label, typed: label, text, role: "character", others };
     }
     function special(key, more) {
         return Object.assign({ action: "key", key, role: "function" }, more);
@@ -127,6 +140,7 @@ Singleton {
         agent.running = true;
         output = screenName || Umbriel.focusedOutput;
         page = "letters";
+        recent = "";
         hasFunctions = false;
         held = {};
         failed = false;
@@ -138,9 +152,16 @@ Singleton {
             const names = active();
             // With only the shift it is another character; with the rest it is a shortcut, which wants the key itself.
             const isPlain = names.every(name => name === "shift");
-            send({ text: choice ?? (isPlain && key.label && key.text !== " " ? key.label : key.text), modifiers: isPlain ? [] : names });
+            const text = choice ?? (isPlain ? key.typed ?? key.text : key.text);
             release();
+            if (isPlain) {
+                write(text);
+            } else {
+                recent = "";
+                send({ text, modifiers: names });
+            }
         } else if (key.action === "key") {
+            recent = key.key === "BackSpace" && active().length === 0 ? recent.slice(0, -1) : "";
             send({ key: key.key, modifiers: active() });
             // Moving and erasing are done several times in a row, such as with the shift to select.
             if (!key.repeats) {
@@ -154,8 +175,49 @@ Singleton {
             hasFunctions = !hasFunctions;
         } else if (key.action === "layout") {
             Keyboard.next();
-        } else if (key.action === "close") {
-            isOpen = false;
+        }
+    }
+    property double lastSpaceTime: 0
+    // Two spaces in a row after a word are a period, and a capital letter follows the end of a sentence.
+    function write(text) {
+        const isDouble = helps && text === " " && Date.now() - lastSpaceTime < 500 && /[^\s.,:;!?¿¡] $/.test(recent);
+        lastSpaceTime = text === " " && !isDouble ? Date.now() : 0;
+        if (isDouble) {
+            send({ key: "BackSpace", modifiers: [] });
+            send({ text: ".", modifiers: [] });
+            recent = `${recent.slice(0, -1)}.`;
+        }
+        send({ text, modifiers: [] });
+        recent = (recent + text).slice(-20);
+        // Not after "..." or a number, as in "3. ".
+        if (helps && /[^\s.\d][.!?] $/.test(recent) && !held.shift) {
+            held = Object.assign({}, held, { shift: 1 });
+        }
+    }
+    // Sliding along the space bar moves the cursor.
+    function moveCursor(steps) {
+        recent = "";
+        for (let i = 0; i < Math.abs(steps); i++) {
+            send({ key: steps < 0 ? "Left" : "Right", modifiers: active() });
+        }
+    }
+    // Sliding to the left from the backspace.
+    function eraseWord() {
+        recent = "";
+        send({ key: "BackSpace", modifiers: [isTerminal ? "alt" : "ctrl"] });
+    }
+    function paste(entry) {
+        recent = "";
+        showsClipboard = false;
+        pasting.target = Clipboard;
+        Clipboard.copy(entry.id);
+    }
+    Connections {
+        id: pasting
+        target: null
+        function onCopied() {
+            target = null;
+            root.send({ paste: root.isTerminal ? "terminal" : "" });
         }
     }
     function pressModifier(name) {

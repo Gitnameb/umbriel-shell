@@ -67,6 +67,8 @@ Why things are the way they are, to know it before changing them. What went wron
 ## Lock screen and login
 
 - **The lock screen is another program.** If the shell fails, the session stays locked, and it is started again if it stops. It replaces hyprlock.
+- **The on-screen keyboard is our own.** The ready-made ones do not follow the theme, and the closest to a phone, Maliit, needs 100 MB and an older Qt. What needs large dictionaries, such as Japanese or Chinese, will use an existing engine.
+- **The on-screen keyboard does not fix the punctuation in a terminal.** Nor in the password. Two spaces or a capital letter would change a command.
 - **The on-screen keyboard writes in the password directly.** There it does not go through any other program.
 - **The login screen is not used until it is asked for.** A failure there would leave the computer without a way in. The installer can put it in place and bring the other one back.
 

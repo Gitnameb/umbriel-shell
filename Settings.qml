@@ -47,6 +47,8 @@ Singleton {
     property alias screenKeyboardSize: values.screenKeyboardSize
     property alias screenKeyboardMakesRoom: values.screenKeyboardMakesRoom
     property alias screenKeyboardOpensOnFields: values.screenKeyboardOpensOnFields
+    property alias screenKeyboardHasTools: values.screenKeyboardHasTools
+    property alias screenKeyboardHelps: values.screenKeyboardHelps
     property alias screenKeyboardFloats: values.screenKeyboardFloats
     property alias screenKeyboardX: values.screenKeyboardX
     property alias screenKeyboardY: values.screenKeyboardY
@@ -161,6 +163,10 @@ Singleton {
             property bool screenKeyboardMakesRoom: true
             // By itself when a text field is pressed.
             property bool screenKeyboardOpensOnFields: false
+            // With a row for Escape, Tab, the modifiers and the arrows.
+            property bool screenKeyboardHasTools: true
+            // The period with two spaces, and the capital letter after it.
+            property bool screenKeyboardHelps: true
             // Where it was dragged to, instead of at the bottom. From 0 to 1, over the space it can move in.
             property bool screenKeyboardFloats: false
             property real screenKeyboardX: 0.5

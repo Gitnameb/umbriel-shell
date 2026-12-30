@@ -23,6 +23,15 @@ Column {
     ListRow {
         width: parent.width
         implicitHeight: 58
+        title: Translations.t.writingHelps
+        status: Translations.t.writingHelpsAbout
+        hasSwitch: true
+        checked: Settings.screenKeyboardHelps
+        onClicked: Settings.screenKeyboardHelps = !checked
+    }
+    ListRow {
+        width: parent.width
+        implicitHeight: 58
         title: Translations.t.makeRoom
         status: Translations.t.makeRoomAbout
         hasSwitch: true

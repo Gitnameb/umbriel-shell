@@ -6,9 +6,11 @@ import Quickshell.Wayland
 // window that is being written in.
 PanelWindow {
     id: root
+    signal settingsRequested()
     readonly property bool shown: ScreenKeyboard.isOpen && ScreenKeyboard.rows.length > 0
     readonly property int available: screen?.width ?? 1280
     readonly property int handleHeight: 16
+    readonly property int barHeight: 38
     readonly property int margin: 8
     readonly property int panelWidth: Math.min(available - 16, Math.round(620 + (available - 636) * ScreenKeyboard.size))
 
@@ -74,8 +76,26 @@ PanelWindow {
             layer.enabled: Appearance.hasTextShadow
             layer.effect: TextShadow {}
             anchors.fill: parent
-            topSpace: root.handleHeight
+            visible: !ScreenKeyboard.showsClipboard
+            hasTools: ScreenKeyboard.hasTools
+            topSpace: root.handleHeight + root.barHeight - padding
             maximumHeight: (root.screen?.height ?? 720) * 0.5
+        }
+        ScreenKeyboardBar {
+            layer.enabled: Appearance.hasTextShadow
+            layer.effect: TextShadow {}
+            x: keys.padding
+            y: root.handleHeight
+            width: parent.width - 2 * keys.padding
+            height: root.barHeight
+            onSettingsRequested: root.settingsRequested()
+        }
+        Loader {
+            active: ScreenKeyboard.showsClipboard
+            layer.enabled: Appearance.hasTextShadow
+            layer.effect: TextShadow {}
+            anchors { fill: parent; margins: keys.padding + 3; topMargin: root.handleHeight + root.barHeight + 4 }
+            sourceComponent: ScreenKeyboardClipboard {}
         }
         // Drag it to move the keyboard; let go of it at the bottom and it stays there again, with its room.
         MouseArea {
@@ -87,7 +107,7 @@ PanelWindow {
             property point grip
             readonly property bool isAtBottom: isDragging && (1 - placeY) * panel.spaceY < 40
             width: parent.width
-            height: root.handleHeight + keys.padding
+            height: root.handleHeight
             hoverEnabled: true
             preventStealing: true
             cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor

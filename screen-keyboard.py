@@ -5,6 +5,7 @@ Reads one JSON object per line:
   {"layout": "es", "variant": ""}               the layout to use; answers with one line, the keys to draw (see describe)
   {"text": "a", "modifiers": ["ctrl"]}          types a character
   {"key": "Tab", "modifiers": ["shift"]}        presses a key that types nothing
+  {"paste": "terminal"}                         pastes; the value is "terminal" in one of them, and empty elsewhere
 
 It speaks virtual-keyboard to the compositor directly and takes the layouts from libxkbcommon, so it needs nothing else
 installed. Characters use their real key, as shortcuts and games expect; those that the layout lacks, such as accents or
@@ -19,6 +20,7 @@ import socket
 import struct
 import sys
 import time
+import unicodedata
 
 MANAGER = "zwp_virtual_keyboard_manager_v1"
 DISPLAY, REGISTRY, SYNC = 1, 2, 3
@@ -28,6 +30,7 @@ KEYS = {"Escape": 1, "BackSpace": 14, "Tab": 15, "Return": 28, "space": 57, "Hom
         "Right": 106, "End": 107, "Down": 108, "Page_Down": 109, "Insert": 110, "Delete": 111, "F11": 87, "F12": 88,
         "super": 125, "shift": 42, "ctrl": 29, "alt": 56}
 KEYS.update({f"F{number}": 58 + number for number in range(1, 11)})
+DIGITS = [*range(2, 14)]
 ROWS = [[*range(16, 28)], [*range(30, 41), 43], [86, *range(44, 54)]]
 # With what each one is written: AltGr is the key of the third level.
 LEVELS = [[], [42], [100], [42, 100]]
@@ -41,6 +44,15 @@ VARIANTS = {
     "~": "^¨`´", "#": "№", "1": "¹½¼", "2": "²", "3": "³¾", "0": "∅",
 }
 CURRENCY = {"us": "$", "gb": "£"}
+
+
+def is_mark(character):
+    """Whether it is written over or next to another one, as the vowels of Hindi or Thai."""
+    return unicodedata.category(character) in ("Mn", "Mc")
+
+
+def is_letter(character):
+    return len(character) == 1 and (character.isalpha() or is_mark(character))
 
 
 class RuleNames(ctypes.Structure):
@@ -98,7 +110,7 @@ class Layout:
         # Where each character is: its key and the ones to hold with it.
         self.places = {}
         self.characters = {}
-        codes = [*range(2, 14), *ROWS[0], *ROWS[1], 41, *ROWS[2], 57]
+        codes = [*DIGITS, *ROWS[0], *ROWS[1], 41, *ROWS[2], 57]
         for held in LEVELS:
             state = xkb.pressing(base, held)
             for code in codes:
@@ -115,18 +127,28 @@ class Layout:
 
     def describe(self):
         """The keys to draw: rows of letters and of symbols, each one as [character, with shift, others on holding it]."""
-        letters = []
-        for codes in ROWS:
+        def row_of(codes):
             row = []
             for code in codes:
                 found = self.characters.get(code, [""])
                 # The Spanish layout has a key for ç, that is found under the c.
-                if found[0].isalpha() and found[0] not in "ªºç" or found[0] == "ç" and code == 39:
-                    shifted = found[1] if len(found) > 1 and found[1].isalpha() else self.upper(found[0])
-                    row.append([found[0], shifted, [c for c in found[2:] if c.isalpha() and c not in "ªº"]])
-            letters.append(row)
-        shown = {key[0] for row in letters for key in row}
-        for row in letters:
+                if is_letter(found[0]) and found[0] not in "ªºç" or found[0] == "ç" and code == 39:
+                    shifted = found[1] if len(found) > 1 and is_letter(found[1]) else self.upper(found[0])
+                    row.append([found[0], shifted, [c for c in found[2:] if is_letter(c) and c not in "ªº"]])
+            return row
+        letters = [row_of(codes) for codes in ROWS]
+        # Some have letters among the digits too. Those of Latin ones, as in French, are found under others.
+        is_latin = any(key[0] in "aeiou" for row in letters for key in row)
+        self.top = [] if is_latin else row_of(DIGITS)
+        if not is_latin:
+            letters[1] += row_of([41])
+        # A few are not worth taking the place of the digits.
+        if len(self.top) < 6:
+            letters[0] += self.top
+            self.top = []
+        rows = [*letters, self.top]
+        shown = {key[0] for row in rows for key in row}
+        for row in rows:
             for key in row:
                 others = [*VARIANTS.get(key[0], ""), *(c.lower() for c in key[2])]
                 key[2] = [[c, self.upper(c)] for c in dict.fromkeys(others) if c not in shown and c != key[1]]
@@ -147,7 +169,7 @@ class Layout:
 
     def add_missing(self, text):
         """Gives a key to each character that the layout does not have, in the text of the keymap."""
-        every = [key for row in [*self.letters, *self.symbols, self.digits, self.punctuation] for key in row]
+        every = [key for row in [*self.letters, self.top, *self.symbols, self.digits, self.punctuation] for key in row]
         pairs = [key[:2] for key in every] + [pair for key in every for pair in key[2]]
         missing = [pair for pair in pairs if any(c not in self.places for c in pair)]
         names = {int(code) - 8: name for name, code in re.findall(r"(<[^>]+>) = (\d+);", text)}
@@ -169,7 +191,8 @@ class Layout:
         return text[:start] + lines + text[start:]
 
     def answer(self):
-        return {"letters": self.letters, "symbols": self.symbols, "digits": self.digits, "punctuation": self.punctuation}
+        marks = "".join(sorted({c for c in self.places if is_mark(c)}))
+        return {"letters": self.letters, "top": self.top, "marks": marks, "symbols": self.symbols, "digits": self.digits, "punctuation": self.punctuation}
 
 
 class Keyboard:
@@ -269,6 +292,12 @@ class Keyboard:
             return
         if not self.layout:
             return
+        if "paste" in order:
+            # The layouts of other alphabets do not have the v.
+            if "v" in self.layout.places:
+                order = {"text": "v", "modifiers": ["ctrl", "shift"] if order["paste"] else ["ctrl"]}
+            else:
+                order = {"key": "Insert", "modifiers": ["shift"]}
         held = [KEYS[name] for name in order.get("modifiers", [])]
         if "text" in order:
             if order["text"] not in self.layout.places:

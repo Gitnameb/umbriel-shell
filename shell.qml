@@ -31,7 +31,7 @@ ShellRoot {
     AutoLock { id: autoLock }
     BluetoothPrompt {}
     ScreenPrompt {}
-    ScreenKeyboardPanel {}
+    ScreenKeyboardPanel { onSettingsRequested: launcher.openKeyboardSettings() }
     ScreenKeyboardRoom {}
 
     // Singletons only start when something uses them, and these cannot wait for the launcher.
