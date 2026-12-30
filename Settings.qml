@@ -23,6 +23,7 @@ Singleton {
     property alias showBatteryLevel: values.showBatteryLevel
     property alias showMusic: values.showMusic
     property alias showLyrics: values.showLyrics
+    property alias lyricsAlignment: values.lyricsAlignment
     property alias theme: values.theme
     property alias themeInApps: values.themeInApps
     property alias appThemes: values.appThemes
@@ -128,6 +129,8 @@ Singleton {
             // What is playing, in the bar.
             property bool showMusic: true
             property bool showLyrics: true
+            // Of the tab: "center" or "left".
+            property string lyricsAlignment: "center"
             // "dark", "light" or "automatic", which is dark from sunset to sunrise.
             property string theme: "dark"
             property bool themeInApps: true

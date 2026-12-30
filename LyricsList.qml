@@ -67,14 +67,14 @@ ListView {
         Text {
             id: words
             anchors { left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12; verticalCenter: parent.verticalCenter }
-            horizontalAlignment: Text.AlignHCenter
+            horizontalAlignment: Settings.lyricsAlignment === "left" ? Text.AlignLeft : Text.AlignHCenter
             wrapMode: Text.WordWrap
             text: entry.modelData[1] || "♪"
             textFormat: Text.PlainText
             color: entry.isCurrent ? Theme.accentText : Theme.text
             // What was sung is fainter than what comes.
             opacity: entry.isCurrent ? 1 : entry.index < Lyrics.index ? 0.35 : 0.7
-            font { family: Theme.fontFamily; pixelSize: 16; weight: Font.DemiBold }
+            font { family: Theme.fontFamily; pixelSize: 16; weight: entry.isCurrent ? Font.Bold : Font.DemiBold }
             Behavior on opacity { NumberAnimation { duration: 200 } }
             Behavior on color { ColorAnimation { duration: 200 } }
         }

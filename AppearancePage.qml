@@ -128,6 +128,16 @@ Column {
         ]
         onChosen: value => Settings.panelBorder = value
     }
+    ChoiceRow {
+        width: parent.width
+        title: Translations.t.lyricsAlignment
+        value: Settings.lyricsAlignment
+        options: [
+            { value: "left", glyph: "align-left", name: Translations.t.leftAligned },
+            { value: "center", glyph: "align-center", name: Translations.t.centered }
+        ]
+        onChosen: value => Settings.lyricsAlignment = value
+    }
     Column {
         width: parent.width
         spacing: 2
