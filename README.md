@@ -136,11 +136,6 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `BarMenu.qml`, `MenuPanel.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text next to the bar, which can be at the bottom or at the top.
 - `ShellButton.qml`, `IconButton.qml`, `ToggleSwitch.qml`, `KeyNav.qml`: common controls and keyboard navigation.
 - `SmoothWheel.qml`: the wheel of the mouse. Every list that scrolls has one, or a click just after the wheel would be lost.
-- `Writing.qml`, `writing.py`, `dictionary.py`, `spanish.py`: corrects mistakes with any keyboard and suggests words over the keys of the on-screen
-  one. Both start off. Programs tell the text around the cursor through the input method protocol, so those that do not take part in it (X11, many
-  games) are not corrected, and passwords, terminals and code editors are left alone. Nothing written leaves the computer. The words are those of the
-  keyboard of Android (AOSP LatinIME, Apache 2.0), downloaded once for each language to `~/.local/share/umbriel-edit/words`, where `own.txt` has the
-  learned ones. `compositor.py` is the connection that it shares with `screen-keyboard.py`.
 - `ScreenKeyboard.qml`, `ScreenKeyboardPanel.qml`, `ScreenKeyboardKeys.qml`, `ScreenKeyboardKey.qml`, `ScreenKeyboardBar.qml`, `ScreenKeyboardClipboard.qml`, `ScreenKeyboardOptions.qml`: on-screen keyboard, with the letters
   of the layout in use. `screen-keyboard.py` presses its keys (needs `python3` and `libxkbcommon0`). It opens from the keyboard tile or
   with `qs -p ~/shell ipc call keyboard toggle` and, if chosen in its options, when a text field is touched (needs Umbriel Edit).

@@ -80,12 +80,9 @@ Why things are the way they are, to know it before changing them. What went wron
 - **The text has a shadow when the panels are transparent.** Without a color behind, it could not be read over some wallpapers. It can be turned off.
 - **Everything takes the same part of any screen.** The scale follows the resolution, unless one is written in the configuration of Umbriel.
 
-## Corrections and suggestions
+## On-screen keyboard
 
-- **Programs tell their text, and no key is read.** It is what phones do. Reading the keys would also see the passwords.
-- **In doubt, nothing is corrected.** A wrong correction bothers more than a mistake. Names, laughs and words of another chosen language are left as they are.
-- **Erasing right after a correction undoes it, and teaches the word.** It is the first thing that anyone does, so nothing has to be learned.
-- **Not in terminals nor in code editors.** There, everything would be a mistake.
+- **It does not correct nor suggest words.** It worked, but only in some programs, and it is a project of its own: programs for it already exist, such as IBus Typing Booster.
 
 ## Installer
 

@@ -2,14 +2,6 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
-## Brave stopped telling its text after the first letter
-
-2026-12-30 · `writing.py`
-
-- **What.** The corrections worked in other programs and not in Brave.
-- **Why.** Chromium tells nothing else until each thing that it told is answered, and Umbriel only answers when the input method says something.
-- **How.** `writing.py` answers everything, even with nothing to say. If a program answers to the answers, it waits 0.3 s between them.
-
 ## Letters missing in the on-screen keyboard
 
 2026-12-30 · `screen-keyboard.py`, `Keyboard.qml`

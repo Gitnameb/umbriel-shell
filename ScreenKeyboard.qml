@@ -183,7 +183,6 @@ Singleton {
         const isDouble = helps && text === " " && Date.now() - lastSpaceTime < 500 && /[^\s.,:;!?¿¡] $/.test(recent);
         lastSpaceTime = text === " " && !isDouble ? Date.now() : 0;
         if (isDouble) {
-            Writing.send({ punctuation: true });
             send({ key: "BackSpace", modifiers: [] });
             send({ text: ".", modifiers: [] });
             recent = `${recent.slice(0, -1)}.`;
@@ -206,11 +205,6 @@ Singleton {
     function eraseWord() {
         recent = "";
         send({ key: "BackSpace", modifiers: [isTerminal ? "alt" : "ctrl"] });
-    }
-    function choose(word) {
-        Writing.choose(word);
-        recent = `${word} `;
-        release();
     }
     function paste(entry) {
         recent = "";

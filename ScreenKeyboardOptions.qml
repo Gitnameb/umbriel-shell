@@ -23,15 +23,6 @@ Column {
     ListRow {
         width: parent.width
         implicitHeight: 58
-        title: Translations.t.suggestsWords
-        status: Translations.t.suggestsWordsAbout
-        hasSwitch: true
-        checked: Settings.suggestsWords
-        onClicked: Settings.suggestsWords = !checked
-    }
-    ListRow {
-        width: parent.width
-        implicitHeight: 58
         title: Translations.t.writingHelps
         status: Translations.t.writingHelpsAbout
         hasSwitch: true
