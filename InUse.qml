@@ -5,7 +5,7 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 // What is listening or watching now: microphone, camera, screen and location. PipeWire tells who gets sound or pictures, and
-// usage-watch.py the rest.
+// usage-watch.py the rest. That one also locks the session before the computer sleeps, so it is always running.
 Singleton {
     id: root
     readonly property var groups: Pipewire.linkGroups.values
