@@ -145,7 +145,7 @@ Item {
     }
     Row {
         id: buttons
-        readonly property var actions: ({ link: ["copy", "open", "remove"], image: ["copy", "open", "save", "remove"] })[root.kind] ?? ["copy", "remove"]
+        readonly property var actions: ({ text: ["copy", "save", "remove"], link: ["copy", "open", "remove"], image: ["copy", "open", "save", "remove"] })[root.kind] ?? ["copy", "remove"]
         readonly property var labels: Object.assign({}, Translations.t.clip, { open: Translations.t.open, save: Translations.t.clip[saver.result || "save"] })
         anchors.bottom: parent.bottom
         width: parent.width

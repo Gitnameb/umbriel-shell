@@ -122,7 +122,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `Battery.qml`, `BatteryButton.qml`, `BatteryIcon.qml`: battery of a laptop, in the bar and on the lock screen (needs `upower`). In a computer without one,
   `qs -p ~/shell ipc call battery preview` shows a simulated one until `stop`: the wheel over its icon changes the level and the middle button plugs it in. `BatteryAlerts.qml`: warns when it or a Bluetooth device runs low.
 - `Clipboard.qml`, `ClipboardList.qml`, `ClipboardDetail.qml`, `clipboard.py`: what was copied, in its tab of the launcher (needs `wl-clipboard`),
-  with what is chosen whole on the other side. Links are only shown: nothing is loaded until they are opened. It is only kept in memory, and never what password managers mark as secret.
+  with what is chosen whole on the other side. Links are only shown: nothing is loaded until they are opened. Texts and images can be saved, in the folder `Clipboard` of the pictures. It is only kept in memory, and never what password managers mark as secret.
 - `Music.qml`: what is playing in any program, and its controls, also with `qs -p ~/shell ipc call music toggle`, `next` or `previous`.
   `MusicPage.qml` is its tab in the launcher, `MusicButton.qml` its place in the bar and `Cover.qml` its picture.
 - `Lyrics.qml`: synchronized lyrics of the songs of this computer, which `lyrics.py` reads from their tags or from an `.lrc` file.

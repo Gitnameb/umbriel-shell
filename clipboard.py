@@ -9,7 +9,7 @@ Clipboard.qml runs it, and gets the whole list as a line of JSON, newest first. 
     clipboard.py list
     clipboard.py copy ID       puts it back in the clipboard
     clipboard.py delete ID...
-    clipboard.py save ID       copies an image to the folder of pictures, and prints no list
+    clipboard.py save ID       copies it to the folder Clipboard of the pictures, as .png or .txt, and prints no list
 """
 import hashlib
 import json
@@ -25,6 +25,7 @@ from pathlib import Path
 FOLDER = Path(os.environ["XDG_RUNTIME_DIR"]) / "umbriel-edit-clipboard"
 MAX_ENTRIES = 50
 MAX_SIZE = {"text": 1 << 20, "image": 20 << 20}
+SAVED_AS = {".text": ".txt", ".image": ".png"}
 TYPES = {"text": "text/plain", "image": "image/png"}
 # A program that offers something and does not answer must not stop the rest.
 TIMEOUT = 5
@@ -89,10 +90,12 @@ def describe(file):
 
 
 def save(file):
-    folder = subprocess.run(["xdg-user-dir", "PICTURES"], capture_output=True, text=True, check=True).stdout.strip()
-    # Readable as any other picture, not only by who copied it.
+    pictures = subprocess.run(["xdg-user-dir", "PICTURES"], capture_output=True, text=True, check=True).stdout.strip()
+    folder = Path(pictures) / "Clipboard"
+    # Readable as any other file, not only by who copied it.
     os.umask(0o022)
-    shutil.copyfile(file, Path(folder) / time.strftime("Clipboard %Y-%m-%d %H.%M.%S.png"))
+    folder.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(file, folder / (time.strftime("%Y-%m-%d %H.%M.%S") + SAVED_AS[file.suffix]))
 
 
 def main():
