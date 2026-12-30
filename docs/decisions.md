@@ -82,7 +82,7 @@ Why things are the way they are, to know it before changing them. What went wron
 
 ## On-screen keyboard
 
-- **It does not correct nor suggest words.** It worked, but only in some programs, and it is a project of its own: programs for it already exist, such as IBus Typing Booster.
+- **It does not correct nor suggest words.** It worked, but not in every program, and it is a project of its own. IBus Typing Booster was tried instead, and it keeps the passwords typed in Brave. See the [ideas](ideas/README.md).
 
 ## Installer
 

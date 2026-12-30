@@ -31,3 +31,15 @@ A [row of icons](categories/1-row.png) above the applications of the launcher to
 with their name and icon. The [menu of each application](categories/2-menu.png) chose the ones it was in.
 It worked, but typing a few letters is faster, and without it the launcher is simpler. The code is in the history, in the commit before
 "Remove the categories of the launcher": `Categories.qml`, `AppCategories.qml`, `CategoriesPage.qml` and `CategoryPage.qml`.
+
+## Corrections and suggestions of words
+
+[Words over the keys](corrections/1-suggestions.png) of the on-screen keyboard, and corrections on pressing the space bar, also with a real one.
+Programs told the text around the cursor through the input method protocol, and the words came from the keyboard of Android.
+It corrected well and left passwords and terminals alone, but X11 programs and many games do not take part in it, and others, such as those made with GPUI,
+never tell their text. It is a project of its own, and without it the keyboard is simpler. The code is in the history, in the commit before
+"Take the corrections and suggestions out of the keyboard": `Writing.qml`, `writing.py`, `dictionary.py`, `spanish.py` and `compositor.py`.
+
+- Chromium tells nothing else until each thing that it told is answered, even if there is nothing to say.
+- IBus Typing Booster (2.27.46, with IBus 1.5.32) works in Umbriel, but it did not notice the password fields of Brave: it suggested words for what was
+  typed in them, kept it as plain text and could change it.
