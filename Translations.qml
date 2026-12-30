@@ -118,7 +118,7 @@ Singleton {
                 nextAlarm: "Next alarm: %1", alarmName: "Name", once: "Only once", today: "Today", tomorrow: "Tomorrow", yesterday: "Yesterday",
                 sound: "Sound", sounds: ["Alarm", "Phone", "Bell", "Soft"], snooze: "Put off", noSnooze: "No", snoozedUntil: "Put off until %1",
                 noAlarms: "There are no alarms.", onlyOn: "They ring with the session open, also locked. Not with the computer off or asleep.", muted: "The volume of notifications and alarms is at zero: they will not be heard.",
-                ringing: "It is time", stop: "Stop", putOff: "Put off %1 min", missed: "It went by",
+                ringing: "It is time", stop: "Stop", clickToStop: "Click to stop it", putOff: "Put off %1 min", missed: "It went by",
                 timerOf: "Timer of %1", outOf: "of %1", startNow: "Start now", timerName: "Add a name", hours: "Hours", minutes: "Minutes", seconds: "Seconds",
                 start: "Start", pause: "Pause", resume: "Resume", remove: "Remove", cancel: "Cancel", lap: "Lap", lapNumber: "Lap %1", reset: "Reset",
                 addCity: "Add a city", sameTime: "Same time", cityPrivacy: "Open-Meteo.com receives what you write here, to look for it. Then the time is worked out on this computer."
@@ -306,7 +306,7 @@ Singleton {
                 nextAlarm: "Próxima alarma: %1", alarmName: "Nombre", once: "Solo una vez", today: "Hoy", tomorrow: "Mañana", yesterday: "Ayer",
                 sound: "Sonido", sounds: ["Alarma", "Teléfono", "Campana", "Suave"], snooze: "Posponer", noSnooze: "No", snoozedUntil: "Pospuesta hasta las %1",
                 noAlarms: "No hay alarmas.", onlyOn: "Suenan con la sesión abierta, también bloqueada. No con el equipo apagado o suspendido.", muted: "El volumen de notificaciones y alarmas está a cero: no se oirán.",
-                ringing: "Ya es la hora", stop: "Parar", putOff: "Posponer %1 min", missed: "Se pasó la hora",
+                ringing: "Ya es la hora", stop: "Parar", clickToStop: "Haz clic para pararlo", putOff: "Posponer %1 min", missed: "Se pasó la hora",
                 timerOf: "Temporizador de %1", outOf: "de %1", startNow: "Empezar ya", timerName: "Ponle nombre", hours: "Horas", minutes: "Minutos", seconds: "Segundos",
                 start: "Empezar", pause: "Pausa", resume: "Seguir", remove: "Quitar", cancel: "Cancelar", lap: "Vuelta", lapNumber: "Vuelta %1", reset: "A cero",
                 addCity: "Añadir ciudad", sameTime: "Misma hora", cityPrivacy: "Open-Meteo.com recibe lo que escribas aquí, para buscarlo. Después la hora se calcula en este equipo."

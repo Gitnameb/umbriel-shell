@@ -9,8 +9,8 @@ Rectangle {
     signal timeClicked()
     signal dateClicked()
     signal weatherClicked()
-    // The part under the pointer, up to the lines: "time", "date", "weather", or empty.
-    readonly property string part: !mouse.containsMouse ? "" : mouse.mouseX < row.x + firstLine.x ? "time" : weather.visible && mouse.mouseX > row.x + lastLine.x ? "weather" : "date"
+    // The part under the pointer, up to the lines: "time", "date", "weather", or empty. While something rings it is all one button, to stop it.
+    readonly property string part: !mouse.containsMouse || Alarms.isRinging ? "" : mouse.mouseX < row.x + firstLine.x ? "time" : weather.visible && mouse.mouseX > row.x + lastLine.x ? "weather" : "date"
     readonly property bool overWeather: part === "weather"
     // The weather takes as much as the time, for the date to stay in the middle.
     // Whole pixels: the letters have decimals, and what comes after them would be blurred at some hours.
@@ -58,7 +58,9 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         onClicked: {
-            if (root.part === "time") {
+            if (Alarms.isRinging) {
+                Alarms.stop();
+            } else if (root.part === "time") {
                 root.timeClicked();
             } else if (root.part === "weather") {
                 root.weatherClicked();
@@ -172,8 +174,8 @@ Rectangle {
     }
     Tooltip {
         anchorItem: root
-        visible: mouse.containsMouse && (root.isBirthday || root.overWeather) && !root.launcherOpen
-        text: root.overWeather ? Weather.now.text : root.birthdays.join(", ")
-        detail: !root.overWeather ? "" : Weather.isDemo ? Translations.t.weather.demo : Weather.place.name
+        visible: mouse.containsMouse && (Alarms.isRinging || root.isBirthday || root.overWeather) && !root.launcherOpen
+        text: Alarms.isRinging ? Alarms.ringingTitle : root.overWeather ? Weather.now.text : root.birthdays.join(", ")
+        detail: Alarms.isRinging ? Translations.t.clock.clickToStop : !root.overWeather ? "" : Weather.isDemo ? Translations.t.weather.demo : Weather.place.name
     }
 }
