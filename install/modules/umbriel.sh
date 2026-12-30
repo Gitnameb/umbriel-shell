@@ -36,7 +36,7 @@ apt_install g++ meson ninja-build pkg-config git libeis-dev libtomlplusplus-dev 
     libgdk-pixbuf-2.0-dev libudev-dev liblcms2-dev libjemalloc-dev libegl-dev libgles-dev libgbm-dev \
     libxcb1-dev libxcb-icccm4-dev libxcb-ewmh-dev libxcb-shape0-dev libxcb-randr0-dev
 # Those that Debian 13 has too old, or does not have.
-apt_install -t trixie-backports \
+apt_new \
     libwlroots-0.20-dev libwayland-dev wayland-protocols libdrm-dev libinput-dev libxkbcommon-dev libdisplay-info-dev libpixman-1-dev
 
 step "Compiling Umbriel (it takes some minutes)" "Compilando Umbriel (tarda unos minutos)"

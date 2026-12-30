@@ -1,0 +1,120 @@
+# Quickshell, WirePlumber and the portal of Umbriel, newer than those of Debian: --programs new or dev. They are made here into packages, so
+# apt knows about them: they are removed or replaced as any other, and when Debian has the same version, its own takes their place.
+. "$(dirname "$0")/../common.sh"
+
+debian="wireplumber quickshell"
+# For the next time.
+echo "$programs" | put "$state/programs"
+case "$programs" in
+    debian)
+        # Only those that were made here go back.
+        back=
+        for package in $(dpkg-query -W -f '${Package} ${Version}\n' | sed -n 's/ .*~a13+[0-9]*$//p; s/ .*+dev[0-9].*$//p'); do
+            official=$(apt-cache madison "$package" | awk '$3 !~ /~a13|[+]dev/ {print $3; exit}')
+            [ -z "$official" ] || back="$back $package=$official"
+        done
+        [ -n "$back" ] || exit 0
+        step "Going back to the programs of Debian" "Volviendo a los programas de Debian"
+        # shellcheck disable=SC2086 # One word per package.
+        run apt-get install -y --no-install-recommends --allow-downgrades $back
+        exit 0
+        ;;
+    new)
+        if is_testing; then
+            say "Debian testing already has them new." "Debian testing ya los trae nuevos."
+            exit 0
+        fi
+        ;;
+esac
+
+step "Making the newest programs (it takes from 10 to 30 minutes)" "Haciendo los programas más nuevos (tarda de 10 a 30 minutos)"
+if [ -n "${DRY:-}" ]; then
+    printf '  + %s: %s -> .deb\n' "$programs" "$debian$([ "$programs" = new ] || echo ' xdg-desktop-portal-umbriel')"
+    exit 0
+fi
+# Only their source code: nothing is installed from testing.
+if ! is_testing || ! apt-get indextargets --format '$(CREATED_BY)' | grep -qx Sources; then
+    put /etc/apt/sources.list.d/umbriel-edit-programs.sources <<'END'
+# Written by the installer of umbriel-edit. Only source code, to make some programs here.
+Types: deb-src
+URIs: http://deb.debian.org/debian
+Suites: forky
+Components: main
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+END
+fi
+apt-get update
+apt_install dpkg-dev devscripts debhelper git
+
+home=$(getent passwd "$user" | cut -d: -f6)
+work="$home/.cache/umbriel-edit/programs"
+as_user() { runuser -u "$user" -- env HOME="$home" DEBFULLNAME="Umbriel Edit" DEBEMAIL=umbriel-edit@localhost "$@"; }
+in_folder() { folder=$1; shift; as_user env -C "$folder" "$@"; }
+jobs=$(awk '/MemAvailable/{print int($2 / 1200000)}' /proc/meminfo)
+[ "$jobs" -ge 1 ] || jobs=1
+[ "$jobs" -le "$(nproc)" ] || jobs=$(nproc)
+
+origin() {
+    case "$1" in
+        quickshell) echo https://github.com/quickshell-mirror/quickshell ;;
+        wireplumber) echo https://gitlab.freedesktop.org/pipewire/wireplumber.git ;;
+        xdg-desktop-portal-umbriel) echo https://github.com/noctalia-dev/xdg-desktop-portal-umbriel ;;
+    esac
+}
+# has_version PACKAGE VERSION: it is already installed, so it is not made again.
+has_version() { [ "$(dpkg-query -W -f '${Version}' "$1" 2>/dev/null)" = "$2" ]; }
+# build PACKAGE: leaves its packages in $work/PACKAGE, or none if there is nothing newer.
+build() {
+    rm -rf "${work:?}/$1"
+    as_user mkdir -p "$work/$1"
+    if [ "$1" = xdg-desktop-portal-umbriel ]; then target=$1; else target=$1/forky; fi
+    in_folder "$work/$1" apt-get source -qq --only-source "$target" || return 1
+    source=$(find "$work/$1" -mindepth 1 -maxdepth 1 -type d)
+    if [ "$programs" = dev ]; then
+        # The way in which Debian packs it, with the code of today. The patches of Debian are for its version.
+        as_user git clone -q --filter=blob:none "$(origin "$1")" "$work/$1/code" || return 1
+        as_user cp -r "$source/debian" "$work/$1/code/"
+        rm -rf "$work/$1/code/debian/patches"
+        date=$(git -c safe.directory='*' -C "$work/$1/code" log -1 --format=%cd --date=format:%Y%m%d%H%M)
+        old=$(in_folder "$source" dpkg-parsechangelog -S Version)
+        ! has_version "$1" "${old%-*}+dev$date" || return 0
+        source="$work/$1/code"
+        as_user sh -c 'echo "3.0 (native)" > "$1/debian/source/format"' sh "$source"
+        in_folder "$source" dch -b -v "${old%-*}+dev$date" --distribution unstable "Code of $date." || return 1
+        # What changed since that version is not a mistake.
+        rm -f "$source"/debian/*.symbols
+    else
+        ! has_version "$1" "$(in_folder "$source" dpkg-parsechangelog -S Version)~a13+1" || return 0
+        in_folder "$source" dch -b -l "~a13+" --distribution trixie "Made for Debian 13." || return 1
+    fi
+    # Only for GNOME, and that of Debian 13 cannot with this.
+    sed -i '/dh-sequence-gnome,/d' "$source/debian/control"
+    set -- "$1" "$source"
+    if is_testing; then apt-get build-dep -y "$2"; else apt-get build-dep -y -t trixie-backports "$2"; fi || return 1
+    in_folder "$2" env DEB_BUILD_OPTIONS="nocheck nodoc noautodbgsym parallel=$jobs" nice dpkg-buildpackage -b -uc -us || return 1
+}
+[ "$programs" = new ] || debian="$debian xdg-desktop-portal-umbriel"
+failed=
+for program in $debian; do
+    step "$program" "$program"
+    if build "$program" > "$work.$program.log" 2>&1; then
+        # Only the packages that are already installed: the others are not needed.
+        files=
+        for file in "$work/$program"/*.deb; do
+            [ -e "$file" ] || continue
+            name=$(dpkg-deb -f "$file" Package)
+            ! dpkg-query -W -f '${Status}' "$name" 2>/dev/null | grep -q ' installed$' || files="$files $file"
+        done
+        if [ -z "$files" ]; then
+            say "It is already the newest." "Ya es el más nuevo."
+            continue
+        fi
+        # shellcheck disable=SC2086 # One word per file.
+        apt-get install -y --no-install-recommends --allow-downgrades $files || failed="$failed $program"
+    else
+        failed="$failed $program"
+    fi
+done
+# The shell works with any of them.
+[ -z "$failed" ] || say "These could not be made, and those that there were stay:$failed. What happened is in $work.*.log" \
+    "Estos no se pudieron hacer, y quedan los que había:$failed. Lo que pasó está en $work.*.log"

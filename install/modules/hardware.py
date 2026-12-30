@@ -146,8 +146,8 @@ def needs(computer):
                 "Wi-Fi of Broadcom without a free driver. It needs one installed by hand: https://wiki.debian.org/wl",
                 "Wifi de Broadcom sin controlador libre. Necesita uno puesto a mano: https://wiki.debian.org/wl"))
         elif not drivers and kind != SOUND and not computer["virtual"]:
-            warnings.append(tr(f"{kind} ({name}): Debian 13 has no driver for it. The code is {modalias}",
-                               f"{kind} ({name}): Debian 13 no tiene controlador. El código es {modalias}"))
+            warnings.append(tr(f"{kind} ({name}): this Debian has no driver for it. The code is {modalias}",
+                               f"{kind} ({name}): este Debian no tiene controlador. El código es {modalias}"))
         row = (kind, f"{name}, {'/'.join(drivers)}" if drivers else name, packages)
         if row not in rows:
             rows.append(row)

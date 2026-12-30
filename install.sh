@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs this shell and its edit of Umbriel on Debian 13, also on one just installed without any desktop.
+# Installs this shell and its edit of Umbriel on Debian 13 or testing, also on one just installed without any desktop.
 # Run it again with newer files to update. See install/README.md.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -12,6 +12,9 @@ usage() {
   --skip A,B        all but these parts
   --prebuilt        Umbriel already compiled, without asking
   --build           compile Umbriel, without asking
+  --programs WHICH  debian: those of Debian, the most tested. By default, the last ones chosen, or these
+                    new: the last versions of Quickshell and WirePlumber, made here
+                    dev: the code of today, still to be published; it may fail
   --yes             do not ask before starting
   --replace-login   use the login screen of this shell even if there is another one
   --umbriel FOLDER  source code of Umbriel (by default, the \"umbriel\" folder next to this one)
@@ -22,6 +25,9 @@ Parts:" \
   --skip A,B         todas menos estas partes
   --prebuilt         Umbriel ya compilado, sin preguntar
   --build            compilar Umbriel, sin preguntar
+  --programs CUÁLES  debian: los de Debian, los más probados. Por defecto, los últimos elegidos, o estos
+                     new: las últimas versiones de Quickshell y WirePlumber, hechas aquí
+                     dev: el código de hoy, aún sin publicar; puede fallar
   --yes              no preguntar antes de empezar
   --replace-login    usar la pantalla de inicio de esta shell aunque haya otra
   --umbriel CARPETA  código de Umbriel (por defecto, la carpeta \"umbriel\" junto a esta)
@@ -40,6 +46,8 @@ ask=true
 dry=
 replace_login=
 how=
+# The ones chosen the last time.
+programs=$(cat /usr/local/share/umbriel-edit/programs 2>/dev/null || echo debian)
 only=$MODULES
 skip=
 umbriel="$here/../umbriel"
@@ -49,12 +57,15 @@ while [ $# -gt 0 ]; do
         --dry-run) dry=1 ;;
         --replace-login) replace_login=1 ;;
         --prebuilt | --build) how=${1#--} ;;
-        --only | --skip | --umbriel)
+        --only | --skip | --umbriel | --programs)
             [ $# -ge 2 ] || { usage; exit 2; }
             case "$1" in
                 --only) only=$(parts "$2") ;;
                 --skip) skip=$(parts "$2") ;;
                 --umbriel) umbriel=$2 ;;
+                --programs)
+                    case "$2" in debian | new | dev) programs=$2 ;; *) usage; exit 2 ;; esac
+                    ;;
             esac
             shift
             ;;
@@ -78,15 +89,21 @@ done
 [ "$(id -u)" -ne 0 ] || fail "Run it as your user, not as root: it asks for the password when needed." \
     "Ejecútalo con tu usuario, no como root: pide la contraseña cuando hace falta."
 . /etc/os-release
-[ "${ID:-}" = debian ] && [ "${VERSION_ID:-}" = 13 ] || fail "This installer is for Debian 13 (this is ${PRETTY_NAME:-unknown})." \
-    "Este instalador es para Debian 13 (esto es ${PRETTY_NAME:-desconocido})."
+case "$release" in
+    trixie) ;;
+    forky) say "This is Debian testing: it has newer programs, but it changes almost every day and something may stop working after an update." \
+        "Esto es Debian testing: trae programas más nuevos, pero cambia casi cada día y algo puede dejar de funcionar tras una actualización." ;;
+    *) fail "This installer is for Debian 13 and testing (this is ${PRETTY_NAME:-unknown})." \
+        "Este instalador es para Debian 13 y testing (esto es ${PRETTY_NAME:-desconocido})." ;;
+esac
 case "$(dpkg --print-architecture)" in
     amd64 | arm64) ;;
     *) fail "Only for 64-bit PCs and ARM (amd64, arm64)." "Solo para PC y ARM de 64 bits (amd64, arm64)." ;;
 esac
 # The package, if there is one for this kind of computer.
 package=
-for file in "$here"/../umbriel-edit_*_"$(dpkg --print-architecture)".deb; do
+# It is compiled with the libraries of Debian 13, and testing has others.
+is_testing || for file in "$here"/../umbriel-edit_*_"$(dpkg --print-architecture)".deb; do
     [ ! -f "$file" ] || package=$(cd "$(dirname "$file")" && pwd)/${file##*/}
 done
 if has "$chosen" umbriel; then
@@ -123,6 +140,7 @@ fi
 if has "$chosen" packages || has "$chosen" umbriel; then
     space=2
     [ "$how" != build ] || space=4
+    [ "$programs" = debian ] || space=6
     [ "$(df --output=avail -k "$HOME" | tail -n 1)" -gt 1000000 ] && [ "$(df --output=avail -k /usr | tail -n 1)" -gt ${space}000000 ] \
         || fail "$space GB of free space are needed." "Hacen falta $space GB libres."
 fi
@@ -152,7 +170,7 @@ fi
 
 if [ -n "$system" ]; then
     # shellcheck disable=SC2086 # One word per module.
-    set -- /bin/sh "$here/install/system.sh" "$umbriel" "$(id -un)" "${LANG:-C}" "${dry:--}" "${later:--}" "${replace_login:--}" $system
+    set -- /bin/sh "$here/install/system.sh" "$umbriel" "$(id -un)" "${LANG:-C}" "${dry:--}" "${later:--}" "${replace_login:--}" "$programs" $system
     if [ -n "$dry" ]; then "$@"; else as_root "$@"; fi
 fi
 if has "$chosen" login && [ -z "$dry" ]; then

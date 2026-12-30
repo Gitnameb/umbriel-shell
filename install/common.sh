@@ -21,13 +21,18 @@ as_root() {
     fi
 }
 
+# trixie is Debian 13; forky is testing, and will be Debian 14. Unstable calls itself forky too.
+release=$(. /etc/os-release && [ "${ID:-}" = debian ] && echo "${VERSION_CODENAME:-}") || release=
+is_testing() { [ "$release" = forky ]; }
+
 # Every part of the installer, in order. Each one is a file in modules/ and can be run on its own: ./install.sh --only NAME
-MODULES="packages hardware umbriel login network shutdown startup shell"
+MODULES="packages programs hardware umbriel login network shutdown startup shell"
 # The only one that does not need root.
 USER_MODULES="shell"
 about() {
     case "$1" in
         packages) say "repositories and packages of the desktop, about 1 GB" "repositorios y paquetes del escritorio, unos 1 GB" ;;
+        programs) say "Quickshell and WirePlumber: those of Debian, or newer ones (--programs)" "Quickshell y WirePlumber: los de Debian, o más nuevos (--programs)" ;;
         hardware) say "what the hardware of this computer needs: firmware and video" "lo que necesita el hardware de este equipo: firmware y vídeo" ;;
         umbriel) say "Umbriel in /usr/local, already compiled or compiling it here" "Umbriel en /usr/local, ya compilado o compilándolo aquí" ;;
         login) say "login screen on starting, if there is none" "pantalla de inicio de sesión al arrancar, si no hay ninguna" ;;
@@ -38,6 +43,8 @@ about() {
         *) return 1 ;;
     esac
 }
+# apt_new PACKAGE...: those that Debian 13 has too old, or does not have. Testing already has them new, and must not take them from the 13.
+apt_new() { if is_testing; then apt_install "$@"; else apt_install -t trixie-backports "$@"; fi; }
 # How it is compiled, here and in the package.
 UMBRIEL_OPTIONS="--buildtype=release --prefix=/usr/local -Dtests=disabled -Dharness=disabled -Dinit=systemd"
 name_session() { sed -i 's/^Name=.*/Name=Umbriel Edit/; s/^Comment=.*/Comment=A personal edit of Umbriel, with its own shell/' "$1"; }

@@ -15,10 +15,10 @@ packages=$(python3 -I "$(dirname "$0")/hardware.py" --packages)
 case "$packages" in
     *firmware-* | *microcode*)
         if ! apt-cache policy | grep -q 'c=non-free-firmware'; then
-            put /etc/apt/sources.list.d/debian-firmware.sources <<'END'
+            put /etc/apt/sources.list.d/debian-firmware.sources <<END
 Types: deb
 URIs: http://deb.debian.org/debian
-Suites: trixie
+Suites: $release
 Components: non-free-firmware
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 END
