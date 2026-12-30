@@ -24,11 +24,11 @@ Item {
         color: Theme.text
         font { family: Theme.fontFamily; pixelSize: 17 }
     }
-    ShellButton {
+    IconButton {
         visible: Notifications.all.length > 0
         anchors.right: parent.right
-        focusable: true
-        text: Translations.t.clearAll
+        y: -3
+        glyph: "broom"
         onClicked: Notifications.dismissAll(Notifications.all)
     }
     Text {

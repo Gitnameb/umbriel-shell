@@ -10,18 +10,7 @@ Item {
     readonly property real sideWidth: isSplit ? splitAt - 10 : width
     readonly property var current: Clipboard.entries[list.currentIndex] ?? null
     signal chosen()
-    onVisibleChanged: {
-        list.currentIndex = 0;
-        pointer = null;
-    }
-
-    // Only a pointer that moves chooses: not one that was already there, nor the list going by under it with the arrows.
-    property var pointer: null
-    function hasMoved(place) {
-        const moved = pointer !== null && (place.x !== pointer.x || place.y !== pointer.y);
-        pointer = place;
-        return moved;
-    }
+    onVisibleChanged: list.currentIndex = 0
 
     // The launcher keeps the keyboard and passes these on.
     function move(steps) {
@@ -52,11 +41,11 @@ Item {
         color: Theme.text
         font { family: Theme.fontFamily; pixelSize: 17 }
     }
-    ShellButton {
+    IconButton {
         visible: Clipboard.entries.some(e => !e.pinned)
         x: root.sideWidth - width
-        focusable: true
-        text: Translations.t.clearAll
+        y: -3
+        glyph: "broom"
         onClicked: Clipboard.remove(Clipboard.entries.filter(e => !e.pinned).map(e => e.id))
     }
     Text {
@@ -93,24 +82,16 @@ Item {
             topRightRadius: topLeftRadius
             bottomLeftRadius: index === list.count - 1 ? 14 : 4
             bottomRightRadius: bottomLeftRadius
-            color: ListView.isCurrentItem || isPointed ? Theme.highlight : Theme.surface
+            color: ListView.isCurrentItem ? Theme.highlight : isPointed ? Theme.mix(Theme.surface, Theme.highlight, 0.3) : Theme.surface
 
             MouseArea {
                 id: mouse
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: root.choose(entry.modelData)
-                function follow() {
-                    if (root.hasMoved(mapToItem(root, mouseX, mouseY)) && !pause.running) {
-                        pause.start();
-                    }
-                }
-                onEntered: follow()
-                onPositionChanged: follow()
-                onExited: pause.stop()
+                // With both sides, a click shows it in the other one, and a double click copies it.
+                onClicked: root.isSplit ? list.currentIndex = entry.index : root.choose(entry.modelData)
+                onDoubleClicked: root.choose(entry.modelData)
             }
-            // Not the ones that the pointer only crosses on its way to the other side.
-            Timer { id: pause; interval: 120; onTriggered: list.currentIndex = entry.index }
             Glyph {
                 visible: entry.kind !== "color" && entry.kind !== "image"
                 x: 14
