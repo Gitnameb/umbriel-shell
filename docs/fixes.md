@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## Bluetooth took longer to turn off by itself
+
+2026-12-30 · `AutoOff.qml`
+
+- **What.** Set to turn off after 15 minutes without use, it took 37. The same could happen to Wi-Fi and the hotspot.
+- **Why.** The count was a timer that started again each time that the shell reloaded, as it does when one of its files changes.
+- **How.** What is kept is when it started to be without use, in a `PersistentProperties`, which a reload does not erase. After reloading, it waits for the rest, and at least 5 seconds, as what is connected takes a moment to be known.
+
 ## Letters missing in the on-screen keyboard
 
 2026-12-30 · `screen-keyboard.py`, `Keyboard.qml`

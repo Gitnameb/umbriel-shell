@@ -4,7 +4,7 @@ import Quickshell.Networking
 
 // Turns off Wi-Fi, the hotspot and Bluetooth after some time without use, and tells it. Each one has its own time.
 Scope {
-    component Watch: Timer {
+    component Watch: Scope {
         id: watch
         required property string title
         required property string icon
@@ -12,11 +12,36 @@ Scope {
         required property bool isIdle
         signal timeUp()
 
-        interval: Math.max(1, minutes * 60000)
-        running: Settings.isLoaded && minutes > 0 && isIdle
-        onTriggered: {
-            Quickshell.execDetached(["notify-send", "-a", title, "-i", icon, Translations.t.turnedOff, Translations.t.unusedFor.arg(minutes)]);
-            timeUp();
+        readonly property double startTime: Date.now()
+        onIsIdleChanged: {
+            if (isIdle) {
+                start();
+            } else {
+                saved.idleSince = 0;
+            }
+        }
+        // Right after a reload it goes on counting from before. Later, what is saved is of another time.
+        function start() {
+            if (isIdle && (saved.idleSince === 0 || Date.now() - startTime > 10000)) {
+                saved.idleSince = Date.now();
+            }
+        }
+        // When it started to be without use. It is kept when the shell reloads, which would start to count again.
+        PersistentProperties {
+            id: saved
+            reloadableId: `autoOff-${watch.icon}`
+            property double idleSince: 0
+            onLoaded: watch.start()
+            onReloaded: watch.start()
+        }
+        Timer {
+            // Not at once: after a reload, what is connected takes a moment to be known.
+            interval: Math.max(5000, saved.idleSince + watch.minutes * 60000 - Date.now())
+            running: Settings.isLoaded && watch.minutes > 0 && watch.isIdle && saved.idleSince > 0
+            onTriggered: {
+                Quickshell.execDetached(["notify-send", "-a", watch.title, "-i", watch.icon, Translations.t.turnedOff, Translations.t.unusedFor.arg(watch.minutes)]);
+                watch.timeUp();
+            }
         }
     }
 
