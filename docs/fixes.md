@@ -14,8 +14,9 @@ What went wrong, why, and how it was solved, newest first. For whoever touches t
   | Kick | endless | goes up since it was opened | "Paused", with the time at 0 once it is over |
   | YouTube | endless | goes up to 15 seconds and starts again | not checked |
   | TikTok | endless | goes up since it was opened | not checked |
+  | Twitch | endless | goes up since it was opened | not checked |
 
-  Twitch was not checked.
+  Checked on 30 December 2026.
 - **How.** A length over 1e9 seconds is taken for a broadcast, and there is no bar. How long it has been playing is counted in `Music.qml`, only with the time at which it started, because the one of YouTube cannot be trusted. It starts from the one of the browser, in case it was open before the shell. Paused and over are the same for the browser, so both say "Stopped". For how long the channel has been broadcasting is not given.
 
 ## The clipboard showed things without asking
@@ -81,3 +82,107 @@ What went wrong, why, and how it was solved, newest first. For whoever touches t
 - **What.** It changed with the time.
 - **Why.** The width of the time has decimals, so the icon after it fell between two pixels.
 - **How.** The width is rounded.
+
+## Pinned windows without their place
+
+2026-12-28 · `PinnedApps.qml`
+
+- **What.** Those already open when the shell started were taken for windows without one.
+- **Why.** The windows are known before the workspaces, and on a reload even before the pins are read.
+- **How.** They are given another chance while the shell starts.
+
+## Clicks lost just after the wheel
+
+2026-12-28 · `SmoothWheel.qml`
+
+- **What.** The first click after scrolling a list did nothing.
+- **Why.** `Flickable` takes a turn of the wheel as a throw with a finger, and the click only stopped it.
+- **How.** `SmoothWheel.qml` moves the list instead. Every list that scrolls needs one.
+
+## Memory that was not given back
+
+2026-12-28 · `start.sh`
+
+- **What.** The shell kept about 100 MB that it no longer used.
+- **Why.** The memory allocator of Quickshell keeps it for later.
+- **How.** `start.sh` tells it to give it back. Applications are opened without that setting.
+
+## Permissions asked again in each session
+
+2026-12-28 · `open-app.sh`
+
+- **What.** A screen recorder asked which screen every time.
+- **Why.** Portals save permissions for the unit where a program runs, and all of them ran as the shell.
+- **How.** Each application is opened under its own name.
+
+## Dark pixels around the glass border
+
+2026-12-28 · `PanelRegion.qml`, `RoundRegion.qml`
+
+- **What.** A dark line could be seen between the panel and its border.
+- **Why.** The background ended a pixel before the border.
+- **How.** It reaches the edge, and its corners follow the painted ones.
+
+## A binding loop in the airplane mode
+
+2026-12-28 · `Airplane.qml`
+
+- **What.** Qt warned of a loop when it finished switching.
+- **Why.** It cleared, while it was being worked out, one of the values that tell whether it is still switching.
+- **How.** It is cleared after working it out.
+
+## Rules that also changed the dialogs
+
+2026-12-27 · `WindowRules.qml`
+
+- **What.** The dialogs of an application opened like its main window, and saving a tiled window also tiled the ones that float.
+- **Why.** The rule was for the whole application.
+- **How.** Dialogs keep only how it looks; one that belongs to another window has rules of its own, by its title. Saving a tiled window no longer says that it is tiled.
+
+## The hotspot tile was missing
+
+2026-12-27 · `Hotspot.qml`
+
+- **What.** It did not appear until the shell started again.
+- **Why.** The Wi-Fi device appears before its name, and the question about it failed.
+- **How.** It waits for the name.
+
+## The hotspot refused 5 GHz
+
+2026-12-27 · `hotspot.sh`, `hotspot-channel.py`
+
+- **What.** Some Intel cards only shared in 2.4 GHz.
+- **Why.** They forget the country while they share in 2.4 GHz, and without it 5 GHz is not allowed.
+- **How.** The hotspot stops for a moment, for the card to know it again, and uses a channel that is allowed.
+
+## Applications left in the previous theme
+
+2026-12-27 · `AppTheme.qml`
+
+- **What.** A quick change left some settings light and others dark.
+- **Why.** They were changed one by one.
+- **How.** They change in one go, and go back to what they had when the option is turned off.
+
+## The clipboard stopped working
+
+2026-12-27 · `clipboard.py`, `Clipboard.qml`
+
+- **What.** A large image could block the program it came from, and after a reload nothing more was kept.
+- **Why.** Nobody read what `wl-paste` sends, and nobody started it again if it stopped.
+- **How.** What it sends is read, and it is started again.
+
+## Icons that were not drawn
+
+2026-12-27 · `Glyph.qml`
+
+- **What.** With the shadow of the text, some icons were missing.
+- **Why.** In Qt, a shape that starts empty may never show inside a layer.
+- **How.** They are created once they have something to draw.
+
+## Files over Bluetooth
+
+2026-12-26 · `bluetooth-agent.py`
+
+- **What.** Without Evolution they could not be received, and later they arrived empty.
+- **Why.** `obexd` waits for the contacts of Evolution, and it only writes inside its own folder.
+- **How.** It starts without contacts, and the files are received in its folder and moved to the downloads once complete.

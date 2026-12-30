@@ -151,7 +151,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 
 ## Contributing
 
-What went wrong before, why, and how it was solved is in [docs/fixes.md](docs/fixes.md): add what you fix.
+Why things are the way they are is in [docs/decisions.md](docs/decisions.md), and what went wrong before, why, and how it was solved in [docs/fixes.md](docs/fixes.md): add yours.
 
 Code, comments and commit messages are in English. Every visible text goes in `Translations.qml`, never in the other
 files. To add a language, copy the `en` list there and translate its values.

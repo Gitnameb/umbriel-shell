@@ -1,0 +1,83 @@
+# Decisions
+
+Why things are the way they are, to know it before changing them. What went wrong is in [fixes.md](fixes.md), and what was left out in the [ideas](ideas/README.md).
+
+## In general
+
+- **The shell is apart from Umbriel.** It asks for everything through the socket of Umbriel, so each one can change or start again on its own.
+- **Nothing runs without being used.** Helpers start with what needs them and stop with it, and nothing is measured for the bar with the screens off. The hotspot and the virtual screen are off when the computer starts.
+- **The pages of the settings exist only while they are open.** All of them together took about a tenth of the memory, and made the launcher slower to open.
+- **Problems of other programs are not patched here.** What comes from Umbriel, WirePlumber or an application is written down to report it. Working around it here would hide it and be left behind when they fix it.
+- **Every text is in one file.** `Translations.qml`, in English and Spanish, to add a language without touching the rest.
+
+## Bar
+
+- **Workspaces at the left, system at the right.** What belongs to windows is together, with the mode of the workspace next to them.
+- **Only the icons of the workspace on screen.** The others are just their number, with a dot when one of their applications has notifications. By default, three workspaces are always there.
+- **Each group is its own island.** With three big islands, things that already were in groups were put together. Each one is as big as what it has.
+- **What is in use appears by itself.** The microphone, the camera, the screen and the location only show while a program uses them.
+- **A dimmed icon is on without any use.** Wi-Fi without a network or Bluetooth without devices. When off, they are not there.
+- **Windows are pinned, not applications.** Several of the same application can be pinned, each with its place and where it floated.
+- **There is a second bar over what is in fullscreen.** Umbriel puts a window in fullscreen over the bar. The other one only exists while the launcher is open.
+
+## Launcher
+
+- **Two sides, depending on the tab.** What is chosen at the left and its contents at the right: calendar, weather, music and clipboard. The applications and the notifications have the tiles there. On a low screen there is only the left side.
+- **The icon of a tile is the switch.** The rest of it opens its options, so there is no need for another button.
+- **Four rows of tiles, and the rest by scrolling.** So that the launcher does not grow with each new one.
+- **The session actions are in a button under the settings.** A row at the bottom made the launcher taller.
+- **There are no categories.** Typing a few letters is faster. They are kept in the [ideas](ideas/README.md).
+
+## Clipboard
+
+- **Only in memory.** What is copied can be private, so it is gone when the session ends. There are 50 things at most, and what password managers mark as secret is not kept.
+- **What is pinned is kept on the disk.** A pin that is gone the next day would be of no use. It is in a folder that only the user can open, without encryption.
+- **Links are only shown.** Loading the page would tell the site that it was copied. The name of the site is the real one, not what comes before an `@`.
+- **One file for each thing that is saved.** `.txt` or `.png`, to open, share or delete each one on its own. In the documents, as both are together.
+
+## Music
+
+- **Lyrics only from the songs of this computer.** From their tags or an `.lrc` file. Nothing is asked to any site.
+- **Three tones, and a bolder line.** What was sung is fainter than what is to come, and the current line stands out without depending on the accent color.
+- **The sounds of an application move together.** Easy Effects is left out, as it is not something that one listens to, and WirePlumber remembers the volumes.
+
+## Calendar and weather
+
+- **Each person links Google with a key of their own.** The shell has no server and shares no key. The key and the permission stay in the computer, only readable by the user.
+- **The weather comes from Open-Meteo.** It is free and needs no account. Nothing is asked until a city is chosen.
+- **Each kind of weather has its own icon.** More drops or flakes are more rain or snow. They are told apart at the size of the bar, so the heavy ones have a few big drops instead of many small ones.
+- **Showers have a dark cloud and a clear one.** The dark one rains, and the clear one tells that it will soon stop.
+- **Fog and ice are on the ground.** It is where they are in reality: buildings and a tree in the fog, and ice under the freezing rain.
+
+## Connections and energy
+
+- **Airplane mode can leave Bluetooth on.** Always for a connected keyboard or mouse, as the computer could not be used without them. When it is turned off, it brings back what was on.
+- **Bluetooth is turned off by blocking its radio.** BlueZ turns it on at every start, and the system does remember what is blocked.
+- **Each saved Bluetooth device is tried once, and only one of sound.** Nothing tells whether the phone is using it, and some can be with two at once: insisting could take it away.
+- **The heat warning waits.** Peaks of a few seconds are normal, so they do not count. The colors start at 80 and 90 % of the limit that the hardware itself gives.
+
+## Windows
+
+- **Rules start from an open window.** From its button or its icon, so there is no name to guess. They can be only for a title.
+- **At most three tiled windows.** The rest float in the master mode, as more of them would be too narrow.
+- **The icons are those of the buttons that Umbriel draws.** The same drawing and stroke, so that the same action always looks the same.
+
+## Lock screen and login
+
+- **The lock screen is another program.** If the shell fails, the session stays locked, and it is started again if it stops. It replaces hyprlock.
+- **The on-screen keyboard writes in the password directly.** There it does not go through any other program.
+- **The login screen is not used until it is asked for.** A failure there would leave the computer without a way in. The installer can put it in place and bring the other one back.
+
+## Look
+
+- **Icons of its own.** They do not depend on the icon theme and take any color. They are lines of the same width, and filled when it helps to tell them apart.
+- **Not every icon is rounded.** Some read better at a small size with straight corners, as there is more room inside.
+- **The accent color can be left out of texts and icons.** Some are hard to read over some backgrounds. Buttons, sliders and switches keep it.
+- **The text has a shadow when the panels are transparent.** Without a color behind, it could not be read over some wallpapers. It can be turned off.
+- **Everything takes the same part of any screen.** The scale follows the resolution, unless one is written in the configuration of Umbriel.
+
+## Installer
+
+- **Umbriel comes already compiled.** It takes seconds and no tools. Compiling it stays as a choice, and is what happens where there is no package.
+- **Each part can be run on its own.** A failure tells how to go on, and `--dry-run` rehearses it without changing anything.
+- **The boot menu hides with a single system.** It only made the start slower. The settings can bring it back.
