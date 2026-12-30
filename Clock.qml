@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 
 // Bar clock: time and weekday on one side; day, month and year on the other. The calendar is in the launcher.
-// On a birthday, the time is made of candles, and the rest takes their colors.
+// On a birthday, the time is made of candles, and the weekday takes one of their colors.
 // With a place in the settings, the weather is at the other side of the date, and opens its own tab.
 Rectangle {
     id: root
@@ -18,10 +18,6 @@ Rectangle {
     readonly property var birthdays: GoogleCalendar.on(clock.date).filter(e => e.isBirthday).map(e => e.title)
     readonly property bool isBirthday: birthdays.length > 0
     readonly property var candleColors: ["#ff8fb1", "#7cc4ff", "#ffd166", "#8ee6a8"]
-    // Lighter than the candles, as the letters are small.
-    function festive(index, usual) {
-        return isBirthday ? Qt.lighter(candleColors[index], 1.15) : usual;
-    }
 
     implicitWidth: row.implicitWidth + 12
     implicitHeight: 34
@@ -103,16 +99,17 @@ Rectangle {
                 anchors { right: parent.right; rightMargin: -1 }
                 base: root.textHeight
                 text: root.part("dddd")
-                color: root.festive(2, Theme.mutedText)
+                // Lighter than the candle, as the letters are small.
+                color: root.isBirthday ? Qt.lighter(root.candleColors[2], 1.15) : Theme.mutedText
             }
         }
         Line {}
         Item {
             width: Math.ceil(Math.max(day.implicitWidth, month.implicitWidth, year.implicitWidth))
             height: root.textHeight
-            ClockText { id: day; base: 10; text: root.part("d"); color: root.festive(0, Theme.text); font.pixelSize: 13 }
-            SmallText { id: month; base: 20; text: root.part("MMM"); color: root.festive(1, Theme.mutedText) }
-            SmallText { id: year; base: root.textHeight; text: root.part("yyyy"); color: root.festive(3, Theme.mutedText) }
+            ClockText { id: day; base: 10; text: root.part("d"); font.pixelSize: 13 }
+            SmallText { id: month; base: 20; text: root.part("MMM") }
+            SmallText { id: year; base: root.textHeight; text: root.part("yyyy") }
         }
         Line { visible: weather.visible }
         Item {

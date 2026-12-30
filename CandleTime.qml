@@ -44,6 +44,7 @@ Row {
             required property string modelData
             required property int index
             readonly property bool isColon: modelData === ":"
+            readonly property bool isFour: modelData === "4"
             readonly property color wax: root.colors[index > 2 ? index - 1 : index]
             width: isColon ? 7 : shape.implicitWidth
             height: root.base
@@ -54,20 +55,28 @@ Row {
                 text: digit.modelData
                 font { family: Theme.fontFamily; pixelSize: 21; weight: Font.Bold }
             }
+            component Wax: ShapePath {
+                strokeColor: Qt.lighter(digit.wax, 1.25)
+                strokeWidth: 1
+                joinStyle: ShapePath.RoundJoin
+                fillColor: digit.wax
+            }
             Shape {
-                visible: !digit.isColon
+                visible: !digit.isColon && !digit.isFour
                 // A path of text starts higher than a text.
                 y: shape.y + 3.5
                 width: shape.width
                 height: shape.height
                 preferredRendererType: Shape.CurveRenderer
-                ShapePath {
-                    strokeColor: Qt.lighter(digit.wax, 1.25)
-                    strokeWidth: 1
-                    joinStyle: ShapePath.RoundJoin
-                    fillColor: digit.wax
-                    PathText { text: shape.text; font: shape.font }
-                }
+                Wax { PathText { text: shape.text; font: shape.font } }
+            }
+            // The one of the letters is two pieces, and where they cross it would be empty. This is the same one in a single piece.
+            Shape {
+                visible: digit.isFour
+                width: shape.width
+                height: root.base
+                preferredRendererType: Shape.CurveRenderer
+                Wax { PathSvg { path: "M1.10 17.44L1.10 14.81L7.90 4.06L12.09 4.06L12.09 14.75L14.12 14.75L14.12 17.44L12.09 17.44L12.09 20.33L8.89 20.33L8.89 17.44zM4.47 14.75L4.47 14.62L8.82 7.73L8.95 7.73L8.95 14.75z" } }
             }
             // The wick.
             Rectangle { visible: !digit.isColon; x: parent.width / 2 - 0.5; y: 4; width: 1; height: 2.5; color: "#6b4a3a" }
