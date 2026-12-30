@@ -180,10 +180,10 @@ Item {
                             }
                         }
                     }
-                    // Out of the square of today, not to cover the number.
+                    // On the corner of the square, not to cover the number.
                     Glyph {
                         visible: cell.birthday !== null
-                        anchors { horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: 21; verticalCenter: parent.verticalCenter; verticalCenterOffset: -18 }
+                        anchors { horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: 15; verticalCenter: parent.verticalCenter; verticalCenterOffset: -15 }
                         opacity: cell.isOfMonth ? 1 : 0.5
                         size: 18
                         name: "cake"
