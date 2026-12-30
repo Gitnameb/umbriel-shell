@@ -1,10 +1,27 @@
 import QtQuick
 
-// Settings of the shell and of Umbriel: a list of sections, each one with its page.
+// Settings of the shell and of Umbriel: a list of sections at the left, and the page of the chosen one at the right. With a single side, the
+// page takes the place of the list.
 FocusScope {
     id: root
-    // Key of the open page; empty for the list.
+    // Where the line between the two sides is; 0 when there is only one.
+    property real splitAt: 0
+    readonly property bool isSplit: splitAt > 0
+    // No page is loaded while nobody sees it.
+    property bool isOnDisplay: true
+    // Key of the open page; empty for the list, or for the first page with two sides.
     property string page: ""
+    readonly property string shownPage: page === "" && isSplit && isOnDisplay ? "appearance" : page
+    // There is somewhere to go back to.
+    readonly property bool isInside: isSplit ? "parent" in current : page !== ""
+    // The one of the list that the page belongs to.
+    readonly property string section: {
+        let key = shownPage;
+        while (pages[key]?.parent) {
+            key = pages[key].parent;
+        }
+        return key;
+    }
     // To hide the launcher for a moment, and to come back to a page.
     signal leaving()
     signal returning(string page)
@@ -57,7 +74,29 @@ FocusScope {
         startup: { title: Translations.t.bootMenu },
         about: { title: Translations.t.about }
     })
-    readonly property var current: pages[page] ?? {}
+    readonly property var sections: [
+        [
+            { name: "appearance", glyph: "palette", about: Translations.t.appearanceSection },
+            { name: "bar", glyph: "bar", about: Translations.t.barSection },
+            { name: "googleCalendar", glyph: "calendar", about: Translations.t.googleCalendar.section },
+            { name: "weather", glyph: "cloud", about: Translations.t.weather.section }
+        ],
+        [
+            { name: "windows", glyph: "window", about: Translations.t.windowsSection },
+            { name: "windowButtons", glyph: "window-buttons", about: Translations.t.windowButtonsSection },
+            { name: "workspaces", glyph: "apps", about: Translations.t.workspacesSection },
+            { name: "windowRules", glyph: "gear", about: Translations.t.windowRulesSection }
+        ],
+        [
+            { name: "screen", glyph: "computer", about: Translations.t.screenSection },
+            { name: "lock", glyph: "lock", about: Translations.t.lockSection },
+            { name: "mouse", glyph: "mouse", about: Translations.t.mouseSection },
+            { name: "keyboard", glyph: "keyboard", about: Translations.t.keyboardSection },
+            { name: "startup", glyph: "power", about: Translations.t.startup },
+            { name: "about", glyph: "info" }
+        ]
+    ]
+    readonly property var current: pages[shownPage] ?? {}
 
     // The windows that the page "windowRule" is about, as WindowRules.of() takes them.
     property string ruleApp: ""
@@ -86,24 +125,56 @@ FocusScope {
             UmbrielSettings.read(current.keys ?? []);
         }
         if (byKeyboard) {
-            header.focusBack();
+            if (isInside) {
+                header.focusBack();
+            }
         }
     }
     function back() {
         openPage(current.parent ?? "");
     }
 
+    // Only the names: what each one has is at its side.
+    ScrollColumn {
+        visible: root.isSplit
+        width: root.splitAt - 10
+        maxHeight: parent.height
+        Repeater {
+            model: root.sections
+            Column {
+                id: names
+                required property var modelData
+                width: parent.width
+                Repeater {
+                    model: names.modelData
+                    ShellButton {
+                        required property var modelData
+                        width: parent.width
+                        maxWidth: width
+                        implicitHeight: 31
+                        focusable: true
+                        glyph: modelData.glyph
+                        text: root.pages[modelData.name].title
+                        active: root.section === modelData.name
+                        onClicked: root.openPage(modelData.name)
+                    }
+                }
+            }
+        }
+    }
     PageHeader {
         id: header
-        width: parent.width
+        x: root.isSplit ? root.splitAt + 10 : 0
+        width: parent.width - x
         title: root.current.title ?? Translations.t.settings
-        canGoBack: root.page !== ""
+        canGoBack: root.isInside
         onBack: root.back()
     }
     ScrollColumn {
         id: scroll
+        x: header.x
         y: 48
-        width: parent.width
+        width: parent.width - x
         maxHeight: parent.height - y
 
         // Pages only exist while open: together they took more memory than the rest of the launcher.
@@ -113,47 +184,35 @@ FocusScope {
             property bool wasOpen: false
             default property alias component: loader.sourceComponent
             id: loader
-            readonly property bool isOpen: root.page === name
+            readonly property bool isOpen: root.shownPage === name
             onIsOpenChanged: wasOpen = wasOpen || isOpen
             active: isOpen || staysLoaded && wasOpen
             visible: isOpen
             width: parent.width
         }
-        component Section: ListRow {
-            property string name: ""
-            width: parent.width
-            title: root.pages[name]?.title ?? ""
-            endGlyph: "chevron-right"
-            onClicked: root.openPage(name)
-        }
-        Column {
-            visible: root.page === ""
-            width: parent.width
-            spacing: 2
-            Section { last: false; name: "appearance"; glyph: "palette"; status: Translations.t.appearanceSection }
-            Section { first: false; last: false; name: "bar"; glyph: "bar"; status: Translations.t.barSection }
-            Section { first: false; last: false; name: "googleCalendar"; glyph: "calendar"; status: Translations.t.googleCalendar.section }
-            Section { first: false; name: "weather"; glyph: "cloud"; status: Translations.t.weather.section }
-        }
-        Column {
-            visible: root.page === ""
-            width: parent.width
-            spacing: 2
-            Section { last: false; name: "windows"; glyph: "window"; status: Translations.t.windowsSection }
-            Section { first: false; last: false; name: "windowButtons"; glyph: "window-buttons"; status: Translations.t.windowButtonsSection }
-            Section { first: false; last: false; name: "workspaces"; glyph: "apps"; status: Translations.t.workspacesSection }
-            Section { first: false; name: "windowRules"; glyph: "gear"; status: Translations.t.windowRulesSection }
-        }
-        Column {
-            visible: root.page === ""
-            width: parent.width
-            spacing: 2
-            Section { last: false; name: "screen"; glyph: "computer"; status: Translations.t.screenSection }
-            Section { first: false; last: false; name: "lock"; glyph: "lock"; status: Translations.t.lockSection }
-            Section { first: false; last: false; name: "mouse"; glyph: "mouse"; status: Translations.t.mouseSection }
-            Section { first: false; last: false; name: "keyboard"; glyph: "keyboard"; status: Translations.t.keyboardSection }
-            Section { first: false; last: false; name: "startup"; glyph: "power"; status: Translations.t.startup }
-            Section { first: false; name: "about"; glyph: "info" }
+        Repeater {
+            model: root.shownPage === "" ? root.sections : []
+            Column {
+                id: group
+                required property var modelData
+                width: parent.width
+                spacing: 2
+                Repeater {
+                    model: group.modelData
+                    ListRow {
+                        required property var modelData
+                        required property int index
+                        width: parent.width
+                        first: index === 0
+                        last: index === group.modelData.length - 1
+                        glyph: modelData.glyph
+                        title: root.pages[modelData.name].title
+                        status: modelData.about ?? ""
+                        endGlyph: "chevron-right"
+                        onClicked: root.openPage(modelData.name)
+                    }
+                }
+            }
         }
 
         Page { name: "appearance"; AppearancePage { onPageRequested: page => root.openPage(page) } }

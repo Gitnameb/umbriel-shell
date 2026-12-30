@@ -35,7 +35,7 @@ PanelWindow {
         { key: "settings", glyph: "gear", name: Translations.t.settings }
     ]
     // The two sides are for the same thing, instead of having the quick settings in one.
-    readonly property bool isSplit: ["clock", "calendar", "weather", "music", "clipboard"].includes(tab)
+    readonly property bool isSplit: ["clock", "calendar", "weather", "music", "clipboard", "settings"].includes(tab)
     onVisibleChanged: {
         ScreenKeyboard.covers += visible ? 1 : -1;
         powerMenu.visible = false;
@@ -186,7 +186,7 @@ PanelWindow {
             });
         }
         // Whatever the focused element does not handle.
-        Keys.onEscapePressed: Menus.open !== null ? Menus.close() : root.tab === "settings" && settings.page !== "" ? settings.back() : root.tab === "clock" && clockPage.isInside ? clockPage.back() : root.tab === "calendar" && calendar.isInside ? calendar.back() : quickSettings.visible && quickSettings.page !== "" ? quickSettings.back() : root.visible = false
+        Keys.onEscapePressed: Menus.open !== null ? Menus.close() : root.tab === "settings" && settings.isInside ? settings.back() : root.tab === "clock" && clockPage.isInside ? clockPage.back() : root.tab === "calendar" && calendar.isInside ? calendar.back() : quickSettings.visible && quickSettings.page !== "" ? quickSettings.back() : root.visible = false
         Keys.onPressed: event => {
             if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && event.modifiers & Qt.ControlModifier) {
                 const step = event.key === Qt.Key_Tab ? 1 : root.tabs.length - 1;
@@ -339,6 +339,8 @@ PanelWindow {
         SettingsPanel {
             id: settings
             visible: root.tab === "settings"
+            splitAt: panel.isCompact ? 0 : divider.x - x
+            isOnDisplay: root.visible && visible
             onLeaving: root.visible = false
             onReturning: page => {
                 if (!root.visible) {
@@ -346,12 +348,12 @@ PanelWindow {
                     openPage(page);
                 }
             }
-            anchors { top: parent.top; bottom: parent.bottom; left: rail.right; right: divider.left; margins: 10; bottomMargin: 0 }
+            anchors { top: parent.top; bottom: parent.bottom; left: rail.right; right: panel.isCompact ? divider.left : parent.right; margins: 10; bottomMargin: 0 }
         }
 
         Rectangle {
             id: divider
-            anchors { top: parent.top; bottom: parent.bottom; right: parent.right; rightMargin: panel.isCompact ? 0 : root.isSplit ? Math.round((panel.width - rail.width) / 2) : quickSettings.width + 28 }
+            anchors { top: parent.top; bottom: parent.bottom; right: parent.right; rightMargin: panel.isCompact ? 0 : root.tab === "settings" ? panel.width - rail.width - 214 : root.isSplit ? Math.round((panel.width - rail.width) / 2) : quickSettings.width + 28 }
             // Without music there is a single text.
             visible: !panel.isCompact && (root.tab !== "music" || Music.current !== null)
             width: 1
