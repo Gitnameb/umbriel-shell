@@ -78,7 +78,7 @@ Rectangle {
             textFormat: Text.PlainText
             elide: Text.ElideRight
             color: Theme.text
-            font { family: Theme.fontFamily; pixelSize: Theme.fontSize; bold: true }
+            font { family: Theme.fontFamily; pixelSize: Theme.fontSize; weight: Font.Medium }
         }
         Text {
             visible: text !== ""
