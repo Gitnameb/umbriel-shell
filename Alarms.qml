@@ -177,7 +177,7 @@ Singleton {
 
     // To choose it.
     function hear(sound) {
-        AlertSounds.play(sound, "Alarm");
+        AlertSounds.play(sound);
     }
     // Again and again, until it is answered.
     onIsRingingChanged: {
@@ -191,7 +191,7 @@ Singleton {
     }
     function play() {
         if (isRinging && !player.running) {
-            player.command = AlertSounds.command(sounds.includes(ringing[0].sound) ? ringing[0].sound : sounds[0], "Alarm");
+            player.command = AlertSounds.command(sounds.includes(ringing[0].sound) ? ringing[0].sound : sounds[0]);
             player.running = true;
         }
     }

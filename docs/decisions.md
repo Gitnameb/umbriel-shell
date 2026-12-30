@@ -46,6 +46,7 @@ Why things are the way they are, to know it before changing them. What went wron
 
 - **Two volumes: media, and notifications with alarms.** One more for the alarms was too many controls. There is none for calls, as in Android: the applications of Linux do not say what kind of sound they make; each one has its own volume instead.
 - **The volume of the alarms is a part of the general one.** An alarm never raises it: with headphones it could hurt. It does turn the sound on if it was muted, and stops the music; then everything goes back.
+- **Their volume is the one of WirePlumber.** It keeps one for the notifications of any application, with the key of pipewire-pulse, so other mixers and applications share it. The shell first had one of its own, which nothing else knew about. Its policy by roles, with a volume for each kind of sound, was left out: it adds virtual outputs, which could clash with Easy Effects, and few applications say their kind.
 - **The notifications have no sound until it is asked for.** The alarms ring all the same. Those applications that say that they play their own are left alone.
 
 ## Clock

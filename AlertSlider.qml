@@ -7,7 +7,12 @@ QuickSlider {
     hasSwitch: true
     active: Settings.notificationSound
     worksWhenOff: true
-    value: Settings.alertVolume
+    value: AlertSounds.volume
+    onVisibleChanged: {
+        if (visible) {
+            AlertSounds.readVolume();
+        }
+    }
     onMoved: newValue => AlertSounds.setVolume(newValue)
     onToggled: {
         Settings.notificationSound = !Settings.notificationSound;

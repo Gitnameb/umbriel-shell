@@ -4,7 +4,7 @@ import QtQuick
 ScrollColumn {
     id: root
     readonly property var texts: Translations.t.clock
-    readonly property bool isMuted: Settings.alertVolume === 0
+    readonly property bool isMuted: AlertSounds.volume === 0
     signal chosen(var alarm)
 
     // "Work · Monday to Friday", or the day of the one that only rings once.
