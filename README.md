@@ -72,8 +72,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   share, and `hotspot-clients.py` tells who is connected; both use `nl80211.py`.
 - `AutoOff.qml`, `AutoOffRow.qml`: turns off Wi-Fi, the hotspot and Bluetooth after some time without use.
   What is turned off, by hand or by this, stays off on the next start; the system keeps it (`rfkill` for Bluetooth).
-- `WifiBand.qml`, `BandList.qml`: the band of a saved network or of the hotspot. `wifi-network.sh` reads and changes what NetworkManager
-  keeps about a network.
+- `WifiBand.qml`, `BandList.qml`: the band of a saved network or of the hotspot. `wifi-network.sh` reads the password that NetworkManager
+  keeps for a network, to share it.
 - `QrCode.qml`: code to scan with a phone (needs `qrencode`). `WifiSharePage.qml`: that of a saved network.
 - `VirtualScreen.qml`, `VirtualScreenPage.qml`: a phone or a tablet as one more monitor, over VNC with a password and
   encryption (needs `wayvnc` and `openssl`, and `qrencode` for the code); `virtual-screen.sh` prepares the keys. With "Open games here", it adds rules to
@@ -87,6 +87,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `Sound.qml`: the icons of the volume and the microphone. `AudioSlider.qml`: volume of the sound output or input. `AudioList.qml`: choice of sound output or input.
   `AppSounds.qml`: who is playing something, and its volume; the wheel over a window icon in the bar moves it. `AppVolumes.qml`: the list of them.
 - `WifiPassword.qml`: window that asks for a network password.
+- `PolkitPrompt.qml`: window that asks for the password when a program needs permission to change the system. There can only be one program that does it
+  in a session: with another one, such as `hyprpolkitagent`, that one asks. `systemctl --user mask hyprpolkitagent` leaves it to the shell from the next session on.
 - `BluetoothPrompt.qml`: window to pair Bluetooth devices, with their codes, and to receive files.
   `bluetooth-agent.py` talks to BlueZ (needs `python3-gi`, and `bluez-obexd` for files).
 - `AlertSounds.qml`: what the shell plays, which is the notifications, if they are wanted, and the alarms. `SoundVolumes.qml` has the two volumes, media and alerts,

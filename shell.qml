@@ -30,6 +30,7 @@ ShellRoot {
     BluetoothReconnect {}
     AutoLock { id: autoLock }
     BluetoothPrompt {}
+    PolkitPrompt {}
     ScreenPrompt {}
     ScreenKeyboardPanel { onSettingsRequested: launcher.openKeyboardSettings() }
     ScreenKeyboardRoom {}

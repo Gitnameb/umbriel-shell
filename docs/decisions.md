@@ -69,6 +69,8 @@ Why things are the way they are, to know it before changing them. What went wron
 
 ## Connections and energy
 
+- **Quickshell asks for the permissions and changes the networks.** The password for a change in the system was asked by another program, with 15 MB (6 here) and its own look, and the cable and the band were changed by scripts. NetworkManager and polkit do the work all the same. `nmcli` stays for what Quickshell does not give: the hotspot, the mobile network, the points in range and the saved passwords.
+- **A band that does not connect goes back to the one before.** It would leave the computer without a network. It goes back when the connection stops trying, or after 30 seconds.
 - **Airplane mode can leave Bluetooth on.** Always for a connected keyboard or mouse, as the computer could not be used without them. When it is turned off, it brings back what was on.
 - **Bluetooth is turned off by blocking its radio.** BlueZ turns it on at every start, and the system does remember what is blocked.
 - **Each saved Bluetooth device is tried once, and only one of sound.** Nothing tells whether the phone is using it, and some can be with two at once: insisting could take it away.

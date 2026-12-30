@@ -16,19 +16,33 @@ Singleton {
     readonly property var cable: cables.find(d => d.connected) ?? cables[0] ?? null
     readonly property bool hasCable: cable?.connected ?? false
 
-    // It is also kept in its connection, so that on the next start it connects by itself only if it was not disconnected here.
+    // It is also kept in its connections, so that on the next start it connects by itself only if it was not disconnected here.
     function toggle(device) {
-        if (!device) {
+        const network = device?.network;
+        if (!network) {
             return;
         }
-        Quickshell.execDetached(["sh", "-c", `
-            profile() { nmcli -g GENERAL.CON-UUID device show "$1"; }
-            if [ "$2" = off ]; then
-                uuid=$(profile "$1")
-                nmcli device disconnect "$1" && nmcli connection modify uuid "$uuid" connection.autoconnect no
-            else
-                nmcli device connect "$1" && nmcli connection modify uuid "$(profile "$1")" connection.autoconnect yes
-            fi`, "sh", device.name, device.connected ? "off" : "on"]);
+        const profiles = [...network.nmSettings];
+        if (device.connected) {
+            profiles.forEach(profile => remember(profile, false));
+            device.disconnect();
+        } else {
+            // The last one used, which is what NetworkManager would take.
+            const time = profile => Number(profile.read().connection?.timestamp ?? 0);
+            const last = profiles.sort((a, b) => time(b) - time(a))[0];
+            if (last) {
+                remember(last, true);
+                network.connectWithSettings(last);
+            } else {
+                network.connect();
+            }
+        }
+    }
+    function remember(profile, connects) {
+        // Without it, NetworkManager takes it as true.
+        if ((profile.read().connection?.autoconnect ?? true) !== connects) {
+            profile.write({ connection: { autoconnect: connects } });
+        }
     }
 
     Variants {

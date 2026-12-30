@@ -48,4 +48,4 @@ set -- "$@" python3 python3-gi libglib2.0-bin gsettings-desktop-schemas libnotif
 set -- "$@" foot
 apt_install "$@"
 # Those that Debian 13 has too old, or does not have.
-apt_install -t trixie-backports quickshell hyprpolkitagent xdg-desktop-portal-umbriel
+apt_install -t trixie-backports quickshell xdg-desktop-portal-umbriel
