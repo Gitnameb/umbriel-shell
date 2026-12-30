@@ -141,7 +141,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   of the layout in use. `screen-keyboard.py` presses its keys (needs `python3` and `libxkbcommon0`). It opens from the keyboard tile or
   with `qs -p ~/shell ipc call keyboard toggle` and, if chosen in its options, when a text field is touched (needs Umbriel Edit).
   Drag it by the handle at its top to leave it floating, and back to the bottom to dock it. `ScreenKeyboardRoom.qml` makes room for it when the bar is at the top.
-- `Glyph.qml`, `Distro.qml`: the shell's own icons and the distribution logo.
+- `Glyph.qml`, `Drawings.qml`, `Distro.qml`: the shell's own icons and the distribution logo.
 - `Theme.qml`: colors and sizes.
 - `PanelBorder.qml`, `PanelRegion.qml`, `RoundRegion.qml`: painted border of the panels, like glass or with the accent color, and what the background effect covers.
 - `TextShadow.qml`: shadow of the text when the panels are almost transparent.
