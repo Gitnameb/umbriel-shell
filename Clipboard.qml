@@ -3,10 +3,10 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// What was copied since the session started. clipboard.py keeps it.
+// What was copied since the session started, and what is pinned. clipboard.py keeps it.
 Singleton {
     id: root
-    // Newest first: { id, kind, path, time, text or size }, with kind being "text", "link", "color" or "image".
+    // The pinned ones and then the rest, each newest first: { id, kind, path, time, pinned, text or size }, with kind being "text", "link", "color" or "image".
     property var entries: []
     readonly property string script: Quickshell.shellPath("clipboard.py")
 
@@ -16,6 +16,9 @@ Singleton {
     }
     function copy(id) {
         run(["copy", id]);
+    }
+    function togglePin(entry) {
+        run([entry.pinned ? "unpin" : "pin", entry.id]);
     }
     function remove(ids) {
         run(["delete", ...ids]);

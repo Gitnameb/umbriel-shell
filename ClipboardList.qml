@@ -37,8 +37,9 @@ Item {
         choose(Clipboard.entries[list.currentIndex]);
     }
     function removeCurrent() {
-        if (list.currentIndex in Clipboard.entries) {
-            Clipboard.remove([Clipboard.entries[list.currentIndex].id]);
+        // What is pinned is only deleted with its button, which asks for a second click.
+        if (current && !current.pinned) {
+            Clipboard.remove([current.id]);
         }
     }
 
@@ -52,11 +53,11 @@ Item {
         font { family: Theme.fontFamily; pixelSize: 17 }
     }
     ShellButton {
-        visible: Clipboard.entries.length > 0
+        visible: Clipboard.entries.some(e => !e.pinned)
         x: root.sideWidth - width
         focusable: true
         text: Translations.t.clearAll
-        onClicked: Clipboard.remove(Clipboard.entries.map(e => e.id))
+        onClicked: Clipboard.remove(Clipboard.entries.filter(e => !e.pinned).map(e => e.id))
     }
     Text {
         visible: Clipboard.entries.length === 0
@@ -84,7 +85,8 @@ Item {
             required property var modelData
             required property int index
             readonly property string kind: modelData.kind
-            readonly property bool isPointed: mouse.containsMouse || deleteButton.hovered
+            readonly property bool isPointed: mouse.containsMouse || deleteButton.hovered || pinButton.hovered
+            readonly property bool pinned: Clipboard.entries[index]?.pinned ?? false
             width: ListView.view.width
             height: 40
             topLeftRadius: index === 0 ? 14 : 4
@@ -148,16 +150,33 @@ Item {
             }
             Text {
                 id: copiedAt
-                visible: !deleteButton.visible
+                visible: !entry.isPointed && !entry.pinned
                 anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
                 text: Notifications.timeText(new Date(entry.modelData.time * 1000))
                 color: Theme.mutedText
                 font { family: Theme.fontFamily; pixelSize: 11 }
             }
+            Glyph {
+                visible: entry.pinned && !pinButton.visible
+                anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                name: "pin"
+                color: Theme.mutedText
+            }
+            // With both sides it is in the other one.
+            IconButton {
+                id: pinButton
+                anchors { right: parent.right; rightMargin: entry.pinned ? 6 : 40; verticalCenter: parent.verticalCenter }
+                visible: entry.isPointed && !root.isSplit
+                activeFocusOnTab: false
+                glyph: "pin"
+                isChosen: entry.pinned
+                quiet: true
+                onClicked: Clipboard.togglePin(Clipboard.entries[entry.index])
+            }
             IconButton {
                 id: deleteButton
                 anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
-                visible: entry.isPointed
+                visible: entry.isPointed && !entry.pinned
                 activeFocusOnTab: false
                 glyph: "close"
                 quiet: true

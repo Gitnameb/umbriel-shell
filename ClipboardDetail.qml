@@ -53,8 +53,16 @@ Item {
         text: Translations.t.clip[root.kind] ?? ""
         font.weight: Font.DemiBold
     }
+    IconButton {
+        id: pinButton
+        anchors.right: parent.right
+        y: -3
+        glyph: "pin"
+        isChosen: root.entry?.pinned ?? false
+        onClicked: Clipboard.togglePin(root.entry)
+    }
     Label {
-        anchors { right: parent.right; rightMargin: 8 }
+        anchors { right: pinButton.left; rightMargin: 8 }
         height: 28
         verticalAlignment: Text.AlignVCenter
         text: root.kind === "image" ? root.entry.size.join(" × ")
@@ -153,11 +161,18 @@ Item {
         Repeater {
             model: buttons.actions
             PageButton {
+                id: button
                 required property string modelData
                 width: (buttons.width - buttons.spacing * (buttons.actions.length - 1)) / buttons.actions.length
                 glyph: modelData === "remove" ? "trash" : modelData === "save" && saver.result === "saved" ? "check" : modelData
                 label: buttons.labels[modelData]
+                dangerous: modelData === "remove" && (root.entry?.pinned ?? false)
                 onClicked: root.press(modelData)
+                // The second click has to be for the same thing.
+                Connections {
+                    target: root
+                    function onPathChanged() { button.armed = false; }
+                }
             }
         }
     }
