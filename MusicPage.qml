@@ -133,16 +133,19 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 12
             component Control: IconButton {
-                property bool isOn: false
                 anchors.verticalCenter: parent.verticalCenter
                 opacity: enabled ? 1 : 0.35
-                tint: isOn ? Theme.accent : Theme.text
             }
-            Control {
+            MusicMode {
+                anchors.verticalCenter: parent.verticalCenter
                 visible: root.player?.shuffleSupported ?? false
                 glyph: "shuffle"
+                player: root.player
+                key: "shuffle"
+                remoteKey: "Shuffle"
+                read: answer => answer === "true"
                 isOn: root.player?.shuffle ?? false
-                onClicked: root.player.shuffle = !isOn
+                onClicked: change(!isOn)
             }
             Control { glyph: "previous"; enabled: root.player?.canGoPrevious ?? false; onClicked: Music.previous() }
             Rectangle {
@@ -159,13 +162,18 @@ Item {
                 MouseArea { id: playMouse; anchors.fill: parent; hoverEnabled: true; onClicked: Music.toggle() }
             }
             Control { glyph: "next"; enabled: root.player?.canGoNext ?? false; onClicked: Music.next() }
-            Control {
+            MusicMode {
+                anchors.verticalCenter: parent.verticalCenter
                 readonly property int loop: root.player?.loopState ?? MprisLoopState.None
                 visible: root.player?.loopSupported ?? false
                 glyph: loop === MprisLoopState.Track ? "repeat-one" : "repeat"
+                player: root.player
+                key: "loopState"
+                remoteKey: "LoopStatus"
+                read: answer => ({ None: MprisLoopState.None, Track: MprisLoopState.Track, Playlist: MprisLoopState.Playlist })[answer]
                 isOn: loop !== MprisLoopState.None
-                onClicked: root.player.loopState = loop === MprisLoopState.None ? MprisLoopState.Playlist
-                    : loop === MprisLoopState.Playlist ? MprisLoopState.Track : MprisLoopState.None
+                onClicked: change(loop === MprisLoopState.None ? MprisLoopState.Playlist
+                    : loop === MprisLoopState.Playlist ? MprisLoopState.Track : MprisLoopState.None)
             }
         }
     }

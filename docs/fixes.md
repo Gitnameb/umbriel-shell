@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## Shuffle and repeat looked on when they were not, and off when they were on
+
+2026-12-30 · `MusicMode.qml`, `MusicPage.qml`
+
+- **What.** With Spotify outside of a playlist, where it blocks them, both buttons were as always and stayed on when pressed. And with a gray accent, one that was on looked dimmer than one that was off.
+- **Why.** MPRIS has no way to say that a mode is blocked, and Quickshell takes for granted the value that it asks for. What was on only took the color of the accent.
+- **How.** A bit after pressing one, the program is asked for its real value. If it did nothing, the button goes back to it and is dimmed until the next song; it cannot be known before pressing it. What is on has a filled circle.
+
 ## A timer told its end twice
 
 2026-12-30 · `Alarms.qml`
