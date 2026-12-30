@@ -16,14 +16,14 @@ import json
 import os
 import re
 import select
-import socket
 import struct
 import sys
 import time
 import unicodedata
 
+from compositor import Connection
+
 MANAGER = "zwp_virtual_keyboard_manager_v1"
-DISPLAY, REGISTRY, SYNC = 1, 2, 3
 
 # Key codes as the kernel numbers them.
 KEYS = {"Escape": 1, "BackSpace": 14, "Tab": 15, "Return": 28, "space": 57, "Home": 102, "Up": 103, "Page_Up": 104, "Left": 105,
@@ -195,69 +195,17 @@ class Layout:
         return {"letters": self.letters, "top": self.top, "marks": marks, "symbols": self.symbols, "digits": self.digits, "punctuation": self.punctuation}
 
 
-class Keyboard:
+class Keyboard(Connection):
     def __init__(self):
-        path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), os.environ.get("WAYLAND_DISPLAY", "wayland-0"))
-        self.socket = socket.socket(socket.AF_UNIX)
-        self.socket.connect(path)
-        self.data = b""
-        self.last_id = SYNC
-        self.globals = {}
-        self.ready = False
+        super().__init__()
         self.xkb = Xkb()
         self.layout = None
-        self.request(DISPLAY, 1, struct.pack("=I", REGISTRY))
-        self.request(DISPLAY, 0, struct.pack("=I", SYNC))
-        while not self.ready:
-            if not self.read():
-                sys.exit("the compositor closed the connection")
         if MANAGER not in self.globals:
             sys.exit("the compositor has no virtual keyboards")
         seat = self.bind("wl_seat")
         manager = self.bind(MANAGER)
-        self.last_id += 1
-        self.id = self.last_id
+        self.id = self.new_id()
         self.request(manager, 0, struct.pack("=II", seat, self.id))
-
-    def request(self, target, opcode, arguments=b"", fd=None):
-        message = struct.pack("=II", target, (len(arguments) + 8) << 16 | opcode) + arguments
-        if fd is None:
-            self.socket.sendall(message)
-        else:
-            socket.send_fds(self.socket, [message], [fd])
-
-    def bind(self, interface):
-        self.last_id += 1
-        text = interface.encode() + b"\0"
-        text += b"\0" * (-len(text) % 4)
-        self.request(REGISTRY, 0, struct.pack("=II", self.globals[interface], len(interface) + 1) + text
-                     + struct.pack("=II", 1, self.last_id))
-        return self.last_id
-
-    def read(self):
-        """Handles what the compositor says. False when it is gone."""
-        data = self.socket.recv(65536)
-        if not data:
-            return False
-        self.data += data
-        while len(self.data) >= 8:
-            target, word = struct.unpack_from("=II", self.data)
-            size = word >> 16
-            if len(self.data) < size:
-                break
-            self.on_event(target, word & 0xffff, self.data[8:size])
-            self.data = self.data[size:]
-        return True
-
-    def on_event(self, target, opcode, body):
-        if target == DISPLAY and opcode == 0:
-            size = struct.unpack_from("=I", body, 8)[0]
-            sys.exit(body[12:12 + size - 1].decode())
-        elif target == REGISTRY and opcode == 0:
-            name, size = struct.unpack_from("=II", body)
-            self.globals[body[8:8 + size - 1].decode()] = name
-        elif target == SYNC:
-            self.ready = True
 
     def use(self, layout, variant):
         self.layout = Layout(self.xkb, layout, variant)

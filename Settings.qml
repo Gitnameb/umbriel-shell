@@ -47,6 +47,8 @@ Singleton {
     property alias screenKeyboardSize: values.screenKeyboardSize
     property alias screenKeyboardMakesRoom: values.screenKeyboardMakesRoom
     property alias screenKeyboardOpensOnFields: values.screenKeyboardOpensOnFields
+    property alias correctsWriting: values.correctsWriting
+    property alias suggestsWords: values.suggestsWords
     property alias screenKeyboardHasTools: values.screenKeyboardHasTools
     property alias screenKeyboardHelps: values.screenKeyboardHelps
     property alias screenKeyboardFloats: values.screenKeyboardFloats
@@ -163,6 +165,9 @@ Singleton {
             property bool screenKeyboardMakesRoom: true
             // By itself when a text field is pressed.
             property bool screenKeyboardOpensOnFields: false
+            // Both download the words of the language once.
+            property bool correctsWriting: false
+            property bool suggestsWords: false
             // With a row for Escape, Tab, the modifiers and the arrows.
             property bool screenKeyboardHasTools: true
             // The period with two spaces, and the capital letter after it.

@@ -14,6 +14,16 @@ Column {
         title: Translations.t.addLayout
         onClicked: root.layoutsRequested()
     }
+    Caption { text: Translations.t.writing }
+    ListRow {
+        width: parent.width
+        implicitHeight: 58
+        title: Translations.t.correctsWriting
+        status: Writing.languages.length === 0 ? Translations.t.noDictionary : Writing.isNeeded && Translations.t.writingStatus[Writing.status] || Translations.t.correctsWritingAbout
+        hasSwitch: true
+        checked: Settings.correctsWriting
+        onClicked: Settings.correctsWriting = !checked
+    }
     ScreenKeyboardOptions { width: parent.width }
     Caption { text: Translations.t.holdingKey }
     ConfigSlider {
