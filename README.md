@@ -116,7 +116,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `login.sh`, `login.qml`, `login-sessions.py`, `LoginChoice.qml`, `Users.qml`: the login screen, which is `LockScreen.qml` before a session. greetd runs a
   copy that install/modules/login.sh makes, so changes need `./install.sh --only login`. `login.sh preview` shows it in a window.
 - `boot-disks.py`: the other disks to start from, in the login screen. It writes to UEFI, so there is a rule of polkit only for it.
-- `suspend.sh`: locks the session and then suspends.
+- `suspend.sh`: locks the session and then suspends. When something else suspends the computer, `usage-watch.py` locks it first.
 - `StartupPage.qml`, `boot-menu.sh`: show or hide the menu of GRUB.
 - `LoginLook.qml`, `login-look.sh`: leave the wallpaper, color and keyboards where the login screen can read them.
 - `Apps.qml`, `open-app.sh`: open each application under its own name, for portals to remember what each one was allowed to do.

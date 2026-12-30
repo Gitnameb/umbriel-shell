@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## The session was not locked when something else suspended the computer
+
+2026-12-30 · `usage-watch.py`, `lock.sh`, `suspend.sh`
+
+- **What:** only the button of the menu locked before suspending. Closing the lid, the key to suspend or `systemctl suspend` did not, so it would wake up without asking for the password.
+- **Why:** nothing listened to the notice that logind gives before sleeping.
+- **How:** `usage-watch.py`, which was already running, asks logind to wait (a `delay` inhibitor), locks with `lock.sh wait` and lets it go on when everything is covered. logind waits up to 5 seconds. Tried with a false logind: 1.1 s with a simulated lock screen that takes 1.
+
 ## Nobody asked for the password after removing the other program
 
 2026-12-30 · `PolkitPrompt.qml`

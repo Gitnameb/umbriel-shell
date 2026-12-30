@@ -1,10 +1,11 @@
 #!/usr/bin/python3
-"""Tells the shell which programs use a camera, whether something asks for the location, and how many ask to stay awake.
+"""Tells the shell which programs use a camera, whether something asks for the location, and how many ask to stay awake; and locks
+the session before the computer sleeps.
 
 Most programs open cameras directly, so PipeWire does not know. The kernel tells when one is opened or closed, and only then
 are its users looked for; GeoClue tells about the location. Those that do not want the session to lock, as browsers while they
 show a video, ask the service org.freedesktop.ScreenSaver, that desktops provide; what asks in the way of Wayland instead goes
-straight to Umbriel. All of it in one program, as each one takes about 14 MB. InUse.qml runs this and gets a JSON object per line:
+straight to Umbriel. logind tells before sleeping, whatever asked for it, and waits up to 5 seconds. All of it in one program, as each one takes about 14 MB. InUse.qml runs this and gets a JSON object per line:
     {"camera": ["brave"], "location": false, "awake": 0}
 """
 import ctypes
@@ -12,6 +13,8 @@ import glob
 import json
 import os
 import re
+import subprocess
+import sys
 
 from gi.repository import Gio, GLib
 
@@ -25,6 +28,7 @@ IN_CLOEXEC = 0o2000000
 CARRIERS = {"pipewire", "wireplumber"}
 GEOCLUE = "org.freedesktop.GeoClue2"
 SCREEN_SAVER = "org.freedesktop.ScreenSaver"
+LOGIND = "org.freedesktop.login1"
 SCREEN_SAVER_INTERFACE = f"""<node><interface name="{SCREEN_SAVER}">
 <method name="Inhibit"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="u" direction="out"/></method>
 <method name="UnInhibit"><arg type="u" direction="in"/></method>
@@ -88,6 +92,56 @@ class AwakeRequests:
         self.tell(len(self.requests))
 
 
+class SleepLock:
+    """Locks the session before the computer sleeps: otherwise the desktop would be seen on waking up."""
+    def __init__(self, bus):
+        self.bus = bus
+        # While it is open, logind waits.
+        self.hold = None
+        self.locking = False
+        self.is_going = False
+        bus.signal_subscribe(LOGIND, f"{LOGIND}.Manager", "PrepareForSleep", "/org/freedesktop/login1", None,
+                             Gio.DBusSignalFlags.NONE, self.on_sleep)
+        self.take()
+
+    def take(self):
+        if self.hold is not None:
+            return
+        try:
+            _, files = self.bus.call_with_unix_fd_list_sync(
+                LOGIND, "/org/freedesktop/login1", f"{LOGIND}.Manager", "Inhibit",
+                GLib.Variant("(ssss)", ("sleep", "Shell", "Lock the session first", "delay")),
+                GLib.VariantType("(h)"), Gio.DBusCallFlags.NONE, -1, None, None)
+            self.hold = files.steal_fds()[0]
+        except GLib.Error as error:
+            print("the computer will not wait for the lock screen before sleeping:", error.message, file=sys.stderr, flush=True)
+
+    def release(self):
+        if self.hold is not None:
+            os.close(self.hold)
+            self.hold = None
+
+    def on_sleep(self, _bus, _sender, _path, _interface, _signal, parameters):
+        self.is_going = parameters.unpack()[0]
+        if self.locking:
+            return
+        if self.is_going:
+            self.locking = True
+            process = subprocess.Popen([os.path.join(os.path.dirname(os.path.abspath(__file__)), "lock.sh"), "wait"],
+                                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+            GLib.child_watch_add(GLib.PRIORITY_DEFAULT, process.pid, self.on_locked, process)
+        else:
+            self.take()
+
+    def on_locked(self, *_):
+        self.locking = False
+        # If it woke up meanwhile, the same one is kept for the next time.
+        if self.is_going:
+            self.release()
+        else:
+            self.take()
+
+
 class Watch:
     def __init__(self):
         self.state = {"camera": [], "location": False, "awake": 0}
@@ -106,6 +160,7 @@ class Watch:
         self.geoclue.connect("g-properties-changed", self.on_location)
         self.geoclue.connect("notify::g-name-owner", self.on_location)
         self.on_location()
+        self.sleep_lock = SleepLock(bus)
         AwakeRequests(lambda count: self.tell(awake=count))
 
     def watch_cameras(self):

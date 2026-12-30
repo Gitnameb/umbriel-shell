@@ -86,7 +86,7 @@ Why things are the way they are, to know it before changing them. What went wron
 ## Lock screen and login
 
 - **The login screen chooses the disk to start from, instead of opening the boot menu.** No program can open that menu (F12, F11, Esc... in each computer). UEFI does let the system say where to start the next time, and only that one, so it works in any computer with UEFI and nothing depends on its brand. In those without it the button is hidden. A disk that does not start is skipped by the computer itself.
-- **Suspending locks first.** The computer only sleeps once the lock screen covers everything, or the desktop would be seen for a moment on waking up. If it cannot be locked, it does not suspend and tells it.
+- **Suspending locks first.** The computer only sleeps once the lock screen covers everything, or the desktop would be seen for a moment on waking up. Closing the lid, a key or another program suspend it too: logind tells first and waits up to 5 seconds. From the menu, if it cannot be locked it does not suspend and tells it; in the other ways that cannot be prevented.
 - **The lock screen is another program.** If the shell fails, the session stays locked, and it is started again if it stops. It replaces hyprlock.
 - **The on-screen keyboard is our own.** The ready-made ones do not follow the theme, and the closest to a phone, Maliit, needs 100 MB and an older Qt. What needs large dictionaries, such as Japanese or Chinese, will use an existing engine.
 - **The on-screen keyboard does not fix the punctuation in a terminal.** Nor in the password. Two spaces or a capital letter would change a command.
