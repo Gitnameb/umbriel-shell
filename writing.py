@@ -17,6 +17,7 @@ import os
 import re
 import select
 import struct
+import subprocess
 import sys
 import threading
 
@@ -232,9 +233,11 @@ class Writing(Connection):
     def download(self, languages):
         try:
             for name in languages:
-                dictionary.download(name)
+                # Apart, for its memory to be given back.
+                subprocess.run([sys.executable, "-c", "import sys, dictionary; dictionary.download(sys.argv[1])", name],
+                               cwd=os.path.dirname(os.path.abspath(__file__)), check=True)
             os.write(self.wake, b"d")
-        except (OSError, ValueError) as error:
+        except (OSError, subprocess.SubprocessError) as error:
             print(error, file=sys.stderr, flush=True)
             tell(status="offline")
 
