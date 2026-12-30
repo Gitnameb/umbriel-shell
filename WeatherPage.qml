@@ -17,11 +17,10 @@ Item {
     // Today, the next ones; of another day, all of it.
     readonly property var hours: isToday ? Weather.hours.filter(entry => entry.time.slice(0, 13) >= Weather.hour).slice(0, 8)
         : day ? Weather.hours.filter(entry => entry.time.startsWith(day.day)).filter((_, i) => i % 3 === 0) : []
-    // For the bars of all of them to be compared.
-    readonly property real lowest: Math.min(...days.map(entry => entry.low))
-    readonly property real highest: Math.max(...days.map(entry => entry.high))
     // Where both sides end.
     readonly property real end: 44 + 7 * 56 + 6 * 2
+    readonly property real partsAt: 212
+    readonly property real partWidth: 47
     signal settingsRequested()
 
     function move(step) {
@@ -34,17 +33,28 @@ Item {
         const name = Qt.locale().toString(new Date(`${day}T00:00`), format);
         return name[0].toUpperCase() + name.slice(1);
     }
+    // "8 · Very high": the number alone says little to who does not know it.
+    function level(value, limits, names) {
+        return value === null ? "–" : `${value} · ${names[limits.filter(limit => value >= limit).length]}`;
+    }
+    // Only when it is something to care about.
+    function tone(value, caution, warning) {
+        return value >= warning ? Theme.warning : value >= caution ? Theme.caution : Theme.text;
+    }
     readonly property var facts: {
         if (!day) {
             return [];
         }
         const all = Weather.hours.filter(entry => entry.time.startsWith(day.day));
         const humidity = now ? now.humidity : all.reduce((sum, entry) => sum + entry.humidity, 0) / Math.max(1, all.length);
+        const air = Weather.airOn(day.day);
         const wind = now ? now.wind : Math.max(0, ...all.map(entry => entry.wind));
         return [
             { glyph: "umbrella", name: texts.rain, value: day.rain === null ? "–" : `${day.rain}%` },
             { glyph: "wind", name: texts.wind, value: Weather.speed(wind) },
             { glyph: "drop", name: texts.humidity, value: `${Math.round(humidity)}%` },
+            { glyph: "weather-sun", name: texts.uv, value: level(day.uv === null ? null : Math.round(day.uv), [3, 6, 8, 11], texts.uvLevels), color: tone(Math.round(day.uv), 6, 11) },
+            { glyph: "leaf", name: texts.air, value: level(air, [51, 101, 151, 201, 301], texts.airLevels), color: tone(air, 101, 151) },
             { glyph: "sunrise", name: texts.sun, value: `${day.sunrise} – ${day.sunset}` }
         ];
     }
@@ -84,8 +94,17 @@ Item {
         height: 80
         text: Weather.hasFailed && !Weather.isBusy ? root.texts.offline : root.texts.loading
     }
+    Row {
+        visible: root.days.length > 0
+        x: root.partsAt
+        y: 27
+        Repeater {
+            model: [root.texts.morning, root.texts.afternoon, root.texts.night]
+            Small { required property string modelData; width: root.partWidth; horizontalAlignment: Text.AlignHCenter; text: modelData; font.pixelSize: 10 }
+        }
+    }
     ScrollColumn {
-        y: root.isSplit ? 44 : 36
+        y: 44
         width: header.width
         maxHeight: root.height - y
         Column {
@@ -134,23 +153,24 @@ Item {
                         text: row.modelData.rain >= 10 ? `${row.modelData.rain}%` : ""
                     }
                     Label {
-                        anchors { right: track.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                        anchors { right: parts.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
                         text: Weather.degrees(row.modelData.low)
                         color: Theme.mutedText
                     }
-                    Rectangle {
-                        id: track
-                        readonly property real unit: width / Math.max(1, root.highest - root.lowest)
-                        anchors { left: parent.left; leftMargin: 218; right: parent.right; rightMargin: 58; verticalCenter: parent.verticalCenter }
-                        height: 5
-                        radius: 2.5
-                        color: Theme.highlight
-                        Rectangle {
-                            x: (row.modelData.low - root.lowest) * track.unit
-                            width: Math.max(height, (row.modelData.high - row.modelData.low) * track.unit)
-                            height: 5
-                            radius: 2.5
-                            color: Theme.accent
+                    Row {
+                        id: parts
+                        x: root.partsAt
+                        anchors.verticalCenter: parent.verticalCenter
+                        Repeater {
+                            model: Weather.parts(row.modelData.day)
+                            Column {
+                                required property var modelData
+                                width: root.partWidth
+                                spacing: 1
+                                opacity: modelData?.isOver ? 0.4 : 1
+                                WeatherGlyph { anchors.horizontalCenter: parent.horizontalCenter; size: 20; name: parent.modelData?.glyph ?? "" }
+                                Small { anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: 1; font.pixelSize: 10; text: parent.modelData ? Weather.degrees(parent.modelData.temperature) : "" }
+                            }
                         }
                     }
                     Label {
@@ -233,30 +253,29 @@ Item {
             id: details
             anchors.bottom: parent.bottom
             width: parent.width
-            height: 64
+            height: 112
             color: Theme.surface
             topLeftRadius: 4
             topRightRadius: 4
             bottomLeftRadius: 14
             bottomRightRadius: 14
-            Row {
-                anchors { fill: parent; leftMargin: 4; rightMargin: 4 }
+            Grid {
+                columns: 3
+                anchors { fill: parent; margins: 4 }
                 Repeater {
                     model: root.facts
                     Item {
                         required property var modelData
-                        required property int index
-                        // The sun has two hours.
-                        width: parent.width * (index === 3 ? 0.31 : 0.23)
-                        height: parent.height
+                        width: parent.width / 3
+                        height: parent.height / 2
                         Row {
-                            anchors.centerIn: parent
-                            spacing: 7
+                            anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                            spacing: 9
                             Glyph { anchors.verticalCenter: parent.verticalCenter; size: 20; name: modelData.glyph }
                             Column {
                                 spacing: 3
                                 Small { text: modelData.name }
-                                Label { text: modelData.value; font { pixelSize: 12; weight: Font.DemiBold } }
+                                Label { text: modelData.value; color: modelData.color ?? Theme.text; font { pixelSize: 12; weight: Font.DemiBold } }
                             }
                         }
                     }

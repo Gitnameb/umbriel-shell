@@ -117,12 +117,16 @@ Singleton {
                     61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Light freezing rain", 67: "Heavy freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains",
                     80: "Light showers", 81: "Showers", 82: "Violent showers", 85: "Light snow showers", 86: "Heavy snow showers", 95: "Thunderstorm", 96: "Thunderstorm with light hail", 97: "Heavy thunderstorm", 99: "Thunderstorm with heavy hail"
                 },
-                feels: "Feels like %1", lowest: "Lowest %1", rain: "Rain", wind: "Wind", humidity: "Humidity", sun: "Sun", updatedAgo: "From %1 ago",
+                feels: "Feels like %1", lowest: "Lowest %1", rain: "Rain", wind: "Wind", humidity: "Humidity", sun: "Sun",
+                morning: "Morning", afternoon: "Afternoon", night: "Night",
+                uv: "UV index", uvLevels: ["Low", "Moderate", "High", "Very high", "Extreme"],
+                air: "Air", airLevels: ["Good", "Moderate", "Poor", "Unhealthy", "Very bad", "Hazardous"],
+                updatedAgo: "From %1 ago",
                 search: "Search for your city", searchAnother: "Search for another city", searching: "Searching…", notFound: "There is no place with that name.",
                 offline: "The weather service does not answer. Check the connection.",
                 demo: "Demo mode", demoAbout: "Turn the wheel over the weather of the bar to see them all",
                 fahrenheit: "Degrees Fahrenheit", turnOff: "Turn off", turnOffAbout: "Forgets the city and stops asking",
-                privacy: "The forecast is from Open-Meteo.com, without an account. It receives what you search for here and where the city is, not your exact location."
+                privacy: "The forecast is from Open-Meteo.com, without an account, and the quality of the air from CAMS, of Copernicus. Open-Meteo receives what you search for here and where the city is, not your exact location."
             },
             googleCalendar: {
                 section: "Events and reminders of your account", about: "Your events, birthdays and reminders, here and on the phone.",
@@ -271,12 +275,16 @@ Singleton {
                     61: "Lluvia ligera", 63: "Lluvia", 65: "Lluvia fuerte", 66: "Lluvia helada ligera", 67: "Lluvia helada fuerte", 71: "Nevada ligera", 73: "Nevada", 75: "Nevada fuerte", 77: "Nieve muy fina",
                     80: "Chubascos ligeros", 81: "Chubascos", 82: "Chubascos violentos", 85: "Chubascos de nieve ligeros", 86: "Chubascos de nieve fuertes", 95: "Tormenta", 96: "Tormenta con granizo ligero", 97: "Tormenta fuerte", 99: "Tormenta con granizo fuerte"
                 },
-                feels: "Se siente como %1", lowest: "Mínima %1", rain: "Lluvia", wind: "Viento", humidity: "Humedad", sun: "Sol", updatedAgo: "De hace %1",
+                feels: "Se siente como %1", lowest: "Mínima %1", rain: "Lluvia", wind: "Viento", humidity: "Humedad", sun: "Sol",
+                morning: "Mañana", afternoon: "Tarde", night: "Noche",
+                uv: "Índice UV", uvLevels: ["Bajo", "Moderado", "Alto", "Muy alto", "Extremo"],
+                air: "Aire", airLevels: ["Bueno", "Aceptable", "Regular", "Malo", "Muy malo", "Peligroso"],
+                updatedAgo: "De hace %1",
                 search: "Busca tu ciudad", searchAnother: "Buscar otra ciudad", searching: "Buscando…", notFound: "No hay ningún lugar con ese nombre.",
                 offline: "El servicio del clima no responde. Revisa la conexión.",
                 demo: "Modo demo", demoAbout: "Gira la rueda sobre el clima de la barra para verlos todos",
                 fahrenheit: "Grados Fahrenheit", turnOff: "Desactivar", turnOffAbout: "Olvida la ciudad y deja de consultar",
-                privacy: "El pronóstico es de Open-Meteo.com, sin cuenta. Recibe lo que buscas aquí y dónde está la ciudad, no tu ubicación exacta."
+                privacy: "El pronóstico es de Open-Meteo.com, sin cuenta, y la calidad del aire, de CAMS, de Copernicus. Open-Meteo recibe lo que buscas aquí y dónde está la ciudad, no tu ubicación exacta."
             },
             googleCalendar: {
                 section: "Eventos y avisos de tu cuenta", about: "Tus eventos, cumpleaños y avisos, aquí y en el teléfono.",
