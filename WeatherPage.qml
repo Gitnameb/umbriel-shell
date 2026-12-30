@@ -19,7 +19,7 @@ Item {
         : day ? Weather.hours.filter(entry => entry.time.startsWith(day.day)).filter((_, i) => i % 3 === 0) : []
     // Where both sides end.
     readonly property real end: 44 + 7 * 56 + 6 * 2
-    readonly property real partsAt: 212
+    readonly property real partsAt: 172
     readonly property real partWidth: 47
     signal settingsRequested()
 
@@ -145,12 +145,6 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         size: 24
                         name: row.modelData.glyph
-                    }
-                    Small {
-                        x: 144
-                        anchors.verticalCenter: parent.verticalCenter
-                        // The usual is not worth telling.
-                        text: row.modelData.rain >= 10 ? `${row.modelData.rain}%` : ""
                     }
                     Label {
                         anchors { right: parts.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
