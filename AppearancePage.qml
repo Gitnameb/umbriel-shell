@@ -4,6 +4,10 @@ import QtQuick
 Column {
     id: root
     signal pageRequested(string page)
+    function setCustom(value) {
+        Settings.customAccent = value;
+        Settings.accent = value;
+    }
     spacing: 10
 
     Column {
@@ -61,6 +65,23 @@ Column {
                         onClicked: Settings.accent = modelData
                     }
                 }
+                ColorSwatch {
+                    isRainbow: true
+                    swatch: Appearance.accent
+                    chosen: Appearance.isCustom
+                    // The first time it starts from the one there is.
+                    onClicked: root.setCustom(Settings.customAccent || Appearance.accent)
+                }
+            }
+        }
+        Loader {
+            active: Appearance.isCustom
+            visible: active
+            width: parent.width
+            sourceComponent: ColorPicker {
+                value: Settings.accent
+                note: Appearance.accent === Settings.accent ? "" : Appearance.isLight ? Translations.t.accentDarkened : Translations.t.accentLightened
+                onPicked: value => root.setCustom(value)
             }
         }
         ListRow {

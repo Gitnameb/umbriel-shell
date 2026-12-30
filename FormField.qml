@@ -6,6 +6,10 @@ FormBox {
     property alias text: input.text
     property string placeholder: ""
     property alias size: input.font.pixelSize
+    property alias maximumLength: input.maximumLength
+    readonly property alias isWriting: input.activeFocus
+    // Short things are written again more often than corrected.
+    property bool selectsAll: false
     signal edited(string text)
     signal accepted()
     function focusField() {
@@ -22,6 +26,12 @@ FormBox {
         maximumLength: 500
         color: Theme.text
         font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
+        onActiveFocusChanged: {
+            if (activeFocus && root.selectsAll) {
+                // Once the click has placed the cursor.
+                Qt.callLater(selectAll);
+            }
+        }
         onTextEdited: root.edited(text)
         onAccepted: root.accepted()
         Keys.onUpPressed: nextItemInFocusChain(false).forceActiveFocus()

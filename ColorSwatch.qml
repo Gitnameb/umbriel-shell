@@ -1,10 +1,13 @@
 import QtQuick
+import QtQuick.Shapes
 
 // Round color to choose from. The chosen one has a ring around.
 Item {
     id: root
     property color swatch
     property bool chosen: false
+    // For any other color.
+    property bool isRainbow: false
     signal clicked()
 
     implicitWidth: 32
@@ -23,7 +26,30 @@ Item {
         width: root.chosen ? 22 : mouse.containsMouse ? 28 : 26
         height: width
         radius: width / 2
-        color: root.swatch
+        color: root.isRainbow ? "transparent" : root.swatch
+        Loader {
+            active: root.isRainbow
+            anchors.fill: parent
+            sourceComponent: Shape {
+                id: wheel
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeWidth: -1
+                    fillGradient: ConicalGradient {
+                        centerX: wheel.width / 2
+                        centerY: wheel.height / 2
+                        GradientStop { position: 0; color: "#ff6b6b" }
+                        GradientStop { position: 1 / 6; color: "#ffd54a" }
+                        GradientStop { position: 2 / 6; color: "#5ddb6e" }
+                        GradientStop { position: 3 / 6; color: "#4fd8e0" }
+                        GradientStop { position: 4 / 6; color: "#6b8cff" }
+                        GradientStop { position: 5 / 6; color: "#e878f0" }
+                        GradientStop { position: 1; color: "#ff6b6b" }
+                    }
+                    PathAngleArc { centerX: wheel.width / 2; centerY: wheel.height / 2; radiusX: wheel.width / 2; radiusY: wheel.height / 2; startAngle: 0; sweepAngle: 360 }
+                }
+            }
+        }
         Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
     }
     MouseArea {

@@ -19,7 +19,9 @@ Singleton {
         green: "#79c98a", teal: "#4fc7b5", sky: "#5dbcec", gray: "#b4b8c4"
     })
     readonly property bool isAutomatic: Settings.accent === "automatic"
-    readonly property string accent: isAutomatic ? fromWallpaper : palette[Settings.accent] ?? palette.blue
+    // Any other one, as "#rrggbb".
+    readonly property bool isCustom: Settings.accent.startsWith("#")
+    readonly property string accent: isAutomatic ? fromWallpaper : isCustom ? readable(Settings.accent) : palette[Settings.accent] ?? palette.blue
     readonly property string fromWallpaper: Settings.wallpaper === "" ? palette.blue : pick(quantizer.colors)
 
     readonly property bool isTransparent: Settings.transparency
@@ -58,6 +60,21 @@ Singleton {
             toggleBlur();
         }
     }
+    function luminance(color) {
+        const linear = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        return 0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b);
+    }
+    // The same one, or as little lighter or darker as it takes to tell it from the background and to read what is written on it.
+    function readable(value) {
+        const color = Qt.color(value);
+        const isFine = c => isLight ? luminance(c) <= 0.3 : luminance(c) >= 0.18;
+        let result = color;
+        for (let lightness = color.hslLightness; !isFine(result) && lightness >= 0 && lightness <= 1; ) {
+            lightness += isLight ? -0.01 : 0.01;
+            result = Qt.hsla(Math.max(0, color.hslHue), color.hslSaturation, lightness, 1);
+        }
+        return result.toString();
+    }
     // The most vivid of the main colors of the image, made as light as the ones of the palette.
     function pick(colors) {
         const chroma = c => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b);
@@ -65,8 +82,6 @@ Singleton {
         if (!best || chroma(best) < 0.08) {
             return best ? palette.gray : palette.blue;
         }
-        const linear = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-        const luminance = c => 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b);
         const saturation = Math.max(0.5, Math.min(0.9, best.hslSaturation));
         let result = best;
         if (isLight) {

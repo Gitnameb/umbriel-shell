@@ -41,7 +41,7 @@ Singleton {
     Timer { id: demoEnd; interval: 3600 * 1000; onTriggered: root.isDemo = false }
 
     // The hour there, which may not be the one here: "2026-12-29T15".
-    readonly property string hour: forecast ? new Date(clock.date.getTime() + forecast.utc_offset_seconds * 1000).toISOString().slice(0, 13) : ""
+    readonly property string hour: forecast && clock.date.getTime() > 0 ? new Date(clock.date.getTime() + forecast.utc_offset_seconds * 1000).toISOString().slice(0, 13) : ""
     readonly property string today: hour.slice(0, 10)
     // { temperature, feels, humidity, wind, glyph, text }, or null.
     readonly property var now: {

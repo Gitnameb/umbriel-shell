@@ -62,7 +62,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   `app-location.sh` shows where it is installed.
 - `WindowRules.qml`: window rules added to those of Umbriel, for the title bar, the opacity and each window; `WindowRulesPage.qml` and
   `WindowRulePage.qml` choose the latter, with `ChoiceRow.qml`. After changing the window rules of the configuration, restart the shell.
-- `Appearance.qml`, `AppearancePage.qml`, `ThemePage.qml`, `ColorSwatch.qml`: light or dark theme, accent color, also taken from the wallpaper and passed on to
+- `Appearance.qml`, `AppearancePage.qml`, `ThemePage.qml`, `ColorSwatch.qml`, `ColorPicker.qml`: light or dark theme, accent color, also taken from the wallpaper and passed on to
   Umbriel, transparency, and blur, which is done by Umbriel. For menus to show only the wallpaper, Umbriel needs
   `appearance.blur.layer_popups_optimized`, which is not in the original.
 - `NightLight.qml`, `NightLightPage.qml`: warmer colors at night, by hand or on a schedule; `night-light.py` changes the

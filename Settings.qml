@@ -28,6 +28,7 @@ Singleton {
     property alias themeInApps: values.themeInApps
     property alias appThemes: values.appThemes
     property alias accent: values.accent
+    property alias customAccent: values.customAccent
     property alias accentInText: values.accentInText
     property alias transparency: values.transparency
     property alias transparencyLevel: values.transparencyLevel
@@ -147,6 +148,8 @@ Singleton {
             property var appThemes: ({})
             // One of the names in Appearance.qml, or "automatic" for the one of the wallpaper.
             property string accent: "blue"
+            // The last one that was not of the palette, to come back to it.
+            property string customAccent: ""
             // Also in titles, icons and lyrics, and not only in buttons.
             property bool accentInText: false
             property bool transparency: false
