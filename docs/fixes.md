@@ -4,12 +4,13 @@ What went wrong, why, and how it was solved, newest first. For whoever touches t
 
 ## Things left halfway when the shell reloads
 
-2026-12-30 · `Screens.qml`, `BluetoothPairing.qml`, `BluetoothDevices.qml`, `bluetooth-agent.py`, `HeatAlerts.qml`
+2026-12-30 · `Screens.qml`, `BluetoothPairing.qml`, `bluetooth-agent.py`, `HeatAlerts.qml`
 
-- **What.** Looking for others like the one below. A resolution being tried stayed for good, a search for Bluetooth devices could go on and keep it from turning off by itself, files could stop arriving by Bluetooth, and the warning of heat was repeated. Apart from reloading, Bluetooth could also stay on when it refused to turn off for being busy.
+- **What.** Looking for others like the one below. A resolution being tried stayed for good, a search for Bluetooth devices could go on and keep it from turning off by itself, files could stop arriving by Bluetooth, and the warning of heat was repeated.
 - **Why.** What waits for something was only in memory, and what was started outside of the shell stayed. Only one program can receive files, and the one of before was sometimes still there.
-- **How.** The resolution and the warning are in a `PersistentProperties`, and the question comes back with its 15 seconds. The search ends with its page. The agent tries again up to five times. If Bluetooth is still on after 5 seconds, its radio is blocked.
-- **Not a mistake.** The time to lock and to turn the screen off also starts again, as Umbriel does not tell since when nobody uses the computer: it only takes longer. With the screen off, any key turns it on without the shell.
+- **How.** The resolution and the warning are in a `PersistentProperties`, and the question comes back with its 15 seconds. The search ends with its page. The agent tries again up to five times.
+- **Not a mistake.** The time to lock and to turn the screen off also starts again, as Umbriel does not tell since when nobody uses the computer: it only takes longer. With the screen off, any key turns it on without the shell. The warning `Busy` in the log when Bluetooth turns off is only because its radio is blocked at the same time.
+- **Tried** with a real adapter: a search that went on after a reload ends now, and it turned off 60 seconds after the last use, with a reload in between.
 
 ## Bluetooth took longer to turn off by itself
 

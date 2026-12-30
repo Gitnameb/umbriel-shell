@@ -89,16 +89,7 @@ Singleton {
     // From the click until it is on or off, unless it cannot.
     readonly property bool isSwitching: switching.running
     readonly property bool isBusy: isSwitching || isOn && paired.some(d => d.state === BluetoothDeviceState.Connecting)
-    Timer {
-        id: switching
-        interval: 5000
-        onTriggered: {
-            // It refuses while it is busy, such as with a search. Without its radio it has to.
-            if (root.isTurningOff && root.isOn) {
-                radio.set("block");
-            }
-        }
-    }
+    Timer { id: switching; interval: 5000 }
     function toggle() {
         switching.restart();
         isTurningOff = isOn;
@@ -110,6 +101,7 @@ Singleton {
     }
     onIsOnChanged: {
         switching.stop();
+        // At once, without waiting for it to be off: the service may complain of being busy, and it turns off all the same.
         if (!isOn && isTurningOff) {
             isTurningOff = false;
             radio.set("block");
