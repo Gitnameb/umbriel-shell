@@ -1,6 +1,6 @@
 import QtQuick
 
-// All the lyrics, following the song. Clicking on a line goes to it.
+// All the lyrics, following the song. Clicking on a line goes to it. The ones that are not synchronized are only to be read.
 ListView {
     id: root
     property bool isFollowing: visible && Lyrics.hasLines
@@ -17,8 +17,9 @@ ListView {
     model: Lyrics.lines
     // The current line stays in the middle, except for a while after looking for another one by hand.
     highlightRangeMode: ListView.NoHighlightRange
-    header: Item { width: 1; height: root.height / 2 - 20 }
-    footer: Item { width: 1; height: root.height / 2 - 20 }
+    readonly property real margin: Lyrics.isTimed ? height / 2 - 20 : 8
+    header: Item { width: 1; height: root.margin }
+    footer: Item { width: 1; height: root.margin }
     onMovementStarted: browsing.restart()
     onContentYChanged: {
         if (moving) {
@@ -29,6 +30,15 @@ ListView {
     Connections {
         target: Lyrics
         function onIndexChanged() { root.center(true); }
+        // From the start, once the margins are the ones of the new song.
+        function onLinesChanged() {
+            Qt.callLater(() => {
+                if (!Lyrics.isTimed) {
+                    scrolling.stop();
+                    root.positionViewAtBeginning();
+                }
+            });
+        }
     }
     onCountChanged: Qt.callLater(center, false)
     onHeightChanged: Qt.callLater(center, false)
@@ -38,7 +48,7 @@ ListView {
     }
 
     function center(isSmooth) {
-        if (!visible || count === 0 || browsing.running || moving) {
+        if (!Lyrics.isTimed || !visible || count === 0 || browsing.running || moving) {
             return;
         }
         scrolling.stop();
@@ -58,22 +68,22 @@ ListView {
         required property int index
         readonly property bool isCurrent: index === Lyrics.index
         width: ListView.view.width
-        height: words.implicitHeight + 14
+        height: entry.modelData[1] === "" && !Lyrics.isTimed ? 16 : words.implicitHeight + 14
         Rectangle {
             anchors.fill: parent
             radius: 10
-            color: mouse.containsMouse && Lyrics.player?.canSeek ? Theme.surface : "transparent"
+            color: mouse.containsMouse && Lyrics.isTimed && Lyrics.player?.canSeek ? Theme.surface : "transparent"
         }
         Text {
             id: words
             anchors { left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12; verticalCenter: parent.verticalCenter }
             horizontalAlignment: Settings.lyricsAlignment === "left" ? Text.AlignLeft : Text.AlignHCenter
             wrapMode: Text.WordWrap
-            text: entry.modelData[1] || "♪"
+            text: entry.modelData[1] || (Lyrics.isTimed ? "♪" : "")
             textFormat: Text.PlainText
             color: entry.isCurrent ? Theme.accentText : Theme.text
             // What was sung is fainter than what comes.
-            opacity: entry.isCurrent ? 1 : entry.index < Lyrics.index ? 0.35 : 0.7
+            opacity: !Lyrics.isTimed ? 0.85 : entry.isCurrent ? 1 : entry.index < Lyrics.index ? 0.35 : 0.7
             font { family: Theme.fontFamily; pixelSize: 16; weight: entry.isCurrent ? Font.Bold : Font.DemiBold }
             Behavior on opacity { NumberAnimation { duration: 200 } }
             Behavior on color { ColorAnimation { duration: 200 } }

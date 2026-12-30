@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Prints the synchronized lyrics of a song as JSON: [[seconds, line], ...], or [] without them.
+"""Prints the lyrics of a song as JSON: [[seconds, line], ...], or [] without them.
+
+Without synchronizing, the seconds are null, and the empty lines are the spaces between verses.
 
 Usage: lyrics.py FILE_OR_URL
 
@@ -13,6 +15,8 @@ from urllib.parse import unquote, urlsplit
 
 STAMP = re.compile(r"\[(\d+):(\d+(?:[.:]\d+)?)\]")
 WORD_STAMP = re.compile(r"<\d+:\d+(?:[.:]\d+)?>")
+# Such as [ar:Someone], and not [Chorus].
+TAG = re.compile(r"\[[a-z#]+:[^\]]*\]", re.IGNORECASE)
 OFFSET = re.compile(r"^\[offset:\s*([+-]?\d+)\s*\]", re.IGNORECASE | re.MULTILINE)
 ENCODINGS = ("latin-1", "utf-16", "utf-16-be", "utf-8")
 # More than any lyrics: larger tags are pictures, or broken files.
@@ -41,8 +45,23 @@ def parse(text):
     return result if len(result) > 1 and any(words for _, words in result) else []
 
 
+def plain(text):
+    """Lines of a text without times."""
+    lines = []
+    for row in text.splitlines():
+        row = row.strip().strip("\ufeff\0")
+        while stamp := STAMP.match(row):
+            row = row[stamp.end():].lstrip()
+        words = " ".join(WORD_STAMP.sub("", row).split())
+        if not TAG.fullmatch(words) and (words or lines and lines[-1][1]):
+            lines.append([None, words])
+    if lines and not lines[-1][1]:
+        lines.pop()
+    return lines
+
+
 def id3(file):
-    """Texts in the ID3v2 tag of an MP3."""
+    """Texts in the ID3v2 tag of an MP3, and whether each is known to be the lyrics."""
     header = file.read(10)
     if header[:3] != b"ID3" or header[3] not in (3, 4):
         return
@@ -77,7 +96,8 @@ def id3(file):
         width = 2 if encoding.startswith("utf-16") else 1
         cut = next((i for i in range(0, len(text) - width + 1, width) if not any(text[i:i + width])), None)
         if cut is not None:
-            yield text[cut + width:].decode(encoding, "replace").strip("\0")
+            is_lyrics = name == b"USLT" or "LYRICS" in text[:cut].decode(encoding, "replace").upper()
+            yield text[cut + width:].decode(encoding, "replace").strip("\0"), is_lyrics
 
 
 def flac(file):
@@ -107,7 +127,7 @@ def flac(file):
             comment, at = take(at)
             name, _, value = comment.partition(b"=")
             if b"LYRICS" in name.upper():
-                yield value.decode("utf-8", "replace")
+                yield value.decode("utf-8", "replace"), True
 
 
 def mp4(file):
@@ -134,7 +154,7 @@ def mp4(file):
             return
     if end - start < LIMIT:
         file.seek(start)
-        yield file.read(end - start).decode("utf-8", "replace")
+        yield file.read(end - start).decode("utf-8", "replace"), True
 
 
 def texts(path):
@@ -148,20 +168,25 @@ def texts(path):
     if beside.is_file() and beside.stat().st_size < LIMIT:
         data = beside.read_bytes()
         try:
-            yield data.decode("utf-16" if data[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
+            yield data.decode("utf-16" if data[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"), True
         except UnicodeDecodeError:
-            yield data.decode("latin-1")
+            yield data.decode("latin-1"), True
 
 
 def main():
     source = sys.argv[1]
     path = Path(unquote(urlsplit(source).path) if source.startswith("file://") else source)
-    lines = []
+    lines, others = [], []
     try:
-        lines = next(filter(None, map(parse, texts(path))), [])
+        for text, is_lyrics in texts(path):
+            lines = parse(text)
+            if lines:
+                break
+            if is_lyrics and not others:
+                others = plain(text)
     except (OSError, IndexError, ValueError) as error:
         print(error, file=sys.stderr)
-    print(json.dumps(lines))
+    print(json.dumps(lines or others))
 
 
 if __name__ == "__main__":
