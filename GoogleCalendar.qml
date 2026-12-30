@@ -229,7 +229,7 @@ Singleton {
         }
     }
     function tell(title, text) {
-        Quickshell.execDetached(["notify-send", "-a", Translations.t.calendar, "-i", "office-calendar", "--", title, text]);
+        Quickshell.execDetached(["notify-send", "-a", Translations.t.calendar, "-i", "office-calendar", "-h", "string:x-shell-glyph:calendar", "--", title, text]);
     }
 
     FileView {

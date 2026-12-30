@@ -56,15 +56,11 @@ Rectangle {
                 }
             }
         }
-        Image {
+        NotificationPicture {
             id: picture
-            visible: source.toString() !== "" && status !== Image.Error
             x: 12
             y: 12
-            width: 32
-            height: 32
-            sourceSize: Qt.size(64, 64)
-            fillMode: Image.PreserveAspectFit
+            glyph: root.latest ? Notifications.glyph(root.latest) : ""
             source: root.latest ? Notifications.appIcon(root.latest) : ""
         }
         Column {

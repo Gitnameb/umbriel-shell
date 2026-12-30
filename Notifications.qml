@@ -82,6 +82,11 @@ Singleton {
     function appIcon(notification) {
         return Quickshell.iconPath(notification.appIcon, true) || Quickshell.iconPath(appOf(notification)?.icon ?? "", true);
     }
+    // Icon of Glyph.qml that the shell asks for in its own notifications.
+    function glyph(notification) {
+        const name = notification.hints["x-shell-glyph"] ?? "";
+        return name in Drawings.all ? name : "";
+    }
     function dismissAll(notifications) {
         // A copy, because the list changes with each one.
         for (const notification of [...notifications]) {

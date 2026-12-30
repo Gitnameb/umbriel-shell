@@ -50,15 +50,11 @@ Rectangle {
             }
         }
     }
-    Image {
+    NotificationPicture {
         id: picture
-        visible: root.imageSource !== "" && status !== Image.Error
         x: 12
         y: 12
-        width: 32
-        height: 32
-        sourceSize: Qt.size(64, 64)
-        fillMode: Image.PreserveAspectFit
+        glyph: root.grouped ? "" : Notifications.glyph(root.notification)
         source: root.imageSource
     }
     Column {
