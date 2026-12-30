@@ -13,8 +13,10 @@ usage() {
   --prebuilt        Umbriel already compiled, without asking
   --build           compile Umbriel, without asking
   --packages WHICH  debian: those of Debian, the most tested. By default, the last ones chosen, or these
-                    new: the last versions of Quickshell and WirePlumber, made here
-                    dev: the code of today, still to be published; it may fail
+                    release: the last ones that their developers published, made
+                    here. They may take some days to arrive
+                    git-dev: the code of today, still to be published; it may fail
+                    The version of Debian does not change with any of them
   --yes             do not ask before starting
   --replace-login   use the login screen of this shell even if there is another one
   --umbriel FOLDER  source code of Umbriel (by default, the \"umbriel\" folder next to this one)
@@ -26,8 +28,10 @@ Parts:" \
   --prebuilt         Umbriel ya compilado, sin preguntar
   --build            compilar Umbriel, sin preguntar
   --packages CUÁLES  debian: los de Debian, los más probados. Por defecto, los últimos elegidos, o estos
-                     new: las últimas versiones de Quickshell y WirePlumber, hechas aquí
-                     dev: el código de hoy, aún sin publicar; puede fallar
+                     release: los últimos que publicaron sus desarrolladores,
+                     hechos aquí. Pueden tardar unos días en llegar
+                     git-dev: el código de hoy, aún sin publicar; puede fallar
+                     Ninguna cambia la versión de Debian
   --yes              no preguntar antes de empezar
   --replace-login    usar la pantalla de inicio de esta shell aunque haya otra
   --umbriel CARPETA  código de Umbriel (por defecto, la carpeta \"umbriel\" junto a esta)
@@ -48,6 +52,8 @@ replace_login=
 how=
 # The ones chosen the last time.
 packages_from=$(cat /usr/local/share/umbriel-edit/packages-from 2>/dev/null || echo debian)
+# As they were called at first.
+case "$packages_from" in new) packages_from=release ;; dev) packages_from=git-dev ;; esac
 only=$MODULES
 skip=
 umbriel="$here/../umbriel"
@@ -64,7 +70,7 @@ while [ $# -gt 0 ]; do
                 --skip) skip=$(parts "$2") ;;
                 --umbriel) umbriel=$2 ;;
                 --packages)
-                    case "$2" in debian | new | dev) packages_from=$2 ;; *) usage; exit 2 ;; esac
+                    case "$2" in debian | release | git-dev) packages_from=$2 ;; *) usage; exit 2 ;; esac
                     ;;
             esac
             shift

@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## The portal stayed in its development version
+
+2026-12-30 · `install/modules/versions.sh`
+
+- **What:** going from `--packages git-dev` to `release`, the portal of Umbriel was still the one of development.
+- **Why:** `release` only makes Quickshell and WirePlumber, and nothing took the portal back.
+- **How:** `release` first goes back to the portal published. Tried going through the three options in a row.
+
 ## The installer could not make Quickshell or WirePlumber
 
 2026-12-30 · `install/modules/versions.sh`

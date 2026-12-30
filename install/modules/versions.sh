@@ -1,27 +1,35 @@
-# Quickshell, WirePlumber and the portal of Umbriel, newer than those of Debian: --packages new or dev. They are made here into packages, so
+# Quickshell, WirePlumber and the portal of Umbriel, newer than those of Debian: --packages release or git-dev. They are made here into packages, so
 # apt knows about them: they are removed or replaced as any other, and when Debian has the same version, its own takes their place.
 . "$(dirname "$0")/../common.sh"
 
 debian="wireplumber quickshell"
 # For the next time.
 echo "$packages_from" | put "$state/packages-from"
+# go_back PACKAGE...: to the ones of Debian.
+go_back() {
+    back=
+    for package in "$@"; do
+        official=$(apt-cache madison "$package" | awk '$3 !~ /~a13|[+]dev/ {print $3; exit}')
+        [ -z "$official" ] || back="$back $package=$official"
+    done
+    [ -n "$back" ] || return 0
+    step "Going back to the programs of Debian" "Volviendo a los programas de Debian"
+    # shellcheck disable=SC2086 # One word per package.
+    run apt-get install -y --no-install-recommends --allow-downgrades $back
+}
+# Only those that were made here. The word that tells it is in their version.
+# shellcheck disable=SC2046 # One word per package.
 case "$packages_from" in
     debian)
-        # Only those that were made here go back.
-        back=
-        for package in $(dpkg-query -W -f '${Package} ${Version}\n' | sed -n 's/ .*~a13+[0-9]*$//p; s/ .*+dev[0-9].*$//p'); do
-            official=$(apt-cache madison "$package" | awk '$3 !~ /~a13|[+]dev/ {print $3; exit}')
-            [ -z "$official" ] || back="$back $package=$official"
-        done
-        [ -n "$back" ] || exit 0
-        step "Going back to the programs of Debian" "Volviendo a los programas de Debian"
-        # shellcheck disable=SC2086 # One word per package.
-        run apt-get install -y --no-install-recommends --allow-downgrades $back
+        go_back $(dpkg-query -W -f '${Package} ${Version}\n' | sed -n 's/ .*~a13+[0-9]*$//p; s/ .*+dev[0-9].*$//p')
         exit 0
         ;;
-    new)
+    release)
+        # Debian testing already has the others published, and the portal is only made with git-dev.
+        if is_testing; then made='.*'; else made='xdg-desktop-portal-umbriel'; fi
+        go_back $(dpkg-query -W -f '${Package} ${Version}\n' | sed -n "s/^\($made\) .*+dev[0-9].*\$/\1/p")
         if is_testing; then
-            say "Debian testing already has them new." "Debian testing ya los trae nuevos."
+            say "Debian testing already has the last ones published." "Debian testing ya trae los últimos publicados."
             exit 0
         fi
         ;;
@@ -29,7 +37,7 @@ esac
 
 step "Making the newest programs (it takes from 10 to 30 minutes)" "Haciendo los programas más nuevos (tarda de 10 a 30 minutos)"
 if [ -n "${DRY:-}" ]; then
-    printf '  + %s: %s -> .deb\n' "$packages_from" "$debian$([ "$packages_from" = new ] || echo ' xdg-desktop-portal-umbriel')"
+    printf '  + %s: %s -> .deb\n' "$packages_from" "$debian$([ "$packages_from" = release ] || echo ' xdg-desktop-portal-umbriel')"
     exit 0
 fi
 # Only their source code: nothing is installed from testing.
@@ -70,7 +78,7 @@ build() {
     if [ "$1" = xdg-desktop-portal-umbriel ]; then target=$1; else target=$1/forky; fi
     in_folder "$work/$1" apt-get source -qq --only-source "$target" || return 1
     source=$(find "$work/$1" -mindepth 1 -maxdepth 1 -type d)
-    if [ "$packages_from" = dev ]; then
+    if [ "$packages_from" = git-dev ]; then
         # The way in which Debian packs it, with the code of today. The patches of Debian are for its version.
         as_user git clone -q --filter=blob:none "$(origin "$1")" "$work/$1/code" || return 1
         as_user cp -r "$source/debian" "$work/$1/code/"
@@ -93,7 +101,7 @@ build() {
     if is_testing; then apt-get build-dep -y "$2"; else apt-get build-dep -y -t trixie-backports "$2"; fi || return 1
     in_folder "$2" env DEB_BUILD_OPTIONS="nocheck nodoc noautodbgsym parallel=$jobs" nice dpkg-buildpackage -b -uc -us || return 1
 }
-[ "$packages_from" = new ] || debian="$debian xdg-desktop-portal-umbriel"
+[ "$packages_from" = release ] || debian="$debian xdg-desktop-portal-umbriel"
 # For what each one tells, which is written before anything else.
 as_user mkdir -p "$work"
 failed=
