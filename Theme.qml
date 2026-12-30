@@ -8,6 +8,8 @@ Singleton {
     readonly property color background: isLight ? "#f1f1f6" : "#141419"
     // Of the panels: the background, that lets what is behind through when there is transparency.
     readonly property color panel: Qt.alpha(background, Appearance.opacity)
+    // Of the menus over a panel, darker or lighter to tell them apart. What is under them would be read without the background effect.
+    readonly property color menuOverPanel: Appearance.isTransparent && Appearance.hasBackdrop ? Qt.alpha(background, (1 + Appearance.opacity) / 2) : solidSurface
     // The others are painted by PanelBorder.qml.
     readonly property int panelBorderWidth: Settings.panelBorder === "subtle" ? 1 : 0
     readonly property color panelBorder: Qt.alpha(isLight ? "#d3d4dd" : "#32323e", Appearance.opacity)

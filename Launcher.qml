@@ -184,7 +184,7 @@ PanelWindow {
             });
         }
         // Whatever the focused element does not handle.
-        Keys.onEscapePressed: Menus.open !== null ? Menus.close() : appMenu.visible ? appMenu.visible = false : powerMenu.visible ? powerMenu.visible = false : root.tab === "settings" && settings.page !== "" ? settings.back() : root.tab === "calendar" && calendar.isInside ? calendar.back() : quickSettings.visible && quickSettings.page !== "" ? quickSettings.back() : root.visible = false
+        Keys.onEscapePressed: Menus.open !== null ? Menus.close() : root.tab === "settings" && settings.page !== "" ? settings.back() : root.tab === "calendar" && calendar.isInside ? calendar.back() : quickSettings.visible && quickSettings.page !== "" ? quickSettings.back() : root.visible = false
         Keys.onPressed: event => {
             if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && event.modifiers & Qt.ControlModifier) {
                 const step = event.key === Qt.Key_Tab ? 1 : root.tabs.length - 1;
@@ -269,7 +269,7 @@ PanelWindow {
                 buttons: Qt.LeftButton | Qt.RightButton
                 onClicked: event => {
                     if (event.button === Qt.RightButton) {
-                        const place = mapToItem(appMenu, event.x, event.y);
+                        const place = mapToItem(null, event.x, event.y);
                         appMenu.openAt(modelData, place.x, place.y);
                     } else {
                         root.launch(modelData);
@@ -390,17 +390,28 @@ PanelWindow {
         }
     }
 
+    // With one of its menus open, a click only closes it.
+    MouseArea {
+        z: 2
+        anchors.fill: parent
+        visible: powerMenu.visible || appMenu.visible
+        acceptedButtons: Qt.AllButtons
+        hoverEnabled: true
+        onPressed: Menus.close()
+        onWheel: event => event.accepted = true
+    }
+
     // Apart from the panel, or the shadow of its text would also fall on it.
     PanelBorder { anchors.fill: panel; radius: panel.radius }
     PowerMenu {
         id: powerMenu
-        anchors.fill: parent
+        anchor.window: root
         place: Qt.point(panel.x + rail.width + 6, panel.y + panel.height - 10)
         onChosen: root.visible = false
     }
     AppMenu {
         id: appMenu
-        anchors.fill: parent
+        anchor.window: root
         onLaunched: root.visible = false
     }
 }

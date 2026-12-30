@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## The menus of the launcher ignored the transparency
+
+2026-12-30 · `LauncherMenu.qml`, `PowerMenu.qml`, `AppMenu.qml`, `Launcher.qml`, `Theme.qml`
+
+- **What:** with transparency, the menu to shut down and the one of the right click on an application were solid black over a translucent launcher.
+- **Why:** they were drawn inside the window of the launcher. Umbriel only blurs what is behind a window, so there a translucent menu would have shown the list under it, and they had a solid color to be readable.
+- **How:** both are now a small window of their own, `LauncherMenu.qml`, like the menus of the bar. Their color is `Theme.menuOverPanel`: that of the panels with half their transparency, to tell them apart from the launcher. Without a blur it is still solid. The arrow keys now move through their options as soon as they open.
+
 ## Things left halfway when the shell reloads
 
 2026-12-30 · `Screens.qml`, `BluetoothPairing.qml`, `bluetooth-agent.py`, `HeatAlerts.qml`
