@@ -26,13 +26,13 @@ release=$(. /etc/os-release && [ "${ID:-}" = debian ] && echo "${VERSION_CODENAM
 is_testing() { [ "$release" = forky ]; }
 
 # Every part of the installer, in order. Each one is a file in modules/ and can be run on its own: ./install.sh --only NAME
-MODULES="packages programs hardware umbriel login network shutdown startup shell"
+MODULES="packages versions hardware umbriel login network shutdown startup shell"
 # The only one that does not need root.
 USER_MODULES="shell"
 about() {
     case "$1" in
         packages) say "repositories and packages of the desktop, about 1 GB" "repositorios y paquetes del escritorio, unos 1 GB" ;;
-        programs) say "Quickshell and WirePlumber: those of Debian, or newer ones (--programs)" "Quickshell y WirePlumber: los de Debian, o más nuevos (--programs)" ;;
+        versions) say "Quickshell and WirePlumber: those of Debian, or newer ones (--packages)" "Quickshell y WirePlumber: los de Debian, o más nuevos (--packages)" ;;
         hardware) say "what the hardware of this computer needs: firmware and video" "lo que necesita el hardware de este equipo: firmware y vídeo" ;;
         umbriel) say "Umbriel in /usr/local, already compiled or compiling it here" "Umbriel en /usr/local, ya compilado o compilándolo aquí" ;;
         login) say "login screen on starting, if there is none" "pantalla de inicio de sesión al arrancar, si no hay ninguna" ;;

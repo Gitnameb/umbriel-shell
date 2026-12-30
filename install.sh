@@ -12,7 +12,7 @@ usage() {
   --skip A,B        all but these parts
   --prebuilt        Umbriel already compiled, without asking
   --build           compile Umbriel, without asking
-  --programs WHICH  debian: those of Debian, the most tested. By default, the last ones chosen, or these
+  --packages WHICH  debian: those of Debian, the most tested. By default, the last ones chosen, or these
                     new: the last versions of Quickshell and WirePlumber, made here
                     dev: the code of today, still to be published; it may fail
   --yes             do not ask before starting
@@ -25,7 +25,7 @@ Parts:" \
   --skip A,B         todas menos estas partes
   --prebuilt         Umbriel ya compilado, sin preguntar
   --build            compilar Umbriel, sin preguntar
-  --programs CUÁLES  debian: los de Debian, los más probados. Por defecto, los últimos elegidos, o estos
+  --packages CUÁLES  debian: los de Debian, los más probados. Por defecto, los últimos elegidos, o estos
                      new: las últimas versiones de Quickshell y WirePlumber, hechas aquí
                      dev: el código de hoy, aún sin publicar; puede fallar
   --yes              no preguntar antes de empezar
@@ -47,7 +47,7 @@ dry=
 replace_login=
 how=
 # The ones chosen the last time.
-programs=$(cat /usr/local/share/umbriel-edit/programs 2>/dev/null || echo debian)
+packages_from=$(cat /usr/local/share/umbriel-edit/packages-from 2>/dev/null || echo debian)
 only=$MODULES
 skip=
 umbriel="$here/../umbriel"
@@ -57,14 +57,14 @@ while [ $# -gt 0 ]; do
         --dry-run) dry=1 ;;
         --replace-login) replace_login=1 ;;
         --prebuilt | --build) how=${1#--} ;;
-        --only | --skip | --umbriel | --programs)
+        --only | --skip | --umbriel | --packages)
             [ $# -ge 2 ] || { usage; exit 2; }
             case "$1" in
                 --only) only=$(parts "$2") ;;
                 --skip) skip=$(parts "$2") ;;
                 --umbriel) umbriel=$2 ;;
-                --programs)
-                    case "$2" in debian | new | dev) programs=$2 ;; *) usage; exit 2 ;; esac
+                --packages)
+                    case "$2" in debian | new | dev) packages_from=$2 ;; *) usage; exit 2 ;; esac
                     ;;
             esac
             shift
@@ -140,7 +140,7 @@ fi
 if has "$chosen" packages || has "$chosen" umbriel; then
     space=2
     [ "$how" != build ] || space=4
-    [ "$programs" = debian ] || space=6
+    [ "$packages_from" = debian ] || space=6
     [ "$(df --output=avail -k "$HOME" | tail -n 1)" -gt 1000000 ] && [ "$(df --output=avail -k /usr | tail -n 1)" -gt ${space}000000 ] \
         || fail "$space GB of free space are needed." "Hacen falta $space GB libres."
 fi
@@ -170,7 +170,7 @@ fi
 
 if [ -n "$system" ]; then
     # shellcheck disable=SC2086 # One word per module.
-    set -- /bin/sh "$here/install/system.sh" "$umbriel" "$(id -un)" "${LANG:-C}" "${dry:--}" "${later:--}" "${replace_login:--}" "$programs" $system
+    set -- /bin/sh "$here/install/system.sh" "$umbriel" "$(id -un)" "${LANG:-C}" "${dry:--}" "${later:--}" "${replace_login:--}" "$packages_from" $system
     if [ -n "$dry" ]; then "$@"; else as_root "$@"; fi
 fi
 if has "$chosen" login && [ -z "$dry" ]; then

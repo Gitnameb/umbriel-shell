@@ -1,11 +1,11 @@
-# Quickshell, WirePlumber and the portal of Umbriel, newer than those of Debian: --programs new or dev. They are made here into packages, so
+# Quickshell, WirePlumber and the portal of Umbriel, newer than those of Debian: --packages new or dev. They are made here into packages, so
 # apt knows about them: they are removed or replaced as any other, and when Debian has the same version, its own takes their place.
 . "$(dirname "$0")/../common.sh"
 
 debian="wireplumber quickshell"
 # For the next time.
-echo "$programs" | put "$state/programs"
-case "$programs" in
+echo "$packages_from" | put "$state/packages-from"
+case "$packages_from" in
     debian)
         # Only those that were made here go back.
         back=
@@ -29,12 +29,12 @@ esac
 
 step "Making the newest programs (it takes from 10 to 30 minutes)" "Haciendo los programas más nuevos (tarda de 10 a 30 minutos)"
 if [ -n "${DRY:-}" ]; then
-    printf '  + %s: %s -> .deb\n' "$programs" "$debian$([ "$programs" = new ] || echo ' xdg-desktop-portal-umbriel')"
+    printf '  + %s: %s -> .deb\n' "$packages_from" "$debian$([ "$packages_from" = new ] || echo ' xdg-desktop-portal-umbriel')"
     exit 0
 fi
 # Only their source code: nothing is installed from testing.
 if ! is_testing || ! apt-get indextargets --format '$(CREATED_BY)' | grep -qx Sources; then
-    put /etc/apt/sources.list.d/umbriel-edit-programs.sources <<'END'
+    put /etc/apt/sources.list.d/umbriel-edit-packages.sources <<'END'
 # Written by the installer of umbriel-edit. Only source code, to make some programs here.
 Types: deb-src
 URIs: http://deb.debian.org/debian
@@ -47,7 +47,7 @@ apt-get update
 apt_install dpkg-dev devscripts debhelper git
 
 home=$(getent passwd "$user" | cut -d: -f6)
-work="$home/.cache/umbriel-edit/programs"
+work="$home/.cache/umbriel-edit/packages"
 as_user() { runuser -u "$user" -- env HOME="$home" DEBFULLNAME="Umbriel Edit" DEBEMAIL=umbriel-edit@localhost "$@"; }
 in_folder() { folder=$1; shift; as_user env -C "$folder" "$@"; }
 jobs=$(awk '/MemAvailable/{print int($2 / 1200000)}' /proc/meminfo)
@@ -70,7 +70,7 @@ build() {
     if [ "$1" = xdg-desktop-portal-umbriel ]; then target=$1; else target=$1/forky; fi
     in_folder "$work/$1" apt-get source -qq --only-source "$target" || return 1
     source=$(find "$work/$1" -mindepth 1 -maxdepth 1 -type d)
-    if [ "$programs" = dev ]; then
+    if [ "$packages_from" = dev ]; then
         # The way in which Debian packs it, with the code of today. The patches of Debian are for its version.
         as_user git clone -q --filter=blob:none "$(origin "$1")" "$work/$1/code" || return 1
         as_user cp -r "$source/debian" "$work/$1/code/"
@@ -93,7 +93,7 @@ build() {
     if is_testing; then apt-get build-dep -y "$2"; else apt-get build-dep -y -t trixie-backports "$2"; fi || return 1
     in_folder "$2" env DEB_BUILD_OPTIONS="nocheck nodoc noautodbgsym parallel=$jobs" nice dpkg-buildpackage -b -uc -us || return 1
 }
-[ "$programs" = new ] || debian="$debian xdg-desktop-portal-umbriel"
+[ "$packages_from" = new ] || debian="$debian xdg-desktop-portal-umbriel"
 failed=
 for program in $debian; do
     step "$program" "$program"
