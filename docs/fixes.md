@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## Pinned applications remembered what happened in another workspace
+
+2026-12-30 · `PinnedApps.qml`
+
+- **What.** If a pinned window moved to another workspace and floated there, the next one opened floating in the workspace of the pin.
+- **Why.** `remember()` saved the size, the position and whether it floats wherever the window was, although the pin stays in its workspace.
+- **How.** They are only saved while the window is in the workspace of its pin.
+
 ## Live broadcasts
 
 2026-12-30 · `Music.qml`, `MusicPage.qml`

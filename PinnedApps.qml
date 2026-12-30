@@ -217,7 +217,10 @@ Singleton {
             const changed = placed.map(p => {
                 const w = p.remembers ? windowOf(p) : null;
                 const output = (answer.ok ?? []).find(o => o.name === w?.output);
-                if (!output || w.minimized || w.scratchpad || w.fullscreen || w.maximized || w.maximized_to_edges) {
+                const workspace = Umbriel.workspaces.find(e => e.id === w?.workspace);
+                // What happens to it in another workspace is not for the next time that it opens in its own.
+                const isHome = workspace !== undefined && of(workspace).some(o => o.key === p.key);
+                if (!output || !isHome || w.minimized || w.scratchpad || w.fullscreen || w.maximized || w.maximized_to_edges) {
                     return p;
                 }
                 const layout = layoutOf(w);
