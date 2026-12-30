@@ -47,7 +47,7 @@ Singleton {
     // What it takes from the screen.
     readonly property int barHeight: barPanelHeight + barMargin
     readonly property int launcherWidth: 912
-    readonly property int launcherHeight: 540
+    readonly property int launcherHeight: 492
     readonly property int radius: 8
 
     // Battery levels go from 0 to 1. A normal one has no color of its own, so that it does not draw attention.

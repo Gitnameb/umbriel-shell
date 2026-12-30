@@ -69,7 +69,7 @@ Item {
     }
 
     width: 320
-    height: 470
+    height: 464
 
     Column {
         visible: root.page === ""

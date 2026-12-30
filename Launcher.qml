@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// Launcher: tabs on the left, quick settings always on the right and session actions at the bottom.
+// Launcher: tabs on the left, with the session actions in a button under them, and the quick settings on the right.
 PanelWindow {
     id: root
 
@@ -35,11 +35,9 @@ PanelWindow {
     ]
     // The two sides are for the same thing, instead of having the quick settings in one.
     readonly property bool isSplit: ["calendar", "weather"].includes(tab)
-    // Restart and shut down ask for a second click.
-    property string confirming: ""
     onVisibleChanged: {
         ScreenKeyboard.covers += visible ? 1 : -1;
-        confirming = "";
+        powerMenu.visible = false;
         quickSettings.page = "";
         settings.page = "";
         appMenu.visible = false;
@@ -182,7 +180,7 @@ PanelWindow {
             });
         }
         // Whatever the focused element does not handle.
-        Keys.onEscapePressed: Menus.open !== null ? Menus.close() : appMenu.visible ? appMenu.visible = false : root.tab === "settings" && settings.page !== "" ? settings.back() : root.tab === "calendar" && calendar.isInside ? calendar.back() : quickSettings.visible && quickSettings.page !== "" ? quickSettings.back() : root.visible = false
+        Keys.onEscapePressed: Menus.open !== null ? Menus.close() : appMenu.visible ? appMenu.visible = false : powerMenu.visible ? powerMenu.visible = false : root.tab === "settings" && settings.page !== "" ? settings.back() : root.tab === "calendar" && calendar.isInside ? calendar.back() : quickSettings.visible && quickSettings.page !== "" ? quickSettings.back() : root.visible = false
         Keys.onPressed: event => {
             if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && event.modifiers & Qt.ControlModifier) {
                 const step = event.key === Qt.Key_Tab ? 1 : root.tabs.length - 1;
@@ -247,7 +245,7 @@ PanelWindow {
             visible: root.tab === "apps"
             anchors {
                 top: searchField.bottom; topMargin: 14
-                bottom: line.top; left: rail.right; right: divider.left; margins: 10
+                bottom: parent.bottom; left: rail.right; right: divider.left; margins: 10
             }
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -278,13 +276,13 @@ PanelWindow {
 
         NotificationList {
             visible: root.tab === "notifications"
-            anchors { top: parent.top; bottom: line.top; bottomMargin: 0; left: rail.right; right: divider.left; margins: 10 }
+            anchors { top: parent.top; bottom: parent.bottom; bottomMargin: 0; left: rail.right; right: divider.left; margins: 10 }
             onOpened: root.visible = false
         }
         Calendar {
             id: calendar
             visible: root.tab === "calendar"
-            anchors { top: parent.top; bottom: line.top; left: rail.right; right: panel.isCompact ? divider.left : parent.right; margins: 10 }
+            anchors { top: parent.top; bottom: parent.bottom; left: rail.right; right: panel.isCompact ? divider.left : parent.right; margins: 10 }
             splitAt: panel.isCompact ? 0 : divider.x - x
             onLeaving: root.visible = false
             onIsInsideChanged: {
@@ -301,7 +299,7 @@ PanelWindow {
         WeatherPage {
             id: weather
             visible: root.tab === "weather"
-            anchors { top: parent.top; bottom: line.top; left: rail.right; right: panel.isCompact ? divider.left : parent.right; margins: 10 }
+            anchors { top: parent.top; bottom: parent.bottom; left: rail.right; right: panel.isCompact ? divider.left : parent.right; margins: 10 }
             splitAt: panel.isCompact ? 0 : divider.x - x
             onSettingsRequested: {
                 root.showTab("settings");
@@ -311,12 +309,12 @@ PanelWindow {
         ClipboardList {
             id: clipboardList
             visible: root.tab === "clipboard"
-            anchors { top: parent.top; bottom: line.top; left: rail.right; right: divider.left; margins: 10; bottomMargin: 0 }
+            anchors { top: parent.top; bottom: parent.bottom; left: rail.right; right: divider.left; margins: 10; bottomMargin: 0 }
             onChosen: root.visible = false
         }
         MusicPage {
             visible: root.tab === "music"
-            anchors { top: parent.top; bottom: line.top; left: rail.right; right: divider.left; margins: 10; bottomMargin: 0 }
+            anchors { top: parent.top; bottom: parent.bottom; left: rail.right; right: divider.left; margins: 10; bottomMargin: 0 }
         }
 
         SettingsPanel {
@@ -329,12 +327,12 @@ PanelWindow {
                     openPage(page);
                 }
             }
-            anchors { top: parent.top; bottom: line.top; left: rail.right; right: divider.left; margins: 10; bottomMargin: 0 }
+            anchors { top: parent.top; bottom: parent.bottom; left: rail.right; right: divider.left; margins: 10; bottomMargin: 0 }
         }
 
         Rectangle {
             id: divider
-            anchors { top: parent.top; bottom: line.top; right: parent.right; rightMargin: panel.isCompact ? 0 : root.isSplit ? Math.round((panel.width - rail.width) / 2) : quickSettings.width + 28 }
+            anchors { top: parent.top; bottom: parent.bottom; right: parent.right; rightMargin: panel.isCompact ? 0 : root.isSplit ? Math.round((panel.width - rail.width) / 2) : quickSettings.width + 28 }
             visible: !panel.isCompact
             width: 1
             color: Theme.highlight
@@ -347,64 +345,13 @@ PanelWindow {
             visible: !panel.isCompact && !root.isSplit
         }
 
-        Rectangle {
-            id: line
-            visible: !panel.isCompact
-            anchors { bottom: panel.isCompact ? parent.bottom : sessionRow.top; bottomMargin: panel.isCompact ? 0 : 8; left: parent.left; right: parent.right }
-            height: 1
-            color: Theme.highlight
-        }
-        Row {
-            id: sessionRow
-            visible: !panel.isCompact
-            anchors { bottom: parent.bottom; bottomMargin: 8; right: parent.right; rightMargin: 10 }
-            spacing: 4
-            ShellButton {
-                id: lockButton
-                focusable: true
-                glyph: "lock"
-                text: Translations.t.lock
-                onClicked: { root.visible = false; Quickshell.execDetached([Quickshell.shellPath("lock.sh")]); }
-                Tooltip { anchorItem: lockButton; visible: lockButton.hovered && shortcut !== ""; shortcut: Shortcuts.of("/lock.sh") }
-            }
-            ShellButton {
-                id: logOutButton
-                focusable: true
-                glyph: "log-out"
-                text: Translations.t.logOut
-                // Umbriel already asks for confirmation.
-                onClicked: { root.visible = false; Umbriel.action("session-quit"); }
-                Tooltip { anchorItem: logOutButton; visible: logOutButton.hovered && shortcut !== ""; shortcut: Shortcuts.of("session-quit") }
-            }
-            Repeater {
-                model: [
-                    { command: "reboot", glyph: "restart", name: Translations.t.restart },
-                    { command: "poweroff", glyph: "power", name: Translations.t.shutDown }
-                ]
-                ShellButton {
-                    required property var modelData
-                    readonly property bool armed: root.confirming === modelData.command
-                    focusable: true
-                    glyph: modelData.glyph
-                    text: armed ? Translations.t.confirm.arg(modelData.name) : modelData.name
-                    textColor: armed ? Theme.warning : Theme.text
-                    onClicked: {
-                        if (armed) {
-                            Quickshell.execDetached(["systemctl", modelData.command]);
-                        } else {
-                            root.confirming = modelData.command;
-                        }
-                    }
-                }
-            }
-        }
         // Last, so that Tab reaches the tiles first.
         Item {
             id: rail
-            anchors { top: parent.top; bottom: line.top; left: parent.left }
+            anchors { top: parent.top; bottom: parent.bottom; left: parent.left }
             width: 52
             // Closer together when they do not fit, with the on-screen keyboard.
-            readonly property real step: Math.min(46, (height - 14) / root.tabs.length)
+            readonly property real step: Math.min(46, (height - 14) / (root.tabs.length + 1))
             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.highlight }
             Repeater {
                 model: root.tabs
@@ -412,8 +359,8 @@ PanelWindow {
                     required property var modelData
                     required property int index
                     x: 6
-                    // The settings, apart at the bottom.
-                    y: modelData.key === "settings" ? rail.height - height - 10 : 10 + index * rail.step
+                    // The settings, apart at the bottom, over the power button.
+                    y: modelData.key === "settings" ? powerTab.y - rail.step : 10 + index * rail.step
                     height: Math.min(40, rail.step - 2)
                     glyph: modelData.glyph
                     name: modelData.name
@@ -423,11 +370,27 @@ PanelWindow {
                     onClicked: root.showTab(modelData.key)
                 }
             }
+            RailTab {
+                id: powerTab
+                x: 6
+                y: rail.height - height - 10
+                height: Math.min(40, rail.step - 2)
+                glyph: "power"
+                name: Translations.t.powerOptions
+                active: powerMenu.visible
+                onClicked: powerMenu.visible = true
+            }
         }
     }
 
     // Apart from the panel, or the shadow of its text would also fall on it.
     PanelBorder { anchors.fill: panel; radius: panel.radius }
+    PowerMenu {
+        id: powerMenu
+        anchors.fill: parent
+        place: Qt.point(panel.x + rail.width + 6, panel.y + panel.height - 10)
+        onChosen: root.visible = false
+    }
     AppMenu {
         id: appMenu
         anchors.fill: parent

@@ -48,7 +48,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   graphics card needs a driver of the kernel, such as amdgpu).
 - `Workspace.qml`: the icons of the windows of the workspace on screen, and the number of the others.
 - `WindowMenu.qml`: menu on right click on a window icon, with the options of `WindowOptions.qml`.
-- `Launcher.qml`: tabs with applications, notifications and `Calendar.qml`, quick settings and session actions; `RailTab.qml`
+- `Launcher.qml`: tabs with applications, notifications and `Calendar.qml`, quick settings and `PowerMenu.qml`, with the session actions; `RailTab.qml`
   is each tab.
 - `QuickSettings.qml`: quick settings in the launcher, with `QuickTile.qml`, `TileGrid.qml` and `QuickSlider.qml`;
   `TileSwitch.qml` is the icon of both.
