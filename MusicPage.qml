@@ -11,7 +11,9 @@ Item {
     readonly property real sideWidth: isSplit ? splitAt - 10 : width
     readonly property var player: Music.current
     readonly property var others: Music.players.filter(p => p !== player)
-    readonly property bool hasLength: (player?.lengthSupported ?? false) && player.length > 0
+    // Browsers give a live broadcast the largest number there is, thousands of years.
+    readonly property bool isLive: (player?.lengthSupported ?? false) && player.length > 1e9
+    readonly property bool hasLength: (player?.lengthSupported ?? false) && player.length > 0 && !isLive
     // Where it is being dragged to; it only goes there when let go.
     property real dragged: -1
     readonly property real position: dragged >= 0 ? dragged : hasLength ? Math.max(0, Math.min(1, player.position / player.length)) : 0
@@ -106,6 +108,16 @@ Item {
                 }
             }
             Time { anchors.right: parent.right; text: root.time(root.player?.length ?? 0) }
+        }
+        Text {
+            visible: root.isLive
+            width: parent.width
+            height: 24
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            text: Translations.t.live
+            color: Theme.mutedText
+            font { family: Theme.fontFamily; pixelSize: 11 }
         }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
