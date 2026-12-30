@@ -21,10 +21,11 @@ Singleton {
     function dictionaryOf(layout) {
         return dictionaries[layout.replace(/\(.*/, "")] ?? "";
     }
-    // The one in use first. The words of the others are not mistakes, nor those in English, which are everywhere.
+    // The one in use first, or the next with words when it has none, as the Japanese one, which writes Latin letters. The words of the others
+    // are not mistakes, nor those in English, which are everywhere.
     readonly property var languages: {
-        const own = dictionaryOf(ScreenKeyboard.layout);
-        return own === "" ? [] : [own, ...Keyboard.chosen.map(id => dictionaryOf(id)), "en_US"].filter((name, i, all) => name !== "" && all.indexOf(name) === i);
+        const own = [ScreenKeyboard.layout, ...Keyboard.chosen].map(id => dictionaryOf(id)).filter(name => name !== "");
+        return own.length === 0 ? [] : [...own, "en_US"].filter((name, i, all) => all.indexOf(name) === i);
     }
     // In code, everything would be a mistake.
     readonly property bool isPaused: {
