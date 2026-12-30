@@ -27,7 +27,7 @@ Item {
     }
     // Programs only tell the position when it jumps.
     Timer {
-        running: root.visible && root.hasLength && root.player.isPlaying
+        running: root.visible && (root.hasLength || root.isLive) && root.player.isPlaying
         interval: 500
         repeat: true
         triggeredOnStart: true
@@ -116,9 +116,12 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             // Paused and over are the same for the browser.
-            text: root.player?.isPlaying ? Translations.t.live : Translations.t.stopped
+            readonly property string status: root.player?.isPlaying ? Translations.t.live : Translations.t.stopped
+            // What has been played. Some may count from a date instead, which says nothing here.
+            readonly property real played: root.isLive ? root.player.position : 0
+            text: played >= 1 && played < 1e6 ? `${status} · ${root.time(played)}` : status
             color: Theme.mutedText
-            font { family: Theme.fontFamily; pixelSize: 11 }
+            font { family: Theme.fontFamily; pixelSize: 11; features: { "tnum": 1 } }
         }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
