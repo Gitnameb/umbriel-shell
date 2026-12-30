@@ -10,6 +10,29 @@ say() {
 step() { printf '\n\033[1m'; say "$1" "$2"; printf '\033[0m'; }
 fail() { printf '\033[31m' >&2; say "$1" "$2" >&2; printf '\033[0m' >&2; exit 1; }
 
+# progress LOG: a line that tells how something that writes in LOG is going, until it is killed. Ninja writes there [done/total].
+progress() {
+    begin=$(date +%s)
+    built=
+    while kill -0 $$ 2>/dev/null; do
+        # Those of a few steps are not the compilation.
+        count=$(tail -c 200000 "$1" 2>/dev/null | tr '\r' '\n' | sed -n 's/^\[\([0-9]*\)\/\([0-9][0-9][0-9]*\)\] .*/\1 \2/p' | tail -n 1)
+        spent=$(($(date +%s) - begin))
+        spent=$(printf '%d:%02d' $((spent / 60)) $((spent % 60)))
+        if [ -n "$count" ] && [ "${count% *}" -lt "${count#* }" ]; then
+            built=1
+            count="${count% *}/${count#* } ($((${count% *} * 100 / ${count#* })) %)"
+            line=$(say "Compiling: $count" "Compilando: $count")
+        elif [ -n "$built" ]; then
+            line=$(say "Making the package" "Haciendo el paquete")
+        else
+            line=$(say "Downloading and preparing" "Descargando y preparando")
+        fi
+        printf '\r\033[K  %s · %s' "$line" "$spent"
+        sleep 1
+    done
+}
+
 # Asks for the password once, with sudo or, where there is none, with the one of root.
 as_root() {
     if command -v sudo >/dev/null && id -nG | tr ' ' '\n' | grep -qx sudo; then

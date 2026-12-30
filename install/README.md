@@ -53,7 +53,7 @@ The installer also asks for how new Quickshell, WirePlumber and the portal have 
     ./install.sh --packages new       # the last versions, made here from the source code of testing; testing itself already has them
     ./install.sh --packages dev       # the code of today of each project, still to be published; it may fail
 
-The last two take from 10 to 30 minutes and 6 GB. They are packages of Debian: when it has the same version or a newer one, its own replaces them. To go
+The last two take from 10 to 30 minutes and 6 GB, and tell how they are going. They are packages of Debian: when it has the same version or a newer one, its own replaces them. To go
 back: `./install.sh --only versions --packages debian`. If one cannot be made, the one that there was stays. They are not made again on their own: run the installer again. It remembers the
 choice, and only makes those that changed.
 The WirePlumber of `dev` has another library (0.6 and not 0.5): another program that uses the old one would stop working.

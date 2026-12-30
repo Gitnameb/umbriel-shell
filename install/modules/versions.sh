@@ -97,9 +97,26 @@ build() {
 # For what each one tells, which is written before anything else.
 as_user mkdir -p "$work"
 failed=
+total=$(echo "$debian" | wc -w)
+number=0
 for program in $debian; do
-    step "$program" "$program"
-    if build "$program" > "$work.$program.log" 2>&1; then
+    number=$((number + 1))
+    step "$program ($number of $total)" "$program ($number de $total)"
+    watcher=
+    : > "$work.$program.log"
+    # Only where somebody looks at it: in a file it would be thousands of lines.
+    if [ -t 1 ]; then
+        progress "$work.$program.log" &
+        watcher=$!
+    fi
+    made=1
+    build "$program" > "$work.$program.log" 2>&1 || made=
+    if [ -n "$watcher" ]; then
+        kill "$watcher" 2>/dev/null || true
+        wait "$watcher" 2>/dev/null || true
+        printf '\r\033[K'
+    fi
+    if [ -n "$made" ]; then
         # Only the packages that are already installed: the others are not needed.
         files=
         for file in "$work/$program"/*.deb; do
