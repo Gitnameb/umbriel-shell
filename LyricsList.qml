@@ -72,7 +72,8 @@ ListView {
             text: entry.modelData[1] || "♪"
             textFormat: Text.PlainText
             color: entry.isCurrent ? Theme.accent : Theme.text
-            opacity: entry.isCurrent ? 1 : 0.55
+            // What was sung is fainter than what comes.
+            opacity: entry.isCurrent ? 1 : entry.index < Lyrics.index ? 0.35 : 0.7
             font { family: Theme.fontFamily; pixelSize: 16; weight: Font.DemiBold }
             Behavior on opacity { NumberAnimation { duration: 200 } }
             Behavior on color { ColorAnimation { duration: 200 } }
