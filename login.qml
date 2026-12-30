@@ -155,6 +155,44 @@ ShellRoot {
         stdout: StdioCollector { onStreamFinished: root.hasFirmwareSetup = text.includes('"yes"') }
     }
 
+    // The other disks that it can start from: [{ id, name }], or null if that cannot be chosen from here.
+    property var startDisks: null
+    readonly property string startDisksProgram: Quickshell.shellPath("boot-disks.py")
+    function readStartDisks() {
+        readingDisks.running = true;
+    }
+    function startFrom(id) {
+        if (!isPreview) {
+            // pkexec refuses the shell of the user of greetd, which is none.
+            choosingDisk.command = ["env", "-u", "SHELL", "pkexec", startDisksProgram, "set", id];
+            choosingDisk.running = true;
+        }
+    }
+    Process {
+        id: readingDisks
+        running: true
+        command: [root.startDisksProgram, "list"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const disks = JSON.parse(text || "null");
+                // The same list again would close what is pointed at.
+                if (JSON.stringify(disks) !== JSON.stringify(root.startDisks)) {
+                    root.startDisks = disks;
+                }
+            }
+        }
+    }
+    Process {
+        id: choosingDisk
+        onExited: code => {
+            if (code === 0) {
+                Quickshell.execDetached(["systemctl", "reboot"]);
+            } else {
+                root.reject(Translations.t.startDiskFailed);
+            }
+        }
+    }
+
     ScreenOff { minutes: 5; isAllowed: !root.isPreview }
 
     // Locked as well: nothing else in this Umbriel can be reached.

@@ -8,7 +8,7 @@ state=/usr/local/share/umbriel-edit
 # The login screen that there was comes back.
 remove_login() {
     [ -f /etc/systemd/system/greetd.service.d/zz-umbriel-edit.conf ] || return 0
-    rm -f /etc/systemd/system/greetd.service.d/zz-umbriel-edit.conf /etc/greetd/umbriel-edit.toml
+    rm -f /etc/systemd/system/greetd.service.d/zz-umbriel-edit.conf /etc/greetd/umbriel-edit.toml /etc/polkit-1/rules.d/49-umbriel-edit-login.rules
     rmdir /etc/systemd/system/greetd.service.d 2>/dev/null || true
     home=$(getent passwd _greetd | cut -d: -f6)
     find "${home:-/var/lib/greetd}/.config/systemd/user" -maxdepth 1 -lname /dev/null -delete 2>/dev/null || true

@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // What to do with the session and the computer, next to its button in the launcher.
 LauncherMenu {
@@ -9,7 +10,21 @@ LauncherMenu {
     signal chosen()
 
     gravity: Edges.Top | Edges.Right
-    onVisibleChanged: confirming = ""
+    onVisibleChanged: {
+        confirming = "";
+        if (visible && !isAsked) {
+            isAsked = true;
+            asking.running = true;
+        }
+    }
+    // Whether this computer can suspend. It does not change.
+    property bool canSuspend: false
+    property bool isAsked: false
+    Process {
+        id: asking
+        command: ["busctl", "call", "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "CanSuspend"]
+        stdout: StdioCollector { onStreamFinished: root.canSuspend = text.includes('"yes"') }
+    }
 
     component Option: ShellButton {
         width: 200
@@ -22,6 +37,12 @@ LauncherMenu {
         text: Translations.t.lock
         shortcut: Shortcuts.of("/lock.sh")
         onClicked: { root.chosen(); Quickshell.execDetached([Quickshell.shellPath("lock.sh")]); }
+    }
+    Option {
+        visible: root.canSuspend
+        glyph: "moon"
+        text: Translations.t.suspend
+        onClicked: { root.chosen(); Quickshell.execDetached([Quickshell.shellPath("suspend.sh")]); }
     }
     Option {
         glyph: "log-out"

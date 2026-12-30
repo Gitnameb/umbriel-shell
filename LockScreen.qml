@@ -86,7 +86,7 @@ Item {
     function closeLists() {
         people.isOpen = false;
         if (loginTools.item) {
-            loginTools.item.isOpen = false;
+            loginTools.item.close();
         }
         field.forceActiveFocus();
     }
@@ -356,7 +356,11 @@ Item {
         enabled: !root.hasKeyboard && !root.session.isUnlocked
         Behavior on opacity { NumberAnimation { duration: 120 } }
         sourceComponent: Item {
-            property alias isOpen: desktops.isOpen
+            readonly property bool isOpen: desktops.isOpen || disks.isOpen
+            function close() {
+                desktops.isOpen = false;
+                disks.isOpen = false;
+            }
             LoginChoice {
                 id: desktops
                 visible: hasChoice
@@ -371,6 +375,18 @@ Item {
             Row {
                 anchors.right: parent.right
                 spacing: 4
+                LoginChoice {
+                    id: disks
+                    visible: root.session.startDisks !== null
+                    glyph: "usb"
+                    label: Translations.t.startFrom
+                    emptyText: Translations.t.noStartDisks
+                    isAtRight: true
+                    options: root.session.startDisks ?? []
+                    onPicked: id => root.session.startFrom(id)
+                    // One can be connected at any time.
+                    Timer { interval: 2000; running: disks.isOpen; repeat: true; triggeredOnStart: true; onTriggered: root.session.readStartDisks() }
+                }
                 Repeater {
                     model: [
                         ...(root.session.hasFirmwareSetup ? [{ glyph: "cpu", name: Translations.t.enterFirmware, command: ["reboot", "--firmware-setup"] }] : []),

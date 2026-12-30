@@ -1,17 +1,23 @@
 import QtQuick
 
-// Button of the login screen that opens a list to choose from. With only one there is nothing to open.
+// Button of the login screen that opens a list to choose from. With only one there is nothing to open, unless it has a text of its own.
 Item {
     id: root
     // [{ id, name }]
     property var options: []
     property string chosen: ""
     property string glyph: ""
+    // What the button says, instead of what is chosen.
+    property string label: ""
+    // What the list says when there is nothing in it.
+    property string emptyText: ""
     property alias fontSize: button.fontSize
     // The list goes over the middle of the button instead of from its left side.
     property bool isCentered: false
+    // Or to its right side.
+    property bool isAtRight: false
     property bool isOpen: false
-    readonly property bool hasChoice: options.length > 1
+    readonly property bool hasChoice: options.length > 1 || label !== ""
     signal picked(string id)
 
     implicitWidth: button.width
@@ -25,7 +31,7 @@ Item {
         enabled: root.hasChoice
         active: root.isOpen
         glyph: root.glyph
-        text: root.options.find(o => o.id === root.chosen)?.name ?? root.chosen
+        text: root.label || (root.options.find(o => o.id === root.chosen)?.name ?? root.chosen)
         onClicked: root.isOpen = !root.isOpen
     }
     Glyph {
@@ -39,11 +45,22 @@ Item {
         opacity: root.isOpen ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 120 } }
         anchors { bottom: button.top; bottomMargin: 6 }
-        x: root.isCentered ? Math.round((button.width - width) / 2) : 0
-        width: 240
-        height: list.height + 12
+        x: root.isCentered ? Math.round((button.width - width) / 2) : root.isAtRight ? button.width - width : 0
+        width: root.label !== "" ? 360 : 240
+        height: (root.options.length > 0 ? list.height : empty.height + 12) + 12
         radius: 14
         color: Theme.background
+        Text {
+            id: empty
+            visible: root.options.length === 0
+            x: 14
+            y: 12
+            width: parent.width - 28
+            wrapMode: Text.Wrap
+            text: root.emptyText
+            color: Theme.mutedText
+            font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
+        }
         ListView {
             id: list
             x: 6

@@ -28,9 +28,19 @@ own="$(getent passwd "$user" | cut -d: -f6)/.local/share/umbriel-edit/umbriel"
 if [ ! -x /usr/local/bin/umbriel ] && [ -x "$own" ]; then run cp "$own" "$screen.new/umbriel"; fi
 run chmod -R u=rwX,go=rX "$screen.new"
 run chown -R root:root "$screen.new"
-run chmod 755 "$screen.new/login.sh"
+run chmod 755 "$screen.new/login.sh" "$screen.new/boot-disks.py"
 run rm -rf "$screen"
 run mv "$screen.new" "$screen"
+
+# To choose from it another disk to start from, as with the key that some computers have for that. Only this program, and only for this screen.
+put /etc/polkit-1/rules.d/49-umbriel-edit-login.rules <<END
+// Written by the installer of umbriel-edit.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.policykit.exec" && action.lookup("program") == "$screen/boot-disks.py" && subject.user == "_greetd") {
+        return polkit.Result.YES;
+    }
+});
+END
 
 # Where the shell of each person leaves a copy of their wallpaper and colors, for this screen.
 run mkdir -p "$looks"

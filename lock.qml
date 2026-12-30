@@ -86,6 +86,12 @@ ShellRoot {
                 Qt.exit(3);
             }
         }
+        // For suspend.sh to know that nothing can be seen any more.
+        onSecureChanged: {
+            if (secure && Quickshell.env("LOCK_READY")) {
+                Quickshell.execDetached(["touch", Quickshell.env("LOCK_READY")]);
+            }
+        }
         WlSessionLockSurface {
             color: Theme.background
             LockScreen { anchors.fill: parent; session: root }
