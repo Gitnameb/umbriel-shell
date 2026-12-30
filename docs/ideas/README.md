@@ -1,6 +1,6 @@
 # Ideas that were not used
 
-Drawings that were good but did not make it, kept in case they are useful to anyone. They are SVG, so they can be opened, taken apart and changed.
+Things that were good but did not make it, kept in case they are useful to anyone. The drawings are SVG, so they can be opened, taken apart and changed.
 
 ## Fog
 
@@ -24,3 +24,10 @@ They fall as water and turn to ice on what they touch, so the ice is on the grou
 - [Liquid](freezing-drizzle/5-liquid.svg): with curves it looks like a puddle.
 - [Glass](freezing-drizzle/6-glass.svg): with the edge of the panels.
 - [Light](freezing-drizzle/7-light.svg): only on the side that faces it, and a little on the other corner.
+
+## Categories of the applications
+
+A [row of icons](categories/1-row.png) above the applications of the launcher to filter them: internet, games, multimedia… and others that each person could add,
+with their name and icon. The [menu of each application](categories/2-menu.png) chose the ones it was in.
+It worked, but typing a few letters is faster, and without it the launcher is simpler. The code is in the history, in the commit before
+"Remove the categories of the launcher": `Categories.qml`, `AppCategories.qml`, `CategoriesPage.qml` and `CategoryPage.qml`.

@@ -32,12 +32,10 @@ FocusScope {
         },
         workspaces: { title: Translations.t.workspaces, keys: ["layout.mode", "workspace", "layout.master.max_tiled", "workspaces.back_and_forth", "hot_corners.top_left.enabled"] },
         windowRules: { title: Translations.t.windowRules },
-        categories: { title: Translations.t.launcher },
         googleCalendar: { title: "Google Calendar" },
         weather: { title: Translations.t.weather.name },
         pinnedApps: { title: Translations.t.pinnedApps, parent: "workspaces" },
         pinnedApp: { title: PinnedApps.name(PinnedApps.find(pinnedKey)), parent: "pinnedApps" },
-        category: { title: Categories.own.find(c => c.id === categoryId)?.name ?? "", parent: "categories" },
         windowRule: { title: Apps.ofWindow(ruleApp)?.name ?? (ruleApp || ruleTitle), parent: "windowRules" },
         screen: { title: Translations.t.screen, keys: Screens.keys },
         resolution: { title: Translations.t.resolution, parent: "screen" },
@@ -77,12 +75,6 @@ FocusScope {
     function openPinned(key) {
         pinnedKey = key;
         openPage("pinnedApp");
-    }
-    // The one of the page "category".
-    property string categoryId: ""
-    function openCategory(id) {
-        categoryId = id;
-        openPage("category");
     }
     function openPage(name) {
         const byKeyboard = activeFocus;
@@ -140,7 +132,6 @@ FocusScope {
             spacing: 2
             Section { last: false; name: "appearance"; glyph: "palette"; status: Translations.t.appearanceSection }
             Section { first: false; last: false; name: "bar"; glyph: "bar"; status: Translations.t.barSection }
-            Section { first: false; last: false; name: "categories"; glyph: "open"; status: Translations.t.categories }
             Section { first: false; last: false; name: "googleCalendar"; glyph: "calendar"; status: Translations.t.googleCalendar.section }
             Section { first: false; name: "weather"; glyph: "cloud"; status: Translations.t.weather.section }
         }
@@ -174,10 +165,8 @@ FocusScope {
         Page { name: "windowButtons"; WindowButtonsPage {} }
         Page { name: "workspaces"; WorkspacesPage { onPinnedAppsRequested: root.openPage("pinnedApps") } }
         Page { name: "windowRules"; WindowRulesPage { onChosen: (app, title) => root.openRules(app, title, "") } }
-        Page { name: "categories"; CategoriesPage { onChosen: id => root.openCategory(id) } }
         Page { name: "pinnedApps"; PinnedAppsPage { onChosen: key => root.openPinned(key) } }
         Page { name: "pinnedApp"; PinnedAppPage { pinKey: root.pinnedKey; onRemoved: root.back() } }
-        Page { name: "category"; CategoryPage { categoryId: root.categoryId; onRemoved: root.back() } }
         Page {
             name: "windowRule"
             WindowRulePage {

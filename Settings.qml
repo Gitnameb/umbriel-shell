@@ -40,12 +40,8 @@ Singleton {
     property alias windowOpacity: values.windowOpacity
     property alias unfocusedOpacity: values.unfocusedOpacity
     property alias windowRules: values.windowRules
-    property alias showAppCategories: values.showAppCategories
-    property alias ownCategories: values.ownCategories
-    property alias hiddenCategories: values.hiddenCategories
     property alias opensPinnedApps: values.opensPinnedApps
     property alias pinnedApps: values.pinnedApps
-    property alias categoryChanges: values.categoryChanges
     property alias screenKeyboardSize: values.screenKeyboardSize
     property alias screenKeyboardMakesRoom: values.screenKeyboardMakesRoom
     property alias screenKeyboardOpensOnFields: values.screenKeyboardOpensOnFields
@@ -172,15 +168,9 @@ Singleton {
             property real unfocusedOpacity: 1
             // What is chosen for each application, as WindowRules.qml explains.
             property var windowRules: []
-            // Above the applications of the launcher.
-            property bool showAppCategories: false
-            // As Categories.qml explains.
-            property var ownCategories: []
-            property var hiddenCategories: []
             property bool opensPinnedApps: true
             // As in PinnedApps.qml.
             property var pinnedApps: []
-            property var categoryChanges: ({})
             property string virtualScreenSize: "1280x720"
             // One typed by hand, to choose it again; empty without any.
             property string virtualScreenCustomSize: ""

@@ -16,8 +16,6 @@ PanelWindow {
                 : normalized(`${a.genericName} ${a.comment} ${a.keywords.join(" ")}`).includes(query) ? 2 : -1;
         };
         return DesktopEntries.applications.values
-            // Searching looks in all of them.
-            .filter(a => query !== "" || categories.chosen === "all" || Categories.has(categories.chosen, a))
             .map(a => ({ app: a, score: score(a) }))
             .filter(r => r.score >= 0)
             .sort((x, y) => x.score - y.score || x.app.name.localeCompare(y.app.name))
@@ -83,7 +81,6 @@ PanelWindow {
 
     function toggle(initialTab) {
         searchField.text = "";
-        categories.chosen = "all";
         tab = tabs.some(t => t.key === initialTab) ? initialTab : "apps";
         appList.currentIndex = 0;
         visible = !visible;
@@ -222,9 +219,6 @@ PanelWindow {
                 } else if (root.tab === "weather" && step) {
                     weather.move(step);
                     event.accepted = true;
-                } else if (categories.visible && step) {
-                    categories.move(step);
-                    event.accepted = true;
                 } else if (root.tab === "clipboard" && event.key === Qt.Key_Delete) {
                     clipboardList.removeCurrent();
                     event.accepted = true;
@@ -248,20 +242,11 @@ PanelWindow {
                 font: searchField.font
             }
         }
-        AppCategories {
-            id: categories
-            visible: Settings.showAppCategories && root.tab === "apps" && searchField.text === ""
-            anchors { top: searchField.bottom; topMargin: 12; left: rail.right; right: divider.left; leftMargin: 10; rightMargin: 10 }
-            onChosenChanged: {
-                appList.currentIndex = 0;
-                appList.positionViewAtBeginning();
-            }
-        }
         ListView {
             id: appList
             visible: root.tab === "apps"
             anchors {
-                top: categories.visible ? categories.bottom : searchField.bottom; topMargin: categories.visible ? 8 : 14
+                top: searchField.bottom; topMargin: 14
                 bottom: line.top; left: rail.right; right: divider.left; margins: 10
             }
             clip: true
