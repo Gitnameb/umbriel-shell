@@ -55,7 +55,9 @@ Singleton {
     }
 
     function time(notification) {
-        const date = new Date(live.times[notification.id] ?? Date.now());
+        return timeText(new Date(live.times[notification.id] ?? Date.now()));
+    }
+    function timeText(date) {
         const today = date.toDateString() === new Date().toDateString();
         return Qt.locale().toString(date, today ? "HH:mm" : "ddd HH:mm");
     }

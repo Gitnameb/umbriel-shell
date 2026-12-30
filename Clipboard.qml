@@ -6,7 +6,7 @@ import Quickshell.Io
 // What was copied since the session started. clipboard.py keeps it.
 Singleton {
     id: root
-    // Newest first: { id, kind, text, path }, with kind being "text" or "image".
+    // Newest first: { id, kind, path, time, text or size }, with kind being "text", "link", "color" or "image".
     property var entries: []
     readonly property string script: Quickshell.shellPath("clipboard.py")
 

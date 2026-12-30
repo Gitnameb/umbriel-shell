@@ -4,8 +4,24 @@ import Quickshell
 // Tab of the launcher with what was copied: choosing something puts it back in the clipboard, to paste it.
 Item {
     id: root
+    // Where the line of the launcher is. With 0 there is no line, and only the list fits.
+    property real splitAt: 0
+    readonly property bool isSplit: splitAt > 0
+    readonly property real sideWidth: isSplit ? splitAt - 10 : width
+    readonly property var current: Clipboard.entries[list.currentIndex] ?? null
     signal chosen()
-    onVisibleChanged: list.currentIndex = 0
+    onVisibleChanged: {
+        list.currentIndex = 0;
+        pointer = null;
+    }
+
+    // Only a pointer that moves chooses: not one that was already there, nor the list going by under it with the arrows.
+    property var pointer: null
+    function hasMoved(place) {
+        const moved = pointer !== null && (place.x !== pointer.x || place.y !== pointer.y);
+        pointer = place;
+        return moved;
+    }
 
     // The launcher keeps the keyboard and passes these on.
     function move(steps) {
@@ -37,7 +53,7 @@ Item {
     }
     ShellButton {
         visible: Clipboard.entries.length > 0
-        anchors.right: parent.right
+        x: root.sideWidth - width
         focusable: true
         text: Translations.t.clearAll
         onClicked: Clipboard.remove(Clipboard.entries.map(e => e.id))
@@ -54,7 +70,8 @@ Item {
     }
     ListView {
         id: list
-        anchors { top: title.bottom; topMargin: 10; bottom: parent.bottom; left: parent.left; right: parent.right }
+        anchors { top: title.bottom; topMargin: 10; bottom: parent.bottom; left: parent.left }
+        width: root.sideWidth
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         SmoothWheel { list: list }
@@ -66,46 +83,95 @@ Item {
             id: entry
             required property var modelData
             required property int index
-            readonly property bool isImage: modelData.kind === "image"
+            readonly property string kind: modelData.kind
+            readonly property bool isPointed: mouse.containsMouse || deleteButton.hovered
             width: ListView.view.width
-            height: isImage ? 96 : preview.implicitHeight + 22
+            height: 40
             topLeftRadius: index === 0 ? 14 : 4
             topRightRadius: topLeftRadius
             bottomLeftRadius: index === list.count - 1 ? 14 : 4
             bottomRightRadius: bottomLeftRadius
-            color: ListView.isCurrentItem || mouse.containsMouse || deleteButton.hovered ? Theme.highlight : Theme.surface
+            color: ListView.isCurrentItem || isPointed ? Theme.highlight : Theme.surface
 
-            MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.choose(entry.modelData) }
+            MouseArea {
+                id: mouse
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: root.choose(entry.modelData)
+                function follow() {
+                    if (root.hasMoved(mapToItem(root, mouseX, mouseY)) && !pause.running) {
+                        pause.start();
+                    }
+                }
+                onEntered: follow()
+                onPositionChanged: follow()
+                onExited: pause.stop()
+            }
+            // Not the ones that the pointer only crosses on its way to the other side.
+            Timer { id: pause; interval: 120; onTriggered: list.currentIndex = entry.index }
+            Glyph {
+                visible: entry.kind !== "color" && entry.kind !== "image"
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                name: entry.kind === "link" ? "link" : "align-left"
+                color: Theme.mutedText
+            }
+            Rectangle {
+                visible: entry.kind === "color"
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                width: 18
+                height: 18
+                radius: 6
+                color: visible ? entry.modelData.text : "transparent"
+                border { width: 1; color: Theme.highlight }
+            }
+            Image {
+                visible: entry.kind === "image"
+                x: 10
+                anchors.verticalCenter: parent.verticalCenter
+                width: 26
+                height: 26
+                source: visible ? `file://${entry.modelData.path}` : ""
+                sourceSize: Qt.size(0, 52)
+                fillMode: Image.PreserveAspectCrop
+                clip: true
+                asynchronous: true
+            }
             Text {
-                id: preview
-                visible: !entry.isImage
-                anchors { left: parent.left; leftMargin: 16; right: deleteButton.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                text: entry.modelData.text ?? ""
+                anchors { left: parent.left; leftMargin: 44; right: copiedAt.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                text: entry.kind === "image" ? Translations.t.clip.image : entry.kind === "link" ? entry.modelData.text.replace(/^https?:\/\/(www\.)?/i, "") : entry.modelData.text.replace(/\s+/g, " ")
                 textFormat: Text.PlainText
-                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                maximumLineCount: 3
                 elide: Text.ElideRight
                 color: Theme.text
                 font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
             }
-            Image {
-                visible: entry.isImage
-                anchors { left: parent.left; leftMargin: 12; right: deleteButton.left; rightMargin: 8; top: parent.top; bottom: parent.bottom; topMargin: 8; bottomMargin: 8 }
-                source: entry.isImage ? `file://${entry.modelData.path}` : ""
-                sourceSize: Qt.size(0, 160)
-                fillMode: Image.PreserveAspectFit
-                horizontalAlignment: Image.AlignLeft
-                asynchronous: true
+            Text {
+                id: copiedAt
+                visible: !deleteButton.visible
+                anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                text: Notifications.timeText(new Date(entry.modelData.time * 1000))
+                color: Theme.mutedText
+                font { family: Theme.fontFamily; pixelSize: 11 }
             }
             IconButton {
                 id: deleteButton
-                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                opacity: mouse.containsMouse || hovered || activeFocus ? 1 : 0
+                anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                visible: entry.isPointed
                 activeFocusOnTab: false
                 glyph: "close"
                 quiet: true
                 onClicked: Clipboard.remove([entry.modelData.id])
             }
         }
+    }
+    ClipboardDetail {
+        visible: root.isSplit && root.current !== null
+        x: root.splitAt + 10
+        width: parent.width - x
+        height: parent.height - 10
+        entry: root.current
+        onCopied: root.choose(root.current)
+        onOpened: root.chosen()
     }
 }

@@ -2,20 +2,24 @@
 """Keeps what is copied, for the clipboard tab of the launcher.
 
 Only in memory, in $XDG_RUNTIME_DIR: it is gone when the session ends. What password managers mark as secret is not kept.
-Clipboard.qml runs it, and gets the whole list as a line of JSON, newest first:
-    [{"id": "…", "kind": "text", "text": "beginning"}, {"id": "…", "kind": "image", "path": "/…"}]
+Clipboard.qml runs it, and gets the whole list as a line of JSON, newest first. kind is "text", "link", "color" or "image":
+    [{"id": "…", "kind": "text", "path": "/…", "time": seconds, "text": "beginning"}, {"id": "…", "kind": "image", …, "size": [width, height]}]
 
     clipboard.py store         what is in the clipboard now
     clipboard.py list
     clipboard.py copy ID       puts it back in the clipboard
     clipboard.py delete ID...
+    clipboard.py save ID       copies an image to the folder of pictures, and prints no list
 """
 import hashlib
 import json
 import os
+import re
+import shutil
 import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 FOLDER = Path(os.environ["XDG_RUNTIME_DIR"]) / "umbriel-edit-clipboard"
@@ -24,6 +28,8 @@ MAX_SIZE = {"text": 1 << 20, "image": 20 << 20}
 TYPES = {"text": "text/plain", "image": "image/png"}
 # A program that offers something and does not answer must not stop the rest.
 TIMEOUT = 5
+LINK = re.compile(r"https?://\S+", re.IGNORECASE)
+COLOR = re.compile(r"#([0-9a-f]{3}|[0-9a-f]{6})", re.IGNORECASE)
 SECRET = "x-kde-passwordManagerHint"
 
 
@@ -70,12 +76,23 @@ def store():
 
 
 def describe(file):
-    kind = file.suffix[1:]
-    if kind == "image":
-        return {"id": file.name, "kind": kind, "path": str(file)}
+    entry = {"id": file.name, "path": str(file), "time": file.stat().st_mtime}
     with file.open("rb") as content:
-        text = content.read(2000).decode(errors="ignore")
-    return {"id": file.name, "kind": kind, "text": text.strip()[:400]}
+        start = content.read(4096)
+    if file.suffix == ".image":
+        # Where every PNG has its size.
+        return {**entry, "kind": "image", "size": [int.from_bytes(start[16:20]), int.from_bytes(start[20:24])]}
+    text = start.decode(errors="ignore").strip()
+    whole = len(start) < 4096
+    kind = "link" if whole and LINK.fullmatch(text) else "color" if whole and COLOR.fullmatch(text) else "text"
+    return {**entry, "kind": kind, "text": text[:400]}
+
+
+def save(file):
+    folder = subprocess.run(["xdg-user-dir", "PICTURES"], capture_output=True, text=True, check=True).stdout.strip()
+    # Readable as any other picture, not only by who copied it.
+    os.umask(0o022)
+    shutil.copyfile(file, Path(folder) / time.strftime("Clipboard %Y-%m-%d %H.%M.%S.png"))
 
 
 def main():
@@ -92,6 +109,12 @@ def main():
             with file.open("rb") as content:
                 subprocess.run(["wl-copy", "--type", TYPES[file.suffix[1:]]], stdin=content, stdout=subprocess.DEVNULL,
                                stderr=subprocess.DEVNULL, check=False)
+    elif command == "save":
+        file = find(names[0])
+        if not file:
+            sys.exit(1)
+        save(file)
+        return
     elif command == "delete":
         for file in filter(None, map(find, names)):
             file.unlink(missing_ok=True)

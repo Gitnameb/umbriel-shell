@@ -34,7 +34,7 @@ PanelWindow {
         { key: "settings", glyph: "gear", name: Translations.t.settings }
     ]
     // The two sides are for the same thing, instead of having the quick settings in one.
-    readonly property bool isSplit: ["calendar", "weather", "music"].includes(tab)
+    readonly property bool isSplit: ["calendar", "weather", "music", "clipboard"].includes(tab)
     onVisibleChanged: {
         ScreenKeyboard.covers += visible ? 1 : -1;
         powerMenu.visible = false;
@@ -309,7 +309,8 @@ PanelWindow {
         ClipboardList {
             id: clipboardList
             visible: root.tab === "clipboard"
-            anchors { top: parent.top; bottom: parent.bottom; left: rail.right; right: divider.left; margins: 10; bottomMargin: 0 }
+            anchors { top: parent.top; bottom: parent.bottom; left: rail.right; right: panel.isCompact ? divider.left : parent.right; margins: 10; bottomMargin: 0 }
+            splitAt: panel.isCompact ? 0 : divider.x - x
             onChosen: root.visible = false
         }
         MusicPage {
