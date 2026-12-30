@@ -115,7 +115,8 @@ Item {
             height: 24
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            text: Translations.t.live
+            // Paused and over are the same for the browser.
+            text: root.player?.isPlaying ? Translations.t.live : Translations.t.stopped
             color: Theme.mutedText
             font { family: Theme.fontFamily; pixelSize: 11 }
         }
