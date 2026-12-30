@@ -224,7 +224,7 @@ Singleton {
             property string notificationTone: "message-new-instant"
             // [{ id, time, days, name, sound, snooze, isOn, next, snoozed }], as Alarms.qml explains.
             property var alarms: []
-            // [{ id, total, left, end }]
+            // [{ id, name, total, left, end }]
             property var timers: []
             // As in StopwatchView.qml.
             property var stopwatch: ({})

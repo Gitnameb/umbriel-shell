@@ -117,7 +117,7 @@ Singleton {
                 sound: "Sound", sounds: ["Alarm", "Phone", "Bell", "Soft"], snooze: "Put off", noSnooze: "No", snoozedUntil: "Put off until %1",
                 noAlarms: "There are no alarms. Add one with +.", onlyOn: "They ring with the session open, also locked. Not with the computer off or asleep.", muted: "The volume of notifications and alarms is at zero: they will not be heard.",
                 ringing: "It is time", stop: "Stop", putOff: "Put off %1 min", missed: "It went by",
-                timerOf: "Timer of %1", outOf: "of %1", newTimer: "New timer", anotherTimer: "Another timer", other: "Other…", hours: "Hours", minutes: "Minutes", seconds: "Seconds",
+                timerOf: "Timer of %1", outOf: "of %1", startNow: "Start now", timerName: "Add a name", anotherTimer: "Another timer", other: "Other…", hours: "Hours", minutes: "Minutes", seconds: "Seconds",
                 start: "Start", pause: "Pause", resume: "Resume", remove: "Remove", cancel: "Cancel", lap: "Lap", lapNumber: "Lap %1", reset: "Reset",
                 addCity: "Add a city", sameTime: "Same time", cityPrivacy: "Open-Meteo.com receives what you write here, to look for it. Then the time is worked out on this computer."
             },
@@ -303,7 +303,7 @@ Singleton {
                 sound: "Sonido", sounds: ["Alarma", "Teléfono", "Campana", "Suave"], snooze: "Posponer", noSnooze: "No", snoozedUntil: "Pospuesta hasta las %1",
                 noAlarms: "No hay alarmas. Añade una con +.", onlyOn: "Suenan con la sesión abierta, también bloqueada. No con el equipo apagado o suspendido.", muted: "El volumen de notificaciones y alarmas está a cero: no se oirán.",
                 ringing: "Ya es la hora", stop: "Parar", putOff: "Posponer %1 min", missed: "Se pasó la hora",
-                timerOf: "Temporizador de %1", outOf: "de %1", newTimer: "Temporizador nuevo", anotherTimer: "Otro temporizador", other: "Otro…", hours: "Horas", minutes: "Minutos", seconds: "Segundos",
+                timerOf: "Temporizador de %1", outOf: "de %1", startNow: "Empezar ya", timerName: "Ponle nombre", anotherTimer: "Otro temporizador", other: "Otro…", hours: "Horas", minutes: "Minutos", seconds: "Segundos",
                 start: "Empezar", pause: "Pausa", resume: "Seguir", remove: "Quitar", cancel: "Cancelar", lap: "Vuelta", lapNumber: "Vuelta %1", reset: "A cero",
                 addCity: "Añadir ciudad", sameTime: "Misma hora", cityPrivacy: "Open-Meteo.com recibe lo que escribas aquí, para buscarlo. Después la hora se calcula en este equipo."
             },

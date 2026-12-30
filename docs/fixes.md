@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## The wheel did not change the numbers of the clock
+
+2026-12-30 · `BigNumber.qml`, `TimerView.qml`
+
+- **What.** In alarms and timers only the arrows of the keyboard did. Also, choosing another timer of the list wrote an error to the log.
+- **Why.** A `WheelHandler` only takes a mouse unless told otherwise, and Qt does not always tell it from a touchpad. The error, because choosing makes the list again and the row was still using it.
+- **How.** It takes the wheel of any device, as `SmoothWheel.qml` does, and choosing goes last.
+
 ## The login screen appeared again after the password
 
 2026-12-30 · `login.qml`

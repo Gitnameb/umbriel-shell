@@ -57,8 +57,8 @@ Singleton {
     }
 
     // { id, total, left, end }: seconds, and the moment in which it ends; 0 while paused.
-    function startTimer(seconds) {
-        const timer = { id: `${Date.now()}`, total: seconds, left: seconds, end: Date.now() + seconds * 1000 };
+    function startTimer(seconds, name) {
+        const timer = { id: `${Date.now()}`, name: name, total: seconds, left: seconds, end: Date.now() + seconds * 1000 };
         Settings.timers = [...Settings.timers, timer];
         return timer.id;
     }
@@ -67,6 +67,9 @@ Singleton {
     }
     function changeTimer(id, change) {
         Settings.timers = Settings.timers.map(t => t.id === id ? Object.assign({}, t, change(t)) : t);
+    }
+    function renameTimer(id, name) {
+        changeTimer(id, () => ({ name: name }));
     }
     function pauseTimer(id) {
         changeTimer(id, t => t.end > 0 ? { left: leftOf(t, Date.now()), end: 0 } : { end: Date.now() + t.left * 1000 });
@@ -102,7 +105,7 @@ Singleton {
         const ended = Settings.timers.filter(t => t.end > 0 && t.end <= now.getTime());
         for (const timer of ended) {
             const when = new Date(timer.end);
-            (isLate(when) ? missed : due).push({ kind: "timer", id: timer.id, title: texts.timerOf.arg(length(timer.total)), minutes: 1, sound: sounds[0], when: when });
+            (isLate(when) ? missed : due).push({ kind: "timer", id: timer.id, name: timer.name ?? "", title: timer.name?.trim() ? `${timer.name.trim()} · ${length(timer.total)}` : texts.timerOf.arg(length(timer.total)), minutes: 1, sound: sounds[0], when: when });
         }
         if (due.length + missed.length > 0) {
             Settings.alarms = alarms;
@@ -129,7 +132,7 @@ Singleton {
         const minutes = snoozeMinutes;
         for (const one of minutes > 0 ? ringing : []) {
             if (one.kind === "timer") {
-                startTimer(minutes * 60);
+                startTimer(minutes * 60, one.name);
             } else if (one.minutes > 0) {
                 change(one.id, { snoozed: wall(new Date(Date.now() + one.minutes * 60000)) });
             }

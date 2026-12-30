@@ -6,20 +6,25 @@ Rectangle {
     property int value: 0
     property int to: 59
     property bool isLast: false
+    // Without a box until it is used, for inside the ring of the timer.
+    property bool isBare: false
+    property alias size: input.font.pixelSize
     signal changed(int value)
     signal accepted()
 
     width: 92
     height: 72
     radius: 14
-    color: Theme.highlight
+    color: isBare && !input.activeFocus && !pointer.hovered ? "transparent" : Theme.highlight
     border { width: input.activeFocus ? 2 : 0; color: Theme.accent }
     function focusField() {
         input.forceActiveFocus();
     }
     function step(by) {
         changed((value + by + to + 1) % (to + 1));
-        input.selectAll();
+        if (input.activeFocus) {
+            input.selectAll();
+        }
     }
     function shown() {
         return String(value).padStart(2, "0");
@@ -41,11 +46,14 @@ Rectangle {
         maximumLength: 2
         validator: RegularExpressionValidator { regularExpression: /\d*/ }
         color: Theme.text
+        selectionColor: Theme.accent
+        selectedTextColor: Theme.background
         font { family: Theme.fontFamily; pixelSize: 44; weight: Font.DemiBold }
         onActiveFocusChanged: {
             if (activeFocus) {
                 selectAll();
             } else {
+                deselect();
                 text = root.shown();
             }
         }
@@ -67,7 +75,10 @@ Rectangle {
         Keys.onUpPressed: root.step(1)
         Keys.onDownPressed: root.step(-1)
     }
+    HoverHandler { id: pointer }
     WheelHandler {
+        // Qt does not always tell the mouse from the touchpad.
+        acceptedDevices: PointerDevice.AllDevices
         // A touchpad sends many small steps.
         property real turned: 0
         onWheel: event => {
