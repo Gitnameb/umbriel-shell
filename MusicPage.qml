@@ -71,6 +71,7 @@ Item {
             height: width
             radius: 18
             source: root.player?.trackArtUrl ?? ""
+            isLive: root.isLive
         }
         Column {
             width: parent.width
@@ -182,7 +183,7 @@ Item {
                 width: otherList.width
                 first: index === 0
                 last: index === Math.min(root.others.length, 2) - 1
-                glyph: modelData.isPlaying ? "play" : "music"
+                glyph: modelData.isPlaying ? "play" : Music.isBroadcast(modelData) ? "live" : "music"
                 title: modelData.trackTitle
                 status: Music.artist(modelData)
                 onClicked: Music.current = modelData

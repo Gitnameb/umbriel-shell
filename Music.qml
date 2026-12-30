@@ -21,7 +21,10 @@ Singleton {
     }
 
     // A live broadcast: as it has no end, browsers give the largest number there is, thousands of years.
-    readonly property bool isLive: (current?.lengthSupported ?? false) && current.length > 1e9
+    readonly property bool isLive: isBroadcast(current)
+    function isBroadcast(player) {
+        return (player?.lengthSupported ?? false) && player.length > 1e9;
+    }
     // How long it has been playing is counted here: some, such as YouTube, start again every few seconds.
     readonly property string liveTrack: isLive ? `${current.dbusName} ${current.metadata["mpris:trackid"] ?? current.trackTitle}` : ""
     readonly property bool isLivePlaying: isLive && current.isPlaying

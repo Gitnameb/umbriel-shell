@@ -1,16 +1,17 @@
 import QtQuick
 import Quickshell.Widgets
 
-// Picture of what is playing, or a note without one.
+// Picture of what is playing. Without one, a note, or some waves for a live broadcast.
 ClippingRectangle {
     id: root
     property string source: ""
+    property bool isLive: false
     color: Theme.highlight
     Glyph {
         visible: picture.status !== Image.Ready
         anchors.centerIn: parent
         size: Math.round(root.height * 0.45)
-        name: "music"
+        name: root.isLive ? "live" : "music"
         color: Theme.mutedText
     }
     Image {

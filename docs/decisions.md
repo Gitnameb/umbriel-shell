@@ -39,6 +39,7 @@ Why things are the way they are, to know it before changing them. What went wron
 
 - **Lyrics only from the songs of this computer.** From their tags or an `.lrc` file. Nothing is asked to any site.
 - **Three tones, and a bolder line.** What was sung is fainter than what is to come, and the current line stands out without depending on the accent color.
+- **A live broadcast without a picture has waves, not a note.** It is seldom music. The waves are those of an antenna, around a dot.
 - **The sounds of an application move together.** Easy Effects is left out, as it is not something that one listens to, and WirePlumber remembers the volumes.
 
 ## Calendar and weather

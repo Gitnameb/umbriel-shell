@@ -21,6 +21,7 @@ Rectangle {
         height: root.height
         radius: root.radius
         source: Music.current?.trackArtUrl ?? ""
+        isLive: Music.isLive
         opacity: root.isPlaying || pause.containsMouse ? 1 : 0.5
         Rectangle {
             visible: pause.containsMouse

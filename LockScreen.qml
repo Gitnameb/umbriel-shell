@@ -314,6 +314,7 @@ Item {
                     height: 48
                     radius: 12
                     source: Music.current?.trackArtUrl ?? ""
+                    isLive: Music.isLive
                 }
                 Column {
                     anchors { left: cover.right; leftMargin: 12; right: controls.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
