@@ -61,6 +61,7 @@ Why things are the way they are, to know it before changing them. What went wron
 
 - **Rules start from an open window.** From its button or its icon, so there is no name to guess. They can be only for a title.
 - **At most three tiled windows.** The rest float in the master mode, as more of them would be too narrow.
+- **New windows go below the others.** In the master layout. Umbriel puts them on top of the stack, so each one took the second place in the bar and pushed the rest.
 - **The icons are those of the buttons that Umbriel draws.** The same drawing and stroke, so that the same action always looks the same.
 
 ## Lock screen and login

@@ -30,6 +30,8 @@ first_float_size = 0.55
 # The windows past this many float over the tiles.
 [layout.master]
 max_tiled = 3
+# New windows go below the others, and last in the bar.
+new_on_top = false
 
 # The workspaces that start with another mode.
 [[workspace]]
