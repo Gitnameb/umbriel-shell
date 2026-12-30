@@ -84,6 +84,14 @@ ShellRoot {
     }
     Connections {
         target: Greetd
+        // The session starts when this one ends. What happens to Quickshell from here on does not matter.
+        function onLaunched() {
+            if (Quickshell.env("LOGIN_DONE")) {
+                Quickshell.execDetached(["touch", Quickshell.env("LOGIN_DONE")]);
+            }
+            lock.locked = false;
+            quitting.start();
+        }
         function onAuthMessage(message, error, responseRequired, echoResponse) {
             if (!responseRequired) {
                 root.failure = message;
@@ -116,7 +124,13 @@ ShellRoot {
     Timer {
         id: leaving
         interval: 180
-        onTriggered: Greetd.launch(root.session.command, root.session.environment, true)
+        onTriggered: Greetd.launch(root.session.command, root.session.environment, false)
+    }
+    // Quickshell 0.3.2 ends with an error if it quits while it is locked, and login.sh would show this again. This gives it time to unlock.
+    Timer {
+        id: quitting
+        interval: 60
+        onTriggered: Qt.quit()
     }
 
     // Each person's wallpaper, color and keyboards, where LoginLook.qml leaves them.
@@ -197,6 +211,7 @@ ShellRoot {
 
     // Locked as well: nothing else in this Umbriel can be reached.
     WlSessionLock {
+        id: lock
         locked: !root.isPreview
         // For login.sh to know that there is something to see.
         onSecureChanged: {

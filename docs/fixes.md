@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## The login screen appeared again after the password
+
+2026-12-30 · `login.qml`
+
+- **What:** with the right password it closed, appeared again, and 5 seconds later the session started on its own.
+- **Why:** it quit while it was still locked. Quickshell 0.3.2 then ends with an error, and `login.sh` took it for a failure and showed it again. greetd had already accepted the password and was waiting for it to close; after 5 seconds it closed it.
+- **How:** it unlocks first and quits later. Tried with Quickshell 0.3.0 and 0.3.2, typing the password. A test that logs in on its own does not see this.
+
 ## apt refused to install Wine, KDE and others ("held broken packages")
 
 2026-12-30 · `install/modules/families.sh`
