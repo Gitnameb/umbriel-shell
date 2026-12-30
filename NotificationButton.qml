@@ -6,7 +6,7 @@ ShellButton {
     visible: Notifications.unseen > 0 || Notifications.doNotDisturb
     glyph: Notifications.doNotDisturb ? "bell-off" : "bell"
     text: Notifications.unseen > 0 ? Notifications.unseen : ""
-    textColor: Notifications.unseen > 0 ? Theme.accent : Notifications.doNotDisturb ? Theme.mutedText : Theme.text
+    textColor: Notifications.unseen > 0 ? Theme.accentText : Notifications.doNotDisturb ? Theme.mutedText : Theme.text
 
     Tooltip {
         anchorItem: root

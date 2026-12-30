@@ -55,7 +55,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         size: 20
         name: root.glyph
-        color: root.glyphColor ? root.glyphColor : root.active ? Theme.accent : root.enabled || root.isPlain ? Theme.text : Theme.mutedText
+        color: root.glyphColor ? root.glyphColor : root.active ? Theme.accentText : root.enabled || root.isPlain ? Theme.text : Theme.mutedText
     }
     Rectangle {
         visible: root.dotColor !== null
@@ -118,7 +118,7 @@ Rectangle {
             visible: root.endText !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: root.endText
-            color: Theme.accent
+            color: Theme.accentText
             font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
         }
         Glyph {

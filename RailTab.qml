@@ -23,7 +23,7 @@ Rectangle {
         anchors.centerIn: parent
         size: 20
         name: root.glyph
-        color: root.active ? Theme.accent : Theme.text
+        color: root.active ? Theme.accentText : Theme.text
     }
     Rectangle {
         visible: root.count > 0

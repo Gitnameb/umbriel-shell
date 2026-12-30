@@ -105,7 +105,7 @@ Rectangle {
                 ShellButton {
                     required property var modelData
                     text: modelData.text
-                    textColor: Theme.accent
+                    textColor: Theme.accentText
                     onClicked: {
                         root.opened();
                         modelData.invoke();

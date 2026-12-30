@@ -47,8 +47,8 @@ Column {
             color: Theme.surface
             topLeftRadius: 4
             topRightRadius: 4
-            bottomLeftRadius: 14
-            bottomRightRadius: 14
+            bottomLeftRadius: 4
+            bottomRightRadius: 4
             Row {
                 anchors.centerIn: parent
                 spacing: 6
@@ -62,6 +62,15 @@ Column {
                     }
                 }
             }
+        }
+        ListRow {
+            width: parent.width
+            first: false
+            title: Translations.t.accentInText
+            status: Translations.t.accentInTextAbout
+            hasSwitch: true
+            checked: Settings.accentInText
+            onClicked: Settings.accentInText = !checked
         }
     }
     QuickSlider {

@@ -49,7 +49,7 @@ Column {
                         id: button
                         required property string modelData
                         glyph: modelData
-                        tint: row.mode === modelData ? Theme.accent : Theme.mutedText
+                        tint: row.mode === modelData ? Theme.accentText : Theme.mutedText
                         onClicked: root.choose(row.number, modelData)
                         Tooltip { anchorItem: button; visible: button.hovered; text: Translations.t[button.modelData] }
                     }

@@ -171,7 +171,7 @@ FocusScope {
                         required property int index
                         focusable: true
                         text: modelData
-                        textColor: active ? Theme.accent : Theme.text
+                        textColor: active ? Theme.accentText : Theme.text
                         active: root.repeat === index
                         onClicked: root.repeat = index
                     }
@@ -186,7 +186,7 @@ FocusScope {
                         required property var modelData
                         focusable: true
                         text: modelData.name
-                        textColor: active ? Theme.accent : Theme.text
+                        textColor: active ? Theme.accentText : Theme.text
                         active: root.calendar === modelData.id
                         onClicked: root.calendar = modelData.id
                     }

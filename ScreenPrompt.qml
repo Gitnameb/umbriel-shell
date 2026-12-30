@@ -63,7 +63,7 @@ PanelWindow {
                 anchors.right: parent.right
                 spacing: 4
                 ShellButton { id: revertButton; focusable: true; text: Translations.t.goBack; onClicked: Screens.revert() }
-                ShellButton { focusable: true; text: Translations.t.keep; textColor: Theme.accent; onClicked: Screens.keep() }
+                ShellButton { focusable: true; text: Translations.t.keep; textColor: Theme.accentText; onClicked: Screens.keep() }
             }
         }
     }

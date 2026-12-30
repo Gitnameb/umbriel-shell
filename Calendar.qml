@@ -95,7 +95,7 @@ Item {
         }
         Row {
             anchors.right: parent.right
-            ShellButton { focusable: true; visible: !root.isOnToday; text: Translations.t.today; textColor: Theme.accent; onClicked: root.view === "add" ? root.choose(root.today) : root.reset() }
+            ShellButton { focusable: true; visible: !root.isOnToday; text: Translations.t.today; textColor: Theme.accentText; onClicked: root.view === "add" ? root.choose(root.today) : root.reset() }
             ShellButton { focusable: true; glyph: "chevron-left"; padding: 5; onClicked: root.move(-1) }
             ShellButton { focusable: true; glyph: "chevron-right"; padding: 5; onClicked: root.move(1) }
         }

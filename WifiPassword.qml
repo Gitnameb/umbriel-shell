@@ -110,7 +110,7 @@ PanelWindow {
                 ShellButton {
                     text: Translations.t.connect
                     enabled: input.text.length >= 8
-                    textColor: enabled ? Theme.accent : Theme.mutedText
+                    textColor: enabled ? Theme.accentText : Theme.mutedText
                     onClicked: input.accepted()
                 }
             }
