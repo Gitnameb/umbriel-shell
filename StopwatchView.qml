@@ -4,6 +4,7 @@ import QtQuick
 Item {
     id: root
     readonly property var texts: Translations.t.clock
+    implicitHeight: buttons.y + buttons.height
     // { since, before, laps }: since when it runs, 0 while stopped; what it had counted by then, and the count of each lap, in thousandths.
     readonly property var watch: Object.assign({ since: 0, before: 0, laps: [] }, Settings.stopwatch)
     readonly property bool isRunning: watch.since > 0
@@ -61,26 +62,5 @@ Item {
             onClicked: root.toggle()
         }
         PillButton { text: root.texts.reset; enabled: root.count > 0; onClicked: Settings.stopwatch = {} }
-    }
-    ListView {
-        id: list
-        anchors { top: buttons.bottom; topMargin: 20; left: parent.left; right: parent.right; bottom: parent.bottom }
-        clip: true
-        spacing: 2
-        boundsBehavior: Flickable.StopAtBounds
-        SmoothWheel { list: list }
-        // The newest first.
-        model: root.watch.laps.map((count, i, all) => ({ number: i + 1, count: count, own: count - (all[i - 1] ?? 0) })).reverse()
-        delegate: FormBox {
-            id: entry
-            required property var modelData
-            required property int index
-            width: ListView.view.width
-            first: index === 0
-            last: index === list.count - 1
-            title: root.texts.lapNumber.arg(modelData.number)
-            value: root.whole(modelData.count) + root.rest(modelData.count)
-            Text { anchors.centerIn: parent; text: root.whole(entry.modelData.own) + root.rest(entry.modelData.own); color: Theme.text; font { family: Theme.fontFamily; pixelSize: Theme.fontSize } }
-        }
     }
 }

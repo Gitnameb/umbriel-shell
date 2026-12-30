@@ -93,7 +93,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   `bluetooth-agent.py` talks to BlueZ (needs `python3-gi`, and `bluez-obexd` for files).
 - `AlertSounds.qml`: what the shell plays, which is the notifications, if they are wanted, and the alarms. `SoundVolumes.qml` has the two volumes, media and alerts,
   with `AlertSlider.qml` for the second one, and `AlertsPage.qml` chooses the sound of the notifications.
-- `ClockPage.qml`: the clock of the launcher, with `AlarmList.qml` and `AlarmForm.qml`, `TimerView.qml`, `StopwatchView.qml` and `ClockCities.qml`.
+- `ClockPage.qml`: the clock of the launcher, with `AlarmForm.qml`, `TimerView.qml` and `StopwatchView.qml` at one side, and their lists at the other: `ClockCities.qml`, `AlarmList.qml`, `TimerList.qml` and `LapList.qml`.
   `Alarms.qml` knows when the alarms and the timers are due and makes them ring, with `pw-play` and the sounds of `sound-theme-freedesktop`; `LockAlarm.qml` shows them over the
   lock screen. `PlaceSearch.qml` looks for a city, here and for the weather. `qs -p ~/shell ipc call clock stop` or `snooze` answers to the one that rings.
 - `Calendar.qml`: the calendar of the launcher, with `DayEvents.qml` for what there is on a day and `EventForm.qml` to add or change something.

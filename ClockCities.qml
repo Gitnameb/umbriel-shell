@@ -14,7 +14,6 @@ Column {
     property var offsets: ({})
     // With the button to take it away.
     property int openIndex: -1
-    signal adding()
 
     // QML does not know the zones. They are asked again at each quarter, which is when a zone can change its hour.
     readonly property int quarter: Math.floor(now.getTime() / 900000)
@@ -72,6 +71,7 @@ Column {
             readonly property bool isKnown: modelData.zone in root.offsets
             readonly property bool isOpen: root.openIndex === index
             first: index === 0
+            last: index === root.cities.length - 1
             title: modelData.name
             isPressable: true
             onClicked: root.openIndex = isOpen ? -1 : index
@@ -106,5 +106,5 @@ Column {
             }
         }
     }
-    FormBox { first: root.cities.length === 0; last: true; glyph: "plus"; title: root.texts.addCity; opens: true; onClicked: root.adding() }
+    Hint { visible: root.cities.length === 0; width: parent.width; text: root.texts.noCities }
 }

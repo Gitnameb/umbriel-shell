@@ -1,11 +1,14 @@
 import QtQuick
 
 // The alarms, in the tab of the clock.
-ScrollColumn {
+Column {
     id: root
     readonly property var texts: Translations.t.clock
     readonly property bool isMuted: AlertSounds.volume === 0
+    // The one that is being changed.
+    property string chosenId: ""
     signal chosen(var alarm)
+    spacing: 10
 
     // "Work · Monday to Friday", or the day of the one that only rings once.
     function about(alarm) {
@@ -27,6 +30,7 @@ ScrollColumn {
                 first: index === 0
                 last: index === Settings.alarms.length - 1
                 isPressable: true
+                isChosen: modelData.id === root.chosenId
                 onClicked: root.chosen(modelData)
                 Column {
                     anchors { left: parent.left; leftMargin: 16; right: toggle.left; rightMargin: 12; verticalCenter: parent.verticalCenter }

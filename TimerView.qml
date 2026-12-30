@@ -2,9 +2,10 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell
 
-// The timers, in the tab of the clock: a ring with the one on display, or with the time to write for a new one, and those that also run.
-ScrollColumn {
+// The timers, in the tab of the clock: a ring with the one on display, or with the time to write for a new one.
+Column {
     id: root
+    spacing: 10
     readonly property var texts: Translations.t.clock
     readonly property var timers: Settings.timers
     property string chosenId: ""
@@ -25,7 +26,7 @@ ScrollColumn {
         }
     }
     function write() {
-        isWriting = true;
+        isWriting = timers.length > 0;
         hourField.focusField();
     }
     // The name of the one on display, without touching it while it is written.
@@ -37,6 +38,11 @@ ScrollColumn {
         if (timers.length === 0) {
             isWriting = false;
         }
+    }
+    function show(id) {
+        // Last, as it makes the list again.
+        isWriting = false;
+        chosenId = id;
     }
     function digits(seconds) {
         const [h, m, s] = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(n => String(n).padStart(2, "0"));
@@ -166,40 +172,13 @@ ScrollColumn {
             PillButton { text: root.texts.remove; onClicked: Alarms.removeTimer(root.timer.id) }
         }
     }
+    // Not with one on display, or another click would start one more without anybody noticing.
     FormChoices {
+        visible: root.isNew
         first: true
         last: true
-        label: root.isNew ? root.texts.startNow : root.texts.anotherTimer
-        options: [...[300, 600, 900, 1500, 3600].map(s => ({ value: s, name: Alarms.length(s) })), ...(root.isNew ? [] : [{ value: 0, name: root.texts.other }])]
-        onChosen: value => {
-            if (value === 0) {
-                root.write();
-            } else {
-                root.start(value);
-            }
-        }
-    }
-    Column {
-        visible: root.timers.length > 1
-        width: parent.width
-        spacing: 2
-        Repeater {
-            model: root.timers.filter(t => t.id !== root.timer?.id)
-            FormBox {
-                required property var modelData
-                required property int index
-                first: index === 0
-                last: index === root.timers.length - 2
-                glyph: modelData.end === 0 ? "pause" : "clock"
-                title: [modelData.name?.trim(), Alarms.length(modelData.total)].filter(part => part).join(" · ")
-                value: root.digits(root.remaining(modelData))
-                isPressable: true
-                onClicked: {
-                    // Last, as it makes the list again.
-                    root.isWriting = false;
-                    root.chosenId = modelData.id;
-                }
-            }
-        }
+        label: root.texts.startNow
+        options: [300, 600, 900, 1500, 3600].map(s => ({ value: s, name: Alarms.length(s) }))
+        onChosen: value => root.start(value)
     }
 }

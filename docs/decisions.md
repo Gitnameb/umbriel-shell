@@ -52,6 +52,8 @@ Why things are the way they are, to know it before changing them. What went wron
 ## Clock
 
 - **Each part of the clock of the bar opens its own.** The time opens the alarms, timers and stopwatch; the date, the calendar; and the weather, the weather. Only the part under the pointer lights up.
+- **In the clock, the list is at the left and what is chosen at the right.** It reads in order: the tab, the list under it, and the chosen one in big. The big part has all of the height, for when the launcher is smaller, and the button to add stays over the list. The quick times are only there for a new timer: with one running, another click started one more without anybody noticing.
+- **While something rings, the whole clock of the bar pulses.** For whoever does not hear it. A click still opens the menu; what stops it is the notification.
 - **The alarms ring with the session open, and do not wake the computer.** Waking it needs permissions of the system and does not work on every computer. What goes by meanwhile is told afterwards; with 10 minutes of delay or less, it still rings.
 - **An alarm is stopped without the password.** It also goes through Do not disturb and turns the screens on. After 5 minutes without an answer it is put off by itself.
 - **The other cities are looked for in Open-Meteo.** It is the one of the weather, and it knows any city in the language of each person. Only what is written there is sent; the hours are worked out in the computer.
