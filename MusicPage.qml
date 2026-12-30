@@ -11,8 +11,8 @@ Item {
     readonly property real sideWidth: isSplit ? splitAt - 10 : width
     readonly property var player: Music.current
     readonly property var others: Music.players.filter(p => p !== player)
-    // Browsers give a live broadcast the largest number there is, thousands of years.
-    readonly property bool isLive: (player?.lengthSupported ?? false) && player.length > 1e9
+    readonly property bool isLive: Music.isLive
+    property real livePlayed: 0
     readonly property bool hasLength: (player?.lengthSupported ?? false) && player.length > 0 && !isLive
     // Where it is being dragged to; it only goes there when let go.
     property real dragged: -1
@@ -27,11 +27,18 @@ Item {
     }
     // Programs only tell the position when it jumps.
     Timer {
-        running: root.visible && (root.hasLength || root.isLive) && root.player.isPlaying
+        running: root.visible && root.hasLength && root.player.isPlaying
         interval: 500
         repeat: true
         triggeredOnStart: true
         onTriggered: root.player.positionChanged()
+    }
+    Timer {
+        running: root.visible && root.isLive
+        interval: 500
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.livePlayed = Music.liveSeconds()
     }
 
     Text {
@@ -117,9 +124,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             // Paused and over are the same for the browser.
             readonly property string status: root.player?.isPlaying ? Translations.t.live : Translations.t.stopped
-            // What has been played. Some may count from a date instead, which says nothing here.
-            readonly property real played: root.isLive ? root.player.position : 0
-            text: played >= 1 && played < 1e6 ? `${status} · ${root.time(played)}` : status
+            text: `${status} · ${root.time(root.livePlayed)}`
             color: Theme.mutedText
             font { family: Theme.fontFamily; pixelSize: 11; features: { "tnum": 1 } }
         }
