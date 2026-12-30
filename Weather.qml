@@ -67,7 +67,8 @@ Singleton {
             .filter(entry => entry.day >= today && entry.high !== null && entry.low !== null);
     }
     function on(date) {
-        const day = Qt.formatDate(date, "yyyy-MM-dd");
+        // Not formatDate(), as in GoogleCalendar.key().
+        const day = Qt.formatDateTime(date, "yyyy-MM-dd");
         return days.find(entry => entry.day === day) ?? null;
     }
 

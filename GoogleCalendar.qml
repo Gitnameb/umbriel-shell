@@ -41,8 +41,9 @@ Singleton {
         shown[calendar.id] = value;
         Settings.shownCalendars = shown;
     }
+    // Not formatDate(): it takes a time that is midnight in Greenwich for a day alone, and gives the day of there.
     function key(date) {
-        return Qt.formatDate(date, "yyyy-MM-dd");
+        return Qt.formatDateTime(date, "yyyy-MM-dd");
     }
     // As this computer understands it: by itself, a day alone would be taken as that of Greenwich.
     function date(text) {
