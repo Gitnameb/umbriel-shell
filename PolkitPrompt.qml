@@ -7,14 +7,35 @@ import Quickshell.Wayland
 // does not keep it. It is a window of its own, like that of WifiPassword.qml, so that nothing typed here can end up in another application.
 // If a second request arrives with one open, Quickshell (seen in 0.3.0, and in the code of 0.3.2) forgets the first one: its program keeps waiting until it is closed.
 Scope {
-    PolkitAgent { id: agent }
+    id: scope
+    readonly property var agent: loader.item
+
+    LazyLoader {
+        id: loader
+        active: true
+        PolkitAgent {}
+    }
+    // If another program was already asking when the shell started, Quickshell does not try again, not even when it reloads: only a new agent does.
+    Timer {
+        interval: 1000
+        running: true
+        onTriggered: {
+            if (!loader.active) {
+                loader.active = true;
+            } else if (!scope.agent.isRegistered) {
+                loader.active = false;
+                // The old one has to be gone first.
+                start();
+            }
+        }
+    }
 
     // The window only exists while it asks.
     LazyLoader {
-        active: agent.flow !== null
+        active: (scope.agent?.flow ?? null) !== null
         PanelWindow {
             id: root
-            readonly property var flow: agent.flow
+            readonly property var flow: scope.agent?.flow ?? null
             // Fingerprints and the like ask for nothing: they only tell what to do.
             readonly property bool asks: flow?.isResponseRequired ?? false
             readonly property string about: flow?.supplementaryMessage ?? ""

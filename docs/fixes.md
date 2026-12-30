@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## Nobody asked for the password after removing the other program
+
+2026-12-30 · `PolkitPrompt.qml`
+
+- **What:** with `hyprpolkitagent` stopped and the shell reloaded, `pkexec` asked in the terminal instead of in the window.
+- **Why:** there can only be one agent in a session. The shell was turned down at the start, and Quickshell does not try again: on a reload it hands over the same agent, still unregistered. Besides, `touch` does not reload it, since it ignores files whose content did not change.
+- **How:** a second after loading, an agent that is not registered is replaced by a new one, once. So a reload is enough.
+
 ## The menus of the launcher ignored the transparency
 
 2026-12-30 · `LauncherMenu.qml`, `PowerMenu.qml`, `AppMenu.qml`, `Launcher.qml`, `Theme.qml`
