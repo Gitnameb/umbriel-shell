@@ -8,7 +8,7 @@ What went wrong, why, and how it was solved, newest first. For whoever touches t
 
 - **What:** with transparency, the menu to shut down and the one of the right click on an application were solid black over a translucent launcher.
 - **Why:** they were drawn inside the window of the launcher. Umbriel only blurs what is behind a window, so there a translucent menu would have shown the list under it, and they had a solid color to be readable.
-- **How:** both are now a small window of their own, `LauncherMenu.qml`, like the menus of the bar. Their color is `Theme.menuOverPanel`: that of the panels with half their transparency, to tell them apart from the launcher. Without a blur it is still solid. The arrow keys now move through their options as soon as they open.
+- **How:** both are now a small window of their own, `LauncherMenu.qml`, like the menus of the bar. Their color is that of the panels, as in the menus of the bar. A darker one was tried and looked out of place. Only without a background effect it is still solid (`Theme.menuOverPanel`). The arrow keys now move through their options as soon as they open.
 
 ## Things left halfway when the shell reloads
 
