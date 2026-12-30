@@ -7,7 +7,7 @@ import Quickshell
 // together and in order: when two rules say something different, the last one wins.
 Singleton {
     id: root
-    // [{ app, title, workspace, opens, width, height, position, x, y, pinned, fixedResolution, titleBar, opacity, hidden }], with
+    // [{ app, title, workspace, opens, width, height, position, x, y, pinned, fixedResolution, virtualScreen, titleBar, opacity, hidden }], with
     // only what was chosen. "app" is the id that the windows say, and "title", if there is one, leaves out those with another.
     // "opens" is "tiled", "floating", "maximized" or "fullscreen", and "position", an anchor of Umbriel, or "saved" for x and y.
     readonly property var windows: JSON.parse(JSON.stringify(Settings.windowRules))
@@ -144,7 +144,10 @@ Singleton {
         if (!window.title) {
             rule.match.is_dialog = false;
         }
-        if (window.workspace) {
+        // Only while it is on. Its workspaces are others, and the chosen one might not be the one on display.
+        if (window.virtualScreen && VirtualScreen.isOn) {
+            rule.default_output = VirtualScreen.output;
+        } else if (window.workspace) {
             rule.default_workspace = window.workspace;
         }
         if (window.opens === "tiled" || window.opens === "floating") {

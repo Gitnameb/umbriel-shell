@@ -104,7 +104,7 @@ Column {
             visible: root.floats || root.chosen.opens === undefined
             width: parent.width
             first: false
-            last: !fixed.visible
+            last: !fixed.visible && !virtual.visible
             title: Translations.t.pinned
             status: Translations.t.pinnedAbout
             hasSwitch: true
@@ -116,11 +116,23 @@ Column {
             visible: WindowRules.canFixResolution
             width: parent.width
             first: false
+            last: !virtual.visible
             title: Translations.t.fixedResolution
             status: Translations.t.fixedResolutionAbout
             hasSwitch: true
             checked: root.chosen.fixedResolution ?? false
             onClicked: root.set({ fixedResolution: checked ? undefined : true })
+        }
+        ListRow {
+            id: virtual
+            visible: VirtualScreen.isInstalled || checked
+            width: parent.width
+            first: false
+            title: Translations.t.onVirtualScreen
+            status: Translations.t.onVirtualScreenAbout
+            hasSwitch: true
+            checked: root.chosen.virtualScreen ?? false
+            onClicked: root.set({ virtualScreen: checked ? undefined : true })
         }
     }
     QuickSlider {
