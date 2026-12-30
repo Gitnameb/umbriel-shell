@@ -46,6 +46,21 @@ Singleton {
     // The change that waits for an answer: { key, value, mode }, with the mode only when that is what changes.
     property var trial: null
     property int secondsLeft: 0
+    onTrialChanged: saved.trial = JSON.stringify(trial)
+    // A reload of the shell must not leave a screen as it was being tried: it asks again.
+    function resume() {
+        if (trial === null && saved.trial !== "null") {
+            secondsLeft = trialSeconds;
+            trial = JSON.parse(saved.trial);
+        }
+    }
+    PersistentProperties {
+        id: saved
+        reloadableId: "screens"
+        property string trial: "null"
+        onLoaded: root.resume()
+        onReloaded: root.resume()
+    }
 
     function key(screen, option) {
         return `output."${screen.name}".${option}`;

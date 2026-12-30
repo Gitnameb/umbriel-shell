@@ -21,6 +21,12 @@ Column {
             BluetoothDevices.adapter.discovering = false;
         }
     }
+    // Also when the shell reloads: a search that goes on would keep Bluetooth from turning off by itself.
+    Component.onDestruction: {
+        if (searching && BluetoothDevices.adapter) {
+            BluetoothDevices.adapter.discovering = false;
+        }
+    }
     spacing: 2
 
     Hint { width: root.width; height: 34; text: Translations.t.searchingDevices }

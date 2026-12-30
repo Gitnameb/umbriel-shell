@@ -235,11 +235,21 @@ class FileAgent(Agent):
         self.owner = owner
         self.start_delay = 1
         self.accepted_sessions.clear()
+        self.offer(owner, 5)
+
+    def offer(self, owner, tries):
+        """There can only be one, and when the shell reloads the one of before may still be there."""
+        if owner != self.owner:
+            return False
         try:
             self.call("org.bluez.obex", "/org/bluez/obex", "org.bluez.obex.AgentManager1", "RegisterAgent",
                       GLib.Variant("(o)", (FILE_AGENT_PATH,)))
         except GLib.Error as error:
-            print(error.message, file=sys.stderr)
+            if tries > 1 and "AlreadyExists" in error.message:
+                GLib.timeout_add_seconds(2, self.offer, owner, tries - 1)
+            else:
+                print(error.message, file=sys.stderr)
+        return False
 
     def unregister(self, bus, name):
         super().unregister(bus, name)
