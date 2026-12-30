@@ -1,9 +1,14 @@
 import QtQuick
 import Quickshell.Services.Mpris
 
-// Tab of the launcher with what is playing, its lyrics or its picture, and its controls. With several programs, the others are below.
+// Tab of the launcher with what is playing: its picture and its controls on one side of the line, and its lyrics on the other.
+// With several programs, the others are below.
 Item {
     id: root
+    // Where the line of the launcher is. With 0 there is no line, and the lyrics do not fit.
+    property real splitAt: 0
+    readonly property bool isSplit: splitAt > 0
+    readonly property real sideWidth: isSplit ? splitAt - 10 : width
     readonly property var player: Music.current
     readonly property var others: Music.players.filter(p => p !== player)
     readonly property bool hasLength: (player?.lengthSupported ?? false) && player.length > 0
@@ -44,25 +49,19 @@ Item {
     }
     Column {
         visible: root.player !== null
-        anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: 14 - otherList.height / 2 }
-        width: Math.min(parent.width, 400)
+        anchors { verticalCenter: parent.verticalCenter; verticalCenterOffset: 14 - otherList.height / 2 }
+        x: Math.round((root.sideWidth - width) / 2)
+        width: Math.min(root.sideWidth - 24, 400)
         spacing: 12
 
         Cover {
-            readonly property int room: root.height - 200 - otherList.height
-            visible: room >= 80 && !lyrics.visible
+            readonly property int room: root.height - 226 - otherList.height
+            visible: room >= 80
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(200, room)
+            width: Math.min(230, room)
             height: width
             radius: 18
             source: root.player?.trackArtUrl ?? ""
-        }
-        LyricsList {
-            id: lyrics
-            readonly property int room: root.height - 200 - otherList.height
-            visible: root.visible && Lyrics.hasLines && room >= 80
-            width: parent.width
-            height: room - 6
         }
         Column {
             width: parent.width
@@ -150,7 +149,8 @@ Item {
     }
     Column {
         id: otherList
-        anchors { bottom: parent.bottom; bottomMargin: 10; left: parent.left; right: parent.right }
+        anchors { bottom: parent.bottom; bottomMargin: 10 }
+        width: root.sideWidth
         spacing: 2
         Repeater {
             // Those that fit.
@@ -167,5 +167,18 @@ Item {
                 onClicked: Music.current = modelData
             }
         }
+    }
+    LyricsList {
+        visible: root.visible && root.isSplit && Lyrics.hasLines
+        x: root.splitAt + 10
+        width: parent.width - x
+        height: parent.height
+    }
+    Hint {
+        visible: root.isSplit && root.player !== null && !Lyrics.hasLines && !Lyrics.isReading
+        x: root.splitAt + 10
+        width: parent.width - x
+        height: parent.height
+        text: Translations.t.noLyrics
     }
 }

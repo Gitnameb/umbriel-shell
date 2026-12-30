@@ -14,6 +14,7 @@ Singleton {
     // [[seconds, line], ...]
     property var lines: []
     readonly property bool hasLines: lines.length > 0
+    readonly property alias isReading: reader.running
     // The one being sung; -1 before the first one.
     property int index: -1
     readonly property string line: lines[index]?.[1] ?? ""
