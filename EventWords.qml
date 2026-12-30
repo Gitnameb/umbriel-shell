@@ -46,6 +46,11 @@ Singleton {
     function joined(parts) {
         return parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} ${texts.and} ${parts[parts.length - 1]}`;
     }
+    // "Monday to Friday", "every day", "Tue and Thu".
+    function days(codes) {
+        const known = { "MO,TU,WE,TH,FR,SA,SU": texts.everyDay, "MO,TU,WE,TH,FR": texts.workdays, "SA,SU": texts.weekend };
+        return known[codes.join()] ?? (codes.length === 1 ? texts.weekdays[week.indexOf(codes[0])] : joined(codes.map(d => weekdayName(d, Locale.ShortFormat).replace(".", ""))));
+    }
     function every(rule) {
         const words = texts.every[rule.every];
         return rule.interval === 1 ? words[0] : words[1].arg(rule.interval);

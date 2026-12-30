@@ -108,6 +108,16 @@ Singleton {
             fullscreen: "Fullscreen", exitFullscreen: "Exit fullscreen",
             float: "Float", tile: "Tile",
             fixedResolution: "Fixed resolution", turnOffFixedResolution: "Turn off fixed resolution",
+            clock: {
+                name: "Clock", pages: { alarms: "Alarms", timers: "Timer", stopwatch: "Stopwatch", cities: "Cities" },
+                nextAlarm: "Next alarm: %1", newAlarm: "New alarm", editAlarm: "Edit alarm", removeAlarm: "Delete alarm", alarmName: "Name", once: "Only once", today: "Today", tomorrow: "Tomorrow", yesterday: "Yesterday",
+                sound: "Sound", sounds: ["Alarm", "Phone", "Bell", "Soft"], snooze: "Put off", noSnooze: "No", snoozedUntil: "Put off until %1",
+                noAlarms: "There are no alarms. Add one with +.", onlyOn: "They ring with the session open, also locked. Not with the computer off or asleep.", muted: "The sound is off: the alarms will not be heard.",
+                ringing: "It is time", stop: "Stop", putOff: "Put off %1 min", missed: "It went by",
+                timerOf: "Timer of %1", outOf: "of %1", newTimer: "New timer", anotherTimer: "Another timer", other: "Other…", hours: "Hours", minutes: "Minutes", seconds: "Seconds",
+                start: "Start", pause: "Pause", resume: "Resume", remove: "Remove", cancel: "Cancel", lap: "Lap", lapNumber: "Lap %1", reset: "Reset",
+                addCity: "Add a city", sameTime: "Same time", cityPrivacy: "Open-Meteo.com receives what you write here, to look for it. Then the time is worked out on this computer."
+            },
             weather: {
                 name: "Weather", section: "In the clock, the calendar and its own tab", loading: "Getting the forecast…",
                 codes: {
@@ -157,7 +167,7 @@ Singleton {
                     each: "Every", theDays: "The days", theDay: "The day", noEnd: "Does not end", untilTitle: "Until", after: "After", timesUnit: "times", pickUntil: "Choose the last day in the month.",
                     every: { DAILY: ["Every day", "Every %1 days"], WEEKLY: ["Every week", "Every %1 weeks"], MONTHLY: ["Every month", "Every %1 months"], YEARLY: ["Every year", "Every %1 years"] },
                     units: { minutes: ["min", "min"], hours: ["h", "h"], days: ["day", "days"], weeks: ["week", "weeks"], months: ["month", "months"], years: ["year", "years"] },
-                    initials: ["M", "T", "W", "T", "F", "S", "S"], weekdays: ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"], and: "and",
+                    initials: ["M", "T", "W", "T", "F", "S", "S"], weekdays: ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"], and: "and", everyDay: "every day", workdays: "Monday to Friday", weekend: "weekends",
                     onDays: "on %1", onDay: "on day %1", onLast: "on the last %1", onNth: ["on the first %1", "on the second %1", "on the third %1", "on the fourth %1"], untilDay: "until %1", times: "%1 times",
                     usual: "Those of the calendar", usualOnes: "Those of the calendar", none: "None", several: "%1 reminders", atStart: "At the start", before: "%1 before", addReminder: "Add another", otherTime: "Another time", byMail: "By email", mail: "Email", notice: "Notice",
                     fiveReminders: "Up to 5.", wholeReminders: "Up to 5, at nine in the morning.",
@@ -281,6 +291,16 @@ Singleton {
             fullscreen: "Pantalla completa", exitFullscreen: "Salir de pantalla completa",
             float: "Flotar", tile: "Volver al mosaico",
             fixedResolution: "Resolución fija", turnOffFixedResolution: "Quitar resolución fija",
+            clock: {
+                name: "Reloj", pages: { alarms: "Alarmas", timers: "Temporizador", stopwatch: "Cronómetro", cities: "Ciudades" },
+                nextAlarm: "Próxima alarma: %1", newAlarm: "Alarma nueva", editAlarm: "Editar alarma", removeAlarm: "Borrar alarma", alarmName: "Nombre", once: "Solo una vez", today: "Hoy", tomorrow: "Mañana", yesterday: "Ayer",
+                sound: "Sonido", sounds: ["Alarma", "Teléfono", "Campana", "Suave"], snooze: "Posponer", noSnooze: "No", snoozedUntil: "Pospuesta hasta las %1",
+                noAlarms: "No hay alarmas. Añade una con +.", onlyOn: "Suenan con la sesión abierta, también bloqueada. No con el equipo apagado o suspendido.", muted: "El sonido está apagado: las alarmas no se oirán.",
+                ringing: "Ya es la hora", stop: "Parar", putOff: "Posponer %1 min", missed: "Se pasó la hora",
+                timerOf: "Temporizador de %1", outOf: "de %1", newTimer: "Temporizador nuevo", anotherTimer: "Otro temporizador", other: "Otro…", hours: "Horas", minutes: "Minutos", seconds: "Segundos",
+                start: "Empezar", pause: "Pausa", resume: "Seguir", remove: "Quitar", cancel: "Cancelar", lap: "Vuelta", lapNumber: "Vuelta %1", reset: "A cero",
+                addCity: "Añadir ciudad", sameTime: "Misma hora", cityPrivacy: "Open-Meteo.com recibe lo que escribas aquí, para buscarlo. Después la hora se calcula en este equipo."
+            },
             weather: {
                 name: "Clima", section: "En el reloj, el calendario y su pestaña", loading: "Buscando el pronóstico…",
                 codes: {
@@ -330,7 +350,7 @@ Singleton {
                     each: "Cada", theDays: "Los días", theDay: "El día", noEnd: "No termina", untilTitle: "Hasta el", after: "Después de", timesUnit: "veces", pickUntil: "Elige el último día en el mes.",
                     every: { DAILY: ["Cada día", "Cada %1 días"], WEEKLY: ["Cada semana", "Cada %1 semanas"], MONTHLY: ["Cada mes", "Cada %1 meses"], YEARLY: ["Cada año", "Cada %1 años"] },
                     units: { minutes: ["min", "min"], hours: ["h", "h"], days: ["día", "días"], weeks: ["semana", "semanas"], months: ["mes", "meses"], years: ["año", "años"] },
-                    initials: ["L", "M", "X", "J", "V", "S", "D"], weekdays: ["lunes", "martes", "miércoles", "jueves", "viernes", "sábados", "domingos"], and: "y",
+                    initials: ["L", "M", "X", "J", "V", "S", "D"], weekdays: ["lunes", "martes", "miércoles", "jueves", "viernes", "sábados", "domingos"], and: "y", everyDay: "todos los días", workdays: "lunes a viernes", weekend: "fines de semana",
                     onDays: "los %1", onDay: "el día %1", onLast: "el último %1", onNth: ["el primer %1", "el segundo %1", "el tercer %1", "el cuarto %1"], untilDay: "hasta el %1", times: "%1 veces",
                     usual: "Los del calendario", usualOnes: "Los del calendario", none: "Ninguno", several: "%1 avisos", atStart: "Al empezar", before: "%1 antes", addReminder: "Añadir otro", otherTime: "Otro tiempo", byMail: "Por correo", mail: "Correo", notice: "Aviso",
                     fiveReminders: "Hasta 5.", wholeReminders: "Hasta 5, a las nueve de la mañana.",

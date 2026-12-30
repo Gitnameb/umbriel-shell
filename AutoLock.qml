@@ -18,5 +18,6 @@ Scope {
         }
     }
     readonly property bool screensAreOff: screenOff.isOff
-    ScreenOff { id: screenOff; minutes: Settings.screenOffAfter; isAllowed: root.isAllowed }
+    // An alarm turns them on.
+    ScreenOff { id: screenOff; minutes: Settings.screenOffAfter; isAllowed: root.isAllowed && !Alarms.isRinging }
 }

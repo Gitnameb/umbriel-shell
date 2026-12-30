@@ -71,6 +71,10 @@ Singleton {
     property alias shownCalendars: values.shownCalendars
     property alias calendarReminders: values.calendarReminders
     property alias calendarRemindedUntil: values.calendarRemindedUntil
+    property alias alarms: values.alarms
+    property alias timers: values.timers
+    property alias stopwatch: values.stopwatch
+    property alias cities: values.cities
     property alias weatherPlace: values.weatherPlace
     property alias weatherInFahrenheit: values.weatherInFahrenheit
     property alias nightLight: values.nightLight
@@ -212,6 +216,14 @@ Singleton {
             property bool calendarReminders: true
             // In milliseconds: the reminders until then were already given.
             property real calendarRemindedUntil: 0
+            // [{ id, time, days, name, sound, snooze, isOn, next, snoozed }], as Alarms.qml explains.
+            property var alarms: []
+            // [{ id, total, left, end }]
+            property var timers: []
+            // As in StopwatchView.qml.
+            property var stopwatch: ({})
+            // Those whose time is in the tab of the clock: [{ name, zone }]
+            property var cities: []
             // { name, region, latitude, longitude }; without it there is no weather.
             property var weatherPlace: null
             property bool weatherInFahrenheit: false

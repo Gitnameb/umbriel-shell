@@ -75,7 +75,9 @@ ShellRoot {
     }
 
     // Sooner than in the desktop, as there is nothing to see, unless they are never turned off.
-    ScreenOff { minutes: Settings.screenOffAfter > 0 ? Math.min(1, Settings.screenOffAfter) : 0; isAllowed: !root.isPreview }
+    ScreenOff { minutes: Settings.screenOffAfter > 0 ? Math.min(1, Settings.screenOffAfter) : 0; isAllowed: !root.isPreview && !alarmState.isRinging }
+    // An alarm turns them on.
+    LockAlarm { id: alarmState }
 
     WlSessionLock {
         id: lock
@@ -95,6 +97,7 @@ ShellRoot {
         WlSessionLockSurface {
             color: Theme.background
             LockScreen { anchors.fill: parent; session: root }
+            LockAlarm { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.7 }
         }
     }
     LazyLoader {
@@ -107,6 +110,7 @@ ShellRoot {
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
             WlrLayershell.namespace: "shell-lock-preview"
             LockScreen { anchors.fill: parent; session: root; onEscaped: Qt.exit(0) }
+            LockAlarm { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.7 }
         }
     }
 }

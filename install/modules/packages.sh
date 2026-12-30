@@ -41,7 +41,7 @@ set -- dbus-user-session libpam-systemd polkitd pkexec xwayland \
 # Network, Bluetooth and hardware
 set -- "$@" network-manager wpasupplicant dnsmasq-base wireless-regdb bluez bluez-obexd rfkill ddcutil brightnessctl upower power-profiles-daemon
 # What the shell and its shortcuts use
-set -- "$@" python3 python3-gi libglib2.0-bin gsettings-desktop-schemas libnotify-bin xdg-utils xdg-user-dirs openssl qrencode wayvnc grim slurp wl-clipboard \
+set -- "$@" python3 python3-gi libglib2.0-bin gsettings-desktop-schemas libnotify-bin sound-theme-freedesktop xdg-utils xdg-user-dirs openssl qrencode wayvnc grim slurp wl-clipboard \
     qt6-wayland qt6-image-formats-plugins qml6-module-qtquick-shapes qml6-module-qtquick-effects qml6-module-qt-labs-folderlistmodel \
     fonts-inter-variable fonts-noto-color-emoji breeze-icon-theme adwaita-icon-theme librsvg2-common
 # The only application

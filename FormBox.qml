@@ -20,7 +20,9 @@ Rectangle {
     // The one that the days of the month change.
     property bool isChosen: false
     property bool isValid: true
-    readonly property bool isButton: opens || hasSwitch || hasMark
+    // Pressed without any mark that tells.
+    property bool isPressable: false
+    readonly property bool isButton: opens || hasSwitch || hasMark || isPressable
     signal clicked()
 
     width: parent?.width ?? 0

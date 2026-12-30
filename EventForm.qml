@@ -192,39 +192,6 @@ FocusScope {
         titleField.focusField();
     }
 
-    component Writing: FormBox {
-        id: writing
-        property alias text: input.text
-        property string placeholder: ""
-        property alias size: input.font.pixelSize
-        signal edited(string text)
-        function focusField() {
-            input.forceActiveFocus();
-        }
-        border { width: input.activeFocus ? 2 : 0; color: Theme.accent }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: writing.focusField() }
-        TextInput {
-            id: input
-            anchors { left: parent.left; leftMargin: 44; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-            activeFocusOnTab: true
-            clip: true
-            selectByMouse: true
-            maximumLength: 500
-            color: Theme.text
-            font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
-            onTextEdited: writing.edited(text)
-            onAccepted: root.save()
-            Keys.onUpPressed: nextItemInFocusChain(false).forceActiveFocus()
-            Keys.onDownPressed: nextItemInFocusChain(true).forceActiveFocus()
-            Text {
-                visible: input.text === ""
-                anchors.verticalCenter: parent.verticalCenter
-                text: writing.placeholder
-                color: Theme.mutedText
-                font: input.font
-            }
-        }
-    }
     component When: FormBox {
         id: when
         property string label: ""
@@ -334,13 +301,14 @@ FocusScope {
                 color: Theme.warning
                 text: root.detailsError ? root.texts.errors[root.detailsError] : root.wasSent && GoogleCalendar.task === "" && GoogleCalendar.error ? root.texts.errors[GoogleCalendar.error] : ""
             }
-            Writing {
+            FormField {
                 id: titleField
                 first: true
                 height: 44
                 size: 16
                 placeholder: root.isBirthday ? root.words.whoseBirthday : root.words.addTitle
                 onEdited: text => root.set({ title: text })
+                onAccepted: root.save()
                 Rectangle {
                     visible: !root.isBirthday
                     x: 17
@@ -414,7 +382,7 @@ FocusScope {
                 onClicked: root.page = "reminders"
             }
             Gap {}
-            Writing { id: placeField; visible: !root.isBirthday; first: true; glyph: "location"; placeholder: root.words.addPlace; onEdited: text => root.set({ place: text }) }
+            FormField { id: placeField; visible: !root.isBirthday; first: true; glyph: "location"; placeholder: root.words.addPlace; onEdited: text => root.set({ place: text }); onAccepted: root.save() }
             FormBox {
                 visible: !root.isBirthday
                 glyph: "align-left"

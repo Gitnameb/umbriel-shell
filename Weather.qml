@@ -178,7 +178,7 @@ Singleton {
     function search(name, done) {
         ask(`${host || "https://geocoding-api.open-meteo.com"}/v1/search?name=${encodeURIComponent(name)}&count=8&language=${Qt.locale().name.slice(0, 2)}&format=json`,
             answer => done(answer ? (answer.results ?? []).map(place => ({ name: place.name, region: [place.admin1, place.country].filter(part => part && part !== place.name).join(", "),
-                latitude: place.latitude, longitude: place.longitude })) : null));
+                latitude: place.latitude, longitude: place.longitude, zone: place.timezone })) : null));
     }
 
     function restart() {

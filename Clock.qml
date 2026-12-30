@@ -1,14 +1,17 @@
 import QtQuick
 import Quickshell
 
-// Bar clock: time and weekday on one side; day, month and year on the other. The calendar is in the launcher.
+// Bar clock: time and weekday on one side; day, month and year on the other. Each part opens its own tab of the launcher: the clock and the calendar.
 // On a birthday, the time is made of candles, and the weekday takes one of their colors.
 // With a place in the settings, the weather is at the other side of the date, and opens its own tab.
 Rectangle {
     id: root
-    signal clicked()
+    signal timeClicked()
+    signal dateClicked()
     signal weatherClicked()
-    readonly property bool overWeather: mouse.containsMouse && weather.visible && mouse.mouseX > row.x + weather.x - row.spacing
+    // The part under the pointer, up to the lines: "time", "date", "weather", or empty.
+    readonly property string part: !mouse.containsMouse ? "" : mouse.mouseX < row.x + firstLine.x ? "time" : weather.visible && mouse.mouseX > row.x + lastLine.x ? "weather" : "date"
+    readonly property bool overWeather: part === "weather"
     // The weather takes as much as the time, for the date to stay in the middle.
     // Whole pixels: the letters have decimals, and what comes after them would be blurred at some hours.
     readonly property real sideWidth: Math.ceil(Math.max(timeWidth, weather.visible ? conditions.width : 0))
@@ -24,9 +27,9 @@ Rectangle {
     // From the top of the day to the base of the year.
     readonly property int textHeight: 29
     radius: Theme.radius
-    color: mouse.containsMouse ? Theme.highlight : "transparent"
+    color: "transparent"
 
-    function part(format) {
+    function told(format) {
         return Qt.locale().toString(clock.date, format).replace(".", "").toUpperCase();
     }
 
@@ -54,7 +57,15 @@ Rectangle {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        onClicked: root.overWeather ? root.weatherClicked() : root.clicked()
+        onClicked: {
+            if (root.part === "time") {
+                root.timeClicked();
+            } else if (root.part === "weather") {
+                root.weatherClicked();
+            } else {
+                root.dateClicked();
+            }
+        }
         // A touchpad sends many small steps.
         property real turned: 0
         onWheel: event => {
@@ -69,6 +80,19 @@ Rectangle {
                 Weather.moveDemo(-steps);
             }
         }
+    }
+    Rectangle {
+        readonly property real start: root.part === "time" ? 0 : row.x + (root.part === "date" ? firstLine : lastLine).x + 1
+        readonly property real end: root.part === "time" ? row.x + firstLine.x : root.part === "date" && weather.visible ? row.x + lastLine.x : root.width
+        visible: root.part !== ""
+        x: start
+        width: end - start
+        height: parent.height
+        color: Theme.highlight
+        topLeftRadius: start === 0 ? root.radius : 0
+        bottomLeftRadius: topLeftRadius
+        topRightRadius: end === root.width ? root.radius : 0
+        bottomRightRadius: topRightRadius
     }
     Row {
         id: row
@@ -91,27 +115,27 @@ Rectangle {
                 visible: !root.isBirthday
                 anchors { right: parent.right; rightMargin: -1 }
                 base: 21
-                text: root.part("HH:mm")
+                text: root.told("HH:mm")
                 font.pixelSize: 28
             }
             SmallText {
                 id: weekday
                 anchors { right: parent.right; rightMargin: -1 }
                 base: root.textHeight
-                text: root.part("dddd")
+                text: root.told("dddd")
                 // Lighter than the candle, as the letters are small.
                 color: root.isBirthday ? Qt.lighter(root.candleColors[2], 1.15) : Theme.mutedText
             }
         }
-        Line {}
+        Line { id: firstLine }
         Item {
             width: Math.ceil(Math.max(day.implicitWidth, month.implicitWidth, year.implicitWidth))
             height: root.textHeight
-            ClockText { id: day; base: 10; text: root.part("d"); font.pixelSize: 13 }
-            SmallText { id: month; base: 20; text: root.part("MMM") }
-            SmallText { id: year; base: root.textHeight; text: root.part("yyyy") }
+            ClockText { id: day; base: 10; text: root.told("d"); font.pixelSize: 13 }
+            SmallText { id: month; base: 20; text: root.told("MMM") }
+            SmallText { id: year; base: root.textHeight; text: root.told("yyyy") }
         }
-        Line { visible: weather.visible }
+        Line { id: lastLine; visible: weather.visible }
         Item {
             id: weather
             visible: Weather.now !== null

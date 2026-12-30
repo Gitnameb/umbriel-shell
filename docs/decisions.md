@@ -42,6 +42,13 @@ Why things are the way they are, to know it before changing them. What went wron
 - **A live broadcast without a picture has waves, not a note.** It is seldom music. The waves are those of an antenna, around a dot.
 - **The sounds of an application move together.** Easy Effects is left out, as it is not something that one listens to, and WirePlumber remembers the volumes.
 
+## Clock
+
+- **Each part of the clock of the bar opens its own.** The time opens the alarms, timers and stopwatch; the date, the calendar; and the weather, the weather. Only the part under the pointer lights up.
+- **The alarms ring with the session open, and do not wake the computer.** Waking it needs permissions of the system and does not work on every computer. What goes by meanwhile is told afterwards; with 10 minutes of delay or less, it still rings.
+- **An alarm is stopped without the password.** It also goes through Do not disturb and turns the screens on. After 5 minutes without an answer it is put off by itself.
+- **The other cities are looked for in Open-Meteo.** It is the one of the weather, and it knows any city in the language of each person. Only what is written there is sent; the hours are worked out in the computer.
+
 ## Calendar and weather
 
 - **An event has the options of the Google API, and no others.** What the current permission allows is there. The guests are left for later; what needs another permission, or is not for all accounts, is out. It sends only what changes, so what the form does not show is kept.

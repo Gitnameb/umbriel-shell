@@ -27,6 +27,7 @@ PanelWindow {
     readonly property var tabs: [
         { key: "apps", glyph: "apps", name: Translations.t.applications },
         { key: "notifications", glyph: "bell", name: Translations.t.notifications },
+        { key: "clock", glyph: "clock", name: Translations.t.clock.name },
         { key: "calendar", glyph: "calendar", name: Translations.t.calendar },
         ...(Weather.isOn ? [{ key: "weather", glyph: "cloud", name: Translations.t.weather.name }] : []),
         { key: "clipboard", glyph: "clipboard", name: Translations.t.clipboard },
@@ -34,13 +35,14 @@ PanelWindow {
         { key: "settings", glyph: "gear", name: Translations.t.settings }
     ]
     // The two sides are for the same thing, instead of having the quick settings in one.
-    readonly property bool isSplit: ["calendar", "weather", "music", "clipboard"].includes(tab)
+    readonly property bool isSplit: ["clock", "calendar", "weather", "music", "clipboard"].includes(tab)
     onVisibleChanged: {
         ScreenKeyboard.covers += visible ? 1 : -1;
         powerMenu.visible = false;
         quickSettings.page = "";
         settings.page = "";
         appMenu.visible = false;
+        clockPage.reset();
         calendar.reset();
         weather.reset();
         searchField.forceActiveFocus();
@@ -184,7 +186,7 @@ PanelWindow {
             });
         }
         // Whatever the focused element does not handle.
-        Keys.onEscapePressed: Menus.open !== null ? Menus.close() : root.tab === "settings" && settings.page !== "" ? settings.back() : root.tab === "calendar" && calendar.isInside ? calendar.back() : quickSettings.visible && quickSettings.page !== "" ? quickSettings.back() : root.visible = false
+        Keys.onEscapePressed: Menus.open !== null ? Menus.close() : root.tab === "settings" && settings.page !== "" ? settings.back() : root.tab === "clock" && clockPage.isInside ? clockPage.back() : root.tab === "calendar" && calendar.isInside ? calendar.back() : quickSettings.visible && quickSettings.page !== "" ? quickSettings.back() : root.visible = false
         Keys.onPressed: event => {
             if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && event.modifiers & Qt.ControlModifier) {
                 const step = event.key === Qt.Key_Tab ? 1 : root.tabs.length - 1;
@@ -282,6 +284,17 @@ PanelWindow {
             visible: root.tab === "notifications"
             anchors { top: parent.top; bottom: parent.bottom; bottomMargin: 0; left: rail.right; right: divider.left; margins: 10 }
             onOpened: root.visible = false
+        }
+        ClockPage {
+            id: clockPage
+            visible: root.tab === "clock"
+            anchors { top: parent.top; bottom: parent.bottom; left: rail.right; right: panel.isCompact ? divider.left : parent.right; margins: 10 }
+            splitAt: panel.isCompact ? 0 : divider.x - x
+            onIsInsideChanged: {
+                if (!isInside) {
+                    searchField.forceActiveFocus();
+                }
+            }
         }
         Calendar {
             id: calendar
