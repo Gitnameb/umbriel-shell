@@ -9,7 +9,7 @@ Clipboard.qml runs it, and gets the whole list as a line of JSON, newest first. 
     clipboard.py list
     clipboard.py copy ID       puts it back in the clipboard
     clipboard.py delete ID...
-    clipboard.py save ID       copies it to the folder Clipboard of the pictures, as .png or .txt, and prints no list
+    clipboard.py save ID       copies it to the folder Clipboard of the documents, as .png or .txt, and prints no list
 """
 import hashlib
 import json
@@ -90,8 +90,8 @@ def describe(file):
 
 
 def save(file):
-    pictures = subprocess.run(["xdg-user-dir", "PICTURES"], capture_output=True, text=True, check=True).stdout.strip()
-    folder = Path(pictures) / "Clipboard"
+    documents = subprocess.run(["xdg-user-dir", "DOCUMENTS"], capture_output=True, text=True, check=True).stdout.strip()
+    folder = Path(documents) / "Clipboard"
     # Readable as any other file, not only by who copied it.
     os.umask(0o022)
     folder.mkdir(parents=True, exist_ok=True)
