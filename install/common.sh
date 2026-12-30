@@ -44,16 +44,18 @@ as_root() {
     fi
 }
 
-# trixie is Debian 13; forky is testing, and will be Debian 14. Unstable calls itself forky too.
+# trixie is Debian 13.
 release=$(. /etc/os-release && [ "${ID:-}" = debian ] && echo "${VERSION_CODENAME:-}") || release=
-is_testing() { [ "$release" = forky ]; }
+# Testing and unstable have the name of the next Debian and "/sid" there, whatever it is. One already published has its number.
+is_testing() { [ -n "$release" ] && grep -qs '/sid$' /etc/debian_version; }
 
 # Every part of the installer, in order. Each one is a file in modules/ and can be run on its own: ./install.sh --only NAME
-MODULES="packages versions hardware umbriel login network shutdown startup shell"
+MODULES="families packages versions hardware umbriel login network shutdown startup shell"
 # The only one that does not need root.
 USER_MODULES="shell"
 about() {
     case "$1" in
+        families) say "apt keeps together the programs of the backports (--families)" "apt mantiene juntos los programas de los backports (--families)" ;;
         packages) say "repositories and packages of the desktop, about 1 GB" "repositorios y paquetes del escritorio, unos 1 GB" ;;
         versions) say "Quickshell and WirePlumber: those of Debian, or newer ones (--packages)" "Quickshell y WirePlumber: los de Debian, o más nuevos (--packages)" ;;
         hardware) say "what the hardware of this computer needs: firmware and video" "lo que necesita el hardware de este equipo: firmware y vídeo" ;;

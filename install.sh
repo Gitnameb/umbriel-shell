@@ -17,6 +17,9 @@ usage() {
                     here. They may take some days to arrive
                     git-dev: the code of today, still to be published; it may fail
                     The version of Debian does not change with any of them
+  --families WHICH  on: what comes from the backports goes on coming from there,
+                    for apt not to refuse to install other programs. By default
+                    off: apt as it comes in Debian
   --yes             do not ask before starting
   --replace-login   use the login screen of this shell even if there is another one
   --umbriel FOLDER  source code of Umbriel (by default, the \"umbriel\" folder next to this one)
@@ -32,6 +35,9 @@ Parts:" \
                      hechos aquí. Pueden tardar unos días en llegar
                      git-dev: el código de hoy, aún sin publicar; puede fallar
                      Ninguna cambia la versión de Debian
+  --families CUÁL    on: lo que viene de los backports sigue viniendo de ahí, para
+                     que apt no se niegue a instalar otros programas. Por defecto
+                     off: apt como viene en Debian
   --yes              no preguntar antes de empezar
   --replace-login    usar la pantalla de inicio de esta shell aunque haya otra
   --umbriel CARPETA  código de Umbriel (por defecto, la carpeta \"umbriel\" junto a esta)
@@ -54,6 +60,7 @@ how=
 packages_from=$(cat /usr/local/share/umbriel-edit/packages-from 2>/dev/null || echo debian)
 # As they were called at first.
 case "$packages_from" in new) packages_from=release ;; dev) packages_from=git-dev ;; esac
+families=$(cat /usr/local/share/umbriel-edit/families 2>/dev/null || echo on)
 only=$MODULES
 skip=
 umbriel="$here/../umbriel"
@@ -63,12 +70,15 @@ while [ $# -gt 0 ]; do
         --dry-run) dry=1 ;;
         --replace-login) replace_login=1 ;;
         --prebuilt | --build) how=${1#--} ;;
-        --only | --skip | --umbriel | --packages)
+        --only | --skip | --umbriel | --packages | --families)
             [ $# -ge 2 ] || { usage; exit 2; }
             case "$1" in
                 --only) only=$(parts "$2") ;;
                 --skip) skip=$(parts "$2") ;;
                 --umbriel) umbriel=$2 ;;
+                --families)
+                    case "$2" in on | off) families=$2 ;; *) usage; exit 2 ;; esac
+                    ;;
                 --packages)
                     case "$2" in debian | release | git-dev) packages_from=$2 ;; *) usage; exit 2 ;; esac
                     ;;
@@ -95,13 +105,13 @@ done
 [ "$(id -u)" -ne 0 ] || fail "Run it as your user, not as root: it asks for the password when needed." \
     "Ejecútalo con tu usuario, no como root: pide la contraseña cuando hace falta."
 . /etc/os-release
-case "$release" in
-    trixie) ;;
-    forky) say "This is Debian testing: it has newer programs, but it changes almost every day and something may stop working after an update." \
-        "Esto es Debian testing: trae programas más nuevos, pero cambia casi cada día y algo puede dejar de funcionar tras una actualización." ;;
-    *) fail "This installer is for Debian 13 and testing (this is ${PRETTY_NAME:-unknown})." \
-        "Este instalador es para Debian 13 y testing (esto es ${PRETTY_NAME:-desconocido})." ;;
-esac
+if is_testing; then
+    say "This is Debian testing: it has newer programs, but it changes almost every day and something may stop working after an update." \
+        "Esto es Debian testing: trae programas más nuevos, pero cambia casi cada día y algo puede dejar de funcionar tras una actualización."
+elif [ "$release" != trixie ]; then
+    fail "This installer is for Debian 13 and testing (this is ${PRETTY_NAME:-unknown})." \
+        "Este instalador es para Debian 13 y testing (esto es ${PRETTY_NAME:-desconocido})."
+fi
 case "$(dpkg --print-architecture)" in
     amd64 | arm64) ;;
     *) fail "Only for 64-bit PCs and ARM (amd64, arm64)." "Solo para PC y ARM de 64 bits (amd64, arm64)." ;;
@@ -176,7 +186,7 @@ fi
 
 if [ -n "$system" ]; then
     # shellcheck disable=SC2086 # One word per module.
-    set -- /bin/sh "$here/install/system.sh" "$umbriel" "$(id -un)" "${LANG:-C}" "${dry:--}" "${later:--}" "${replace_login:--}" "$packages_from" $system
+    set -- /bin/sh "$here/install/system.sh" "$umbriel" "$(id -un)" "${LANG:-C}" "${dry:--}" "${later:--}" "${replace_login:--}" "$packages_from" "$families" $system
     if [ -n "$dry" ]; then "$@"; else as_root "$@"; fi
 fi
 if has "$chosen" login && [ -z "$dry" ]; then

@@ -59,6 +59,15 @@ choice, and only makes those that changed.
 The WirePlumber of `git-dev` has another library (0.6 and not 0.5): another program that uses the old one would stop working.
 Umbriel is always the edit of this shell; its development version does not have what the shell uses.
 
+## Programs of the backports
+
+Part of the desktop comes from the backports of Debian 13, and apt would refuse to install programs such as Wine or KDE next to it. The installer makes
+apt take the rest of each of those families from there too. It is only for the families that already come from the backports, and it is on by default:
+
+    ./install.sh --only families --families off    # apt as it comes in Debian; "on" to have it again
+
+The reasons are in [fixes.md](../docs/fixes.md). In testing it does nothing: there are no backports.
+
 ## Only some parts
 
 Each thing above is a part that can be run on its own, be skipped or be rehearsed:

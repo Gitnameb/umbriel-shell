@@ -9,7 +9,7 @@ echo "$packages_from" | put "$state/packages-from"
 go_back() {
     back=
     for package in "$@"; do
-        official=$(apt-cache madison "$package" | awk '$3 !~ /~a13|[+]dev/ {print $3; exit}')
+        official=$(apt-cache madison "$package" | awk '/Packages$/ && $3 !~ /~a13|[+]dev/ {print $3; exit}')
         [ -z "$official" ] || back="$back $package=$official"
     done
     [ -n "$back" ] || return 0
@@ -19,6 +19,8 @@ go_back() {
 }
 # Only those that were made here. The word that tells it is in their version.
 # shellcheck disable=SC2046 # One word per package.
+# Where the first ones left it. It is not needed now.
+run rm -f /etc/apt/sources.list.d/umbriel-edit-packages.sources
 case "$packages_from" in
     debian)
         go_back $(dpkg-query -W -f '${Package} ${Version}\n' | sed -n 's/ .*~a13+[0-9]*$//p; s/ .*+dev[0-9].*$//p')
@@ -40,17 +42,6 @@ if [ -n "${DRY:-}" ]; then
     printf '  + %s: %s -> .deb\n' "$packages_from" "$debian$([ "$packages_from" = release ] || echo ' xdg-desktop-portal-umbriel')"
     exit 0
 fi
-# Only their source code: nothing is installed from testing.
-if ! is_testing || ! apt-get indextargets --format '$(CREATED_BY)' | grep -qx Sources; then
-    put /etc/apt/sources.list.d/umbriel-edit-packages.sources <<'END'
-# Written by the installer of umbriel-edit. Only source code, to make some programs here.
-Types: deb-src
-URIs: http://deb.debian.org/debian
-Suites: forky
-Components: main
-Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
-END
-fi
 apt-get update
 apt_install dpkg-dev devscripts debhelper git
 
@@ -69,14 +60,46 @@ origin() {
         xdg-desktop-portal-umbriel) echo https://github.com/noctalia-dev/xdg-desktop-portal-umbriel ;;
     esac
 }
+# The source code of Debian testing, read apart: apt has nothing of it in the system. By that word and not by its name, which changes with
+# each Debian. The updates of the system do not depend on it either.
+testing="$work/testing"
+read_testing() {
+    rm -rf "${testing:?}"
+    as_user mkdir -p "$testing/lists/partial" "$testing/cache" || return 1
+    keyring=/usr/share/keyrings/debian-archive-keyring
+    if [ -e "$keyring.pgp" ]; then keyring=$keyring.pgp; else keyring=$keyring.gpg; fi
+    as_user tee "$testing/testing.sources" >/dev/null <<END
+Types: deb-src
+URIs: http://deb.debian.org/debian
+Suites: testing
+Components: main
+Signed-By: $keyring
+END
+    # Those of the system are read before, for its proxy. What it does after an update is not for this.
+    as_user tee "$testing/apt.conf" >/dev/null <<END
+Dir::Etc::sourcelist "$testing/testing.sources";
+Dir::Etc::sourceparts "/dev/null";
+Dir::Etc::preferencesparts "/dev/null";
+Dir::State::lists "$testing/lists";
+Dir::Cache "$testing/cache";
+#clear APT::Update::Pre-Invoke;
+#clear APT::Update::Post-Invoke;
+#clear APT::Update::Post-Invoke-Success;
+END
+    as_user apt-get -c "$testing/apt.conf" update
+}
 # has_version PACKAGE VERSION: it is already installed, so it is not made again.
 has_version() { [ "$(dpkg-query -W -f '${Version}' "$1" 2>/dev/null)" = "$2" ]; }
 # build PACKAGE: leaves its packages in $work/PACKAGE, or none if there is nothing newer.
 build() {
     rm -rf "${work:?}/$1"
     as_user mkdir -p "$work/$1"
-    if [ "$1" = xdg-desktop-portal-umbriel ]; then target=$1; else target=$1/forky; fi
-    in_folder "$work/$1" apt-get source -qq --only-source "$target" || return 1
+    if [ "$1" = xdg-desktop-portal-umbriel ]; then
+        # It is not in Debian.
+        in_folder "$work/$1" apt-get source -qq --only-source "$1" || return 1
+    else
+        in_folder "$work/$1" apt-get -c "$testing/apt.conf" source -qq --only-source "$1" || return 1
+    fi
     source=$(find "$work/$1" -mindepth 1 -maxdepth 1 -type d)
     if [ "$packages_from" = git-dev ]; then
         # The way in which Debian packs it, with the code of today. The patches of Debian are for its version.
@@ -104,6 +127,7 @@ build() {
 [ "$packages_from" = release ] || debian="$debian xdg-desktop-portal-umbriel"
 # For what each one tells, which is written before anything else.
 as_user mkdir -p "$work"
+read_testing || fail "The source code of Debian testing cannot be read. Try again later." "No se puede leer el código de Debian testing. Prueba más tarde."
 failed=
 total=$(echo "$debian" | wc -w)
 number=0
@@ -142,6 +166,7 @@ for program in $debian; do
         failed="$failed $program"
     fi
 done
+rm -rf "${testing:?}"
 # The shell works with any of them.
 [ -z "$failed" ] || say "These could not be made, and those that there were stay:$failed. What happened is in $work.*.log" \
     "Estos no se pudieron hacer, y quedan los que había:$failed. Lo que pasó está en $work.*.log"

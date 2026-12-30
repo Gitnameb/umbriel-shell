@@ -2,6 +2,32 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## apt refused to install Wine, KDE and others ("held broken packages")
+
+2026-12-30 · `install/modules/families.sh`
+
+- **What:** with the desktop installed, some programs could not be: Wine of 32 bits, KDE, `pipewire-jack` or what GTK programs need to be compiled.
+- **Why:** part of the desktop comes from the backports. The packages of a family (Mesa, PipeWire, Wayland...) need the same version, also between 32 and 64 bits. apt looks for the missing ones in Debian 13, finds another version and refuses.
+- **How:** if a family already comes from the backports, apt looks there for the rest of it. It is a normal preferences file of apt, and a script that writes it again after each change of the packages. Nothing is left running.
+- **Why this way:** with `-t trixie-backports`, or choosing the repository in a window, one has to know where each piece comes from, and the next program fails again. Giving all the backports preference would change programs that work well with those of Debian 13.
+- **What it means:** those families are updated from the backports. `./install.sh --only families --families off` turns it off.
+
+## Programs of 32 bits that use ALSA had no sound
+
+2026-12-30 · `install/modules/packages.sh`
+
+- **What:** after a clean installation, a program of 32 bits that only knows ALSA had no sound.
+- **Why:** Debian sends them to `pipewire-alsa`, which cannot be installed in 32 bits: PipeWire 1.6.9 is not in the backports for them, as it needs `libonnxruntime-dev`, and Debian does not have it in 32 bits.
+- **How:** `/etc/alsa/conf.d/99-umbriel-edit.conf` sends them to PulseAudio, which PipeWire also answers. Tried with `aplay` of 32 and 64 bits.
+
+## The installer failed on a Debian installed from a DVD or without network
+
+2026-12-30 · `install/modules/packages.sh`, `versions.sh`, `common.sh`
+
+- **What:** from a DVD, the disc is left as a repository and `apt-get update` fails without it. Without network there may be no repository.
+- **How:** the disc is disabled, with a copy of the list, and Debian is added if it is missing.
+- **Also:** the source code of testing is asked for by that word, not as `forky`, and read apart from the system. When testing changes its name, `apt update` does not complain.
+
 ## The portal stayed in its development version
 
 2026-12-30 · `install/modules/versions.sh`
