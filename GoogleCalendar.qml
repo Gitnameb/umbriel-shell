@@ -18,11 +18,13 @@ Singleton {
     readonly property bool isBusy: tool.running
     // Whether the result has to be told with a notification.
     property bool isInBrowser: false
-    // [{ id, name, color, isMain, canWrite, isShown }]
+    // [{ id, name, color, isMain, canWrite, isShown, reminders }]
     property var calendars: []
-    // [{ id, calendar, title, place, start, end, color, reminders, canRemove, canEdit, repeats, isBirthday, link }], by their start. The times are "2026-12-28T16:00", or
+    // [{ id, calendar, title, place, start, end, color, reminders, canRemove, canEdit, repeats, isBirthday, about, meet, link }], by their start. The times are "2026-12-28T16:00", or
     // "2026-12-28" for a whole day; the end is not included.
     property var events: []
+    // [{ id, color }]: those that an event can have instead of the one of its calendar.
+    property var colors: []
     // In seconds.
     property real synced: 0
     // There were some, and they are still on display although Google does not let us in any more.
@@ -30,6 +32,9 @@ Singleton {
     readonly property var writable: calendars.filter(c => c.canWrite)
     // An event was added or changed.
     signal saved()
+    // All that can be changed of an event, which is not in the copy.
+    signal detailsRead(var details)
+    property string detailsError: ""
     // The browser is about to open, and nothing should cover it.
     signal leaving()
 
@@ -142,21 +147,36 @@ Singleton {
             sync();
         }
     }
-    // { calendar, title, date, time, endTime, days, repeat }, as google-calendar.py explains; with an id, it changes that one.
+    function colorOf(id) {
+        return colors.find(c => c.id === id)?.color ?? "";
+    }
+    function readDetails(event) {
+        detailsError = "";
+        reader.running = false;
+        reader.command = ["python3", Quickshell.shellPath("google-calendar.py"), "read", event.calendar, event.id];
+        reader.running = true;
+    }
+    // Apart, not to wait for the events to be brought.
+    Process {
+        id: reader
+        stdout: SplitParser {
+            onRead: line => {
+                const answer = JSON.parse(line);
+                if (answer.event) {
+                    root.detailsRead(answer.event);
+                } else {
+                    root.detailsError = answer.error ?? "failed";
+                }
+            }
+        }
+    }
+    // { calendar, scope, changes }, as google-calendar.py explains; with an id, it changes that one.
     function save(event) {
         return run(event.id ? "edit" : "add", event);
     }
-    // How many days it goes on for after the first one. Not those that only go past midnight.
-    function daysAfter(event) {
-        const start = date(event.start);
-        const minutes = Math.round((date(event.end) - start) / 60000);
-        if (event.start.includes("T")) {
-            return minutes <= 1440 ? 0 : Math.round((date(event.end.slice(0, 10)) - date(event.start.slice(0, 10))) / 86400000);
-        }
-        return Math.max(0, Math.round(minutes / 1440) - 1);
-    }
-    function remove(event) {
-        return run("remove", event.calendar, event.id);
+    // Of what repeats, scope is "one", "following" or "all".
+    function remove(event, scope) {
+        return run("remove", event.calendar, event.id, scope);
     }
     function unlink() {
         run("unlink");
@@ -240,6 +260,7 @@ Singleton {
             const copy = JSON.parse(text());
             root.calendars = copy.calendars;
             root.events = copy.events;
+            root.colors = copy.colors ?? [];
             root.synced = copy.synced;
             root.remind();
         }

@@ -123,6 +123,16 @@ The permission also ends if it is not used for 6 months, or if you take it back 
 | The calendar is not on yet | Do step 2 in the same project and wait a few minutes. |
 | A new event from the phone does not show | It updates every 15 minutes. Not to wait: Settings → Google Calendar → **Update now**. |
 
+## What an event can have
+
+Title, start and end, whole days, repetitions, reminders (up to 5, as a notice or by email), place, description, color, calendar, busy or available, privacy, time
+zone and Google Meet. A birthday only has its name, date, color and reminders: Google does not allow more.
+
+- With **Starts** or **Ends** chosen, press the day in the month.
+- When changing or deleting what repeats, it asks which days: only that one, that one and those after it, or all of them. From a day on, days that were changed one by one go
+  back to be like the others.
+- The guests, the attached files and the tasks are changed in Google. What an event has there is kept.
+
 ## Where everything is, and how to remove it
 
 The key, the permission and a copy of the events are in `~/.local/share/umbriel-edit/calendar`, which only your user can read. The shell talks to Google

@@ -90,6 +90,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `BluetoothPrompt.qml`: window to pair Bluetooth devices, with their codes, and to receive files.
   `bluetooth-agent.py` talks to BlueZ (needs `python3-gi`, and `bluez-obexd` for files).
 - `Calendar.qml`: the calendar of the launcher, with `DayEvents.qml` for what there is on a day and `EventForm.qml` to add or change something.
+  The form has a page for the repetitions (`EventRepeat.qml`), the reminders (`EventReminders.qml`), the rest (`EventMore.qml`), the time zone (`EventZone.qml`)
+  and which days to change of what repeats (`EventScope.qml`); `EventWords.qml` tells them in words. Its pieces are `FormBox.qml`, `FormChoices.qml` and `FormStepper.qml`.
   It uses both sides of the launcher: the month and, at the other side of the line, the chosen day.
   `GoogleCalendar.qml` keeps the events and gives the reminders, `google-calendar.py` talks to Google and `GoogleCalendarPage.qml` explains how
   to link it, and [docs/google-calendar.md](docs/google-calendar.md) in detail: each person makes a free key of their own. The key and the permission are only readable by the user, in

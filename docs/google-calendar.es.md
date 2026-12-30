@@ -122,6 +122,16 @@ El permiso también se pierde si pasa 6 meses sin usarse o si lo retiras desde t
 | El calendario aún no está activado | Haz el paso 2 en el mismo proyecto y espera unos minutos. |
 | Un evento nuevo del teléfono no sale | Se actualiza cada 15 minutos. Para no esperar: Ajustes → Google Calendar → **Actualizar ahora**. |
 
+## Qué puede tener un evento
+
+Título, inicio y fin, días enteros, repeticiones, avisos (hasta 5, como aviso o por correo), lugar, descripción, color, calendario, ocupado o disponible, privacidad,
+zona horaria y Google Meet. Un cumpleaños solo tiene nombre, fecha, color y avisos: Google no permite más.
+
+- Con **Empieza** o **Termina** elegido, pulsa el día en el mes.
+- Al cambiar o borrar algo que se repite, pregunta qué días: solo ese, ese y los siguientes, o todos. Con «Este día y los siguientes», los días que se cambiaron uno a uno vuelven a
+  ser como los demás.
+- Los invitados, los archivos adjuntos y las tareas se cambian en Google. Lo que un evento ya tenga allí se conserva.
+
 ## Dónde queda todo, y cómo quitarlo
 
 La llave, el permiso y una copia de los eventos están en `~/.local/share/umbriel-edit/calendar`, que solo puede leer tu usuario. La shell habla

@@ -14,7 +14,8 @@ Item {
     property var editing: null
     readonly property bool isInside: view !== "month"
     readonly property bool hasEvents: GoogleCalendar.isLinked || GoogleCalendar.synced > 0
-    readonly property bool isOnToday: isSameDay(chosen, today) && month.getMonth() === today.getMonth() && month.getFullYear() === today.getFullYear()
+    readonly property bool isOnThisMonth: month.getMonth() === today.getMonth() && month.getFullYear() === today.getFullYear()
+    readonly property bool isOnToday: isSameDay(chosen, today) && isOnThisMonth
     // Where the line of the launcher is: the month goes to its left and the events to its right. With 0 there is no line, and they go below.
     property real splitAt: 0
     readonly property bool isSplit: splitAt > 0
@@ -37,6 +38,9 @@ Item {
             return;
         }
         month = new Date(month.getFullYear(), month.getMonth() + (view === "year" ? 12 * months : months), 1);
+        if (view === "add") {
+            return;
+        }
         chosen = month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth() ? today : month;
     }
     function choose(day) {
@@ -59,7 +63,15 @@ Item {
         editing = event;
         view = "add";
     }
+    // From the pages of the event, first to it.
     function back() {
+        if (view === "add" && form.item?.goBack()) {
+            return;
+        }
+        // Where the event ended up.
+        if (view === "add" && form.item?.wasSent) {
+            choose(GoogleCalendar.date(form.item.draft.start));
+        }
         view = "month";
     }
     function reset() {
@@ -95,7 +107,7 @@ Item {
         }
         Row {
             anchors.right: parent.right
-            ShellButton { focusable: true; visible: !root.isOnToday; text: Translations.t.today; textColor: Theme.accentText; onClicked: root.view === "add" ? root.choose(root.today) : root.reset() }
+            ShellButton { focusable: true; visible: !(root.view === "add" ? root.isOnThisMonth : root.isOnToday); text: Translations.t.today; textColor: Theme.accentText; onClicked: root.view === "add" ? root.month = new Date(root.today.getFullYear(), root.today.getMonth(), 1) : root.reset() }
             ShellButton { focusable: true; glyph: "chevron-left"; padding: 5; onClicked: root.move(-1) }
             ShellButton { focusable: true; glyph: "chevron-right"; padding: 5; onClicked: root.move(1) }
         }
@@ -134,7 +146,7 @@ Item {
                     required property int index
                     readonly property date day: new Date(root.month.getFullYear(), root.month.getMonth(), 1 - days.offset + index)
                     readonly property bool isToday: root.isSameDay(day, root.today)
-                    readonly property bool isChosen: root.isSameDay(day, root.chosen)
+                    readonly property bool isChosen: root.view === "add" && form.item ? form.item.has(day) : root.isSameDay(day, root.chosen)
                     readonly property bool isOfMonth: day.getMonth() === root.month.getMonth()
                     // One for each calendar or color, not for each event. Birthdays have a cake instead.
                     readonly property var birthday: GoogleCalendar.on(day).find(e => e.isBirthday) ?? null
@@ -193,7 +205,7 @@ Item {
                         id: mouse
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: root.choose(cell.day)
+                        onClicked: root.view === "add" ? form.item?.pick(cell.day) : root.choose(cell.day)
                         onDoubleClicked: root.add()
                     }
                 }
@@ -266,13 +278,13 @@ Item {
 
     // It starts empty each time.
     Loader {
+        id: form
         active: root.view === "add"
         anchors { fill: parent; leftMargin: root.isSplit ? root.splitAt + 10 : 0; topMargin: root.isSplit ? -6 : 0 }
         sourceComponent: EventForm {
             day: root.chosen
             event: root.editing
-            canChangeDay: root.isSplit
-            title: root.named(root.chosen, Translations.dayFormat)
+            hasMonth: root.isSplit
             onBack: root.back()
         }
     }

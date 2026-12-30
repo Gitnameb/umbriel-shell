@@ -145,8 +145,25 @@ Singleton {
                 calendars: "Calendars", reminders: "Reminders", syncNow: "Update now", syncing: "Updating…", syncedAgo: "Updated %1 ago", syncedNow: "Updated",
                 unlink: "Unlink", unlinkAbout: "The events stay in your account", otherKey: "Use another key", otherKeyAbout: "Forgets the current one",
                 noEvents: "Nothing for this day", untitled: "Untitled", allDay: "All day", inMinutes: "In %1", now: "Now", until: "Until %1",
-                add: "Add event", edit: "Edit", changeDay: "To change the date, choose another day in the month.", lasts: "It still lasts %1 days.", onlyThisDay: "Only this day changes, not the other repetitions.", newEvent: "New event", title: "Title", hour: "Time", end: "End", oneHour: "1 h later", repeats: "Repeats", calendar: "Calendar", save: "Save",
-                repetitions: ["Never", "Daily", "Weekly", "Monthly", "Yearly"], openInGoogle: "Open in Google", remove: "Delete",
+                add: "Add event", edit: "Edit", newEvent: "New event", repeats: "Repeats", calendar: "Calendar", save: "Save", openInGoogle: "Open in Google", remove: "Delete", join: "Join with Google Meet",
+                scope: {
+                    title: "What to change?", one: "Only this day", oneAbout: "The other repetitions stay the same", following: "This day and those after it", followingAbout: "The ones before stay the same",
+                    all: "All of them", allAbout: "Those that already passed too"
+                },
+                form: {
+                    addTitle: "Add a title", whoseBirthday: "Whose birthday?", date: "Date", starts: "Starts", ends: "Ends", repeat: "Repeat", addPlace: "Add a place", description: "Description", addDescription: "Add a description",
+                    hasFormat: "It has format, such as bold or links. If you change it here, only the text stays.", more: "More options",
+                    never: "Never", day: "Day", week: "Week", month: "Month", year: "Year", otherRule: "Custom", otherRuleAbout: "It repeats in a way that is only changed in Google. If you choose another one, that one is lost.",
+                    each: "Every", theDays: "The days", theDay: "The day", noEnd: "Does not end", untilTitle: "Until", after: "After", timesUnit: "times", pickUntil: "Choose the last day in the month.",
+                    every: { DAILY: ["Every day", "Every %1 days"], WEEKLY: ["Every week", "Every %1 weeks"], MONTHLY: ["Every month", "Every %1 months"], YEARLY: ["Every year", "Every %1 years"] },
+                    units: { minutes: ["min", "min"], hours: ["h", "h"], days: ["day", "days"], weeks: ["week", "weeks"], months: ["month", "months"], years: ["year", "years"] },
+                    initials: ["M", "T", "W", "T", "F", "S", "S"], weekdays: ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"], and: "and",
+                    onDays: "on %1", onDay: "on day %1", onLast: "on the last %1", onNth: ["on the first %1", "on the second %1", "on the third %1", "on the fourth %1"], untilDay: "until %1", times: "%1 times",
+                    usual: "Those of the calendar", usualOnes: "Those of the calendar", none: "None", several: "%1 reminders", atStart: "At the start", before: "%1 before", addReminder: "Add another", otherTime: "Another time", byMail: "By email", mail: "Email", notice: "Notice",
+                    fiveReminders: "Up to 5.", wholeReminders: "Up to 5, at nine in the morning.",
+                    showAs: "Show me as", busy: "Busy", free: "Available", privacy: "Privacy", privacies: ["Default", "Public", "Private"],
+                    zone: "Time zone", ownZone: "That of this computer", searchCity: "Search for a city", meet: "Google Meet video call", isBirthday: "It is a birthday", birthdayAbout: "It takes the whole day and repeats every year, in your main calendar."
+                },
                 errors: {
                     noKey: "The key is not in your downloads. It is a file that starts with client_secret.",
                     wrongKey: "That key does not work. It has to be of the type Desktop app.",
@@ -301,8 +318,25 @@ Singleton {
                 calendars: "Calendarios", reminders: "Avisos", syncNow: "Actualizar ahora", syncing: "Actualizando…", syncedAgo: "Actualizado hace %1", syncedNow: "Actualizado",
                 unlink: "Desvincular", unlinkAbout: "Los eventos siguen en tu cuenta", otherKey: "Usar otra llave", otherKeyAbout: "Olvida la actual",
                 noEvents: "Nada para este día", untitled: "Sin título", allDay: "Todo el día", inMinutes: "En %1", now: "Ahora", until: "Hasta el %1",
-                add: "Añadir evento", edit: "Editar", changeDay: "Para cambiar la fecha, elige otro día en el mes.", lasts: "Sigue durando %1 días.", onlyThisDay: "Solo cambia este día, no las demás repeticiones.", newEvent: "Evento nuevo", title: "Título", hour: "Hora", end: "Fin", oneHour: "1 h después", repeats: "Se repite", calendar: "Calendario", save: "Guardar",
-                repetitions: ["Nunca", "Cada día", "Cada semana", "Cada mes", "Cada año"], openInGoogle: "Abrir en Google", remove: "Borrar",
+                add: "Añadir evento", edit: "Editar", newEvent: "Evento nuevo", repeats: "Se repite", calendar: "Calendario", save: "Guardar", openInGoogle: "Abrir en Google", remove: "Borrar", join: "Unirse con Google Meet",
+                scope: {
+                    title: "¿Qué quieres cambiar?", one: "Solo este día", oneAbout: "Las demás repeticiones se quedan igual", following: "Este día y los siguientes", followingAbout: "Las anteriores se quedan igual",
+                    all: "Todos", allAbout: "También las que ya pasaron"
+                },
+                form: {
+                    addTitle: "Añadir título", whoseBirthday: "¿De quién es el cumpleaños?", date: "Fecha", starts: "Empieza", ends: "Termina", repeat: "Repetir", addPlace: "Añadir lugar", description: "Descripción", addDescription: "Añadir descripción",
+                    hasFormat: "Tiene formato, como negritas o enlaces. Si la cambias aquí, solo queda el texto.", more: "Más opciones",
+                    never: "Nunca", day: "Día", week: "Semana", month: "Mes", year: "Año", otherRule: "Personalizada", otherRuleAbout: "Se repite de una forma que solo se cambia en Google. Si eliges otra, esa se pierde.",
+                    each: "Cada", theDays: "Los días", theDay: "El día", noEnd: "No termina", untilTitle: "Hasta el", after: "Después de", timesUnit: "veces", pickUntil: "Elige el último día en el mes.",
+                    every: { DAILY: ["Cada día", "Cada %1 días"], WEEKLY: ["Cada semana", "Cada %1 semanas"], MONTHLY: ["Cada mes", "Cada %1 meses"], YEARLY: ["Cada año", "Cada %1 años"] },
+                    units: { minutes: ["min", "min"], hours: ["h", "h"], days: ["día", "días"], weeks: ["semana", "semanas"], months: ["mes", "meses"], years: ["año", "años"] },
+                    initials: ["L", "M", "X", "J", "V", "S", "D"], weekdays: ["lunes", "martes", "miércoles", "jueves", "viernes", "sábados", "domingos"], and: "y",
+                    onDays: "los %1", onDay: "el día %1", onLast: "el último %1", onNth: ["el primer %1", "el segundo %1", "el tercer %1", "el cuarto %1"], untilDay: "hasta el %1", times: "%1 veces",
+                    usual: "Los del calendario", usualOnes: "Los del calendario", none: "Ninguno", several: "%1 avisos", atStart: "Al empezar", before: "%1 antes", addReminder: "Añadir otro", otherTime: "Otro tiempo", byMail: "Por correo", mail: "Correo", notice: "Aviso",
+                    fiveReminders: "Hasta 5.", wholeReminders: "Hasta 5, a las nueve de la mañana.",
+                    showAs: "Mostrarme como", busy: "Ocupado", free: "Disponible", privacy: "Privacidad", privacies: ["Predeterminada", "Pública", "Privada"],
+                    zone: "Zona horaria", ownZone: "La de este equipo", searchCity: "Buscar una ciudad", meet: "Videollamada de Google Meet", isBirthday: "Es un cumpleaños", birthdayAbout: "Dura todo el día y se repite cada año, en tu calendario principal."
+                },
                 errors: {
                     noKey: "La llave no está en tus descargas. Es un archivo que empieza por client_secret.",
                     wrongKey: "Esa llave no sirve. Tiene que ser del tipo App de escritorio (Desktop app).",

@@ -44,6 +44,9 @@ Why things are the way they are, to know it before changing them. What went wron
 
 ## Calendar and weather
 
+- **An event has the options of the Google API, and no others.** What the current permission allows is there. The guests are left for later; what needs another permission, or is not for all accounts, is out. It sends only what changes, so what the form does not show is kept.
+- **What is changed often is on the first page.** Everything else is one press away, in pages of their own. The days are chosen in the month that is already next to it, without another calendar.
+- **This day and those after it are two series.** Google has no way to change them at once and asks not to do it one by one: the old series ends the day before and a new one starts. The new one is made first, and undone if the old one cannot be cut, for nothing to be lost.
 - **Each person links Google with a key of their own.** The shell has no server and shares no key. The key and the permission stay in the computer, only readable by the user.
 - **The weather comes from Open-Meteo.** It is free and needs no account. Nothing is asked until a city is chosen.
 - **Each kind of weather has its own icon.** More drops or flakes are more rain or snow. They are told apart at the size of the bar, so the heavy ones have a few big drops instead of many small ones.
