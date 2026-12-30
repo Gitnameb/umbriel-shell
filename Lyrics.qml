@@ -29,6 +29,8 @@ Singleton {
     }
     onIsFollowingChanged: follow()
     onLinesChanged: follow()
+    // Paused, nothing else would tell where the song is.
+    onViewersChanged: follow()
     Connections {
         target: root.player
         function onPositionChanged() { root.follow(); }
