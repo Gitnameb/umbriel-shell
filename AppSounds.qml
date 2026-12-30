@@ -13,7 +13,8 @@ Singleton {
     readonly property var playing: {
         const apps = [];
         for (const node of streams) {
-            if (!node.ready || Sound.isPassedOn(node)) {
+            // Neither those of the shell itself, of AlertSounds.qml.
+            if (!node.ready || Sound.isPassedOn(node) || "x-shell-sound" in node.properties) {
                 continue;
             }
             const app = Sound.appOf(node.properties);

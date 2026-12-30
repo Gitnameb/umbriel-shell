@@ -143,6 +143,7 @@ Singleton {
             notification.tracked = true;
             if (!notification.lastGeneration) {
                 root.record(notification);
+                AlertSounds.notify(notification);
                 if (root.all.length > root.maximum) {
                     root.all[0].dismiss();
                 }

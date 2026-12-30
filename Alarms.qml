@@ -9,7 +9,6 @@ import Quickshell.Services.Notifications
 Singleton {
     id: root
     readonly property var texts: Translations.t.clock
-    readonly property string soundFolder: "/usr/share/sounds/freedesktop/stereo"
     // Those of the sound theme of the system that can be heard from far.
     readonly property var sounds: ["alarm-clock-elapsed", "phone-incoming-call", "bell", "complete"]
     // [{ kind, id, title, minutes }] of what rings now, with the minutes that it can be put off; 0 for none.
@@ -176,21 +175,23 @@ Singleton {
         }
     }
 
-    function soundFile(sound) {
-        return `${soundFolder}/${sounds.includes(sound) ? sound : sounds[0]}.oga`;
-    }
     // To choose it.
     function hear(sound) {
-        sample.running = false;
-        sample.command = ["pw-play", soundFile(sound)];
-        sample.running = true;
+        AlertSounds.play(sound, "Alarm");
     }
-    Process { id: sample }
     // Again and again, until it is answered.
-    onIsRingingChanged: isRinging ? play() : player.running = false
+    onIsRingingChanged: {
+        if (isRinging) {
+            AlertSounds.makeRoom();
+            play();
+        } else {
+            player.running = false;
+            AlertSounds.giveRoomBack();
+        }
+    }
     function play() {
         if (isRinging && !player.running) {
-            player.command = ["pw-play", soundFile(ringing[0].sound)];
+            player.command = AlertSounds.command(sounds.includes(ringing[0].sound) ? ringing[0].sound : sounds[0], "Alarm");
             player.running = true;
         }
     }

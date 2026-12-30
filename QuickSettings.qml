@@ -28,6 +28,7 @@ Item {
         keyboard: { title: Translations.t.keyboard, tile: keyboardTile },
         layouts: { title: Translations.t.addLayout, parent: "keyboard" },
         output: { title: Translations.t.sound, tile: outputTile },
+        alerts: { title: Translations.t.alerts, parent: "output", hasSwitch: true, isOn: Settings.notificationSound, toggle: () => Settings.notificationSound = !Settings.notificationSound },
         input: { title: Translations.t.audioInput, tile: inputTile }
     })
     readonly property var current: pages[page] ?? {}
@@ -233,7 +234,7 @@ Item {
             canGoBack: true
             hasOptions: root.current.options !== undefined && (root.current.tile?.active ?? false)
             hasSwitch: root.current.hasSwitch ?? false
-            checked: root.current.tile?.active ?? false
+            checked: root.current.isOn ?? root.current.tile?.active ?? false
             onBack: root.back()
             onOptionsRequested: root.openPage(root.current.options, listPage.activeFocus)
             onToggled: (root.current.toggle ?? root.current.tile.toggled)()
@@ -402,6 +403,8 @@ Item {
                 height: scroll.maxHeight
                 onChosen: root.back()
             }
+            SoundVolumes { visible: root.page === "output"; width: parent.width; onAlertsRequested: byKeyboard => root.openPage("alerts", byKeyboard) }
+            AlertsPage { visible: root.page === "alerts"; width: parent.width }
             Loader {
                 active: root.page === "output"
                 visible: (item?.shown.length ?? 0) > 0

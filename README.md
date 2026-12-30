@@ -89,6 +89,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `WifiPassword.qml`: window that asks for a network password.
 - `BluetoothPrompt.qml`: window to pair Bluetooth devices, with their codes, and to receive files.
   `bluetooth-agent.py` talks to BlueZ (needs `python3-gi`, and `bluez-obexd` for files).
+- `AlertSounds.qml`: what the shell plays, which is the notifications, if they are wanted, and the alarms. `SoundVolumes.qml` has the two volumes, media and alerts,
+  with `AlertSlider.qml` for the second one, and `AlertsPage.qml` chooses the sound of the notifications.
 - `ClockPage.qml`: the clock of the launcher, with `AlarmList.qml` and `AlarmForm.qml`, `TimerView.qml`, `StopwatchView.qml` and `ClockCities.qml`.
   `Alarms.qml` knows when the alarms and the timers are due and makes them ring, with `pw-play` and the sounds of `sound-theme-freedesktop`; `LockAlarm.qml` shows them over the
   lock screen. `PlaceSearch.qml` looks for a city, here and for the weather. `qs -p ~/shell ipc call clock stop` or `snooze` answers to the one that rings.

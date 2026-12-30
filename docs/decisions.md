@@ -42,6 +42,12 @@ Why things are the way they are, to know it before changing them. What went wron
 - **A live broadcast without a picture has waves, not a note.** It is seldom music. The waves are those of an antenna, around a dot.
 - **The sounds of an application move together.** Easy Effects is left out, as it is not something that one listens to, and WirePlumber remembers the volumes.
 
+## Volume
+
+- **Two volumes: media, and notifications with alarms.** One more for the alarms was too many controls. There is none for calls, as in Android: the applications of Linux do not say what kind of sound they make; each one has its own volume instead.
+- **The volume of the alarms is a part of the general one.** An alarm never raises it: with headphones it could hurt. It does turn the sound on if it was muted, and stops the music; then everything goes back.
+- **The notifications have no sound until it is asked for.** The alarms ring all the same. Those applications that say that they play their own are left alone.
+
 ## Clock
 
 - **Each part of the clock of the bar opens its own.** The time opens the alarms, timers and stopwatch; the date, the calendar; and the weather, the weather. Only the part under the pointer lights up.

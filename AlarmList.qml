@@ -1,11 +1,10 @@
 import QtQuick
-import Quickshell.Services.Pipewire
 
 // The alarms, in the tab of the clock.
 ScrollColumn {
     id: root
     readonly property var texts: Translations.t.clock
-    readonly property bool isMuted: Pipewire.defaultAudioSink?.audio?.muted ?? false
+    readonly property bool isMuted: Settings.alertVolume === 0
     signal chosen(var alarm)
 
     // "Work · Monday to Friday", or the day of the one that only rings once.

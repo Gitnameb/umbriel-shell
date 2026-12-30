@@ -71,6 +71,9 @@ Singleton {
     property alias shownCalendars: values.shownCalendars
     property alias calendarReminders: values.calendarReminders
     property alias calendarRemindedUntil: values.calendarRemindedUntil
+    property alias alertVolume: values.alertVolume
+    property alias notificationSound: values.notificationSound
+    property alias notificationTone: values.notificationTone
     property alias alarms: values.alarms
     property alias timers: values.timers
     property alias stopwatch: values.stopwatch
@@ -216,6 +219,12 @@ Singleton {
             property bool calendarReminders: true
             // In milliseconds: the reminders until then were already given.
             property real calendarRemindedUntil: 0
+            // Of the notifications and the alarms, from 0 to 1: a part of the volume of the computer.
+            property real alertVolume: 0.8
+            // Whether the notifications have a sound. The alarms always do.
+            property bool notificationSound: false
+            // One of those in AlertSounds.qml.
+            property string notificationTone: "message-new-instant"
             // [{ id, time, days, name, sound, snooze, isOn, next, snoozed }], as Alarms.qml explains.
             property var alarms: []
             // [{ id, total, left, end }]
