@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## The installer could not make Quickshell or WirePlumber
+
+2026-12-30 · `install/modules/versions.sh`
+
+- **What:** `./install.sh --only versions --packages new` said "Directory nonexistent" and made none of them. The programs that there were stayed.
+- **Why:** it writes what happens in `~/.cache/umbriel-edit`, and that folder was created later. In the virtual machine it was already there, from compiling Umbriel.
+- **How:** it creates the folder before anything else. Tried after deleting it. The installer has to be tried without what previous tries left.
+
 ## The session was not locked when something else suspended the computer
 
 2026-12-30 · `usage-watch.py`, `lock.sh`, `suspend.sh`

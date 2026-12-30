@@ -94,6 +94,8 @@ build() {
     in_folder "$2" env DEB_BUILD_OPTIONS="nocheck nodoc noautodbgsym parallel=$jobs" nice dpkg-buildpackage -b -uc -us || return 1
 }
 [ "$packages_from" = new ] || debian="$debian xdg-desktop-portal-umbriel"
+# For what each one tells, which is written before anything else.
+as_user mkdir -p "$work"
 failed=
 for program in $debian; do
     step "$program" "$program"
