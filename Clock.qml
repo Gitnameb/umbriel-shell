@@ -81,6 +81,21 @@ Rectangle {
             }
         }
     }
+    // While something rings, for whoever does not hear it.
+    Rectangle {
+        id: pulse
+        anchors.fill: parent
+        visible: Alarms.isRinging
+        radius: root.radius
+        color: Theme.accent
+        opacity: 0
+        SequentialAnimation {
+            running: pulse.visible
+            loops: Animation.Infinite
+            NumberAnimation { target: pulse; property: "opacity"; from: 0; to: 0.75; duration: 450; easing.type: Easing.InOutSine }
+            NumberAnimation { target: pulse; property: "opacity"; from: 0.75; to: 0; duration: 450; easing.type: Easing.InOutSine }
+        }
+    }
     Rectangle {
         readonly property real start: root.part === "time" ? 0 : row.x + (root.part === "date" ? firstLine : lastLine).x + 1
         readonly property real end: root.part === "time" ? row.x + firstLine.x : root.part === "date" && weather.visible ? row.x + lastLine.x : root.width

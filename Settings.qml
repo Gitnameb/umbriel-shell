@@ -75,6 +75,7 @@ Singleton {
     property alias notificationTone: values.notificationTone
     property alias alarms: values.alarms
     property alias timers: values.timers
+    property alias timerRepeats: values.timerRepeats
     property alias stopwatch: values.stopwatch
     property alias cities: values.cities
     property alias weatherPlace: values.weatherPlace
@@ -226,6 +227,8 @@ Singleton {
             property var alarms: []
             // [{ id, name, total, left, end }]
             property var timers: []
+            // Its sound, until it is stopped.
+            property bool timerRepeats: true
             // As in StopwatchView.qml.
             property var stopwatch: ({})
             // Those whose time is in the tab of the clock: [{ name, zone }]

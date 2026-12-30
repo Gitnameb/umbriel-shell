@@ -11,9 +11,11 @@ Singleton {
     readonly property var texts: Translations.t.clock
     // Those of the sound theme of the system that can be heard from far.
     readonly property var sounds: ["alarm-clock-elapsed", "phone-incoming-call", "bell", "complete"]
-    // [{ kind, id, title, minutes }] of what rings now, with the minutes that it can be put off; 0 for none.
+    // [{ kind, id, title, minutes, isOnce }] of what rings now, with the minutes that it can be put off; 0 for none. With isOnce it sounds
+    // a single time, and then only waits.
     property var ringing: []
     readonly property bool isRinging: ringing.length > 0
+    readonly property bool isRepeating: ringing.some(r => !r.isOnce)
     readonly property string ringingTitle: ringing.map(r => r.title).join(", ")
     readonly property int snoozeMinutes: Math.max(0, ...ringing.map(r => r.minutes))
     readonly property string snoozeText: snoozeMinutes > 0 ? texts.putOff.arg(snoozeMinutes) : ""
@@ -105,17 +107,19 @@ Singleton {
         const ended = Settings.timers.filter(t => t.end > 0 && t.end <= now.getTime());
         for (const timer of ended) {
             const when = new Date(timer.end);
-            (isLate(when) ? missed : due).push({ kind: "timer", id: timer.id, name: timer.name ?? "", title: timer.name?.trim() ? `${timer.name.trim()} · ${length(timer.total)}` : texts.timerOf.arg(length(timer.total)), minutes: 1, sound: sounds[0], when: when });
+            (isLate(when) ? missed : due).push({ kind: "timer", id: timer.id, name: timer.name ?? "", title: timer.name?.trim() ? `${timer.name.trim()} · ${length(timer.total)}` : texts.timerOf.arg(length(timer.total)), minutes: 1, isOnce: !Settings.timerRepeats, sound: sounds[0], when: when });
         }
         if (due.length + missed.length > 0) {
             Settings.alarms = alarms;
-            Settings.timers = Settings.timers.filter(t => !ended.includes(t));
+            // By their id: those read from the file are other objects each time.
+            Settings.timers = Settings.timers.filter(t => !ended.some(e => e.id === t.id));
         }
         for (const one of missed) {
             Quickshell.execDetached(["notify-send", "-a", texts.name, "-i", "clock", "-h", "string:x-shell-glyph:clock", "--", texts.missed, `${one.title}\n${EventWords.capital(Qt.locale().toString(one.when, "dddd d, HH:mm"))}`]);
         }
         if (due.length > 0) {
             ringing = [...ringing, ...due];
+            start();
             tell();
         }
     }
@@ -183,11 +187,12 @@ Singleton {
         AlertSounds.play(sound);
     }
     // Again and again, until it is answered.
+    function start() {
+        AlertSounds.makeRoom();
+        play();
+    }
     onIsRingingChanged: {
-        if (isRinging) {
-            AlertSounds.makeRoom();
-            play();
-        } else {
+        if (!isRinging) {
             player.running = false;
             AlertSounds.giveRoomBack();
         }
@@ -198,7 +203,16 @@ Singleton {
             player.running = true;
         }
     }
-    Process { id: player; onExited: pause.restart() }
+    Process {
+        id: player
+        onExited: {
+            if (root.isRepeating) {
+                pause.restart();
+            } else {
+                AlertSounds.giveRoomBack();
+            }
+        }
+    }
     Timer { id: pause; interval: 700; onTriggered: root.play() }
     // Nobody is there: it tries again later, if it can be put off.
     Timer {
@@ -206,7 +220,11 @@ Singleton {
         running: root.isRinging
         onTriggered: {
             const titles = root.ringingTitle;
-            root.snooze();
+            if (root.isRepeating) {
+                root.snooze();
+            } else {
+                root.stop();
+            }
             Quickshell.execDetached(["notify-send", "-a", root.texts.name, "-i", "clock", "-h", "string:x-shell-glyph:clock", "--", root.texts.missed, titles]);
         }
     }

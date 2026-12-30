@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## A timer told its end twice
+
+2026-12-30 · `Alarms.qml`
+
+- **What.** If the shell had been restarted with a timer running, two notifications appeared at once.
+- **Why.** What is read from the file of the settings is another object each time, so the timer that had ended was not recognized and stayed for one more turn.
+- **How.** They are compared by their id.
+
 ## The wheel did not change the numbers of the clock
 
 2026-12-30 · `BigNumber.qml`, `TimerView.qml`
