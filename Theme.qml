@@ -50,7 +50,7 @@ Singleton {
     readonly property int barMargin: Settings.barStyle === "full" ? 0 : 8
     // What it takes from the screen.
     readonly property int barHeight: barPanelHeight + barMargin
-    readonly property int launcherWidth: 912
+    readonly property int launcherWidth: 800
     readonly property int launcherHeight: 492
     readonly property int radius: 8
 
