@@ -47,7 +47,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `HardwareButton.qml`, `PartDetails.qml`, `StatRow.qml`: processor, graphics card and memory, with their menu; `Hardware.qml` reads the sensors (the
   graphics card needs a driver of the kernel, such as amdgpu).
 - `Workspace.qml`: the icons of the windows of the workspace on screen, and the number of the others.
-- `edit-as-admin.py`: "Edit as administrator", in the "Open with" of the file managers. It opens a copy of the file in the text editor of each person,
+- `edit-as-admin.py`: "Edit as administrator", what opens text files, with the icon of the editor of each person. Those that need no permission go
+  straight to that editor (`--remove` leaves everything as before). Of the others it opens a copy of the file in the text editor of each person,
   asks for the password when it is saved, and puts it in its place. The previous ones stay in `/var/backups/umbriel-edit`, up to ten of each file.
 - `WindowMenu.qml`: menu on right click on a window icon, with the options of `WindowOptions.qml`.
 - `Launcher.qml`: tabs with applications, notifications and `Calendar.qml`, quick settings and `PowerMenu.qml`, with the session actions; `RailTab.qml`

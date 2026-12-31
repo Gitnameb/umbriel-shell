@@ -2,7 +2,8 @@
 """Edits files that only the administrator can write, with the text editor of each person.
 
 edit-as-admin.py FILE...     opens a copy of each one. When it is saved, it asks for the password and puts it in its place
-edit-as-admin.py --install   adds it to the "Open with" of the file managers
+edit-as-admin.py --install   makes it what opens text files, also with a double click. Those that need no permission go straight to the editor
+edit-as-admin.py --remove    leaves the editor to open them, as before
 
 The editor never runs as root: only the small program below does, with the text that was saved. It ends when the editor closes.
 """
@@ -18,11 +19,13 @@ import time
 import gi
 
 gi.require_version("Gio", "2.0")
-from gi.repository import Gio, GLib  # noqa: E402
+gi.require_version("GioUnix", "2.0")
+from gi.repository import Gio, GioUnix, GLib  # noqa: E402
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 ENTRY = "umbriel-edit-as-admin.desktop"
 # The rest of the text files are a kind of the first one.
+EDITOR_KEY = "X-Umbriel-Editor"
 TYPES = ["text/plain", "application/x-zerosize"]
 # An editor that has it already open gives the file to that window, and ends.
 HANDED_OVER = 3
@@ -94,14 +97,29 @@ def problems(path, copy):
     return "\n".join(line for line in lines if line.strip())[:400]
 
 
-def editor_for(path):
-    """The one that this person uses for this kind of file, or else for plain text."""
-    kind = Gio.content_type_guess(path, None)[0]
-    for wanted in [kind, "text/plain"] if Gio.content_type_is_a(kind, "text/plain") else ["text/plain"]:
-        for app in [Gio.AppInfo.get_default_for_type(wanted, False), *Gio.AppInfo.get_all_for_type(wanted)]:
-            if app and app.get_id() != ENTRY and app.get_commandline():
-                return app
-    return None
+def entry_path():
+    return os.path.join(GLib.get_user_data_dir(), "applications", ENTRY)
+
+
+def remembered():
+    """The editor that opened text files before this did."""
+    entry = GLib.KeyFile()
+    try:
+        entry.load_from_file(entry_path(), GLib.KeyFileFlags.NONE)
+        return entry.get_string("Desktop Entry", EDITOR_KEY)
+    except GLib.Error:
+        return ""
+
+
+def find_editor():
+    """The one of this person for plain text. Not the one of each kind of file: that of a web page is the browser."""
+    apps = [Gio.AppInfo.get_default_for_type("text/plain", False), *Gio.AppInfo.get_all_for_type("text/plain")]
+    if apps[0] and apps[0].get_id() == ENTRY:
+        try:
+            apps.insert(0, GioUnix.DesktopAppInfo.new(remembered()))
+        except TypeError:
+            pass  # It is not installed any more.
+    return next((app for app in apps if app and app.get_id() != ENTRY and app.get_commandline()), None)
 
 
 def open_with(app, path):
@@ -159,7 +177,7 @@ class Edit:
         with open(os.open(self.copy, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as file:
             file.write(content)
         self.tried = self.stamp()
-        app = editor_for(self.path)
+        app = find_editor()
         if not app:
             self.tell("adminNoEditor")
             return self.finish()
@@ -303,34 +321,75 @@ class Edit:
         self.done()
 
 
-def install():
-    folder = os.path.join(GLib.get_user_data_dir(), "applications")
-    os.makedirs(folder, exist_ok=True)
-    before = {kind: Gio.AppInfo.get_default_for_type(kind, False) for kind in TYPES}
-    with open(os.path.join(folder, ENTRY), "w", encoding="utf-8") as file:
-        file.write(f"""[Desktop Entry]
+def write_entry(editor):
+    """With the icon of the editor, which is what opens."""
+    icon = editor.get_string("Icon") if editor else None
+    content = f"""[Desktop Entry]
 Type=Application
 Name=Edit as administrator
 Name[es]=Editar como administrador
 Comment=Edits files of the system with your text editor
 Comment[es]=Edita archivos del sistema con tu editor de texto
 Exec="{HERE}/edit-as-admin.py" %F
-Icon=accessories-text-editor
+Icon={icon or "accessories-text-editor"}
 Terminal=false
 MimeType={";".join(TYPES)};
-""")
-    subprocess.run(["update-desktop-database", folder], check=False)
-    # The one that opened them goes on doing it.
-    for kind, app in before.items():
-        if app and app.get_id() != ENTRY:
-            now = subprocess.run(["xdg-mime", "query", "default", kind], capture_output=True, text=True).stdout.strip()
-            if now == ENTRY:
-                app.set_as_default_for_type(kind)
+{EDITOR_KEY}={editor.get_id() if editor else ""}
+"""
+    path = entry_path()
+    try:
+        with open(path, encoding="utf-8") as file:
+            if file.read() == content:
+                return
+    except FileNotFoundError:
+        pass
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as file:
+        file.write(content)
+    subprocess.run(["update-desktop-database", os.path.dirname(path)], check=False)
+
+
+def default_of(kind):
+    app = Gio.AppInfo.get_default_for_type(kind, False)
+    return app.get_id() if app else ""
+
+
+def text_types(editor):
+    """The kinds of text that the editor says it opens."""
+    return ["text/plain", *(kind for kind in editor.get_supported_types() if kind != "text/plain" and Gio.content_type_is_a(kind, "text/plain"))]
+
+
+def set_default(name, kinds):
+    if kinds:
+        subprocess.run(["xdg-mime", "default", name, *kinds], check=False)
+
+
+def install():
+    editor = find_editor()
+    taken = [kind for kind in text_types(editor) if default_of(kind) in (editor.get_id(), ENTRY)] if editor else []
+    others = {kind: default_of(kind) for kind in TYPES if kind not in taken}
+    write_entry(editor)
+    set_default(ENTRY, taken)
+    # Those that something else opened go on as they were: this one would go first for being in the folder of the user.
+    for kind, before in others.items():
+        if before not in ("", ENTRY):
+            set_default(before, [kind])
+
+
+def remove():
+    editor = find_editor()
+    if editor:
+        set_default(editor.get_id(), [kind for kind in text_types(editor) if default_of(kind) == ENTRY])
+    if os.path.exists(entry_path()):
+        os.remove(entry_path())
+        subprocess.run(["update-desktop-database", os.path.dirname(entry_path())], check=False)
 
 
 def main():
     if sys.argv[1:] == ["--install"]:
         return install()
+    if sys.argv[1:] == ["--remove"]:
+        return remove()
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     loop = GLib.MainLoop()
@@ -347,7 +406,7 @@ def main():
             continue
         if os.access(path, os.W_OK):
             # It does not need any permission.
-            app = editor_for(path)
+            app = find_editor()
             if app:
                 open_with(app, path)
             continue
@@ -355,6 +414,9 @@ def main():
     pending[0] = len(edits)
     for edit in edits:
         edit.start()
+    # Another editor may have been chosen since the last time.
+    if os.path.exists(entry_path()):
+        write_entry(find_editor())
     if edits:
         loop.run()
 
