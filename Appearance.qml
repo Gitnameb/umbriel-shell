@@ -24,6 +24,10 @@ Singleton {
     readonly property string accent: isAutomatic ? fromWallpaper : isCustom ? readable(Settings.accent) : palette[Settings.accent] ?? palette.blue
     readonly property string fromWallpaper: Settings.wallpaper === "" ? palette.blue : pick(quantizer.colors)
 
+    // The color of the panels, or empty for none. Not in the lock screen, over the wallpaper.
+    readonly property bool isCustomTint: Settings.tint.startsWith("#")
+    readonly property string tint: isLockScreen ? "" : Settings.tint === "accent" ? accent : isCustomTint ? Settings.tint : palette[Settings.tint] ?? ""
+
     readonly property bool isTransparent: Settings.transparency
     // From 0 to 1. Kept here while it changes, and saved when it settles.
     property real transparency: Settings.transparencyLevel

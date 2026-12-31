@@ -6,22 +6,47 @@ import Quickshell
 Singleton {
     readonly property bool isLight: Appearance.isLight
     readonly property color background: isLight ? "#f1f1f6" : "#141419"
+    // The color chosen for the panels, or nothing. The theme still says how light they are, for the text to be read.
+    function tinted(color) {
+        if (Appearance.tint === "") {
+            return color;
+        }
+        const base = Qt.color(color);
+        let result = mix(base, Qt.color(Appearance.tint), isLight ? 0.34 : 0.3);
+        const own = Appearance.luminance(base);
+        // Yellow and green look lighter than a blue that is as light as them.
+        const isFine = c => isLight ? Appearance.luminance(c) >= own * 0.76 : Appearance.luminance(c) <= own * 1.35 + 0.006;
+        const hue = Math.max(0, result.hslHue);
+        const saturation = result.hslSaturation;
+        for (let lightness = result.hslLightness; !isFine(result) && lightness > 0 && lightness < 1; ) {
+            lightness += isLight ? 0.01 : -0.01;
+            result = Qt.hsla(hue, saturation, lightness, 1);
+        }
+        return result;
+    }
+    // The same for what only tints what shows through.
+    function veil(color) {
+        return Appearance.tint === "" ? color : Qt.alpha(mix(color, Qt.color(Appearance.tint), isLight ? 0.4 : 0.7), color.a);
+    }
     // Of the panels: the background, that lets what is behind through when there is transparency.
-    readonly property color panel: Qt.alpha(background, Appearance.opacity)
+    readonly property color panel: Qt.alpha(tinted(background), Appearance.opacity)
     // Of the menus over a panel: the same, unless what is under them would be read for not having a background effect.
     readonly property color menuOverPanel: Appearance.isTransparent && !Appearance.hasBackdrop ? solidSurface : panel
     // The others are painted by PanelBorder.qml.
     readonly property int panelBorderWidth: Settings.panelBorder === "subtle" ? 1 : 0
-    readonly property color panelBorder: Qt.alpha(isLight ? "#d3d4dd" : "#32323e", Appearance.opacity)
+    readonly property color panelBorder: Qt.alpha(tinted(isLight ? "#d3d4dd" : "#32323e"), Appearance.opacity)
     // Over a panel: with transparency they only tint whatever shows through.
-    readonly property color surface: !Appearance.isTransparent ? solidSurface : isLight ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0.6, 0.6, 0.64, 0.09)
-    readonly property color highlight: isLight ? (Appearance.isTransparent ? Qt.rgba(0.25, 0.25, 0.33, 0.15) : "#dcdde6")
-        : Appearance.isTransparent ? Qt.rgba(0.6, 0.6, 0.64, 0.23) : "#32323e"
+    readonly property color pale: Appearance.tint === "" ? Qt.rgba(1, 1, 1, 0.45) : Qt.alpha(mix(Qt.color("#ffffff"), Qt.color(Appearance.tint), 0.16), 0.52)
+    readonly property color surface: !Appearance.isTransparent ? solidSurface : isLight ? pale : veil(Qt.rgba(0.6, 0.6, 0.64, 0.09))
+    readonly property color highlight: isLight ? (Appearance.isTransparent ? veil(Qt.rgba(0.25, 0.25, 0.33, 0.15)) : tinted("#dcdde6"))
+        : Appearance.isTransparent ? veil(Qt.rgba(0.6, 0.6, 0.64, 0.23)) : tinted("#32323e")
     // For what has no panel behind.
-    readonly property color solidSurface: isLight ? "#ffffff" : "#1f1f27"
+    readonly property color solidSurface: tinted(isLight ? "#ffffff" : "#1f1f27")
     readonly property color text: isLight ? "#1b1b21" : "#e8e8ea"
     readonly property color mutedText: Appearance.opacity < Appearance.faint ? Qt.tint(plainMutedText, Qt.alpha(text, 0.8 * (1 - Appearance.opacity / Appearance.faint))) : plainMutedText
-    readonly property color plainMutedText: isLight ? (Appearance.isTransparent ? "#484953" : "#62636e") : Appearance.isTransparent ? "#b4b4bd" : "#8a8a92"
+    // With another color behind, it needs to be further from it.
+    readonly property bool isUneven: Appearance.isTransparent || Appearance.tint !== ""
+    readonly property color plainMutedText: isLight ? (isUneven ? "#484953" : "#62636e") : isUneven ? "#b4b4bd" : "#8a8a92"
     // Of the icons of what is on without any use.
     readonly property color idle: Qt.alpha(text, 0.4)
     // Behind the tray: the icons of the programs are made for dark bars.

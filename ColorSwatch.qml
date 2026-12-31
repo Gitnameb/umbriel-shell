@@ -6,8 +6,12 @@ Item {
     id: root
     property color swatch
     property bool chosen: false
+    property color ring: swatch
     // For any other color.
     property bool isRainbow: false
+    // For what is not a color of its own.
+    property string glyph: ""
+    property color ink: Theme.text
     signal clicked()
 
     implicitWidth: 32
@@ -19,7 +23,7 @@ Item {
         anchors.fill: parent
         radius: width / 2
         color: "transparent"
-        border { width: 2; color: root.chosen ? root.swatch : root.activeFocus ? Theme.text : "transparent" }
+        border { width: 2; color: root.chosen ? root.ring : root.activeFocus ? Theme.text : "transparent" }
     }
     Rectangle {
         anchors.centerIn: parent
@@ -51,6 +55,13 @@ Item {
             }
         }
         Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+    }
+    Glyph {
+        visible: root.glyph !== ""
+        anchors.centerIn: parent
+        size: 16
+        name: root.glyph
+        color: root.ink
     }
     MouseArea {
         id: mouse

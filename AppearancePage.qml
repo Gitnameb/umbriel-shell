@@ -8,6 +8,10 @@ Column {
         Settings.customAccent = value;
         Settings.accent = value;
     }
+    function setCustomTint(value) {
+        Settings.customTint = value;
+        Settings.tint = value;
+    }
     spacing: 10
 
     Column {
@@ -92,6 +96,82 @@ Column {
             hasSwitch: true
             checked: Settings.accentInText
             onClicked: Settings.accentInText = !checked
+        }
+    }
+    // Of the bar and the menus.
+    Column {
+        width: parent.width
+        spacing: 2
+        Rectangle {
+            width: parent.width
+            height: 82
+            color: Theme.surface
+            topLeftRadius: 14
+            topRightRadius: 14
+            bottomLeftRadius: Appearance.isCustomTint ? 4 : 14
+            bottomRightRadius: bottomLeftRadius
+            Text {
+                x: 16
+                y: 12
+                text: Translations.t.panelColor
+                color: Theme.text
+                font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
+            }
+            Text {
+                anchors { right: parent.right; rightMargin: 16 }
+                y: 13
+                text: Settings.tint === "" ? Translations.t.noPanelColor : Settings.tint === "accent" ? Translations.t.sameAsAccent : ""
+                color: Theme.mutedText
+                font { family: Theme.fontFamily; pixelSize: 11 }
+            }
+            Row {
+                id: tints
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 38
+                // All of them in one line, also where the page is narrow.
+                spacing: Math.min(6, Math.floor((parent.width - 12 - 11 * 32) / 10))
+                ColorSwatch {
+                    swatch: Theme.highlight
+                    ring: Theme.mutedText
+                    glyph: "close"
+                    chosen: Settings.tint === ""
+                    onClicked: Settings.tint = ""
+                }
+                ColorSwatch {
+                    swatch: Appearance.accent
+                    glyph: "link"
+                    ink: Theme.background
+                    chosen: Settings.tint === "accent"
+                    onClicked: Settings.tint = "accent"
+                }
+                Repeater {
+                    model: Object.keys(Appearance.palette)
+                    ColorSwatch {
+                        required property string modelData
+                        swatch: Appearance.palette[modelData]
+                        chosen: Settings.tint === modelData
+                        onClicked: Settings.tint = modelData
+                    }
+                }
+                ColorSwatch {
+                    isRainbow: true
+                    swatch: Appearance.isCustomTint ? Appearance.tint : Theme.text
+                    chosen: Appearance.isCustomTint
+                    // The first time it starts from the one there is.
+                    onClicked: root.setCustomTint(Settings.customTint || Appearance.tint || Appearance.accent)
+                }
+            }
+        }
+        Loader {
+            active: Appearance.isCustomTint
+            visible: active
+            width: parent.width
+            sourceComponent: ColorPicker {
+                value: Settings.tint
+                isLast: true
+                note: Translations.t.panelColorNote
+                onPicked: value => root.setCustomTint(value)
+            }
         }
     }
     QuickSlider {

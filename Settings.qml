@@ -29,6 +29,8 @@ Singleton {
     property alias appThemes: values.appThemes
     property alias accent: values.accent
     property alias customAccent: values.customAccent
+    property alias tint: values.tint
+    property alias customTint: values.customTint
     property alias accentInText: values.accentInText
     property alias transparency: values.transparency
     property alias transparencyLevel: values.transparencyLevel
@@ -152,6 +154,9 @@ Singleton {
             property string customAccent: ""
             // Also in titles, icons and lyrics, and not only in buttons.
             property bool accentInText: false
+            // Of the bar and the menus: empty for none, "accent" for the same one, or as the accent.
+            property string tint: ""
+            property string customTint: ""
             property bool transparency: false
             // From 0 to 1.
             property real transparencyLevel: 0.25
