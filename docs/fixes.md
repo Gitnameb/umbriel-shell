@@ -2,6 +2,15 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## Resolutions of another shape were stretched
+
+2026-12-31 · Umbriel Edit, `src/output/scaling_mode.cpp`
+
+- **What.** With 1920 × 864 typed by hand, the picture filled the whole screen, deformed, instead of having black bars.
+- **Why.** The resolution went to the monitor as it was, and many monitors stretch it. The graphics card can fit it, but nobody asked it to.
+- **How.** Umbriel sets the "scaling mode" of the connector to "Full aspect" when the shape is another one. The card then sends the native
+  resolution and rate. Where the driver does not have it, only the menu of the monitor can do it. Not seen on a real screen yet.
+
 ## Scrolling a page moved its sliders
 
 2026-12-31 · `QuickSlider.qml`
