@@ -150,6 +150,17 @@ def info(entry):
             "dataSize": size_of(os.path.expanduser(f"~/.var/app/{name}")), "problem": ""}
 
 
+def services_of(packages):
+    """What they have running in the background: { name: process }. It would go on after removing them."""
+    files = run("dpkg-query", "-L", *packages).stdout.splitlines()
+    result = {}
+    for name in {os.path.basename(path) for path in files if re.search(r"/systemd/user/[^/@]+\.service$", path)}:
+        pid = run("systemctl", "--user", "show", "-P", "MainPID", name).stdout.strip()
+        if pid not in ("", "0"):
+            result[name] = int(pid)
+    return result
+
+
 def unused_refs(scope):
     """What no program of Flatpak uses any more, as it tells it. It is asked, and told no."""
     text = common.talk(["flatpak", "uninstall", scope, "--unused"], [], lambda *_: None)[1]
@@ -176,6 +187,7 @@ def remove(entry, packages, deletes_data):
         if code and entry not in entries():
             code = 0
     else:
+        services = services_of(packages)
         with tempfile.TemporaryFile("w+") as output:
             process = subprocess.Popen(["pkexec", "/bin/sh", "-c", REMOVE, "sh", *packages], stdout=subprocess.PIPE, stderr=output, text=True, errors="replace")
             for line in process.stdout:
@@ -193,7 +205,7 @@ def remove(entry, packages, deletes_data):
     if code == 0:
         refs = unused_refs(kind) if kind != "deb" else []
         places = [run("flatpak", "info", kind, "--show-location", ref).stdout.strip() for ref in refs]
-        state.set(True, step="done", progress=1, scope=kind, unused=refs, unusedSize=size_of(*filter(None, places)))
+        state.set(True, step="done", progress=1, services=services if kind == "deb" else {}, scope=kind, unused=refs, unusedSize=size_of(*filter(None, places)))
     else:
         state.set(True, step="cancelled" if is_cancelled else "failed", errors=errors)
 

@@ -2,6 +2,16 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## "Open its location" opened a file manager that was uninstalled
+
+2026-12-31 · `app-location.sh`, `remove-program.py`, `ProgramInstaller.qml`
+
+- **What.** It opened Thunar, already uninstalled, and with Arke as the default one.
+- **Why.** Thunar stays in the background, and removing its files does not stop it. It went on answering to `org.freedesktop.FileManager1`, which only
+  one program can do, and nobody looked at whether it was the default one.
+- **How.** That service is only used if it is of the default file manager; otherwise that one opens the folder. And uninstalling a program stops the user
+  services that it brought, unless they have a window open. Arke 0.14.1 opens the folder without selecting the file: it does not take that service.
+
 ## A pinned application had two icons, and a path with "%" did not open
 
 2026-12-31 · `PinnedApps.qml`, `Apps.qml`

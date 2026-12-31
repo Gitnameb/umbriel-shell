@@ -121,6 +121,14 @@ Scope {
         return (version ?? "").replace(/^\d+:/, "");
     }
     onStepChanged: {
+        if (isRemoval && step === "done") {
+            // What it has in the background goes too, but not with a window open: it could be in the middle of something.
+            const services = progress.services ?? {};
+            const idle = Object.keys(services).filter(name => !Umbriel.windows.some(w => w.pid === services[name]));
+            if (idle.length > 0) {
+                Quickshell.execDetached(["systemctl", "--user", "stop", ...idle]);
+            }
+        }
         if (!isOpen && (step === "done" || step === "failed")) {
             const text = isRemoval ? (step === "done" ? Translations.t.removed : Translations.t.removeFailed) : step === "done" ? Translations.t.setupDone : Translations.t.setupFailed;
             // The icon of what is removed goes with it.
