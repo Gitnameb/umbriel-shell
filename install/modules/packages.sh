@@ -103,6 +103,12 @@ if [ -n "$first" ]; then
             || say "$app could not be installed. Later: sudo apt install $app" "No se pudo instalar $app. Más tarde: sudo apt install $app"
     done
 fi
+# Kate opens on an empty document, and not on its welcome page. The settings of each person win.
+[ -e /etc/xdg/katerc ] || put /etc/xdg/katerc <<'END'
+# Written by the installer of umbriel-edit.
+[General]
+Show welcome view for new window=false
+END
 # Those that open folders and links in this session, until each person chooses others in the settings. If they are removed, any other one does.
 put /etc/xdg/umbriel-mimeapps.list <<'END'
 [Default Applications]

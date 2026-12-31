@@ -17,7 +17,7 @@ To update, run it again with a newer file. Your configuration is kept.
   Without it, Steam or Nautilus could not be installed. It stays after uninstalling, as the libraries do.
 - Installs four applications, the first time only: the terminal foot, the file manager [Luciole](https://github.com/noctalia-dev/luciole), the
   browser [Brave Origin](https://brave.com/linux/), with its repository, and the text editor [Kate](https://kate-editor.org). They open folders,
-  links and texts in this session until each person chooses others in the settings. Any of them can be removed, and updating does not bring it back.
+  links and texts in this session until each person chooses others in the settings. Kate starts without its welcome page. Any of them can be removed, and updating does not bring it back.
 - Finds out the hardware of the computer and installs the firmware that it needs, and only that.
 - Installs this edit of Umbriel in `/usr/local`: already compiled, or compiling it there. See below.
 - Puts the shell in `~/shell`. If there was another one, it is kept as `~/shell.before-…`; a git repository is

@@ -73,6 +73,7 @@ fi
 rm -f /etc/systemd/user.conf.d/20-umbriel-edit.conf
 # The packages stay, and so does /etc/apt/preferences.d/umbriel-edit, which keeps their families together. It is no longer renewed.
 rm -f /etc/apt/apt.conf.d/90umbriel-edit /etc/alsa/conf.d/99-umbriel-edit.conf /etc/xdg/umbriel-mimeapps.list
+! grep -qs 'the installer of umbriel-edit' /etc/xdg/katerc || rm -f /etc/xdg/katerc
 # The network stays with NetworkManager; its previous file is kept.
 [ ! -f "$state/interfaces.before" ] || mv "$state/interfaces.before" /etc/network/interfaces.before-umbriel-edit
 rm -rf "$state"
