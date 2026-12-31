@@ -30,8 +30,8 @@ ShellRoot {
     BluetoothReconnect {}
     AutoLock { id: autoLock }
     BluetoothPrompt {}
-    PolkitPrompt {}
-    DebInstaller {}
+    PolkitPrompt { id: polkit }
+    ProgramInstaller { isHidden: polkit.isAsking }
     ScreenPrompt {}
     ScreenKeyboardPanel { onSettingsRequested: launcher.openKeyboardSettings() }
     ScreenKeyboardRoom {}

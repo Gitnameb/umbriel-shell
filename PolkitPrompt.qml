@@ -9,6 +9,7 @@ import Quickshell.Wayland
 Scope {
     id: scope
     readonly property var agent: loader.item
+    readonly property bool isAsking: (agent?.flow ?? null) !== null
 
     LazyLoader {
         id: loader
@@ -32,7 +33,7 @@ Scope {
 
     // The window only exists while it asks.
     LazyLoader {
-        active: (scope.agent?.flow ?? null) !== null
+        active: scope.isAsking
         PanelWindow {
             id: root
             readonly property var flow: scope.agent?.flow ?? null

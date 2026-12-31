@@ -324,13 +324,17 @@ class Edit:
 def write_entry(editor):
     """With the icon of the editor, which is what opens."""
     icon = editor.get_string("Icon") if editor else None
+    command = os.path.join(HERE, "edit-as-admin.py")
+    # xdg-open, which browsers use, does not understand the quotes.
+    if " " in command:
+        command = f'"{command}"'
     content = f"""[Desktop Entry]
 Type=Application
 Name=Edit as administrator
 Name[es]=Editar como administrador
 Comment=Edits files of the system with your text editor
 Comment[es]=Edita archivos del sistema con tu editor de texto
-Exec="{HERE}/edit-as-admin.py" %F
+Exec={command} %F
 Icon={icon or "accessories-text-editor"}
 Terminal=false
 MimeType={";".join(TYPES)};

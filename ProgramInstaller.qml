@@ -3,10 +3,16 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// The window that a double click on a .deb file opens. deb-install.py reads the file and installs it with apt.
+// The window that installs a program: a .deb file with a double click (deb-install.py), or the button of Flathub (flatpak-install.py).
 Scope {
     id: scope
+    // A file, or a link.
     property string file: ""
+    readonly property bool isFile: file.startsWith("/")
+    // "deb" or "flatpak".
+    property string kind: "deb"
+    // While the password is asked for.
+    property bool isHidden: false
     // What is known of the file. Empty while it is read.
     property var about: ({})
     property bool isOpen: false
@@ -14,9 +20,9 @@ Scope {
     property var progress: ({})
     readonly property string step: progress.step ?? ""
     readonly property bool isBusy: ["asking", "preparing", "downloading", "installing"].includes(step)
-    readonly property string helper: Quickshell.shellPath("deb-install.py")
+    readonly property string helper: Quickshell.shellPath(`${kind}-install.py`)
 
-    function open(path) {
+    function open(newKind, path) {
         isOpen = true;
         // One at a time: it shows the one that is being installed.
         if (isBusy) {
@@ -24,6 +30,7 @@ Scope {
         }
         progress = {};
         about = {};
+        kind = newKind;
         file = path;
         reader.exec([helper, "info", path]);
     }
@@ -38,13 +45,13 @@ Scope {
     onStepChanged: {
         if (!isOpen && (step === "done" || step === "failed")) {
             Quickshell.execDetached(["notify-send", "-a", about.name ?? "", "-i", about.icon || "package-x-generic", "--", about.name ?? "",
-                step === "done" ? Translations.t.debDone : Translations.t.debFailed]);
+                step === "done" ? Translations.t.setupDone : Translations.t.setupFailed]);
         }
     }
 
     IpcHandler {
-        target: "deb"
-        function open(path: string): void { scope.open(path); }
+        target: "install"
+        function open(kind: string, path: string): void { scope.open(kind === "flatpak" ? kind : "deb", path); }
     }
     Process {
         id: reader
@@ -60,7 +67,7 @@ Scope {
     }
     FileView {
         id: state
-        path: `${Quickshell.env("XDG_RUNTIME_DIR")}/umbriel-edit-deb/state.json`
+        path: `${Quickshell.env("XDG_RUNTIME_DIR")}/umbriel-edit-install/state.json`
         // Only while there is something to follow.
         watchChanges: scope.isBusy
         printErrors: false
@@ -84,7 +91,7 @@ Scope {
 
     LazyLoader {
         // The password is asked for in a window of its own.
-        active: scope.isOpen && scope.step !== "asking"
+        active: scope.isOpen && !scope.isHidden && scope.step !== "asking"
         PanelWindow {
             id: root
             readonly property var about: scope.about
@@ -101,6 +108,10 @@ Scope {
             function few(names) {
                 const all = names ?? [];
                 return all.slice(0, 4).join(", ") + (all.length > 4 ? ` +${all.length - 4}` : "");
+            }
+            function count(names) {
+                const many = names?.length ?? 0;
+                return many === 0 ? "" : many === 1 ? Translations.t.setupOnePackage : Translations.t.setupPackages.arg(many);
             }
             function close() {
                 scope.isOpen = false;
@@ -123,7 +134,7 @@ Scope {
             PanelRegion { id: blurred; panel: panel }
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-            WlrLayershell.namespace: "shell-deb"
+            WlrLayershell.namespace: "shell-install"
 
             Process {
                 id: trash
@@ -206,7 +217,7 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 2
                             Label {
-                                text: root.about.name || scope.file.split("/").pop()
+                                text: root.about.name || scope.file.split("/").pop().replace(/\.flatpakref$/, "")
                                 wrapMode: Text.NoWrap
                                 elide: Text.ElideRight
                                 color: Theme.text
@@ -215,10 +226,10 @@ Scope {
                             Label {
                                 wrapMode: Text.NoWrap
                                 elide: Text.ElideRight
-                                text: !root.isRead ? Translations.t.debReading
-                                    : root.isDone ? (root.kind === "update" ? Translations.t.debUpdated : Translations.t.debInstalled).arg(scope.versionText(root.about.version))
-                                    : root.kind === "update" || root.kind === "older" ? `${scope.versionText(root.about.installed)}  →  ${scope.versionText(root.about.version)}`
-                                    : root.about.version ? Translations.t.debVersion.arg(scope.versionText(root.about.version)) : ""
+                                text: !root.isRead ? Translations.t.setupReading
+                                    : root.isDone ? (root.kind === "update" ? Translations.t.setupUpdated : Translations.t.setupInstalled).arg(scope.versionText(root.about.version))
+                                    : root.about.installed && (root.kind === "update" || root.kind === "older") && root.about.installed !== root.about.version ? `${scope.versionText(root.about.installed)}  →  ${scope.versionText(root.about.version)}`
+                                    : root.about.version ? Translations.t.setupVersion.arg(scope.versionText(root.about.version)) : ""
                             }
                         }
                     }
@@ -233,7 +244,7 @@ Scope {
                     }
                     Label {
                         visible: root.canInstall && !root.hasFailed && text !== ""
-                        text: root.kind === "older" ? Translations.t.debOlder : root.kind === "same" ? Translations.t.debSame : ""
+                        text: root.kind === "older" ? Translations.t.setupOlder : root.kind === "same" ? Translations.t.setupSame : ""
                         color: root.kind === "older" ? Theme.warning : Theme.mutedText
                     }
                     Rectangle {
@@ -247,16 +258,20 @@ Scope {
                             x: 14
                             y: 10
                             width: parent.width - 28
-                            Fact { name: Translations.t.debSize; value: root.about.size ? Translations.size(root.about.size) : "" }
+                            Fact { name: Translations.t.setupSource; value: root.about.source ?? "" }
+                            Fact { name: Translations.t.setupAuthor; value: root.about.author ? root.about.author + (root.about.isVerified ? ` · ${Translations.t.setupVerified}` : "") : "" }
+                            Fact { name: Translations.t.setupDownload; value: Translations.size(root.about.download ?? 0) }
+                            Fact { name: Translations.t.setupSize; value: root.about.size ? Translations.size(root.about.size) : "" }
                             Fact {
-                                name: Translations.t.debAdded
-                                value: root.about.added?.length ? (root.about.added.length === 1 ? Translations.t.debOnePackage : Translations.t.debPackages.arg(root.about.added.length)).arg(Translations.size(root.about.addedSize)) : ""
+                                name: Translations.t.setupAdded
+                                value: [root.count(root.about.added), Translations.size(root.about.addedSize ?? 0)].filter(part => part).join(", ")
                             }
-                            Fact { name: Translations.t.debAlsoUpdates; value: root.few(root.about.updated); wrapMode: Text.Wrap }
-                            Fact { name: Translations.t.debFile; value: scope.file.split("/").pop() }
+                            Fact { name: Translations.t.setupAlsoUpdates; value: scope.kind === "flatpak" ? root.count(root.about.updated) : root.few(root.about.updated); wrapMode: Text.Wrap }
+                            Fact { name: Translations.t.setupFile; value: scope.isFile ? scope.file.split("/").pop() : "" }
                         }
                     }
-                    Label { visible: root.canInstall && !root.hasFailed; text: Translations.t.debTrust; font.pixelSize: 11 }
+                    Label { visible: root.canInstall && !root.hasFailed && root.about.isNewSource === true; text: Translations.t.setupNewSource.arg(root.about.source); font.pixelSize: 11 }
+                    Label { visible: root.canInstall && !root.hasFailed && !root.about.isVerified; text: Translations.t.setupTrust; font.pixelSize: 11 }
 
                     // Meanwhile.
                     Rectangle {
@@ -282,31 +297,33 @@ Scope {
                             wrapMode: Text.NoWrap
                             elide: Text.ElideRight
                             text: {
-                                const { step, package: name, number, total } = scope.progress;
+                                const { step, package: id, number, total } = scope.progress;
+                                // Without who makes it: "org.gnome.Platform" is "Platform".
+                                const name = id === root.about.package ? root.about.name : scope.kind === "flatpak" ? id.replace(/^\w+\.[\w-]+\./, "") : id ?? "";
                                 if (step === "downloading") {
-                                    return Translations.t.debDownloading.arg(name) + (total > 1 ? ` (${number}/${Math.max(number, total)})` : "");
+                                    return Translations.t.setupDownloading.arg(name) + (total > 1 ? ` (${number}/${Math.max(number, total)})` : "");
                                 }
-                                return step === "installing" && name ? Translations.t.debInstalling.arg(name === root.about.package ? root.about.name : name) : Translations.t.debPreparing;
+                                return step === "installing" && name ? Translations.t.setupInstalling.arg(name) : Translations.t.setupPreparing;
                             }
                         }
                         Label { text: `${Math.round((scope.progress.progress ?? 0) * 100)}%`; horizontalAlignment: Text.AlignRight; color: Theme.text }
                     }
-                    Label { visible: scope.isBusy; text: Translations.t.debCanClose; font.pixelSize: 11 }
+                    Label { visible: scope.isBusy; text: Translations.t.setupCanClose; font.pixelSize: 11 }
 
                     // After.
                     Row {
                         visible: root.isDone
                         spacing: 8
                         Glyph { name: "check"; color: Theme.accentText }
-                        Label { width: implicitWidth; color: Theme.text; text: root.app ? Translations.t.debInMenu : Translations.t.debDone }
+                        Label { width: implicitWidth; color: Theme.text; text: root.app ? Translations.t.setupInMenu : Translations.t.setupDone }
                     }
 
                     // What went wrong, or what does not let it be installed.
                     Label {
                         visible: text !== ""
                         color: Theme.warning
-                        text: root.hasFailed ? Translations.t.debFailed
-                            : ({ broken: Translations.t.debBroken, machine: Translations.t.debMachine, removes: Translations.t.debRemoves, missing: Translations.t.debMissing, refused: Translations.t.debRefused })[root.problem] ?? ""
+                        text: root.hasFailed ? Translations.t.setupFailed
+                            : ({ broken: Translations.t.setupBroken, machine: Translations.t.setupMachine, removes: Translations.t.setupRemoves, missing: Translations.t.setupMissing, refused: Translations.t.setupRefused, offline: Translations.t.setupOffline, flatpak: Translations.t.setupNoFlatpak })[root.problem] ?? ""
                     }
                     Label {
                         visible: text !== ""
@@ -315,25 +332,25 @@ Scope {
                         color: Theme.text
                         text: (root.hasFailed ? scope.progress.errors : root.about.details)?.join(root.problem === "removes" ? ", " : "\n") ?? ""
                     }
-                    Label { visible: root.problem !== ""; text: Translations.t.debNothingChanged }
+                    Label { visible: root.problem !== ""; text: Translations.t.setupNothingChanged }
                     // A failure does not undo what was brought for it.
                     Label {
                         readonly property string added: root.few(scope.progress.added)
                         readonly property string updated: root.few(scope.progress.updated)
                         visible: root.hasFailed
-                        text: [added ? Translations.t.debAddedStays.arg(added) : "", updated ? Translations.t.debUpdatedStays.arg(updated) : ""].filter(line => line).join("\n")
-                            || Translations.t.debNothingElse
+                        text: [added ? Translations.t.setupAddedStays.arg(added) : "", updated ? Translations.t.setupUpdatedStays.arg(updated) : ""].filter(line => line).join("\n")
+                            || Translations.t.setupNothingElse
                     }
 
                     Row {
                         anchors.right: parent.right
                         spacing: 6
                         ShellButton {
-                            visible: root.isDone
+                            visible: root.isDone && scope.isFile
                             height: 34
                             enabled: !root.isInTrash
                             textColor: enabled ? Theme.text : Theme.mutedText
-                            text: root.isInTrash ? Translations.t.debInTrash : Translations.t.debToTrash
+                            text: root.isInTrash ? Translations.t.setupInTrash : Translations.t.setupToTrash
                             onClicked: trash.exec(["gio", "trash", "--", scope.file])
                         }
                         ShellButton { height: 34; text: root.canInstall ? Translations.t.cancel : Translations.t.close; onClicked: root.close() }
@@ -343,7 +360,7 @@ Scope {
                             radius: 17
                             isMain: true
                             text: !root.canInstall ? Translations.t.open : root.hasFailed ? Translations.t.adminTryAgain
-                                : ({ update: Translations.t.debUpdate, same: Translations.t.debReinstall, older: Translations.t.debInstallOlder })[root.kind] ?? Translations.t.debInstall
+                                : ({ update: Translations.t.setupUpdate, same: Translations.t.setupReinstall, older: Translations.t.setupInstallOlder })[root.kind] ?? Translations.t.setupInstall
                             onClicked: root.accept()
                         }
                     }

@@ -63,6 +63,8 @@ xdg-user-dirs-update || true
 "$HOME/shell/edit-as-admin.py" --install || true
 # A double click on a .deb file installs it.
 "$HOME/shell/deb-install.py" --install || true
+# And so does the button of Flathub.
+"$HOME/shell/flatpak-install.py" --install || true
 
 step "Checking" "Comprobando"
 if [ ! -x /usr/local/bin/umbriel ]; then

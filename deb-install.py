@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Installs the programs that come as a .deb file. DebInstaller.qml shows it.
+"""Installs the programs that come as a .deb file. ProgramInstaller.qml shows it.
 
 deb-install.py FILE          what a double click does: opens the window of the shell
 deb-install.py info FILE     what it is, and what would change, as JSON. It does not need permission
@@ -11,20 +11,17 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
-import time
 
-HERE = os.path.dirname(os.path.realpath(__file__))
+sys.dont_write_bytecode = True
+import install_common as common
+from install_common import run
+
 ENTRY = "umbriel-deb-install.desktop"
 KINDS = ["application/vnd.debian.binary-package", "application/x-deb"]
-CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "umbriel-edit", "deb")
-RUNTIME = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir(), "umbriel-edit-deb")
-STATE = os.path.join(RUNTIME, "state.json")
-ENGLISH = dict(os.environ, LC_ALL="C.UTF-8")
 LARGEST_ICON = 4 * 1024 * 1024
 
 # As text, and not as a file, for root not to run what the user can change. It works on a copy that nobody else can touch, which has to be the
@@ -60,10 +57,6 @@ exit "$code"
 """
 
 
-def run(*command):
-    return subprocess.run(command, capture_output=True, text=True, errors="replace", env=ENGLISH)
-
-
 def newer(one, other):
     return subprocess.run(["dpkg", "--compare-versions", one, "gt", other]).returncode == 0
 
@@ -91,7 +84,7 @@ def entry_of(text):
 
 def look_inside(file, name):
     """The name and the icon that it will have in the menu, and its id there."""
-    language = (os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "").split(".")[0]
+    language = common.language()
     entries, icons, size_of_all = [], {}, 0
     reader = subprocess.Popen(["dpkg-deb", "--fsys-tarfile", file], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     try:
@@ -124,11 +117,7 @@ def look_inside(file, name):
     result["about"] = next((entry[k] for k in (f"Comment[{language}]", f"Comment[{language[:2]}]") if k in entry), "")
     icon = icons.get(re.sub(r"\.(png|svg)$", "", os.path.basename(entry.get("Icon", ""))))
     if icon:
-        shutil.rmtree(CACHE, ignore_errors=True)
-        os.makedirs(CACHE, mode=0o700)
-        result["icon"] = os.path.join(CACHE, hashlib.sha256(icon[2]).hexdigest()[:16] + icon[1])
-        with open(result["icon"], "wb") as output:
-            output.write(icon[2])
+        result["icon"] = common.keep_icon(icon[2], icon[1])
     return result
 
 
@@ -181,23 +170,8 @@ def errors_of(text):
     return [line[2:].strip() for line in text.splitlines() if line.startswith("E:")][:3]
 
 
-class State:
-    def __init__(self, path):
-        self.path, self.values, self.last = path, {}, 0
-        os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
-
-    def set(self, force=False, **values):
-        self.values.update(values)
-        # It can change hundreds of times a second.
-        if force or time.monotonic() - self.last > 0.1:
-            self.last = time.monotonic()
-            with open(self.path + ".new", "w", encoding="utf-8") as output:
-                json.dump(self.values, output)
-            os.replace(self.path + ".new", self.path)
-
-
-def install(file, total, path):
-    state = State(path)
+def install(file, total):
+    state = common.State()
     state.set(True, file=file, step="asking", package="", number=0, total=0, progress=0, errors=[])
     with open(file, "rb") as source:
         digest = hashlib.file_digest(source, "sha256").hexdigest()
@@ -243,22 +217,7 @@ def install(file, total, path):
 
 
 def register():
-    folder = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "applications")
-    os.makedirs(folder, exist_ok=True)
-    with open(os.path.join(folder, ENTRY), "w", encoding="utf-8") as output:
-        output.write(f"""[Desktop Entry]
-Type=Application
-Name=Install
-Name[es]=Instalar
-Comment=Installs a program that comes as a .deb file
-Comment[es]=Instala un programa que viene en un archivo .deb
-Exec="{HERE}/deb-install.py" %f
-Icon=package-x-generic
-Terminal=false
-MimeType={";".join(KINDS)};
-""")
-    subprocess.run(["update-desktop-database", folder], check=False)
-    subprocess.run(["xdg-mime", "default", ENTRY, *KINDS], check=False)
+    common.register(__file__, ENTRY, KINDS, "Installs a program that comes as a .deb file", "Instala un programa que viene en un archivo .deb")
 
 
 def main():
@@ -268,9 +227,9 @@ def main():
     elif len(words) == 2 and words[0] == "info":
         print(json.dumps(info(os.path.abspath(words[1]))))
     elif len(words) == 3 and words[0] == "install":
-        install(os.path.abspath(words[1]), int(words[2]), STATE)
-    elif len(words) == 1 and os.path.isfile(words[0]):
-        os.execvp("qs", ["qs", "-p", HERE, "ipc", "call", "deb", "open", os.path.abspath(words[0])])
+        install(os.path.abspath(words[1]), int(words[2]))
+    elif len(words) == 1 and not words[0].startswith("-"):
+        common.open_window("deb", common.path_of(words[0]))
     else:
         sys.exit(__doc__)
 

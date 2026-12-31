@@ -2,6 +2,22 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## Links and files that the browser could not open
+
+2026-12-31 · `install_common.py`, `edit-as-admin.py`
+
+- **What.** From the browser, the button of Flathub did nothing. `.deb` and text files would have failed too, although they opened from the file manager.
+- **Why.** The path was between quotes in the menu entry, and `xdg-open` does not understand them.
+- **How.** The quotes are only there if the path has spaces.
+
+## Flatpak did not ask for the password
+
+2026-12-31 · `flatpak-install.py`
+
+- **What.** Without Flathub in the system, the installation ended at once: "not allowed for user".
+- **Why.** The option that says yes to everything (`-y`) also stops it from asking for permission.
+- **How.** Without that option, its questions are answered one by one.
+
 ## A program that fails to install
 
 2026-12-31 · `deb-install.py`
