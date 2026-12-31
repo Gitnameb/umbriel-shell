@@ -88,7 +88,7 @@ Singleton {
         seen.isStarted = true;
         seen.ids = JSON.stringify([...external.map(d => d.id), ...external.filter(d => d.id.startsWith("dm_2d")).map(d => `open ${d.drive}`), ...drives.filter(blank).map(d => d.id)]);
         for (const drive of drives.filter(d => blank(d) && !before.includes(d.id))) {
-            if (!isFirst && Settings.tellsDisks) {
+            if (!isFirst) {
                 notify(drive, glyphOfDrive(drive), driveName(drive), `${Translations.size(drive.size)} · ${texts.noFormat}`, [["prepare", texts.prepare]]);
             }
         }
@@ -268,7 +268,7 @@ Singleton {
     function announce(id) {
         run(["list"], result => {
             const disk = result.disks?.find(d => d.id === id);
-            if (!disk || !Settings.tellsDisks) {
+            if (!disk) {
                 return;
             }
             all = result.disks;

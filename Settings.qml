@@ -43,7 +43,6 @@ Singleton {
     property alias windowRules: values.windowRules
     property alias opensPinnedApps: values.opensPinnedApps
     property alias mountsDisks: values.mountsDisks
-    property alias tellsDisks: values.tellsDisks
     property alias tellsUpdates: values.tellsUpdates
     property alias toldUpdates: values.toldUpdates
     property alias pinnedApps: values.pinnedApps
@@ -190,7 +189,6 @@ Singleton {
             property var windowRules: []
             property bool opensPinnedApps: true
             property bool mountsDisks: true
-            property bool tellsDisks: true
             // Whether it looks for updates once a day, and the ones that it has told about.
             property bool tellsUpdates: true
             property var toldUpdates: []

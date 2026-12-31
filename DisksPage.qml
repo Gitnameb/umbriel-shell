@@ -58,25 +58,12 @@ Column {
     }
     Group { isExternal: true }
     Group { isExternal: false }
-    Column {
+    ListRow {
         width: parent.width
-        spacing: 2
-        ListRow {
-            width: parent.width
-            last: false
-            title: root.texts.mounts
-            status: root.texts.mountsAbout
-            hasSwitch: true
-            checked: Settings.mountsDisks
-            onClicked: Settings.mountsDisks = !Settings.mountsDisks
-        }
-        ListRow {
-            width: parent.width
-            first: false
-            title: root.texts.tells
-            hasSwitch: true
-            checked: Settings.tellsDisks
-            onClicked: Settings.tellsDisks = !Settings.tellsDisks
-        }
+        title: root.texts.mounts
+        status: root.texts.mountsAbout
+        hasSwitch: true
+        checked: Settings.mountsDisks
+        onClicked: Settings.mountsDisks = !Settings.mountsDisks
     }
 }
