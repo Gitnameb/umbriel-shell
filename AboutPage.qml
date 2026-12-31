@@ -41,8 +41,8 @@ Column {
     ListRow {
         readonly property bool isPending: Updates.count > 0 && !Updates.isBusy
         width: parent.width
-        glyph: Updates.wasChecked && Updates.count === 0 && !Updates.isBusy ? "check" : "restart"
-        title: Updates.isBusy ? Translations.t.updates.updating : Updates.wasChecked && Updates.count === 0 ? Translations.t.updates.upToDate : Translations.t.updates.name
+        glyph: Updates.isUpToDate && !Updates.isBusy ? "check" : "restart"
+        title: Updates.isBusy ? Translations.t.updates.updating : Updates.isUpToDate ? Translations.t.updates.upToDate : Translations.t.updates.name
         status: isPending ? "" : Updates.isBusy ? Updates.stepText : Updates.checkedText
         detail: isPending ? Updates.summary : ""
         detailColor: Theme.accentText

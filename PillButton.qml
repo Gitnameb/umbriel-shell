@@ -7,6 +7,8 @@ Rectangle {
     property string glyph: ""
     property bool isMain: false
     property color accent: Theme.accent
+    readonly property real implicitTextWidth: content.width
+    readonly property alias isUnder: mouse.containsMouse
     readonly property color ink: isMain ? Theme.background : Theme.text
     signal clicked()
 

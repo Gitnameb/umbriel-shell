@@ -11,18 +11,22 @@ Singleton {
     property var about: ({})
     readonly property var packages: about.apt ?? []
     readonly property var security: packages.filter(p => p.isSecurity)
-    // [{ name, about }]: one for each program, whatever many packages it is made of.
-    readonly property var securityRows: {
+    readonly property var securityRows: rowsOf(security)
+    readonly property var systemRows: rowsOf(system)
+    // [{ name, icon, about, packages }]: one for each program, whatever many packages it is made of.
+    function rowsOf(list) {
         const groups = {};
-        for (const p of security) {
+        for (const p of list) {
             groups[p.source] = [...(groups[p.source] ?? []), p];
         }
         return Object.keys(groups).map(source => {
             const group = groups[source];
             const main = group.find(p => p.entry !== "");
-            return { name: main ? nameOf(main.package) : group.some(p => p.package.startsWith("linux-image")) ? "Linux" : source, icon: main?.entry ?? "", about: `${group[0].from}  →  ${group[0].to}` };
+            return { name: main ? nameOf(main.package) : group.some(p => p.package.startsWith("linux-image")) ? "Linux" : source, icon: main?.entry ?? "",
+                about: `${group[0].from}  →  ${group[0].to}`, packages: group.map(p => p.package) };
         });
     }
+    readonly property bool canInstall: !isBusy && !isChecking
     readonly property var apps: packages.filter(p => !p.isSecurity && p.entry !== "")
     readonly property var system: packages.filter(p => !p.isSecurity && p.entry === "")
     readonly property var flatpaks: (about.flatpak ?? []).filter(f => f.isApp)
@@ -30,6 +34,7 @@ Singleton {
     readonly property int count: packages.length + (about.flatpak ?? []).length
     readonly property real size: (about.aptSize ?? 0) + (about.flatpak ?? []).reduce((sum, f) => sum + f.size, 0)
     readonly property bool wasChecked: (about.checked ?? 0) > 0
+    readonly property bool isUpToDate: wasChecked && count === 0 && (about.aptErrors ?? []).length === 0
     readonly property bool isChecking: helper.running && helper.asks
 
     // How the installation goes. It goes on by itself, even if the shell starts again.
@@ -75,10 +80,11 @@ Singleton {
             helper.running = true;
         }
     }
-    function install() {
-        if (!isBusy && count > 0) {
+    // All of them, or only some: { apt: [packages], flatpak: [ids] }.
+    function install(which) {
+        if (canInstall && count > 0) {
             progress = { step: "asking" };
-            Quickshell.execDetached([Quickshell.shellPath("updates.py"), "install"]);
+            Quickshell.execDetached([Quickshell.shellPath("updates.py"), "install", ...(which ? [JSON.stringify(which)] : [])]);
         }
     }
 

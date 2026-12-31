@@ -5,7 +5,8 @@ updates.py check [--quiet]   asks the repositories, and prints what there is as 
                              With --quiet, not over a connection that is paid by what it uses
 updates.py look              the same, with what the last check brought
 updates.py last              what the last look found, without looking again
-updates.py install           installs them all, and leaves how it goes in updates.json, in the runtime folder
+updates.py install [WHICH]   installs them all, or only some, and leaves how it goes in updates.json, in the runtime folder.
+                             WHICH is JSON: { "apt": [packages], "flatpak": [ids] }
 """
 import fcntl
 import glob
@@ -32,14 +33,26 @@ LOCK = os.path.join(common.RUNTIME, "updates.lock")
 NEED_RESTART = re.compile(r"^(linux-image-|linux-modules-|libc6$|systemd$|dbus$|nvidia-kernel-|firmware-|(intel|amd64)-microcode$)")
 
 # As text, and not as a file, for root not to run what the user can change. It never removes a program: what would need it waits.
+# With the names of some packages, only those and what they need, which go on being marked as they were.
 UPGRADE = r"""# Update the programs and the system:
 trap '' PIPE
 exec 3>&1
 export LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive
 [ -z "$(ls /var/lib/dpkg/updates 2>/dev/null)" ] || dpkg --configure -a >&2
 apt-get -o DPkg::Lock::Timeout=600 update >&2 || true
-exec apt-get -y --with-new-pkgs --no-remove -o DPkg::Lock::Timeout=600 -o APT::Status-Fd=3 \
-    -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade </dev/null
+go() {
+    apt-get -y --no-remove -o DPkg::Lock::Timeout=600 -o APT::Status-Fd=3 \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@" </dev/null
+}
+if [ $# = 0 ]; then
+    go --with-new-pkgs upgrade
+    exit
+fi
+marked=$(apt-mark showauto -- "$@")
+go install -- "$@"
+code=$?
+[ -z "$marked" ] || apt-mark auto -- $marked >&2
+exit "$code"
 """
 
 
@@ -101,35 +114,39 @@ def of_apt(entries):
     for name, before, after, place in re.findall(r"^Inst (\S+) (?:\[([^\]]*)\] )?\((\S+) ([^\[)]*)", plan.stdout, re.M):
         package = name.split(":")[0]
         if before:
-            found[package] = {"package": package, "source": parts.get(package, package), "entry": entries.get(package, ""), "from": before, "to": after, "isSecurity": "security" in place.lower()}
+            names = found.get(package, {}).get("names", []) + [name]
+            found[package] = {"package": package, "names": names, "source": parts.get(package, package), "entry": entries.get(package, ""), "from": before, "to": after, "isSecurity": "security" in place.lower()}
         else:
             news += 1
+    # Something was left half done, and it can do nothing until it is repaired.
+    wrong = common.errors_of(plan.stderr) if plan.returncode else []
     kept = re.search(r"kept back:\n((?:  .*\n)+)", plan.stdout)
     if not found:
-        return [], kept.group(1).split() if kept else [], 0, 0
+        return [], kept.group(1).split() if kept else [], 0, 0, wrong
     uris = run("apt-get", "-c", CONFIG, "--print-uris", "-y", "--with-new-pkgs", "--no-remove", "upgrade").stdout
     size = sum(int(value) for value in re.findall(r"^'[^']+' \S+ (\d+)", uris, re.M))
-    return list(found.values()), kept.group(1).split() if kept else [], size, news
+    return list(found.values()), kept.group(1).split() if kept else [], size, news, wrong
+
+
+def places():
+    """Where there are programs of Flatpak: of everybody, and of this person."""
+    return [scope for scope in ("--system", "--user") if run("flatpak", "remotes", scope).stdout.strip()] if shutil.which("flatpak") else []
 
 
 def of_flatpak():
     """None if it could not be known."""
     result = []
-    if not shutil.which("flatpak"):
-        return result
-    told = run("flatpak", "remote-ls", "--updates", "--columns=ref,name,version,download-size")
-    if told.returncode:
-        return None
-    for line in told.stdout.splitlines():
-        ref, name, version, size = (line.split("\t") + ["", "", ""])[:4]
-        parts = ref.removeprefix("app/").removeprefix("runtime/").split("/")
-        number = re.match(r"([\d.,]+)\s*(\w+)", size.replace("\xa0", " "))
-        result.append({"id": parts[0], "name": name or parts[0], "to": version, "isApp": False,
-                       "size": float(number.group(1).replace(",", ".")) * common.UNITS.get(number.group(2), 0) if number else 0})
-    if result:
-        apps = set(run("flatpak", "list", "--app", "--columns=application").stdout.split())
-        for one in result:
-            one["isApp"] = one["id"] in apps
+    for scope in places():
+        told = run("flatpak", "remote-ls", scope, "--updates", "--columns=ref,name,version,download-size")
+        if told.returncode:
+            return None
+        apps = set(run("flatpak", "list", scope, "--app", "--columns=application").stdout.split()) if told.stdout.strip() else set()
+        for line in told.stdout.splitlines():
+            ref, name, version, size = (line.split("\t") + ["", "", ""])[:4]
+            ref = ref.removeprefix("app/").removeprefix("runtime/")
+            number = re.match(r"([\d.,]+)\s*(\w+)", size.replace("\xa0", " "))
+            result.append({"id": ref.split("/")[0], "ref": ref, "scope": scope, "name": name or ref.split("/")[0], "to": version, "isApp": ref.split("/")[0] in apps,
+                           "size": float(number.group(1).replace(",", ".")) * common.UNITS.get(number.group(2), 0) if number else 0})
     return result
 
 
@@ -168,11 +185,11 @@ def look(asks):
         last["isOffline"] = False
     if last.get("checked"):
         entries = applications()
-        packages, kept, size, news = of_apt(entries)
+        packages, kept, size, news, wrong = of_apt(entries)
         others = of_flatpak()
         if others is None:
             others = last.get("flatpak", [])
-        last.update({"apt": packages, "kept": kept, "aptSize": size, "aptNew": news, "flatpak": others, "alone": without_news(entries)})
+        last.update({"apt": packages, "kept": kept, "aptSize": size, "aptNew": news, "aptErrors": wrong, "flatpak": others, "alone": without_news(entries)})
         with open(CHECKED + ".new", "w", encoding="utf-8") as output:
             json.dump(last, output)
         os.replace(CHECKED + ".new", CHECKED)
@@ -192,7 +209,7 @@ def versions():
     return dict(line.split()[1:3] for line in lines if line.startswith("installed "))
 
 
-def install():
+def install(which):
     os.makedirs(common.RUNTIME, mode=0o700, exist_ok=True)
     lock = open(LOCK, "w")
     try:
@@ -200,18 +217,27 @@ def install():
     except OSError:
         return
     about = json.loads(read(CHECKED) or "{}")
-    packages, others = about.get("apt", []), about.get("flatpak", [])
-    sizes = about.get("aptSize", 0), sum(one["size"] for one in others)
+    packages, others, news, weight = about.get("apt", []), about.get("flatpak", []), about.get("aptNew", 0), about.get("aptSize", 0)
+    names = []
+    if which is not None:
+        packages = [one for one in packages if one["package"] in which.get("apt", [])]
+        others = [one for one in others if one["id"] in which.get("flatpak", [])]
+        names, news, weight = [name for one in packages for name in one["names"]], 0, 0
+    if not packages and not others:
+        return
     # Installing a package takes time too, however small it is.
-    share = 0 if not packages else 1 if not others else min(0.9, max(0.1, (sizes[0] + 3e6 * len(packages)) / (sum(sizes) + 3e6 * len(packages) or 1)))
+    mine, theirs = weight + 3e6 * len(packages), sum(one["size"] for one in others)
+    share = 0 if not packages else 1 if not others else min(0.9, max(0.1, mine / (mine + theirs)))
+    # What was installed before may still be waiting for it.
+    needs_restart = json.loads(read(STATE) or "{}").get("needsRestart", False)
     state = common.State(STATE)
-    state.set(True, step="asking" if packages else "preparing", package="", number=0, total=0, progress=0, errors=[], needsRestart=False)
+    state.set(True, step="asking" if packages else "preparing", package="", number=0, total=0, progress=0, errors=[], needsRestart=needs_restart)
     wrong = []
     if packages:
         before = versions()
         with tempfile.TemporaryFile("w+") as errors:
-            process = subprocess.Popen(["pkexec", "/bin/sh", "-c", UPGRADE, "sh"], stdout=subprocess.PIPE, stderr=errors, text=True, errors="replace")
-            reasons = common.follow_apt(process.stdout, state, len(packages) + about.get("aptNew", 0), share)
+            process = subprocess.Popen(["pkexec", "/bin/sh", "-c", UPGRADE, "sh", *names], stdout=subprocess.PIPE, stderr=errors, text=True, errors="replace")
+            reasons = common.follow_apt(process.stdout, state, len(packages) + news, share)
             code = process.wait()
             errors.seek(0)
             text = errors.read()
@@ -221,14 +247,15 @@ def install():
         if code:
             wrong += reasons[:3] or common.errors_of(text) or [f"apt: {code}"]
         after = versions()
-        state.set(True, needsRestart=any(NEED_RESTART.match(name) for name in after if before.get(name) != after[name]))
+        state.set(True, needsRestart=needs_restart or any(NEED_RESTART.match(name) for name in after if before.get(name) != after[name]))
     if others:
         state.set(True, step="preparing", progress=max(share, state.values["progress"]))
+        scopes = [scope for scope in ("--system", "--user") if any(one["scope"] == scope for one in others)]
         middle = share + (1 - share) / 2
-        places = [scope for scope in ("--system", "--user") if run("flatpak", "remotes", scope).stdout.strip()]
-        for number, scope in enumerate(places):
-            start, end = (share, 1) if len(places) == 1 else ((share, middle), (middle, 1))[number]
-            code, text = common.talk(["flatpak", "update", scope], ["Proceed with these changes"], common.flatpak_progress(state, "", start, end))
+        for number, scope in enumerate(scopes):
+            start, end = (share, 1) if len(scopes) == 1 else ((share, middle), (middle, 1))[number]
+            refs = [one["ref"] for one in others if one["scope"] == scope] if which is not None else []
+            code, text = common.talk(["flatpak", "update", scope, *refs], ["Proceed with these changes"], common.flatpak_progress(state, "", start, end))
             if code:
                 wrong += common.flatpak_errors(text) or [f"flatpak: {code}"]
     state.set(True, step="failed" if wrong else "done", errors=wrong[:3], progress=1)
@@ -236,8 +263,8 @@ def install():
 
 def main():
     words = sys.argv[1:]
-    if words == ["install"]:
-        install()
+    if words[:1] == ["install"] and len(words) <= 2:
+        install(json.loads(words[1]) if len(words) == 2 else None)
     elif words == ["last"]:
         print(json.dumps(dict(json.loads(read(CHECKED) or "{}"), isBusy=is_busy())))
     elif words == ["look"]:

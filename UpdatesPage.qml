@@ -42,7 +42,7 @@ Column {
                     spacing: 2
                     Label {
                         width: parent.width
-                        text: Updates.isBusy ? root.texts.updating : Updates.isChecking ? root.texts.checking : Updates.count > 0 ? Updates.summary : Updates.step === "done" ? root.texts.done : Updates.wasChecked ? root.texts.upToDate : root.texts.name
+                        text: Updates.isBusy ? root.texts.updating : Updates.isChecking ? root.texts.checking : Updates.count > 0 ? Updates.summary : Updates.step === "done" && Updates.isUpToDate ? root.texts.done : Updates.isUpToDate ? root.texts.upToDate : root.texts.name
                         color: Theme.text
                         font { pixelSize: 16; weight: Font.DemiBold }
                     }
@@ -55,7 +55,7 @@ Column {
                 PillButton {
                     id: button
                     visible: Updates.count > 0 && !Updates.isBusy
-                    enabled: !Updates.isChecking
+                    enabled: Updates.canInstall
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     height: 36
                     radius: 18
@@ -94,6 +94,9 @@ Column {
                 glyph: "lock"
                 title: entry.name ?? ""
                 status: entry.about ?? ""
+                buttonText: root.texts.installOne
+                canPress: Updates.canInstall
+                onPressed: Updates.install({ apt: entry.packages })
             }
         }
     }
@@ -101,10 +104,10 @@ Column {
     Column {
         id: programs
         readonly property var all: [
-            ...Updates.apps.map(p => ({ icon: p.entry, title: Updates.nameOf(p.package), status: `${p.from}  →  ${p.to}` })),
-            ...Updates.flatpaks.map(f => ({ icon: f.id, title: Updates.nameOf(f.id), status: ["Flatpak", f.to, Translations.size(f.size)].filter(t => t !== "").join(", ") })),
-            ...(Updates.flatpakParts.length > 0 ? [{ glyph: "apps", title: root.texts.flatpakParts, status: Updates.flatpakParts.map(f => f.name).join(", ") }] : []),
-            ...(Updates.system.length > 0 ? [{ glyph: "computer", title: root.texts.system, opens: true,
+            ...Updates.apps.map(p => ({ icon: p.entry, title: Updates.nameOf(p.package), status: `${p.from}  →  ${p.to}`, which: { apt: [p.package] } })),
+            ...Updates.flatpaks.map(f => ({ icon: f.id, title: Updates.nameOf(f.id), status: ["Flatpak", f.to, Translations.size(f.size)].filter(t => t !== "").join(", "), which: { flatpak: [f.id] } })),
+            ...(Updates.flatpakParts.length > 0 ? [{ glyph: "apps", title: root.texts.flatpakParts, status: Updates.flatpakParts.map(f => f.name).join(", "), which: { flatpak: Updates.flatpakParts.map(f => f.id) } }] : []),
+            ...(Updates.system.length > 0 ? [{ glyph: "computer", title: root.texts.system, opens: true, which: { apt: Updates.system.map(p => p.package) },
                 status: Updates.system.length === 1 ? Translations.t.setupOnePackage : Translations.t.setupPackages.arg(Updates.system.length) }] : [])
         ]
         visible: all.length > 0
@@ -122,6 +125,9 @@ Column {
                 glyph: entry.glyph ?? ""
                 title: entry.title ?? ""
                 status: entry.status ?? ""
+                buttonText: root.texts.installOne
+                canPress: Updates.canInstall
+                onPressed: Updates.install(entry.which)
                 endGlyph: entry.opens ? "chevron-right" : ""
                 onClicked: {
                     if (entry.opens) {
@@ -152,6 +158,16 @@ Column {
             status: Updates.isChecking ? root.texts.checking : Updates.checkedText
             onClicked: Updates.check()
         }
+    }
+    Label {
+        x: 4
+        width: parent.width - 8
+        visible: isBroken
+        readonly property bool isBroken: (Updates.about.aptErrors ?? []).length > 0
+        wrapMode: Text.Wrap
+        font.pixelSize: 12
+        color: Theme.warning
+        text: isBroken ? root.texts.broken : ""
     }
     component Note: Label { x: 4; width: parent.width - 8; visible: text !== ""; wrapMode: Text.Wrap; font.pixelSize: 12 }
     Note { text: (Updates.about.silent ?? []).length > 0 && !Updates.about.isOffline ? root.texts.silent.arg(Updates.about.silent.join(", ")) : "" }

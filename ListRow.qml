@@ -21,6 +21,10 @@ Rectangle {
     // A gear that opens the options of this row.
     property bool hasOptions: false
     property string optionsGlyph: "gear"
+    // The same with a button that says what it does.
+    property string buttonText: ""
+    property bool canPress: true
+    signal pressed()
     property bool hasSwitch: false
     property bool checked: false
     // Only tells something: it cannot be pressed, but it is not dimmed.
@@ -95,7 +99,7 @@ Rectangle {
             spacing: 6
             Text {
                 visible: text !== ""
-                width: Math.min(implicitWidth, root.width - 90)
+                width: Math.min(implicitWidth, root.width - Math.max(90, end.width + 68))
                 text: root.status
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
@@ -112,7 +116,7 @@ Rectangle {
     }
     Row {
         id: end
-        anchors { right: parent.right; rightMargin: root.hasOptions ? 8 : 14; verticalCenter: parent.verticalCenter }
+        anchors { right: parent.right; rightMargin: root.hasOptions || root.buttonText !== "" ? 8 : 14; verticalCenter: parent.verticalCenter }
         spacing: 8
         Text {
             visible: root.endText !== ""
@@ -120,6 +124,17 @@ Rectangle {
             text: root.endText
             color: Theme.accentText
             font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
+        }
+        PillButton {
+            visible: root.buttonText !== ""
+            enabled: root.canPress
+            anchors.verticalCenter: parent.verticalCenter
+            width: implicitTextWidth + 24
+            height: 30
+            radius: 15
+            color: Theme.raise(Theme.highlight, isUnder ? 1.6 : 1.3)
+            text: root.buttonText
+            onClicked: root.pressed()
         }
         Glyph {
             visible: root.endGlyph !== ""

@@ -75,11 +75,12 @@ Singleton {
             setupDone: "Installed", setupInMenu: "It is in the menu of programs", setupToTrash: "Delete file", setupInTrash: "In the trash", setupInstall: "Install", setupUpdate: "Update", setupReinstall: "Reinstall", setupInstallOlder: "Go back to this one",
             setupFailed: "It could not be installed", setupBroken: "This file is damaged or is not a program", setupMachine: "This program is for another kind of computer", setupRemoves: "It cannot be installed without removing other programs:", setupMissing: "It needs something that your system does not have:", setupRefused: "Your system does not let it be installed:", setupNothingChanged: "Nothing has changed in your computer.",
             updates: {
-                name: "Updates", one: "1 update", many: "%1 updates", ofSecurity: ", %1 of security", download: "%1 to download", install: "Update all",
+                name: "Updates", one: "1 update", many: "%1 updates", ofSecurity: ", %1 of security", download: "%1 to download", install: "Update all", installOne: "Update",
                 upToDate: "Up to date", checking: "Checking…", checkedToday: "Checked today at %1", checked: "Checked on %1", never: "Not checked yet", offline: "Without internet",
                 security: "Security", programs: "Programs and system", system: "Debian system", flatpakParts: "Parts of Flatpak",
                 tell: "Tell me when there are new ones", tellAbout: "It looks once a day, and installs nothing by itself", checkNow: "Check now",
                 updating: "Updating", done: "Updated", failed: "Something could not be updated", needsRestart: "Restart the computer to finish.",
+                broken: "An installation was left half done, and the system cannot be updated until it is repaired. In a terminal: sudo apt --fix-broken install",
                 silent: "It could not be checked: %1.", kept: "They wait, as they would need to remove others: %1.", alone: "These do not tell when there is a new version, so look at their pages: %1."
             },
             autostart: {
@@ -288,11 +289,12 @@ Singleton {
             setupDone: "Instalado", setupInMenu: "Ya está en el menú de programas", setupToTrash: "Borrar archivo", setupInTrash: "En la papelera", setupInstall: "Instalar", setupUpdate: "Actualizar", setupReinstall: "Reinstalar", setupInstallOlder: "Volver a esta",
             setupFailed: "No se pudo instalar", setupBroken: "Este archivo está dañado o no es un programa", setupMachine: "Este programa es para otro tipo de computadora", setupRemoves: "No se puede instalar sin quitar otros programas:", setupMissing: "Necesita algo que tu sistema no tiene:", setupRefused: "Tu sistema no deja instalarlo:", setupNothingChanged: "No se ha cambiado nada en tu PC.",
             updates: {
-                name: "Actualizaciones", one: "1 disponible", many: "%1 disponibles", ofSecurity: ", %1 de seguridad", download: "Descarga de %1", install: "Actualizar todo",
+                name: "Actualizaciones", one: "1 disponible", many: "%1 disponibles", ofSecurity: ", %1 de seguridad", download: "Descarga de %1", install: "Actualizar todo", installOne: "Actualizar",
                 upToDate: "Todo al día", checking: "Buscando…", checkedToday: "Comprobado hoy a las %1", checked: "Comprobado el %1", never: "Sin comprobar todavía", offline: "Sin internet",
                 security: "De seguridad", programs: "Programas y sistema", system: "Sistema Debian", flatpakParts: "Componentes de Flatpak",
                 tell: "Avisarme cuando haya nuevas", tellAbout: "Busca una vez al día y no instala nada por su cuenta", checkNow: "Buscar ahora",
                 updating: "Actualizando", done: "Actualizado", failed: "Algo no se pudo actualizar", needsRestart: "Reinicia el PC para terminar.",
+                broken: "Una instalación quedó a medias y el sistema no se puede actualizar hasta repararla. En una terminal: sudo apt --fix-broken install",
                 silent: "No se pudo comprobar: %1.", kept: "Esperan, porque habría que quitar otros: %1.", alone: "Estos no avisan de versiones nuevas; míralo en sus páginas: %1."
             },
             autostart: {
