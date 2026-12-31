@@ -79,7 +79,7 @@ Singleton {
         }
     }
     function appOf(notification) {
-        return DesktopEntries.heuristicLookup(notification.desktopEntry || notification.appName);
+        return Apps.ofWindow(notification.desktopEntry || notification.appName);
     }
     function appIcon(notification) {
         return Icons.path(notification.appIcon) || Icons.path(appOf(notification)?.icon ?? "");

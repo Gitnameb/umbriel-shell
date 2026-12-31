@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## An AppImage had its icon in the menu but not in the bar
+
+2026-12-31 · `Apps.qml`
+
+- **What.** PineconeMC, added with Gear Lever, had the icon of any program in the bar, the window rules and the notifications.
+- **Why.** Its menu entry is named after the file and says `ElyPrismLauncher`, but its window says `io.github.elyprismlauncher.ElyPrismLauncher`.
+- **How.** If nothing has the whole name, its last part is compared too.
+
 ## A program just installed had no icon
 
 2026-12-31 · `Icons.qml`

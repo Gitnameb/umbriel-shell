@@ -50,7 +50,7 @@ Singleton {
 
     // Each program names itself in its own way; its menu entry has the name people know.
     function appName(player) {
-        return DesktopEntries.heuristicLookup(player?.desktopEntry || player?.identity || "")?.name ?? player?.identity ?? "";
+        return Apps.ofWindow(player?.desktopEntry || player?.identity || "")?.name ?? player?.identity ?? "";
     }
     function artist(player) {
         return player?.trackArtist || appName(player);

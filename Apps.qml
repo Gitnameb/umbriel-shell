@@ -16,8 +16,16 @@ Singleton {
     }
     function ofWindow(appId) {
         // X11 programs often give their name instead of the one of their menu entry, such as "AIMP" for ru.aimp.app.
-        return DesktopEntries.heuristicLookup(appId ?? "")
-            ?? DesktopEntries.applications.values.find(app => appId && app.name.toLowerCase() === appId.toLowerCase()) ?? null;
+        const exact = DesktopEntries.heuristicLookup(appId ?? "");
+        if (exact || !appId) {
+            return exact ?? null;
+        }
+        // Gear Lever names the entry of an AppImage after its file, and only the end of what its window says is in it: "ElyPrismLauncher"
+        // for io.github.elyprismlauncher.ElyPrismLauncher.
+        const id = appId.toLowerCase();
+        const end = id.split(".").length > 2 ? id.split(".").pop() : id;
+        const all = DesktopEntries.applications.values;
+        return all.find(app => app.name.toLowerCase() === id) ?? all.find(app => (app.startupClass ?? "").toLowerCase() === end) ?? null;
     }
     // An application, or one of its options.
     function open(app, option) {
