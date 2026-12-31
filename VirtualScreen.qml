@@ -26,8 +26,8 @@ Singleton {
     readonly property string link: `vnc://${address}:${port}?ConnectionName=${encodeURIComponent(Distro.hostName)}&VncUsername=${user}&VncPassword=${password}`
 
     readonly property var usualSizes: ["1280x720", "1280x800", "1600x900", "1920x1080"]
-    readonly property string customSize: Settings.virtualScreenCustomSize
-    readonly property var sizes: customSize === "" || usualSizes.includes(customSize) ? usualSizes : [...usualSizes, customSize]
+    readonly property var savedSizes: Settings.virtualScreenSizes
+    readonly property var sizes: [...usualSizes, ...savedSizes]
     readonly property string size: Settings.virtualScreenSize
     readonly property bool isOnLeft: Settings.virtualScreenOnLeft
     readonly property real scale: UmbrielSettings.chosen[`output."${output}".scale`] ?? 1
@@ -38,10 +38,29 @@ Singleton {
         const fits = side => side >= 320 && side <= 4096;
         return fits(width) && fits(height) ? `${Number(width)}x${Number(height)}` : "";
     }
-    function setCustomSize(text) {
+    // The shape of a size as screens are sold, such as "16:9" or "19.5:9". Few of them are exact: 1366x768 is 16:9 too.
+    function ratio(size) {
+        const [width, height] = size.split("x").map(Number);
+        const shape = Math.max(width, height) / Math.min(width, height);
+        const known = [["1:1", 1], ["5:4", 5 / 4], ["4:3", 4 / 3], ["3:2", 3 / 2], ["16:10", 16 / 10], ["5:3", 5 / 3], ["16:9", 16 / 9], ["18:9", 2], ["18.5:9", 18.5 / 9],
+            ["19:9", 19 / 9], ["19.5:9", 19.5 / 9], ["20:9", 20 / 9], ["21:9", 64 / 27], ["32:9", 32 / 9]];
+        const off = pair => Math.abs(shape / pair[1] - 1);
+        const nearest = known.reduce((best, pair) => off(pair) < off(best) ? pair : best);
+        const name = off(nearest) < 0.012 ? nearest[0] : `${Number(shape.toFixed(2))}:1`;
+        return width >= height ? name : name.split(":").reverse().join(":");
+    }
+    function addSize(text) {
         const size = parseSize(text);
-        Settings.virtualScreenCustomSize = size;
+        if (!sizes.includes(size)) {
+            Settings.virtualScreenSizes = [...savedSizes, size];
+        }
         Settings.virtualScreenSize = size;
+    }
+    function removeSize(size) {
+        if (Settings.virtualScreenSize === size) {
+            Settings.virtualScreenSize = usualSizes[0];
+        }
+        Settings.virtualScreenSizes = savedSizes.filter(s => s !== size);
     }
     function toggle() {
         if (isBusy) {

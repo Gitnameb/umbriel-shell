@@ -2,6 +2,16 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## Scrolling a page moved its sliders
+
+2026-12-31 · `QuickSlider.qml`
+
+- **What.** Going down a page of the settings with the wheel, a slider under the pointer changed instead of the page going on.
+- **Why.** The wheel worked anywhere over a slider. There was a guard, but only for a third of a second after the last turn and while the pointer
+  did not move.
+- **How.** In a page that scrolls, the wheel is for the page until the slider is chosen by pressing it, which shows its border. Where nothing
+  scrolls, such as the volume and the brightness of the launcher, it works at once as before.
+
 ## Kate with black icons over black
 
 2026-12-31 · `install/modules/packages.sh`

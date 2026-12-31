@@ -57,19 +57,22 @@ Column {
                 first: index === 0
                 last: false
                 title: modelData.replace("x", " × ")
+                status: VirtualScreen.ratio(modelData)
                 active: VirtualScreen.size === modelData
                 endGlyph: active ? "check" : ""
+                hasOptions: VirtualScreen.savedSizes.includes(modelData)
+                optionsGlyph: "close"
+                onOptionsRequested: VirtualScreen.removeSize(modelData)
                 onClicked: Settings.virtualScreenSize = modelData
             }
         }
         EditRow {
             width: parent.width
             first: false
-            label: Translations.t.customSize
-            value: VirtualScreen.customSize.replace("x", " × ")
+            label: Translations.t.addSize
             placeholder: "1920 × 864"
             pattern: ({ test: text => VirtualScreen.parseSize(text) !== "" })
-            onEdited: text => VirtualScreen.setCustomSize(text)
+            onEdited: text => VirtualScreen.addSize(text)
         }
     }
     Column {

@@ -55,7 +55,7 @@ Singleton {
     property alias screenKeyboardX: values.screenKeyboardX
     property alias screenKeyboardY: values.screenKeyboardY
     property alias virtualScreenSize: values.virtualScreenSize
-    property alias virtualScreenCustomSize: values.virtualScreenCustomSize
+    property alias virtualScreenSizes: values.virtualScreenSizes
     property alias virtualScreenForGames: values.virtualScreenForGames
     property alias virtualScreenOnLeft: values.virtualScreenOnLeft
     property alias wifiAutoOff: values.wifiAutoOff
@@ -196,8 +196,8 @@ Singleton {
             // As in PinnedApps.qml.
             property var pinnedApps: []
             property string virtualScreenSize: "1280x720"
-            // One typed by hand, to choose it again; empty without any.
-            property string virtualScreenCustomSize: ""
+            // Those typed by hand, to choose them again.
+            property var virtualScreenSizes: []
             property bool virtualScreenOnLeft: false
             property bool virtualScreenForGames: false
             // Minutes without use after which they are turned off; 0 is never. Only the hotspot by default: the others would not

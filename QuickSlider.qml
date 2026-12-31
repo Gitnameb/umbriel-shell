@@ -1,7 +1,8 @@
 import QtQuick
 
 // Wide tile with a slider: the icon is the switch, when there is something to switch, and the name opens more options.
-// Drag the slider, scroll anywhere on the tile, or use the left and right keys.
+// Drag the slider, scroll anywhere on the tile, or use the left and right keys. In a page that scrolls, the wheel is for the page, until
+// the slider is chosen by pressing it.
 Rectangle {
     id: root
     property string glyph: ""
@@ -28,7 +29,7 @@ Rectangle {
     // area is what the wheel was turned on.
     function scroll(event, area) {
         for (let item = parent; item; item = item.parent) {
-            if (item.keepsWheel && item.keepsWheel(area.mapToItem(null, event.x, event.y))) {
+            if (item.keepsWheel && (!details.activeFocus || item.keepsWheel(area.mapToItem(null, event.x, event.y)))) {
                 event.accepted = false;
                 return;
             }
@@ -55,6 +56,8 @@ Rectangle {
         onClicked: {
             if (root.hasDetails) {
                 root.expanded(false);
+            } else {
+                root.focusDetails();
             }
         }
         onWheel: event => root.scroll(event, body)
@@ -119,6 +122,11 @@ Rectangle {
             return steps / ([1, 2, 5, 10].find(n => steps % n === 0 && steps / n <= 20) ?? steps);
         }
         onMoved: newValue => root.moved(Math.min(1, Math.round(newValue / root.stepSize) * root.stepSize))
+        onIsPressedChanged: {
+            if (isPressed) {
+                root.focusDetails();
+            }
+        }
         onScrolled: event => root.scroll(event, track)
     }
 }
