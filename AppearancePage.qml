@@ -39,10 +39,12 @@ Column {
     Column {
         width: parent.width
         spacing: 2
+        Caption { text: Translations.t.accentColor }
         ListRow {
             width: parent.width
             last: false
-            title: Translations.t.accentFromWallpaper
+            title: Translations.t.fromWallpaper
+            status: Translations.t.accentFromWallpaperAbout
             active: Appearance.isAutomatic
             hasSwitch: true
             checked: Appearance.isAutomatic
@@ -102,10 +104,11 @@ Column {
     Column {
         width: parent.width
         spacing: 2
+        Caption { text: Translations.t.panelColor }
         ListRow {
             width: parent.width
             last: false
-            title: Translations.t.panelsFromWallpaper
+            title: Translations.t.fromWallpaper
             status: Translations.t.panelsFromWallpaperAbout
             active: Appearance.isTintAutomatic
             hasSwitch: true
@@ -114,33 +117,19 @@ Column {
         }
         Rectangle {
             width: parent.width
-            height: 82
+            height: 56
             color: Theme.surface
             topLeftRadius: 4
             topRightRadius: 4
             bottomLeftRadius: Appearance.tint !== "" ? 4 : 14
             bottomRightRadius: bottomLeftRadius
-            Text {
-                x: 16
-                y: 12
-                text: Translations.t.panelColor
-                color: Theme.text
-                font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
-            }
-            Text {
-                anchors { right: parent.right; rightMargin: 16 }
-                y: 13
-                text: Settings.tint === "" ? Translations.t.noPanelColor : Settings.tint === "accent" ? Translations.t.sameAsAccent : ""
-                color: Theme.mutedText
-                font { family: Theme.fontFamily; pixelSize: 11 }
-            }
             Row {
-                id: tints
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 38
+                anchors.centerIn: parent
                 // All of them in one line, also where the page is narrow.
                 spacing: Math.min(6, Math.floor((parent.width - 12 - 11 * 32) / 10))
                 ColorSwatch {
+                    id: noTint
+                    Tooltip { anchorItem: noTint; visible: noTint.hovered; text: Translations.t.noPanelColor }
                     swatch: Theme.highlight
                     ring: Theme.mutedText
                     glyph: "close"
@@ -148,6 +137,8 @@ Column {
                     onClicked: Appearance.setTint("")
                 }
                 ColorSwatch {
+                    id: sameTint
+                    Tooltip { anchorItem: sameTint; visible: sameTint.hovered; text: Translations.t.sameAsAccent }
                     swatch: Appearance.accent
                     ring: Theme.text
                     glyph: "link"

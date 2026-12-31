@@ -12,6 +12,7 @@ Item {
     // For what is not a color of its own.
     property string glyph: ""
     property color ink: Theme.text
+    readonly property alias hovered: mouse.containsMouse
     signal clicked()
 
     implicitWidth: 32
