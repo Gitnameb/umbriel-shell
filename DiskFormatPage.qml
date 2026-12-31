@@ -23,11 +23,14 @@ Column {
     // What is carried around has to be read anywhere.
     property string kind: (disk ?? drive)?.isExternal ? "exfat" : "ext4"
     // Each format allows a length.
+    readonly property real size: disk?.size ?? (action === "whole" ? drive?.size : target?.part?.size) ?? 0
     readonly property var kinds: [
         { value: "ext4", name: "ext4", about: texts.ext4About, length: 16 },
         { value: "exfat", name: "exFAT", about: texts.exfatAbout, length: 11 },
-        { value: "ntfs", name: "NTFS", about: texts.ntfsAbout, length: 32 }
-    ]
+        { value: "ntfs", name: "NTFS", about: texts.ntfsAbout, length: 32 },
+        { value: "vfat", name: "FAT32", about: texts.fatAbout, length: 11 }
+    // It cannot be larger than 2 TB.
+    ].filter(k => k.value !== "vfat" || size < 2e12)
     property bool wasAsked: false
     readonly property bool isSure: !asksName || confirmation.text.trim().toLowerCase() === oldName.toLowerCase()
     signal gone()

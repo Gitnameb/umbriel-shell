@@ -50,6 +50,9 @@ Singleton {
         // Turns of the color wheel: green, orange, violet, yellow, pink and blue.
         return [Theme.accent, ...[0.44, 0.07, 0.75, 0.14, 0.91, 0.6].filter(h => !near(h)).map(h => Qt.hsla(h, light ? 0.6 : 0.55, light ? 0.42 : 0.62, 1))];
     }
+    function kindName(kind) {
+        return ({ vfat: "FAT32", exfat: "exFAT", ntfs: "NTFS" })[kind] ?? kind;
+    }
     function toneOf(drive, index) {
         const position = drive.parts.slice(0, index).filter(p => p.state === "disk").length;
         return drive.parts[index]?.state === "disk" ? tones[position % tones.length] : Theme.mutedText;

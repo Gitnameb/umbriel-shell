@@ -33,7 +33,7 @@ Column {
         isPlain: true
         glyph: Disks.glyph(root.disk)
         title: root.isMounted ? root.disk.path : root.texts.notMounted
-        status: root.disk ? `${root.disk.kind} · ${Translations.size(root.disk.size)}` : ""
+        status: root.disk ? `${Disks.kindName(root.disk.kind)} · ${Translations.size(root.disk.size)}` : ""
     }
     Note { visible: text !== ""; color: Theme.warning; text: Disks.problems[root.diskId] ?? "" }
     ListRow {

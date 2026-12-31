@@ -10,7 +10,7 @@ disks.py turn-off ID     the same, and cuts its power: to use it again it has to
 disks.py unlock ID       opens one that is encrypted, with the password from the input, and mounts it
 disks.py own ID          makes everything in it belong to this person
 disks.py format ID KIND NAME
-                         erases it and leaves it empty, as "ext4", "exfat" or "ntfs", belonging to this person
+                         erases it and leaves it empty, as "ext4", "exfat", "ntfs" or "vfat", belonging to this person
 disks.py prepare WHICH KIND NAME BOOT SURE
                          makes a new part, empty: WHICH is JSON, one of "drives" with "action": "whole", "space" or "raw". BOOT and SURE are "yes" or
                          "no": to mount it when starting, and to go on although something is written there
@@ -23,6 +23,7 @@ import re
 import subprocess
 import sys
 import time
+import unicodedata
 
 from gi.repository import Gio, GLib
 
@@ -103,7 +104,7 @@ import os, re, shutil, subprocess, sys, time
 from gi.repository import Gio, GLib
 device, uuid, size, kind, name, uid, gid = sys.argv[1:]
 path = "/dev/" + device
-if not (re.fullmatch(r"[a-z0-9]+", device) and kind in ("ext4", "exfat", "ntfs") and uid.isdigit() and gid.isdigit() and re.fullmatch(r"[^/\\\x00-\x1f]{0,32}", name)):
+if not (re.fullmatch(r"[a-z0-9]+", device) and kind in ("ext4", "exfat", "ntfs", "vfat") and uid.isdigit() and gid.isdigit() and re.fullmatch(r"[^/\\\x00-\x1f]{0,32}", name)):
     sys.exit("wrong words")
 def run(*words): return subprocess.run(words, capture_output=True, text=True)
 bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
@@ -145,7 +146,7 @@ for number, line in enumerate(lines):
     if line.split()[:1] in (["UUID=" + uuid], [path]):
         words = line.split()
         point = words[1]
-        owner = "" if kind == "ext4" else f"uid={uid},gid={gid},umask=022," + ("windows_names," if kind == "ntfs" else "")
+        owner = "" if kind == "ext4" else f"uid={uid},gid={gid},umask=022," + ("windows_names," if kind == "ntfs" else "utf8=1," if kind == "vfat" else "")
         shown = [word for word in words[3].split(",") if word.startswith(("x-", "nofail", "noauto"))]
         shown += [word for word in ("nofail", "x-systemd.device-timeout=5s") if word.split("=")[0] not in [other.split("=")[0] for other in shown]]
         lines[number] = f"UUID={new} {point} {'ntfs-3g' if kind == 'ntfs' else kind} {owner}{','.join(shown)} 0 {2 if kind == 'ext4' else 0}\n"
@@ -171,7 +172,7 @@ from gi.repository import Gio, GLib
 which, kind, name, boot, sure, uid, gid = sys.argv[1:]
 which = json.loads(which)
 action, device = which["action"], which["device"]
-if not (re.fullmatch(r"[a-z0-9]+", device) and kind in ("ext4", "exfat", "ntfs") and uid.isdigit() and gid.isdigit() and re.fullmatch(r"[^/\\\x00-\x1f]{0,32}", name)):
+if not (re.fullmatch(r"[a-z0-9]+", device) and kind in ("ext4", "exfat", "ntfs", "vfat") and uid.isdigit() and gid.isdigit() and re.fullmatch(r"[^/\\\x00-\x1f]{0,32}", name)):
     sys.exit("wrong words")
 def run(*words): return subprocess.run(words, capture_output=True, text=True)
 U, ROOT = "org.freedesktop.UDisks2", "/org/freedesktop/UDisks2"
@@ -495,7 +496,17 @@ def boot(name, action):
     return {"error": "" if done.returncode == 0 else "refused" if done.returncode in (126, 127) else "failed", "about": done.stderr.strip()}
 
 
+def label_for(kind, label):
+    """What each format takes as a name: with another it would fail, once erased."""
+    if kind == "vfat":
+        plain = unicodedata.normalize("NFKD", label).encode("ascii", "ignore").decode().upper()
+        return re.sub(r"[^A-Z0-9 _-]", "", plain)[:11].strip()
+    # That one counts bytes.
+    return label.encode()[:16].decode(errors="ignore") if kind == "ext4" else label
+
+
 def format_(name, kind, label):
+    label = label_for(kind, label)
     all_ = objects()
     one = next((one for one in listing(all_) if one["id"] == name), None)
     if not one or one["isSystem"] or one["isLocked"] or not one["canBoot"]:
@@ -586,7 +597,7 @@ def everything():
 
 
 def prepare(which, kind, label, boots, sure):
-    which = json.loads(which)
+    which, label = json.loads(which), label_for(kind, label)
     if which["action"] == "whole":
         for one in listing():
             if one["drive"] == which["id"] and one["path"] and (programs := programs_in(one["path"])):
