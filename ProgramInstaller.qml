@@ -353,7 +353,7 @@ Scope {
                             text: root.isInTrash ? Translations.t.setupInTrash : Translations.t.setupToTrash
                             onClicked: trash.exec(["gio", "trash", "--", scope.file])
                         }
-                        ShellButton { height: 34; text: root.canInstall ? Translations.t.cancel : Translations.t.close; onClicked: root.close() }
+                        ShellButton { height: 34; text: root.canInstall ? Translations.t.cancel : scope.isBusy ? Translations.t.setupHide : Translations.t.close; onClicked: root.close() }
                         PillButton {
                             visible: root.canInstall || root.app !== null
                             height: 34
