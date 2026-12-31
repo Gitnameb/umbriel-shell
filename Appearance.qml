@@ -7,26 +7,46 @@ Singleton {
     id: root
     // In the lock screen, which is always dark and has nothing to tell Umbriel.
     property bool isLockScreen: false
-    readonly property bool isLight: !isLockScreen && (Settings.theme === "light" || Settings.theme === "automatic" && !Sun.isDown)
+    // How the shell is drawn: as the theme says, unless the color of the panels is too light or too dark for its text.
+    readonly property bool isLight: tint === "" ? isLightTheme : opacity * luminance(panelColor) + (1 - opacity) * (isLightTheme ? 0.88 : 0.01) > 0.15
+    readonly property bool isLightTheme: !isLockScreen && (Settings.theme === "light" || Settings.theme === "automatic" && !Sun.isDown)
 
     // In the order of the rainbow, with hues as far from each other as eight of them can be, and not too close to the yellow
     // and red of the warnings. Dark text reads well on them, and in the light theme, where they are darker, white text.
-    readonly property var palette: isLight ? ({
+    readonly property var darkColors: ({
         blue: "#2251c6", teal: "#06717a", green: "#247631", sand: "#736131",
         copper: "#a04917", rose: "#a91d60", violet: "#7530ae", gray: "#555861"
-    }) : ({
+    })
+    readonly property var brightColors: ({
         blue: "#6594fa", teal: "#56c4ca", green: "#75cc7c", sand: "#e1d09d",
         copper: "#ec915c", rose: "#e980b1", violet: "#b883e6", gray: "#b4b7bf"
     })
+    readonly property var palette: isLight ? darkColors : brightColors
     readonly property bool isAutomatic: Settings.accent === "automatic"
     // Any other one, as "#rrggbb".
     readonly property bool isCustom: Settings.accent.startsWith("#")
     readonly property string accent: isAutomatic ? fromWallpaper : isCustom ? readable(Settings.accent) : palette[Settings.accent] ?? palette.blue
-    readonly property string fromWallpaper: Settings.wallpaper === "" ? palette.blue : pick(quantizer.colors)
+    readonly property string fromWallpaper: Settings.wallpaper === "" ? palette.blue : pick(quantizer.colors, isLight)
 
-    // The color of the panels, or empty for none. Not in the lock screen, over the wallpaper.
+    // The color of the panels, or empty for none. Not in the lock screen, over the wallpaper. Of the palette, the ones that the
+    // text of the theme reads well on, which are not those of the accent; the accent stands out from its own for it.
+    readonly property var tints: isLightTheme ? brightColors : darkColors
     readonly property bool isCustomTint: Settings.tint.startsWith("#")
-    readonly property string tint: isLockScreen ? "" : Settings.tint === "accent" ? accent : isCustomTint ? Settings.tint : palette[Settings.tint] ?? ""
+    readonly property string tint: isLockScreen ? "" : isCustomTint ? Settings.tint : Settings.tint !== "accent" ? tints[Settings.tint] ?? ""
+        : isCustom ? Settings.accent : isAutomatic && Settings.wallpaper !== "" ? pick(quantizer.colors, !isLightTheme) : tints[Settings.accent] ?? tints.blue
+    // From 0 to 1, where it is the very color that was chosen. Kept here while it changes, and saved when it settles.
+    property real tintLevel: Settings.tintLevel
+    readonly property color panelColor: blend(isLightTheme ? "#f1f1f6" : "#141419", tint, tintLevel)
+    function blend(from, to, amount) {
+        const a = Qt.color(from);
+        const b = Qt.color(to || from);
+        return Qt.rgba(a.r + (b.r - a.r) * amount, a.g + (b.g - a.g) * amount, a.b + (b.b - a.b) * amount, 1);
+    }
+    function setTintLevel(value) {
+        // With nothing of it, it would look as a choice that does not work.
+        tintLevel = Math.max(0.05, value);
+        saveDelay.restart();
+    }
 
     readonly property bool isTransparent: Settings.transparency
     // From 0 to 1. Kept here while it changes, and saved when it settles.
@@ -79,8 +99,9 @@ Singleton {
         }
         return result.toString();
     }
-    // The most vivid of the main colors of the image, made as light as the ones of the palette.
-    function pick(colors) {
+    // The most vivid of the main colors of the image, made as light as the ones of the palette, or as dark.
+    function pick(colors, isDark) {
+        const palette = isDark ? darkColors : brightColors;
         const chroma = c => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b);
         const best = [...colors].sort((a, b) => chroma(b) - chroma(a))[0];
         if (!best || chroma(best) < 0.08) {
@@ -88,7 +109,7 @@ Singleton {
         }
         const saturation = Math.max(0.5, Math.min(0.9, best.hslSaturation));
         let result = best;
-        if (isLight) {
+        if (isDark) {
             for (let lightness = 0.5; lightness > 0.2; lightness -= 0.01) {
                 result = Qt.hsla(best.hslHue, saturation, lightness, 1);
                 if (luminance(result) <= 0.17) {
@@ -161,8 +182,10 @@ Singleton {
         interval: 500
         onTriggered: {
             const blur = root.blur;
+            const tintLevel = root.tintLevel;
             Settings.transparencyLevel = root.transparency;
             Settings.blurLevel = blur;
+            Settings.tintLevel = tintLevel;
         }
     }
     ColorQuantizer {

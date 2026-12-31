@@ -20,9 +20,9 @@ Column {
         ListRow {
             width: parent.width
             last: false
-            glyph: Appearance.isLight ? "sun" : "moon"
+            glyph: Appearance.isLightTheme ? "sun" : "moon"
             title: Translations.t.theme
-            status: Settings.theme === "automatic" ? Translations.t.automatic : Appearance.isLight ? Translations.t.lightTheme : Translations.t.darkTheme
+            status: Settings.theme === "automatic" ? Translations.t.automatic : Appearance.isLightTheme ? Translations.t.lightTheme : Translations.t.darkTheme
             endGlyph: "chevron-right"
             onClicked: root.pageRequested("theme")
         }
@@ -108,7 +108,7 @@ Column {
             color: Theme.surface
             topLeftRadius: 14
             topRightRadius: 14
-            bottomLeftRadius: Appearance.isCustomTint ? 4 : 14
+            bottomLeftRadius: Appearance.tint !== "" ? 4 : 14
             bottomRightRadius: bottomLeftRadius
             Text {
                 x: 16
@@ -139,23 +139,26 @@ Column {
                 }
                 ColorSwatch {
                     swatch: Appearance.accent
+                    ring: Theme.text
                     glyph: "link"
                     ink: Theme.background
                     chosen: Settings.tint === "accent"
                     onClicked: Settings.tint = "accent"
                 }
                 Repeater {
-                    model: Object.keys(Appearance.palette)
+                    model: Object.keys(Appearance.tints)
                     ColorSwatch {
                         required property string modelData
-                        swatch: Appearance.palette[modelData]
+                        swatch: Appearance.tints[modelData]
+                        // The panel can be of the same color.
+                        ring: Theme.text
                         chosen: Settings.tint === modelData
                         onClicked: Settings.tint = modelData
                     }
                 }
                 ColorSwatch {
                     isRainbow: true
-                    swatch: Appearance.isCustomTint ? Appearance.tint : Theme.text
+                    ring: Theme.text
                     chosen: Appearance.isCustomTint
                     // The first time it starts from the one there is.
                     onClicked: root.setCustomTint(Settings.customTint || Appearance.tint || Appearance.accent)
@@ -168,10 +171,19 @@ Column {
             width: parent.width
             sourceComponent: ColorPicker {
                 value: Settings.tint
-                isLast: true
                 note: Translations.t.panelColorNote
                 onPicked: value => root.setCustomTint(value)
             }
+        }
+        QuickSlider {
+            visible: Appearance.tint !== ""
+            width: parent.width
+            topLeftRadius: 4
+            topRightRadius: 4
+            glyph: "drop"
+            title: Translations.t.intensity
+            value: Appearance.tintLevel
+            onMoved: newValue => Appearance.setTintLevel(newValue)
         }
     }
     QuickSlider {

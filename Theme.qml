@@ -6,46 +6,47 @@ import Quickshell
 Singleton {
     readonly property bool isLight: Appearance.isLight
     readonly property color background: isLight ? "#f1f1f6" : "#141419"
-    // The color chosen for the panels, or nothing. The theme still says how light they are, for the text to be read.
-    function tinted(color) {
-        if (Appearance.tint === "") {
+    // The color chosen for the panels, if any, and how much of it. What goes over them is a bit lighter or darker than it.
+    readonly property bool isTinted: Appearance.tint !== ""
+    readonly property real tintLevel: isTinted ? Appearance.tintLevel : 0
+    function tinted(color, step) {
+        if (!isTinted) {
             return color;
         }
-        const base = Qt.color(color);
-        let result = mix(base, Qt.color(Appearance.tint), isLight ? 0.34 : 0.3);
-        const own = Appearance.luminance(base);
-        // Yellow and green look lighter than a blue that is as light as them.
-        const isFine = c => isLight ? Appearance.luminance(c) >= own * 0.76 : Appearance.luminance(c) <= own * 1.35 + 0.006;
-        const hue = Math.max(0, result.hslHue);
-        const saturation = result.hslSaturation;
-        for (let lightness = result.hslLightness; !isFine(result) && lightness > 0 && lightness < 1; ) {
-            lightness += isLight ? 0.01 : -0.01;
-            result = Qt.hsla(hue, saturation, lightness, 1);
-        }
-        return result;
+        const mixed = mix(Qt.color(color), Qt.color(Appearance.tint), tintLevel);
+        return step ? mix(mixed, Qt.color(step > 0 ? "#ffffff" : "#000000"), Math.abs(step) * tintLevel) : mixed;
     }
-    // The same for what only tints what shows through.
-    function veil(color) {
-        return Appearance.tint === "" ? color : Qt.alpha(mix(color, Qt.color(Appearance.tint), isLight ? 0.4 : 0.7), color.a);
+    // With transparency, the text may not have the color behind that it was chosen for: this one has to do by itself.
+    function fit(color, alpha) {
+        let result = color;
+        const isFine = c => isLight ? Appearance.luminance(c) >= 0.2 : Appearance.luminance(c) <= 0.16;
+        const hue = Math.max(0, color.hslHue);
+        for (let lightness = color.hslLightness; !isFine(result) && lightness > 0 && lightness < 1; ) {
+            lightness += isLight ? 0.01 : -0.01;
+            result = Qt.hsla(hue, color.hslSaturation, lightness, 1);
+        }
+        return Qt.alpha(result, alpha);
     }
     // Of the panels: the background, that lets what is behind through when there is transparency.
-    readonly property color panel: Qt.alpha(tinted(background), Appearance.opacity)
+    readonly property color panel: Qt.alpha(isTinted ? Appearance.panelColor : background, Appearance.opacity)
     // Of the menus over a panel: the same, unless what is under them would be read for not having a background effect.
     readonly property color menuOverPanel: Appearance.isTransparent && !Appearance.hasBackdrop ? solidSurface : panel
     // The others are painted by PanelBorder.qml.
     readonly property int panelBorderWidth: Settings.panelBorder === "subtle" ? 1 : 0
-    readonly property color panelBorder: Qt.alpha(tinted(isLight ? "#d3d4dd" : "#32323e"), Appearance.opacity)
+    readonly property color panelBorder: Qt.alpha(tinted(isLight ? "#d3d4dd" : "#32323e", isLight ? -0.2 : 0.2), Appearance.opacity)
     // Over a panel: with transparency they only tint whatever shows through.
-    readonly property color pale: Appearance.tint === "" ? Qt.rgba(1, 1, 1, 0.45) : Qt.alpha(mix(Qt.color("#ffffff"), Qt.color(Appearance.tint), 0.16), 0.52)
-    readonly property color surface: !Appearance.isTransparent ? solidSurface : isLight ? pale : veil(Qt.rgba(0.6, 0.6, 0.64, 0.09))
-    readonly property color highlight: isLight ? (Appearance.isTransparent ? veil(Qt.rgba(0.25, 0.25, 0.33, 0.15)) : tinted("#dcdde6"))
-        : Appearance.isTransparent ? veil(Qt.rgba(0.6, 0.6, 0.64, 0.23)) : tinted("#32323e")
+    readonly property color surface: !Appearance.isTransparent ? solidSurface
+        : isTinted ? fit(solidSurface, isLight ? 0.45 + 0.4 * tintLevel : 0.12 + 0.6 * tintLevel)
+        : isLight ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0.6, 0.6, 0.64, 0.09)
+    readonly property color highlight: isLight ? (Appearance.isTransparent ? Qt.rgba(0.25, 0.25, 0.33, 0.15) : tinted("#dcdde6", -0.15))
+        : Appearance.isTransparent ? Qt.rgba(0.6, 0.6, 0.64, 0.23) : tinted("#32323e", 0.2)
     // For what has no panel behind.
-    readonly property color solidSurface: tinted(isLight ? "#ffffff" : "#1f1f27")
-    readonly property color text: isLight ? "#1b1b21" : "#e8e8ea"
-    readonly property color mutedText: Appearance.opacity < Appearance.faint ? Qt.tint(plainMutedText, Qt.alpha(text, 0.8 * (1 - Appearance.opacity / Appearance.faint))) : plainMutedText
+    readonly property color solidSurface: tinted(isLight ? "#ffffff" : "#1f1f27", isLight ? 0.3 : 0.08)
+    // Over a strong color it has to be as far from it as it can.
+    readonly property color text: mix(Qt.color(isLight ? "#1b1b21" : "#e8e8ea"), Qt.color(isLight ? "#000000" : "#ffffff"), tintLevel)
+    readonly property color mutedText: Appearance.opacity < Appearance.faint ? Qt.tint(plainMutedText, Qt.alpha(text, 0.8 * (1 - Appearance.opacity / Appearance.faint))) : isTinted ? Qt.tint(plainMutedText, Qt.alpha(text, 0.7 * tintLevel)) : plainMutedText
     // With another color behind, it needs to be further from it.
-    readonly property bool isUneven: Appearance.isTransparent || Appearance.tint !== ""
+    readonly property bool isUneven: Appearance.isTransparent || isTinted
     readonly property color plainMutedText: isLight ? (isUneven ? "#484953" : "#62636e") : isUneven ? "#b4b4bd" : "#8a8a92"
     // Of the icons of what is on without any use.
     readonly property color idle: Qt.alpha(text, 0.4)

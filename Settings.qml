@@ -31,6 +31,7 @@ Singleton {
     property alias customAccent: values.customAccent
     property alias tint: values.tint
     property alias customTint: values.customTint
+    property alias tintLevel: values.tintLevel
     property alias accentInText: values.accentInText
     property alias transparency: values.transparency
     property alias transparencyLevel: values.transparencyLevel
@@ -157,6 +158,8 @@ Singleton {
             // Of the bar and the menus: empty for none, "accent" for the same one, or as the accent.
             property string tint: ""
             property string customTint: ""
+            // How much of it, from 0 to 1.
+            property real tintLevel: 0.3
             property bool transparency: false
             // From 0 to 1.
             property real transparencyLevel: 0.25

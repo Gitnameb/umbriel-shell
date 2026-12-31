@@ -7,8 +7,6 @@ Rectangle {
     property string value: "#6594fa"
     // Under the code, if there is something to tell.
     property string note: ""
-    // Nothing follows it in its group.
-    property bool isLast: false
     signal picked(string value)
 
     // Kept here, as grays and black say nothing of their hue.
@@ -58,8 +56,6 @@ Rectangle {
     height: column.height + 24
     color: Theme.surface
     radius: 4
-    bottomLeftRadius: isLast ? 14 : 4
-    bottomRightRadius: bottomLeftRadius
 
     component Handle: Rectangle {
         width: 18
