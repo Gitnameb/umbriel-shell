@@ -15,7 +15,8 @@ Singleton {
     // The previous counts by interface: { time, counts: { name: [received, sent] } }.
     property var last: null
 
-    function read(text) {
+    // [received, sent] since they started, by interface.
+    function countsOf(text) {
         const counts = {};
         for (const line of text.split("\n")) {
             const [name, data] = line.split(":");
@@ -24,6 +25,15 @@ Singleton {
                 counts[name.trim()] = [fields[0], fields[8]];
             }
         }
+        return counts;
+    }
+    // For AutoSuspend.qml.
+    function total(text) {
+        return Object.values(countsOf(text)).reduce((sum, [received, sent]) => sum + received + sent, 0);
+    }
+
+    function read(text) {
+        const counts = countsOf(text);
         const time = Date.now();
         if (last && time > last.time) {
             // One that has just connected has nothing to compare with, and counts start again when it does.

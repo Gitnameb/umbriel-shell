@@ -70,6 +70,7 @@ Singleton {
     property alias airplaneReturns: values.airplaneReturns
     property alias lockAfter: values.lockAfter
     property alias screenOffAfter: values.screenOffAfter
+    property alias suspendAfter: values.suspendAfter
     property alias shownCalendars: values.shownCalendars
     property alias calendarReminders: values.calendarReminders
     property alias calendarRemindedUntil: values.calendarRemindedUntil
@@ -218,6 +219,8 @@ Singleton {
             // Minutes without use; 0 is never.
             property real lockAfter: 10
             property real screenOffAfter: 15
+            // With -1 it was not chosen, and Suspend.qml decides.
+            property real suspendAfter: -1
             // Of Google Calendar: what is chosen here instead of what the web of Google shows, { id: whether it is shown }.
             property var shownCalendars: ({})
             property bool calendarReminders: true

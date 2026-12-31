@@ -24,6 +24,8 @@ Singleton {
         }
         return uses.filter((use, i) => uses.findIndex(u => u.kind === use.kind && u.app === use.app) === i);
     }
+    // Whether any program makes a sound, for AutoSuspend.qml.
+    readonly property bool hasSound: groups.some(g => g.state === PwLinkState.Active && g.source && (g.source.type & PwNodeType.AudioOutStream) === PwNodeType.AudioOutStream)
     // What the bar shows. The end takes a moment, so that a short pause does not make it blink.
     property var uses: []
     onNowChanged: {

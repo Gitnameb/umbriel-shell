@@ -63,6 +63,7 @@ FocusScope {
         lock: { title: Translations.t.lockScreen },
         lockAfter: { title: Translations.t.lockAutomatically, parent: "lock" },
         screenOffAfter: { title: Translations.t.turnOffScreen, parent: "lock" },
+        suspendAfter: { title: Translations.t.suspendAutomatically, parent: "lock" },
         mouse: {
             title: Translations.t.mouse,
             keys: ["input.mouse.sensitivity", "input.mouse.accel_profile", "input.mouse.natural_scroll",
@@ -277,6 +278,14 @@ FocusScope {
         Page { name: "lock"; LockPage { onPageRequested: page => root.openPage(page) } }
         Page { name: "lockAfter"; MinutesList { key: "lockAfter" } }
         Page { name: "screenOffAfter"; MinutesList { key: "screenOffAfter" } }
+        Page {
+            name: "suspendAfter"
+            Column {
+                spacing: 8
+                MinutesList { width: parent.width; key: "suspendAfter"; times: [15, 30, 60, 120, 0]; current: Suspend.minutes }
+                Hint { width: parent.width; height: implicitHeight + 8; text: Translations.t.autoSuspendAbout }
+            }
+        }
         Page { name: "mouse"; MousePage {} }
         Page { name: "keyboard"; KeyboardPage { onLayoutsRequested: root.openPage("layouts") } }
         Page { name: "layouts"; height: scroll.maxHeight; KeyboardSearch { onChosen: root.back() } }
