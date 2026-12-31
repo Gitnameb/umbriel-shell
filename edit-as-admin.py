@@ -133,7 +133,7 @@ def open_with(app, path):
     if path not in command:
         command.append(path)
     if getattr(app, "get_boolean", lambda key: False)("Terminal"):
-        command = ["foot", *command]
+        command = [os.path.join(HERE, "terminal.sh"), *command]
     return command, subprocess.Popen(command, cwd=os.path.expanduser("~"), start_new_session=True)
 
 

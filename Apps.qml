@@ -22,7 +22,7 @@ Singleton {
     function open(app, option) {
         const entry = option ?? app;
         Quickshell.execDetached({
-            command: [Quickshell.shellPath("open-app.sh"), app.id, ...(app.runInTerminal ? ["foot"] : []), ...entry.command],
+            command: [Quickshell.shellPath("open-app.sh"), app.id, ...(app.runInTerminal ? [Quickshell.shellPath("terminal.sh")] : []), ...entry.command],
             workingDirectory: app.workingDirectory
         });
     }

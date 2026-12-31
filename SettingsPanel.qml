@@ -72,6 +72,8 @@ FocusScope {
         },
         layouts: { title: Translations.t.addLayout, parent: "keyboard" },
         startup: { title: Translations.t.bootMenu },
+        defaultApps: { title: Translations.t.defaultApps },
+        defaultApp: { title: Translations.t.defaultKinds[appKind] ?? "", parent: "defaultApps" },
         about: { title: Translations.t.about }
     })
     readonly property var sections: [
@@ -92,6 +94,7 @@ FocusScope {
             { name: "lock", glyph: "lock", about: Translations.t.lockSection },
             { name: "mouse", glyph: "mouse", about: Translations.t.mouseSection },
             { name: "keyboard", glyph: "keyboard", about: Translations.t.keyboardSection },
+            { name: "defaultApps", glyph: "open", about: Translations.t.defaultAppsSection },
             { name: "startup", glyph: "power", about: Translations.t.startup },
             { name: "about", glyph: "info" }
         ]
@@ -109,6 +112,8 @@ FocusScope {
         titleToChoose = windowTitle;
         openPage("windowRule");
     }
+    // The one of the page "defaultApp".
+    property string appKind: ""
     // The one of the page "pinnedApp".
     property string pinnedKey: ""
     function openPinned(key) {
@@ -250,6 +255,16 @@ FocusScope {
         Page { name: "startup"; staysLoaded: true; StartupPage { onLeaving: root.leaving(); onReturning: root.returning("startup") } }
         Page { name: "googleCalendar"; GoogleCalendarPage { onLeaving: root.leaving() } }
         Page { name: "weather"; WeatherSettings {} }
+        Page {
+            name: "defaultApps"
+            DefaultAppsPage {
+                onChosen: kind => {
+                    root.appKind = kind;
+                    root.openPage("defaultApp");
+                }
+            }
+        }
+        Page { name: "defaultApp"; DefaultAppList { kind: root.appKind } }
         Page { name: "about"; AboutPage {} }
         ListRow {
             visible: (root.current.isChanged ?? false) || (root.current.keys ?? []).some(key => key in UmbrielSettings.chosen)
