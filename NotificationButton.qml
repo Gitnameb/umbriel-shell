@@ -35,7 +35,7 @@ ShellButton {
     // On a corner of the bell, for the bar not to move with each one.
     Rectangle {
         visible: Notifications.unseen > 0
-        anchors { right: parent.right; top: parent.top; rightMargin: 2; topMargin: 2 }
+        anchors { right: parent.right; top: parent.top; rightMargin: -2; topMargin: 2 }
         width: Math.max(height, number.implicitWidth + 6)
         height: 13
         radius: 6.5

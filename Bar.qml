@@ -287,14 +287,16 @@ PanelWindow {
                 BatteryButton { }
                 // What comes and goes, together.
                 Rectangle {
-                    implicitWidth: newsRow.implicitWidth
+                    implicitWidth: newsRow.implicitWidth + 8
                     implicitHeight: 28
                     radius: Theme.radius
                     color: "transparent"
                     Row {
                         id: newsRow
-                        DisksButton { }
-                        NotificationButton { onClicked: bar.launcherRequested("notifications") }
+                        anchors.centerIn: parent
+                        // As close as the icons that share a button.
+                        DisksButton { padding: 4 }
+                        NotificationButton { padding: 4; onClicked: bar.launcherRequested("notifications") }
                     }
                 }
             }
