@@ -67,6 +67,10 @@ PanelWindow {
             root.show("apps");
             quickSettings.openPage(page, false);
         }
+        function onSettingsRequested(page) {
+            root.show("settings");
+            settings.openPage(page);
+        }
         function onRulesRequested(windowInfo) {
             root.show("settings");
             settings.openRules(windowInfo.app_id, WindowRules.titleFor(windowInfo), windowInfo.title);

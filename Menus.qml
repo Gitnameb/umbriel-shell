@@ -8,12 +8,18 @@ Singleton {
     property var justClosed: null
     // A menu asks the launcher for the page with all the options.
     signal pageRequested(string page)
+    // Or for one of the settings.
+    signal settingsRequested(string page)
     // Or for the rules of a window.
     signal rulesRequested(var windowInfo)
 
     function openPage(page) {
         close();
         pageRequested(page);
+    }
+    function openSettings(page) {
+        close();
+        settingsRequested(page);
     }
     function openRules(windowInfo) {
         close();

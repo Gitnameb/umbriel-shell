@@ -42,6 +42,8 @@ Singleton {
     property alias unfocusedOpacity: values.unfocusedOpacity
     property alias windowRules: values.windowRules
     property alias opensPinnedApps: values.opensPinnedApps
+    property alias tellsUpdates: values.tellsUpdates
+    property alias toldUpdates: values.toldUpdates
     property alias pinnedApps: values.pinnedApps
     property alias screenKeyboardSize: values.screenKeyboardSize
     property alias screenKeyboardMakesRoom: values.screenKeyboardMakesRoom
@@ -185,6 +187,9 @@ Singleton {
             // What is chosen for each application, as WindowRules.qml explains.
             property var windowRules: []
             property bool opensPinnedApps: true
+            // Whether it looks for updates once a day, and the ones that it has told about.
+            property bool tellsUpdates: true
+            property var toldUpdates: []
             // As in PinnedApps.qml.
             property var pinnedApps: []
             property string virtualScreenSize: "1280x720"

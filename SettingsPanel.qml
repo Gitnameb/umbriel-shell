@@ -74,6 +74,8 @@ FocusScope {
         },
         layouts: { title: Translations.t.addLayout, parent: "keyboard" },
         startup: { title: Translations.t.bootMenu },
+        updates: { title: Translations.t.updates.name, parent: "about" },
+        updatePackages: { title: Translations.t.updates.system, parent: "updates" },
         autostart: { title: Translations.t.autostart.name },
         autostartApp: { title: Autostart.find(autostartId)?.name ?? "", parent: "autostart" },
         autostartAdd: { title: Translations.t.autostart.add, parent: "autostart" },
@@ -271,6 +273,8 @@ FocusScope {
                 onPinnedAppsRequested: root.openPage("pinnedApps")
             }
         }
+        Page { name: "updates"; UpdatesPage { onPackagesRequested: root.openPage("updatePackages") } }
+        Page { name: "updatePackages"; UpdatePackagesPage {} }
         Page { name: "autostartApp"; AutostartAppPage { entryId: root.autostartId; onRemoved: root.back() } }
         Page { name: "autostartAdd"; height: scroll.maxHeight; AutostartSearch { onChosen: root.back() } }
         Page { name: "googleCalendar"; GoogleCalendarPage { onLeaving: root.leaving() } }
@@ -285,7 +289,7 @@ FocusScope {
             }
         }
         Page { name: "defaultApp"; DefaultAppList { kind: root.appKind } }
-        Page { name: "about"; AboutPage {} }
+        Page { name: "about"; AboutPage { onUpdatesRequested: root.openPage("updates") } }
         ListRow {
             visible: (root.current.isChanged ?? false) || (root.current.keys ?? []).some(key => key in UmbrielSettings.chosen)
             width: parent.width

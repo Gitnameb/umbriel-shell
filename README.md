@@ -58,6 +58,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `AutostartPage.qml`, `AutostartAppPage.qml`, `AutostartSearch.qml`: what opens when logging in, and whether it failed. `Autostart.qml` has it and
   `autostart.py` does it, with the usual files of `~/.config/autostart`; its `--install` makes them all wait for the tray and lets the programs of
   Flatpak ask to be there (`config/umbriel-edit.portal`, which `usage-watch.py` answers).
+- `Updates.qml`, `UpdatesPage.qml`, `UpdatePackagesPage.qml`: the updates of the repositories of apt and of Flatpak, inside About. `updates.py` finds
+  them, without permission and once a day, with lists of its own in `~/.cache/umbriel-edit/updates` (43 MB), and installs them all with the button.
 - `Icons.qml`: where the icon of each application is, also of those installed with the shell running, which Qt does not find, and of an AppImage
   without a menu entry, with `appimage.py`, which also puts in the menu the ones that are pinned.
 - `Tasks.qml`: what is in progress, with how far it is: installations, what programs tell to the icons of Ubuntu and KDE (`LauncherEntry`), and

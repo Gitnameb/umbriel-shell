@@ -4,6 +4,7 @@ import Quickshell.Io
 // What this desktop is made of.
 Column {
     id: root
+    signal updatesRequested()
     // The text that comes with the version, such as v1.1.0-8-g4fcf6d6e.
     property string version: ""
     spacing: 8
@@ -36,6 +37,17 @@ Column {
             color: Theme.mutedText
             font { family: Theme.fontFamily; pixelSize: 12 }
         }
+    }
+    ListRow {
+        readonly property bool isPending: Updates.count > 0 && !Updates.isBusy
+        width: parent.width
+        glyph: Updates.wasChecked && Updates.count === 0 && !Updates.isBusy ? "check" : "restart"
+        title: Updates.isBusy ? Translations.t.updates.updating : Updates.wasChecked && Updates.count === 0 ? Translations.t.updates.upToDate : Translations.t.updates.name
+        status: isPending ? "" : Updates.isBusy ? Updates.stepText : Updates.checkedText
+        detail: isPending ? Updates.summary : ""
+        detailColor: Theme.accentText
+        endGlyph: "chevron-right"
+        onClicked: root.updatesRequested()
     }
     Hint { width: parent.width; height: 80; text: Translations.t.aboutText }
 }

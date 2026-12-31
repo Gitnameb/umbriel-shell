@@ -19,17 +19,13 @@ import urllib.request
 
 sys.dont_write_bytecode = True
 import install_common as common
-from install_common import flatpak_errors, run, talk
+from install_common import flatpak_errors, rows_of, run, talk
 
 ENTRY = "umbriel-flatpak-install.desktop"
 KINDS = ["x-scheme-handler/flatpak+https", "application/vnd.flatpak.ref"]
 FLATHUB = "https://dl.flathub.org/repo"
 FLATHUB_API = "https://flathub.org/api/v2"
 LARGEST = 4 * 1024 * 1024
-UNITS = {"bytes": 1, "byte": 1, "kB": 1000, "MB": 1000 ** 2, "GB": 1000 ** 3}
-# " 3.     org.gnome.Platform     51     i     flathub     < 435.0 MB (partial)"
-ROW = re.compile(r"^\s*(\d+)\.\s+(?:\[.\]\s+)?(\S+)\s+(\S+)\s+([iur])\S*\s+\S+(?:\s+<?\s*([\d.,]+)\s*(\w+))?", re.M)
-PROGRESS = re.compile(r"(?:Installing|Updating)(?: (\d+)/(\d+))?…[^%\r\n]*?(\d+)%")
 
 
 def fetch(address, seconds=8):
@@ -75,14 +71,6 @@ def place_of(reference):
         if address.rstrip("/") == reference.get("Url", "").rstrip("/"):
             return name, "--user" if "user" in options.split(",") else "--system"
     return "", "--system"
-
-
-def rows_of(text):
-    """What it is going to do: { number: (id, is it an update, bytes to download) }"""
-    result = {}
-    for number, name, _, action, size, unit in ROW.findall(text):
-        result[int(number)] = (name, action == "u", float(size.replace(",", ".") or 0) * UNITS.get(unit, 0) if size else 0)
-    return result
 
 
 def about_flathub(name):
@@ -179,19 +167,7 @@ def install(link):
         # The place is added too, for the program to be updated.
         action = ["install", scope, "--from", reference["path"]]
 
-    def on_text(piece, text):
-        found = PROGRESS.findall(piece)
-        if not found:
-            return
-        number, total, percent = (int(value or 1) for value in found[-1])
-        rows = rows_of(text)
-        # Each one counts for what it downloads.
-        weights = [max(rows[key][2], 100000) if key in rows else 100000 for key in range(1, total + 1)]
-        done = sum(weights[:number - 1]) + weights[number - 1] * percent / 100
-        state.set(step="downloading", package=rows[number][0] if number in rows else name, number=number, total=total,
-                  progress=max(state.values["progress"], done / sum(weights)))
-
-    code, text = talk(["flatpak", *action], ["Proceed with these changes", "remote be kept"], on_text)
+    code, text = talk(["flatpak", *action], ["Proceed with these changes", "remote be kept"], common.flatpak_progress(state, name))
     if code == 0:
         state.set(True, step="done", progress=1)
         return

@@ -41,7 +41,7 @@ BarMenu {
             }
         }
         // It closes the menu by itself, and the launcher has to stay.
-        Option { glyph: "gear"; text: Translations.t.pinOptions; onClicked: Menus.openPage("pinnedApps") }
+        Option { glyph: "gear"; text: Translations.t.pinOptions; onClicked: Menus.openSettings("pinnedApps") }
         Option {
             glyph: "pin"
             text: Translations.t.unpinApp

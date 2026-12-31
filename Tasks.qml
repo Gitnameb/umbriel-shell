@@ -2,19 +2,23 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// What is being done now and how far it is: what ProgramInstaller.qml installs, what programs tell as they would to the icons of
+// What is being done now and how far it is: what ProgramInstaller.qml and Updates.qml install, what programs tell as they would to the icons of
 // Ubuntu or KDE (usage-watch.py listens), and the notifications that have a progress. NotificationList.qml shows it, and the bell a ring.
 Singleton {
     id: root
     // { title, detail, icon, progress }, or null.
     property var installation: null
     signal installationOpened()
+    readonly property var update: Updates.task
 
     // Each one is { app, title, detail, icon, progress, notification }, by a key that lasts as long as the task.
     readonly property var all: {
         const tasks = {};
         if (installation) {
             tasks.installation = installation;
+        }
+        if (update) {
+            tasks.update = update;
         }
         for (const id in InUse.tasks) {
             const { progress, count } = InUse.tasks[id];
@@ -36,6 +40,8 @@ Singleton {
         const task = all[key];
         if (key === "installation") {
             installationOpened();
+        } else if (key === "update") {
+            Menus.openSettings("updates");
         } else if (task?.notification) {
             Notifications.activate(task.notification);
         } else if (task) {

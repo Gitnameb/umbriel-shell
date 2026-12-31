@@ -18,7 +18,7 @@ import tempfile
 
 sys.dont_write_bytecode = True
 import install_common as common
-from install_common import run
+from install_common import errors_of, run
 
 ENTRY = "umbriel-deb-install.desktop"
 KINDS = ["application/vnd.debian.binary-package", "application/x-deb"]
@@ -41,8 +41,8 @@ before=$(dpkg-query -W -f '${db:Status-Status}' "$name" 2>/dev/null)
 case "$before" in installed) ;; *) before= ;; esac
 export LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive
 [ -z "$(ls /var/lib/dpkg/updates 2>/dev/null)" ] || dpkg --configure -a >&2
-[ "$how" != "update-lists" ] || apt-get -o DPkg::Lock::Timeout=60 update >&2 || true
-apt-get -y --no-remove --allow-downgrades --reinstall -o DPkg::Lock::Timeout=60 -o APT::Status-Fd=3 \
+[ "$how" != "update-lists" ] || apt-get -o DPkg::Lock::Timeout=600 update >&2 || true
+apt-get -y --no-remove --allow-downgrades --reinstall -o DPkg::Lock::Timeout=600 -o APT::Status-Fd=3 \
     -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold install "$copy" </dev/null
 code=$?
 [ "$code" != 0 ] || exit 0
@@ -166,10 +166,6 @@ def installed():
     return dict(line.split()[1:3] for line in lines if line.startswith("installed "))
 
 
-def errors_of(text):
-    return [line[2:].strip() for line in text.splitlines() if line.startswith("E:")][:3]
-
-
 def install(file, total):
     state = common.State()
     state.set(True, file=file, step="asking", package="", number=0, total=0, progress=0, errors=[])
@@ -179,28 +175,7 @@ def install(file, total):
     lists = "update-lists" if total else "as-they-are"
     with tempfile.TemporaryFile("w+") as errors:
         process = subprocess.Popen(["pkexec", "/bin/sh", "-c", INSTALL, "sh", digest, lists, file], stdout=subprocess.PIPE, stderr=errors, text=True, errors="replace")
-        downloads, reasons = {}, []
-        for line in process.stdout:
-            # The file itself comes from a folder, and does not count.
-            # Get:1 http://deb.debian.org/debian trixie/main amd64 cowsay all 3.03 [21 kB]
-            found = re.match(r"Get:(\d+) [^/\s]\S* \S+ \S+ (\S+) ", line)
-            kind, _, rest = line.partition(":")
-            if found:
-                downloads[found.group(1)] = found.group(2)
-                state.set(True, step="downloading", package=found.group(2), number=len(downloads), total=total)
-            elif kind == "dlstatus" and rest.count(":") >= 2:
-                # Half of the bar, if there is something to download.
-                state.set(progress=float(rest.split(":")[1]) / 200 if downloads else 0)
-            elif kind == "pmstatus" and rest.count(":") >= 2:
-                package, percent = rest.split(":")[0], float(re.search(r":([\d.]+):", rest).group(1))
-                if package == "dpkg-exec":
-                    package = ""
-                start = 0.5 if downloads else 0
-                state.set(step="installing", package=package or state.values["package"], number=0, total=0, progress=start + percent / 100 * (1 - start))
-            elif kind == "pmerror" and rest.count(":") >= 2:
-                reasons.append(f"{rest.split(':')[0]}: {rest.split(':', 2)[2].strip()}")
-            elif state.values["step"] == "asking":
-                state.set(True, step="preparing")
+        reasons = common.follow_apt(process.stdout, state, total)
         code = process.wait()
         errors.seek(0)
         wrong = errors_of(errors.read())

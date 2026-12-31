@@ -35,7 +35,7 @@ exec 3>&1
 export LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive
 planned=$(apt-get -s remove "$@" | sed -n 's/^Remv \([^ ]*\).*/\1/p' | sort)
 [ "$planned" = "$(printf '%s\n' "$@" | sort)" ] || { echo "E: Something has changed meanwhile" >&2; exit 1; }
-apt-get -y -o DPkg::Lock::Timeout=60 -o APT::Status-Fd=3 remove "$@" </dev/null
+apt-get -y -o DPkg::Lock::Timeout=600 -o APT::Status-Fd=3 remove "$@" </dev/null
 """
 
 

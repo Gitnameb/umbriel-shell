@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## The pin options of a window opened an empty page
+
+2026-12-31 · `WindowMenu.qml`, `Menus.qml`
+
+- **What.** "Pin options", in the menu of a window, showed a page with nothing.
+- **Why.** `Menus.openPage()` is for the quick settings, and that page belongs to the settings.
+- **How.** `Menus.openSettings()`, which the notification of the updates uses too.
+
 ## Programs that open with the session seemed not to
 
 2026-12-31 · `autostart.py`, `usage-watch.py`

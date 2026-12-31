@@ -1,4 +1,4 @@
-"""What deb-install.py, flatpak-install.py and remove-program.py share. ProgramInstaller.qml shows what they say."""
+"""What deb-install.py, flatpak-install.py, remove-program.py and updates.py share. ProgramInstaller.qml and Updates.qml show what they say."""
 import fcntl
 import hashlib
 import json
@@ -18,6 +18,10 @@ CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.
 RUNTIME = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir(), "umbriel-edit-install")
 STATE = os.path.join(RUNTIME, "state.json")
 ENGLISH = dict(os.environ, LC_ALL="C.UTF-8")
+UNITS = {"bytes": 1, "byte": 1, "kB": 1000, "MB": 1000 ** 2, "GB": 1000 ** 3}
+# " 3.     org.gnome.Platform     51     i     flathub     < 435.0 MB (partial)"
+ROW = re.compile(r"^\s*(\d+)\.\s+(?:\[.\]\s+)?(\S+)\s+(\S+)\s+([iur])\S*\s+\S+(?:\s+<?\s*([\d.,]+)\s*(\w+))?", re.M)
+PROGRESS = re.compile(r"(?:Installing|Updating)(?: (\d+)/(\d+))?…[^%\r\n]*?(\d+)%")
 
 
 def run(*command):
@@ -39,8 +43,8 @@ def keep_icon(content, extension):
 
 
 class State:
-    def __init__(self):
-        self.path, self.values, self.last = STATE, {}, 0
+    def __init__(self, path=STATE):
+        self.path, self.values, self.last = path, {}, 0
         os.makedirs(RUNTIME, mode=0o700, exist_ok=True)
 
     def set(self, force=False, **values):
@@ -79,6 +83,61 @@ def talk(command, accepts, on_text):
             os.write(terminal, b"0\n" if "[0-" in question.group() else b"y\n" if is_runtime or is_expected else b"n\n")
         on_text(piece, text)
     return os.waitstatus_to_exitcode(os.waitpid(child, 0)[1]), text
+
+
+def errors_of(text):
+    return [line[2:].strip() for line in text.splitlines() if line.startswith("E:")][:3]
+
+
+def follow_apt(lines, state, total, share=1):
+    """Tells how apt goes, from what it says there, and gives back what went wrong. "share" is how much of the bar is for it."""
+    downloads, reasons = {}, []
+    for line in lines:
+        # What comes from a folder does not count.
+        # Get:1 http://deb.debian.org/debian trixie/main amd64 cowsay all 3.03 [21 kB]
+        found = re.match(r"Get:(\d+) [^/\s]\S* \S+ \S+ (\S+) ", line)
+        kind, _, rest = line.partition(":")
+        if found:
+            downloads[found.group(1)] = found.group(2)
+            state.set(True, step="downloading", package=found.group(2), number=len(downloads), total=total)
+        elif kind == "dlstatus" and rest.count(":") >= 2:
+            # Half of the bar, if there is something to download.
+            state.set(progress=share * float(rest.split(":")[1]) / 200 if downloads else 0)
+        elif kind == "pmstatus" and rest.count(":") >= 2:
+            package, percent = rest.split(":")[0], float(re.search(r":([\d.]+):", rest).group(1))
+            if package == "dpkg-exec":
+                package = ""
+            start = 0.5 if downloads else 0
+            state.set(step="installing", package=package or state.values["package"], number=0, total=0, progress=share * (start + percent / 100 * (1 - start)))
+        elif kind == "pmerror" and rest.count(":") >= 2:
+            reasons.append(f"{rest.split(':')[0]}: {rest.split(':', 2)[2].strip()}")
+        elif state.values["step"] == "asking":
+            state.set(True, step="preparing")
+    return reasons
+
+
+def rows_of(text):
+    """What it is going to do: { number: (id, is it an update, bytes to download) }"""
+    result = {}
+    for number, name, _, action, size, unit in ROW.findall(text):
+        result[int(number)] = (name, action == "u", float(size.replace(",", ".") or 0) * UNITS.get(unit, 0) if size else 0)
+    return result
+
+
+def flatpak_progress(state, name="", start=0, end=1):
+    """For talk(): tells how flatpak goes, between those two points of the bar."""
+    def on_text(piece, text):
+        found = PROGRESS.findall(piece)
+        if not found:
+            return
+        number, total, percent = (int(value or 1) for value in found[-1])
+        rows = rows_of(text)
+        # Each one counts for what it downloads.
+        weights = [max(rows[key][2], 100000) if key in rows else 100000 for key in range(1, total + 1)]
+        done = sum(weights[:number - 1]) + weights[number - 1] * percent / 100
+        state.set(step="downloading", package=rows[number][0] if number in rows else name, number=number, total=total,
+                  progress=max(state.values["progress"], start + (end - start) * done / sum(weights)))
+    return on_text
 
 
 def flatpak_errors(text):
