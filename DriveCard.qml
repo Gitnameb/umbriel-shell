@@ -84,7 +84,7 @@ Rectangle {
                 height: Math.max(48, words.implicitHeight + 16)
                 // The color of its piece of the bar.
                 Rectangle {
-                    visible: row.disk !== null && !row.disk.isLocked
+                    visible: row.disk ? !row.disk.isLocked : row.isDim
                     x: 17
                     anchors.verticalCenter: parent.verticalCenter
                     width: 14
@@ -93,12 +93,12 @@ Rectangle {
                     color: Disks.toneOf(root.drive, row.index)
                 }
                 Glyph {
-                    visible: row.disk === null || row.disk.isLocked
+                    visible: row.disk ? row.disk.isLocked : !row.isDim
                     x: 15
                     anchors.verticalCenter: parent.verticalCenter
                     size: 18
-                    color: row.disk ? Disks.toneOf(root.drive, row.index) : row.isDim ? Theme.mutedText : Theme.text
-                    name: row.disk ? "lock" : ({ boot: "power", swap: "memory", other: "info" })[row.part.state] ?? "plus"
+                    color: row.disk ? Disks.toneOf(root.drive, row.index) : Theme.text
+                    name: row.disk ? "lock" : "plus"
                 }
                 Column {
                     id: words
