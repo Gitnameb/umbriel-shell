@@ -16,7 +16,7 @@ Column {
             width: root.width
             first: index === 0
             last: index === root.apps.length - 1
-            icon: Quickshell.iconPath(modelData.icon, "application-x-executable")
+            icon: Icons.ofApp(modelData.icon)
             title: modelData.name
             active: DefaultApps.chosen(root.kind)?.id === modelData.id
             endGlyph: active ? "check" : ""

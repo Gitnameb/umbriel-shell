@@ -82,7 +82,7 @@ Singleton {
         return DesktopEntries.heuristicLookup(notification.desktopEntry || notification.appName);
     }
     function appIcon(notification) {
-        return Quickshell.iconPath(notification.appIcon, true) || Quickshell.iconPath(appOf(notification)?.icon ?? "", true);
+        return Icons.path(notification.appIcon) || Icons.path(appOf(notification)?.icon ?? "");
     }
     // Icon of Glyph.qml that the shell asks for in its own notifications.
     function glyph(notification) {

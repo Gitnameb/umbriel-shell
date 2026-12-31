@@ -264,7 +264,7 @@ PanelWindow {
                                 required property var modelData
                                 padding: 4
                                 color: hovered ? Qt.lighter(Theme.tray, 1.4) : "transparent"
-                                icon: modelData.icon
+                                icon: Icons.ofTray(modelData.icon)
                                 active: trayMenu.visible
                                 buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                                 onClicked: event => {

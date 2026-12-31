@@ -27,7 +27,7 @@ Column {
                 width: root.width
                 first: index === 0
                 last: index === PinnedApps.installed.length - 1
-                icon: Quickshell.iconPath(app?.icon ?? "", "application-x-executable")
+                icon: Icons.ofApp(app?.icon ?? "")
                 title: PinnedApps.name(modelData)
                 status: Translations.t.workspace.arg(modelData.workspace)
                 endGlyph: "chevron-right"

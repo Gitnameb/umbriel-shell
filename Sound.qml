@@ -39,7 +39,7 @@ Singleton {
             // Such as "brave", of brave-browser.
             ?? (program && !isRunner ? DesktopEntries.applications.values.find(app => app.id.toLowerCase().startsWith(`${program.toLowerCase()}-`)) : null);
         const title = entry?.name || (isBorrowed ? program : name) || program || properties["media.name"] || properties["node.name"] || "";
-        const icon = Quickshell.iconPath(entry?.icon ?? "", true) || Quickshell.iconPath(properties["application.icon-name"] ?? "", true);
+        const icon = Icons.path(entry?.icon ?? "") || Icons.path(properties["application.icon-name"] ?? "");
         return { id: entry?.id ?? title.toLowerCase(), name: title, icon: icon || Quickshell.iconPath("application-x-executable") };
     }
 }

@@ -20,7 +20,7 @@ Singleton {
             const { progress, count } = InUse.tasks[id];
             const app = Apps.ofWindow(id);
             tasks[`app:${id}`] = { appId: id, app: "", title: app?.name ?? id, detail: count > 0 ? Translations.t.tasksInProgress.arg(count) : "",
-                icon: Quickshell.iconPath(app?.icon ?? "", true), progress };
+                icon: Icons.path(app?.icon ?? ""), progress };
         }
         for (const notification of Notifications.ongoing) {
             tasks[`notification:${notification.id}`] = { notification, app: notification.appName, title: notification.summary, detail: notification.body,

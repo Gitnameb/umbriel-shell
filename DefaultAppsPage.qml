@@ -17,7 +17,7 @@ Column {
             width: root.width
             first: index === 0
             last: index === DefaultApps.kinds.length - 1
-            icon: Quickshell.iconPath(app?.icon ?? "", "application-x-executable")
+            icon: Icons.ofApp(app?.icon ?? "")
             title: Translations.t.defaultKinds[modelData]
             status: app?.name ?? (enabled ? "" : Translations.t.noneInstalled)
             enabled: (DefaultApps.found[modelData]?.apps.length ?? 1) > 0

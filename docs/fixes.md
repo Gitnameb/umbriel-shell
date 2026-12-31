@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## A program just installed had no icon
+
+2026-12-31 · `Icons.qml`
+
+- **What.** Its icon was missing from the menu, the bar and the tray until the shell started again.
+- **Why.** Qt remembers which icons do not exist, and does not look again.
+- **How.** When there is a new program whose icon Qt does not find, the shell looks for it in the folders of the icons.
+
 ## Links and files that the browser could not open
 
 2026-12-31 · `install_common.py`, `edit-as-admin.py`
