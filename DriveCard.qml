@@ -30,7 +30,7 @@ Rectangle {
         x: 46
         y: 10
         opacity: root.dim
-        width: parent.width - 134
+        width: parent.width - 172
         spacing: 1
         Line { text: Disks.driveName(root.drive); color: Theme.text; font { pixelSize: Theme.fontSize; weight: Font.DemiBold } }
         Line { text: [Translations.size(root.drive.size), root.parts[0]?.state === "blank" ? root.texts.noFormat : "", root.drive.health === "bad" ? root.texts.healthBad : ""].filter(t => t !== "").join(" · "); color: root.drive.health === "bad" ? Theme.warning : Theme.mutedText }
@@ -39,13 +39,25 @@ Rectangle {
         anchors { right: parent.right; rightMargin: 8 }
         y: 9
         spacing: 4
-        // All of it at once. With a single part, its own button does it.
+        // All of it at once.
         IconButton {
-            visible: root.drive.isExternal && root.disks.length > 1 && root.disks.some(d => (d?.path ?? "") !== "")
+            visible: root.drive.isExternal && root.disks.some(d => (d?.path ?? "") !== "")
             enabled: !root.isWorking
             glyph: "eject"
+            hint: root.texts.ejectAll.arg(Disks.driveName(root.drive))
             quiet: true
             onClicked: Disks.ejectDrive(root.drive)
+        }
+        IconButton {
+            readonly property var disk: root.disks.find(d => d?.canTurnOff) ?? null
+            visible: disk !== null
+            enabled: !root.isWorking
+            glyph: "power"
+            hint: root.texts.turnOff
+            hintDetail: root.texts.turnOffAbout
+            quiet: true
+            opacity: hovered || activeFocus ? 1 : root.dim
+            onClicked: Disks.turnOff(disk, Disks.driveName(root.drive))
         }
         IconButton {
             glyph: "gear"
@@ -142,8 +154,8 @@ Rectangle {
                     id: buttons
                     anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                     spacing: 4
-                    IconButton { visible: row.isMounted; enabled: !(Disks.working[row.part.disk] ?? false); glyph: "folder"; onClicked: Disks.open(row.disk) }
-                    IconButton { visible: row.disk !== null && !row.isMounted; enabled: !root.isWorking && !(Disks.working[row.part.disk] ?? false); glyph: "mount"; onClicked: Disks.mount(row.disk) }
+                    IconButton { visible: row.isMounted; enabled: !(Disks.working[row.part.disk] ?? false); glyph: "folder"; hint: Translations.t.open; onClicked: Disks.open(row.disk) }
+                    IconButton { visible: row.disk !== null && !row.isMounted; enabled: !root.isWorking && !(Disks.working[row.part.disk] ?? false); glyph: "mount"; hint: row.disk?.isLocked ? root.texts.unlock : root.texts.mount; onClicked: Disks.mount(row.disk) }
                     PillButton {
                         readonly property bool isNew: ["free", "blank", "raw"].includes(row.part.state)
                         visible: !row.disk && (isNew && (row.part.canUse ?? true))
@@ -157,7 +169,7 @@ Rectangle {
                         text: row.part.state === "free" ? root.texts.use : root.texts.prepare
                         onClicked: root.prepareRequested({ action: ({ free: "space", blank: "whole", raw: "raw" })[row.part.state], drive: root.drive, part: row.part })
                     }
-                    IconButton { visible: row.isMounted && row.disk.isExternal; glyph: "eject"; quiet: true; onClicked: Disks.close(row.disk) }
+                    IconButton { visible: row.isMounted && row.disk.isExternal; glyph: "eject"; quiet: true; hint: root.texts.unmount; onClicked: Disks.close(row.disk) }
                     IconButton { visible: row.disk !== null && !row.disk.isSystem && !row.disk.isLocked; glyph: "gear"; quiet: true; opacity: hovered || activeFocus ? 1 : row.dim; onClicked: root.diskChosen(row.disk.id) }
                 }
             }

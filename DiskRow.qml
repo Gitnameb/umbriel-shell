@@ -52,14 +52,26 @@ Rectangle {
         anchors { right: parent.right; rightMargin: 8 }
         y: 10
         spacing: 4
-        IconButton { visible: root.isMounted; enabled: !root.isWorking; glyph: "folder"; onClicked: Disks.open(root.disk) }
-        IconButton { visible: !root.isMounted; enabled: !root.isWorking; glyph: "mount"; onClicked: Disks.mount(root.disk) }
+        IconButton { visible: root.isMounted; enabled: !root.isWorking; glyph: "folder"; hint: Translations.t.open; onClicked: Disks.open(root.disk) }
+        IconButton { visible: !root.isMounted; enabled: !root.isWorking; glyph: "mount"; hint: root.disk.isLocked ? root.texts.unlock : root.texts.mount; onClicked: Disks.mount(root.disk) }
         IconButton {
             visible: root.disk.isExternal && root.isMounted
             enabled: !root.isWorking
             glyph: "eject"
+            hint: root.texts.unmount
             quiet: true
             onClicked: Disks.close(root.disk)
+        }
+        // Here it is all of the memory. In the menu of the bar there is less room.
+        IconButton {
+            visible: root.hasOptions && root.disk.canTurnOff
+            enabled: !root.isWorking
+            glyph: "power"
+            hint: root.texts.turnOff
+            hintDetail: root.texts.turnOffAbout
+            quiet: true
+            opacity: hovered || activeFocus ? 1 : root.dim
+            onClicked: Disks.turnOff(root.disk)
         }
         IconButton {
             visible: root.hasOptions

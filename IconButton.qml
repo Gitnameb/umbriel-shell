@@ -10,6 +10,9 @@ Rectangle {
     property bool isChosen: false
     readonly property bool hovered: mouse.containsMouse
     property color tint: Theme.text
+    // Its name, on hover, and something else about it.
+    property string hint: ""
+    property string hintDetail: ""
     signal clicked()
 
     implicitWidth: 34
@@ -21,4 +24,8 @@ Rectangle {
     Keys.onPressed: event => KeyNav.handle(root, event, () => root.clicked())
     Glyph { id: icon; anchors.centerIn: parent; size: 18; color: root.quiet && !mouse.containsMouse && !root.activeFocus ? Theme.mutedText : root.tint }
     MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.clicked() }
+    Loader {
+        active: root.hint !== "" && root.hovered
+        sourceComponent: Tooltip { anchorItem: root; visible: true; text: root.hint; detail: root.hintDetail }
+    }
 }

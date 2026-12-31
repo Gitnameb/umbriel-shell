@@ -8,7 +8,7 @@ What went wrong, why, and how it was solved, newest first. For whoever touches t
 
 - **What.** After ejecting it, it was not in the list until it was unplugged and plugged in again.
 - **Why.** Ejecting also cut its power, and for the computer it was not there any more.
-- **How.** It is only closed, and stays in the list. Turning it off is in its options.
+- **How.** It is only closed, and stays in the list. Turning it off is another button.
 
 ## The pin options of a window opened an empty page
 

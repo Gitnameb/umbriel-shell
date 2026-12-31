@@ -66,15 +66,6 @@ Column {
         onClicked: root.isMounted ? Disks.unmount(root.disk) : Disks.mount(root.disk)
     }
     ListRow {
-        visible: root.disk?.canTurnOff ?? false
-        width: parent.width
-        enabled: !root.isWorking
-        glyph: "power"
-        title: root.texts.turnOff
-        status: root.texts.turnOffAbout
-        onClicked: Disks.turnOff(root.disk)
-    }
-    ListRow {
         visible: root.disk !== null && root.disk.canBoot && !root.disk.isSystem
         width: parent.width
         enabled: !root.isWorking

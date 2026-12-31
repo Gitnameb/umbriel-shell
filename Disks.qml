@@ -193,8 +193,10 @@ Singleton {
             }
         });
     }
-    function turnOff(disk) {
-        const name = nameOf(disk);
+    // All of the memory where it is, which is not in the list any more.
+    function turnOff(disk, shownName) {
+        const name = shownName ?? nameOf(disk);
+        all.filter(d => d.drive === disk.drive).forEach(d => forget(d.id));
         act(disk, ["turn-off", disk.id], result => {
             if (result.error === "") {
                 tell(name, texts.canBeTaken);
