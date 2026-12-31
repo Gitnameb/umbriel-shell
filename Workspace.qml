@@ -17,8 +17,12 @@ Rectangle {
     readonly property var apps: showsWindows ? [] : windows.map(id => Umbriel.windows.find(w => w.id === id)?.app_id ?? "")
         .map(id => ({ id, app: Apps.ofWindow(id) }))
 
-    implicitWidth: Math.max(28, row.implicitWidth + 12)
-    implicitHeight: 28
+    // The one on screen stands out: as tall as the launcher button and the clock, with room for larger icons.
+    readonly property int size: info.active ? 34 : 28
+    readonly property int iconSize: 22
+    implicitWidth: Math.max(size, row.implicitWidth + 10)
+    implicitHeight: size
+    Behavior on implicitHeight { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
     radius: Theme.radius
     color: info.active || mouse.containsMouse ? Theme.highlight : "transparent"
 
@@ -49,8 +53,8 @@ Rectangle {
             visible: !root.showsWindows
             anchors.verticalCenter: parent.verticalCenter
             text: root.info.name ?? ""
-            color: root.info.active ? Theme.accent : root.info.occupied ? Theme.text : Theme.mutedText
-            font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
+            color: root.info.active ? Theme.accentText : root.info.occupied ? Theme.text : Theme.mutedText
+            font { family: Theme.fontFamily; pixelSize: Theme.fontSize + (root.info.active ? 3 : 0); weight: root.info.active ? Font.DemiBold : Font.Normal }
         }
         Repeater {
             model: ScriptModel { values: root.showsWindows ? root.icons : [] }
@@ -69,16 +73,16 @@ Rectangle {
                 z: area.isDragging ? 1 : 0
                 // What it is playing, if anything: the wheel moves its volume.
                 readonly property var sound: AppSounds.ofWindow(windowInfo)
-                width: 24
-                height: 28
+                width: root.iconSize + 6
+                height: root.size
 
                 Image {
                     id: picture
                     anchors.centerIn: parent
                     anchors.horizontalCenterOffset: area.isDragging ? area.shift : 0
-                    width: 18
-                    height: 18
-                    sourceSize: Qt.size(36, 36)
+                    width: root.iconSize
+                    height: root.iconSize
+                    sourceSize: Qt.size(2 * root.iconSize, 2 * root.iconSize)
                     source: Icons.ofWindow(icon.app, icon.appId)
                     opacity: icon.windowInfo.minimized || icon.isClosed ? 0.4 : 1
                     SequentialAnimation on opacity {
