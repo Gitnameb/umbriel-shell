@@ -57,11 +57,14 @@ fi
 # The applications are only installed the first time: if someone removes one, updating does not bring it back.
 if [ -e /usr/local/bin/umbriel ]; then first=; else first=1; fi
 # As in the documentation of Brave: https://brave.com/linux/
-if [ -n "$first" ] && ! grep -qs 'brave-browser-apt-release' /etc/apt/sources.list.d/*; then
+# Uninstalling Brave leaves its repository without the key, and then it is put again.
+key=/usr/share/keyrings/brave-browser-archive-keyring.gpg
+brave_repository() { grep -qs 'brave-browser-apt-release' /etc/apt/sources.list.d/*; }
+if [ -n "$first" ] && { [ ! -e "$key" ] || ! brave_repository; }; then
     download=$(mktemp -d)
     if run wget -q -P "$download" https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg; then
-        run install -m 644 "$download/brave-browser-archive-keyring.gpg" /usr/share/keyrings/brave-browser-archive-keyring.gpg
-        put /etc/apt/sources.list.d/brave-browser-release.sources <<'END'
+        run install -m 644 "$download/brave-browser-archive-keyring.gpg" "$key"
+        brave_repository || put /etc/apt/sources.list.d/brave-browser-release.sources <<'END'
 Types: deb
 URIs: https://brave-browser-apt-release.s3.brave.com
 Suites: stable
@@ -92,9 +95,9 @@ set -- "$@" gvfs gvfs-backends
 apt_install "$@"
 # Those that Debian 13 has too old, or does not have.
 apt_new quickshell xdg-desktop-portal-umbriel
-# The terminal, the file manager and the browser. The desktop works without them: if one cannot be installed, the rest goes on.
+# The terminal, the file manager, the browser, and the text editor with the terminal that it has inside. The desktop works without them: if one cannot be installed, the rest goes on.
 if [ -n "$first" ]; then
-    for app in foot luciole brave-origin; do
+    for app in foot luciole brave-origin kate konsole-kpart; do
         run apt-get install -y --no-install-recommends "$app" \
             || say "$app could not be installed. Later: sudo apt install $app" "No se pudo instalar $app. Más tarde: sudo apt install $app"
     done
@@ -103,6 +106,7 @@ fi
 put /etc/xdg/umbriel-mimeapps.list <<'END'
 [Default Applications]
 inode/directory=dev.noctalia.luciole.desktop
+text/plain=org.kde.kate.desktop
 x-scheme-handler/http=brave-origin.desktop
 x-scheme-handler/https=brave-origin.desktop
 text/html=brave-origin.desktop
