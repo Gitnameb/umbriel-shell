@@ -4,7 +4,7 @@ import QtQuick
 Rectangle {
     id: root
     // As "#rrggbb".
-    property string value: "#7aa3ff"
+    property string value: "#6594fa"
     // Under the code, if there is something to tell.
     property string note: ""
     signal picked(string value)

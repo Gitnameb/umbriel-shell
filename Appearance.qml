@@ -9,14 +9,14 @@ Singleton {
     property bool isLockScreen: false
     readonly property bool isLight: !isLockScreen && (Settings.theme === "light" || Settings.theme === "automatic" && !Sun.isDown)
 
-    // All of them as light as the default one, so that they read well on dark and dark text reads well on them. None is
-    // close to the yellow and red of the warnings. In the light theme, the same ones as dark as white text on them needs.
+    // In the order of the rainbow, with hues as far from each other as eight of them can be, and not too close to the yellow
+    // and red of the warnings. Dark text reads well on them, and in the light theme, where they are darker, white text.
     readonly property var palette: isLight ? ({
-        blue: "#3565d4", violet: "#7550d6", pink: "#bd3a89", orange: "#b3541a",
-        green: "#2c7d3f", teal: "#127a72", sky: "#1b75aa", gray: "#5b606e"
+        blue: "#2251c6", teal: "#06717a", green: "#247631", sand: "#736131",
+        copper: "#a04917", rose: "#a91d60", violet: "#7530ae", gray: "#555861"
     }) : ({
-        blue: "#7aa3ff", violet: "#b497ff", pink: "#f28cc8", orange: "#f59b6c",
-        green: "#79c98a", teal: "#4fc7b5", sky: "#5dbcec", gray: "#b4b8c4"
+        blue: "#6594fa", teal: "#56c4ca", green: "#75cc7c", sand: "#e1d09d",
+        copper: "#ec915c", rose: "#e980b1", violet: "#b883e6", gray: "#b4b7bf"
     })
     readonly property bool isAutomatic: Settings.accent === "automatic"
     // Any other one, as "#rrggbb".
@@ -101,19 +101,13 @@ Singleton {
         }
         return result.toString();
     }
-    // Umbriel's own color is the default one, so that one leaves its configuration alone.
     function sendAccent() {
         if (!Umbriel.isReady || !Settings.isLoaded || isLockScreen) {
             return;
         }
         for (const key of ["border.focused", "accent_primary", "overview.badge", "tab_bar.active"]) {
-            if (Settings.accent !== "blue") {
-                Umbriel.setConfig(`colors.${key}`, accent);
-            } else if (saved.sent !== "") {
-                Umbriel.unsetConfig(`colors.${key}`);
-            }
+            Umbriel.setConfig(`colors.${key}`, accent);
         }
-        saved.sent = Settings.accent === "blue" ? "" : accent;
     }
 
     function sendBlur() {
@@ -149,7 +143,7 @@ Singleton {
     readonly property string wantedBlur: [Umbriel.isReady, Settings.isLoaded, hasBackdrop, isBlurred, blurRadius, opacity, Settings.showWindowsBehind].join()
     // Not restarted, so that it also changes while the slider moves.
     onWantedBlurChanged: blurDelay.start()
-    readonly property string wanted: `${Umbriel.isReady} ${Settings.isLoaded} ${accent} ${Settings.accent === "blue"}`
+    readonly property string wanted: `${Umbriel.isReady} ${Settings.isLoaded} ${accent}`
     onWantedChanged: sendDelay.restart()
     Component.onCompleted: {
         sendDelay.restart();
@@ -166,12 +160,6 @@ Singleton {
             Settings.transparencyLevel = root.transparency;
             Settings.blurLevel = blur;
         }
-    }
-    PersistentProperties {
-        id: saved
-        reloadableId: "appearance"
-        // The accent Umbriel has from here; empty for its own.
-        property string sent: ""
     }
     ColorQuantizer {
         id: quantizer

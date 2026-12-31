@@ -104,6 +104,7 @@ Why things are the way they are, to know it before changing them. What went wron
 
 - **Icons of its own.** They do not depend on the icon theme and take any color. They are lines of the same width, and filled when it helps to tell them apart.
 - **Not every icon is rounded.** Some read better at a small size with straight corners, as there is more room inside.
+- **Eight accents, each clearly another.** There were three kinds of greenish blue, and green looked almost like teal. The hues are now spread around the rainbow, and for anything else there is the picker.
 - **The accent color can be left out of texts and icons.** Some are hard to read over some backgrounds. Buttons, sliders and switches keep it.
 - **The text has a shadow when the panels are transparent.** Without a color behind, it could not be read over some wallpapers. It can be turned off.
 - **Everything takes the same part of any screen.** The scale follows the resolution, unless one is written in the configuration of Umbriel.
