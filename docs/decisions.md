@@ -128,6 +128,7 @@ Why things are the way they are, to know it before changing them. What went wron
 - **The button of Flathub opens the same window.** Its name, icon and author are asked to flathub.org, only when the button is pressed. Flathub is not added to the system until something from it is installed.
 - **Only programs that tell their progress have a card.** Free Download Manager does. Brave does not, not even with libunity9 or as if this was KDE, and Arke only shows it in its window. Looking at their files to guess it would be fragile.
 - **Programs are removed from their own menu.** What others need, what the system needs and the only terminal are told before. The data of a Flatpak program only goes if it is chosen. What came in another way does not have the option, for it is not known what belongs to it.
+- **What Flathub leaves unused is offered after removing.** Flatpak only tells it exactly once the program is gone. It is a button, and not done on its own, for it can be over 1 GB to download again.
 - **The password window shows the command as it is.** A nicer text would have to be recognised by what it says, and any program could copy it to pass for ours.
 - **Umbriel comes already compiled.** It takes seconds and no tools. Compiling it stays as a choice, and is what happens where there is no package.
 - **Each part can be run on its own.** A failure tells how to go on, and `--dry-run` rehearses it without changing anything.

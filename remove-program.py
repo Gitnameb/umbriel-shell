@@ -6,6 +6,8 @@ remove-program.py info ID    what it is, and what would go with it, as JSON. It 
 remove-program.py remove ID PACKAGES keep|delete
                              removes it, and leaves how it goes in state.json, in the runtime folder. PACKAGES is the list that info gave,
                              as JSON: if it would be another one now, it does nothing. The last word is for the data of a Flatpak program
+remove-program.py clean SCOPE REFS
+                             removes what no Flatpak program uses any more. Both words are those that "remove" left in state.json
 """
 import concurrent.futures
 import glob
@@ -92,15 +94,18 @@ def is_last_terminal(package):
     return owners == {package}
 
 
-def size_of(folder):
-    total = 0
-    for place, _, files in os.walk(folder):
-        for name in files:
-            try:
-                total += os.lstat(os.path.join(place, name)).st_blocks * 512
-            except OSError:
-                pass
-    return total
+def size_of(*folders):
+    """Flatpak keeps what is equal only once, with several names: it is counted once too."""
+    files = {}
+    for folder in folders:
+        for place, _, names in os.walk(folder):
+            for name in names:
+                try:
+                    about = os.lstat(os.path.join(place, name))
+                except OSError:
+                    continue
+                files[about.st_dev, about.st_ino] = about.st_blocks * 512
+    return sum(files.values())
 
 
 def info_deb(package):
@@ -145,6 +150,18 @@ def info(entry):
             "dataSize": size_of(os.path.expanduser(f"~/.var/app/{name}")), "problem": ""}
 
 
+def unused_refs(scope):
+    """What no program of Flatpak uses any more, as it tells it. It is asked, and told no."""
+    text = common.talk(["flatpak", "uninstall", scope, "--unused"], [], lambda *_: None)[1]
+    return [f"{name}//{branch}" for name, branch in re.findall(r"^\s*\d+\.\s+(\S+)\s+(\S+)\s+r\s*$", text, re.M)]
+
+
+def clean(scope, refs):
+    if scope not in FLATPAK or not refs or unused_refs(scope) != refs:
+        return 1
+    return common.talk(["flatpak", "uninstall", scope, "--unused"], ["Proceed with these changes"], lambda *_: None)[0]
+
+
 def remove(entry, packages, deletes_data):
     state = common.State()
     kind, name = entries().get(entry, ("", ""))
@@ -174,7 +191,9 @@ def remove(entry, packages, deletes_data):
             errors = [line[2:].strip() for line in output.read().splitlines() if line.startswith("E:")][:3]
         is_cancelled = code in (126, 127)
     if code == 0:
-        state.set(True, step="done", progress=1)
+        refs = unused_refs(kind) if kind != "deb" else []
+        places = [run("flatpak", "info", kind, "--show-location", ref).stdout.strip() for ref in refs]
+        state.set(True, step="done", progress=1, scope=kind, unused=refs, unusedSize=size_of(*filter(None, places)))
     else:
         state.set(True, step="cancelled" if is_cancelled else "failed", errors=errors)
 
@@ -187,6 +206,8 @@ def main():
         print(json.dumps(info(words[1])))
     elif len(words) == 4 and words[0] == "remove":
         remove(words[1], json.loads(words[2]), words[3] == "delete")
+    elif len(words) == 3 and words[0] == "clean":
+        sys.exit(clean(words[1], json.loads(words[2])))
     else:
         sys.exit(__doc__)
 

@@ -31,6 +31,7 @@ Scope {
         if (!isBusy) {
             app = { name: newApp.name, icon: Icons.path(newApp.icon) };
             deletesData = false;
+            cleaning = "";
         }
         open("remove", newApp.id);
     }
@@ -82,6 +83,20 @@ Scope {
     Connections {
         target: Apps
         function onRemovalRequested(app) { scope.openRemoval(app); }
+    }
+    // What no program of Flatpak uses any more: "", "cleaning", "cleaned" or "failed".
+    property string cleaning: ""
+    Process {
+        id: cleaner
+        onExited: code => scope.cleaning = code === 0 ? "cleaned" : "failed"
+    }
+    function clean() {
+        if (cleaner.running || cleaning === "cleaned") {
+            return;
+        }
+        cleaning = "cleaning";
+        cleaner.command = [Quickshell.shellPath("remove-program.py"), "clean", progress.scope, JSON.stringify(progress.unused)];
+        cleaner.running = true;
     }
     // To go on following it if the shell reloads.
     readonly property string kept: isBusy ? JSON.stringify({ kind, file, about, app, progress: { step: "preparing" } }) : ""
@@ -376,6 +391,21 @@ Scope {
                         spacing: 8
                         Glyph { name: "check"; color: Theme.accentText }
                         Label { width: implicitWidth; color: Theme.text; text: root.isRemoval ? Translations.t.removedAbout : root.app ? Translations.t.setupInMenu : Translations.t.setupDone }
+                    }
+
+                    ListRow {
+                        visible: root.isRemoval && root.isDone && (scope.progress.unused ?? []).length > 0
+                        width: parent.width
+                        isPlain: true
+                        title: ({ cleaning: Translations.t.cleaning, cleaned: Translations.t.cleaned })[scope.cleaning] ?? Translations.t.unusedParts
+                        status: scope.cleaning === "failed" ? Translations.t.removeFailed : Translations.t.unusedPartsAbout.arg(Translations.size(scope.progress.unusedSize ?? 0))
+                        ShellButton {
+                            visible: scope.cleaning === "" || scope.cleaning === "failed"
+                            anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                            height: 34
+                            text: Translations.t.removeToo
+                            onClicked: scope.clean()
+                        }
                     }
 
                     // What went wrong, or what does not let it be installed.
