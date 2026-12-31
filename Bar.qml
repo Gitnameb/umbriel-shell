@@ -282,11 +282,21 @@ PanelWindow {
                     }
                 }
                 HardwareButton { shown: bar.shown && !bar.screensAreOff }
-                DisksButton { }
                 NetworkButton { }
                 SoundButton { }
                 BatteryButton { }
-                NotificationButton { onClicked: bar.launcherRequested("notifications") }
+                // What comes and goes, together.
+                Rectangle {
+                    implicitWidth: newsRow.implicitWidth
+                    implicitHeight: 28
+                    radius: Theme.radius
+                    color: "transparent"
+                    Row {
+                        id: newsRow
+                        DisksButton { }
+                        NotificationButton { onClicked: bar.launcherRequested("notifications") }
+                    }
+                }
             }
         }
         // Apart from the panel, or the shadow of its text would also fall on them.

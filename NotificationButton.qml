@@ -8,7 +8,6 @@ ShellButton {
     readonly property bool hasRing: Tasks.keys.length > 0
     iconScale: hasRing ? 14 / 18 : 1
     glyph: Notifications.doNotDisturb ? "bell-off" : "bell"
-    text: Notifications.unseen > 0 ? Notifications.unseen : ""
     textColor: Notifications.unseen > 0 ? Theme.accentText : Notifications.doNotDisturb ? Theme.mutedText : Theme.text
 
     // Around the icon.
@@ -32,6 +31,22 @@ ShellButton {
         }
         Arc { strokeColor: Qt.alpha(Theme.text, 0.25) }
         Arc { strokeColor: Theme.accent; part: Math.max(0.02, ring.shown) }
+    }
+    // On a corner of the bell, for the bar not to move with each one.
+    Rectangle {
+        visible: Notifications.unseen > 0
+        anchors { right: parent.right; top: parent.top; rightMargin: 2; topMargin: 2 }
+        width: Math.max(height, number.implicitWidth + 6)
+        height: 13
+        radius: 6.5
+        color: Theme.accent
+        Text {
+            id: number
+            anchors.centerIn: parent
+            text: Notifications.unseen > 9 ? "9+" : Notifications.unseen
+            color: Theme.background
+            font { family: Theme.fontFamily; pixelSize: 9; weight: Font.Bold }
+        }
     }
     Tooltip {
         anchorItem: root
