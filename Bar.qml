@@ -165,7 +165,8 @@ PanelWindow {
                     // Almost as tall as the bar, like the clock.
                     icon: Distro.logo
                     iconSize: 30
-                    padding: icon !== "" ? 4 : 8
+                    // A square.
+                    padding: icon !== "" ? 2 : 8
                     text: Distro.logo === "" ? Translations.t.applications : ""
                     onClicked: bar.launcherRequested("apps")
                     Tooltip {
