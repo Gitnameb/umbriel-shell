@@ -62,7 +62,7 @@ set -- dbus-user-session libpam-systemd polkitd pkexec xwayland \
     libgl1-mesa-dri libegl-mesa0 libgles2 mesa-vulkan-drivers mesa-va-drivers \
     pipewire-audio libasound2-plugins wireplumber rtkit xdg-desktop-portal xdg-desktop-portal-gtk
 # Network, Bluetooth and hardware
-set -- "$@" network-manager wpasupplicant dnsmasq-base wireless-regdb bluez bluez-obexd rfkill ddcutil brightnessctl upower power-profiles-daemon
+set -- "$@" network-manager network-manager-config-connectivity-debian wpasupplicant dnsmasq-base wireless-regdb bluez bluez-obexd rfkill ddcutil brightnessctl upower power-profiles-daemon
 # Memories and disks, those of Windows too
 set -- "$@" udisks2 ntfs-3g exfatprogs dosfstools
 # What the shell and its shortcuts use

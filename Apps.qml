@@ -26,7 +26,25 @@ Singleton {
         // for io.github.elyprismlauncher.ElyPrismLauncher.
         const id = appId.toLowerCase();
         const end = id.split(".").length > 2 ? id.split(".").pop() : id;
-        return all.find(app => app.name.toLowerCase() === id) ?? all.find(app => (app.startupClass ?? "").toLowerCase() === end) ?? null;
+        return all.find(app => app.name.toLowerCase() === id) ?? all.find(app => (app.startupClass ?? "").toLowerCase() === end) ?? ofProgram(id) ?? ofOrigin(appId);
+    }
+    // Others are called as what they run: "gnome-disks" for org.gnome.DiskUtility. Only if no other entry runs the same.
+    function ofProgram(name) {
+        const some = DesktopEntries.applications.values.filter(app => programOf(app) === name.toLowerCase());
+        return some.length === 1 ? some[0] : null;
+    }
+    function programOf(app) {
+        const word = app.command.find((w, i) => !(i === 0 && /(^|\/)env$/.test(w)) && !/^\w+=/.test(w)) ?? "";
+        const program = word.split("/").pop().toLowerCase();
+        return /^((ba|da|z|k|fi)?sh|python[\d.]*|perl|flatpak|java|wine)$/.test(program) ? "" : program;
+    }
+    // And for the rest it does not matter what they say: the system knows what opened them.
+    function ofOrigin(appId) {
+        const about = Icons.carried[appId];
+        // What a terminal opened is not a terminal.
+        const entry = (about?.ids ?? []).map(id => DesktopEntries.byId(id)).find(app => app && !app.categories.includes("TerminalEmulator"));
+        // An AppImage has its own icon.
+        return entry ?? (about?.icon ? [] : about?.programs ?? []).map(name => ofProgram(name)).find(app => app) ?? null;
     }
     // Quickshell leaves "%%" as it is written, which stands for one.
     function commandOf(entry) {

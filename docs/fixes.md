@@ -2,6 +2,15 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## Windows without the icon of their program
+
+2026-12-31 · `Apps.qml`, `Icons.qml`, `appimage.py`
+
+- **What.** Disks, of GNOME, had the icon of any program in the bar.
+- **Why.** Its window says "gnome-disks", its menu entry is "org.gnome.DiskUtility", and nothing in it tells that they are the same.
+- **How.** When the name does not help, what matters is what runs: the only entry that runs that program, the Flatpak it belongs to, or the
+  unit where the launcher opened it, which has the name of the entry. What a terminal opened does not count as the terminal.
+
 ## An ejected memory could not be mounted again
 
 2026-12-31 · `disks.py`, `Disks.qml`

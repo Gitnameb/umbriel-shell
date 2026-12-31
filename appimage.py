@@ -1,7 +1,9 @@
 #!/usr/bin/python3
-"""AppImages that are not in the menu. Icons.qml asks for the icon that they carry, and PinnedApps.qml puts in the menu the ones that are pinned.
+"""What the windows with an unknown name are, for Icons.qml: the program of the menu that opened them, or the icon that an AppImage carries.
+PinnedApps.qml puts in the menu the ones that are pinned.
 
-appimage.py look PID APP_ID  the icon of an open one, copied for it to outlive its window, and its file, as JSON: {} if it is not one
+appimage.py look PID APP_ID  as JSON: "ids" are the menu entries that it may be, the surest first, and "programs" the names of what runs.
+                             Of an AppImage, "icon" is a copy that outlives its window, and "file" where it is
 appimage.py pin PID APP_ID   adds its menu entry
 appimage.py unpin ID         removes that entry. The AppImage stays where it is
 """
@@ -32,6 +34,46 @@ def look(pid):
     inside, path = values.get("APPDIR", "").rstrip("/"), values.get("APPIMAGE", "")
     is_own = inside and program.startswith(inside + "/") and os.path.isfile(path) and path.isprintable()
     return inside, path if is_own else ""
+
+
+SHELLS = re.compile(r"(ba|da|z|k|fi)?sh|python[\d.]*|perl|env")
+
+
+def read(path):
+    try:
+        with open(path, "rb") as file:
+            return os.fsdecode(file.read())
+    except OSError:
+        return ""
+
+
+def program_of(pid):
+    try:
+        return os.path.basename(os.readlink(f"/proc/{pid}/exe")).removesuffix(" (deleted)")
+    except OSError:
+        return ""
+
+
+def words_of(pid):
+    """The names of what runs: its file, and with a script the one of the script."""
+    program = program_of(pid)
+    line = [os.path.basename(word) for word in read(f"/proc/{pid}/cmdline").split("\0")[:3] if word and not word.startswith("-")]
+    return [name for name in dict.fromkeys([program, *line[:2 if SHELLS.fullmatch(program) else 1]]) if name and not SHELLS.fullmatch(name)]
+
+
+def origin(pid):
+    """The menu entries that a process may come from. What it says of itself is not needed: the system writes down who opened it."""
+    inside = re.search(r"^name=(.+)$", read(f"/proc/{pid}/root/.flatpak-info"), re.M)
+    if inside:
+        return [inside[1]]
+    # As open-app.sh and other launchers name them: app-LAUNCHER-ID-NUMBER.scope
+    unit = re.search(r"/app-(?:[^-/]+-)?([^-/]+)(?:-(\d+)[^/]*)?\.(?:scope|service)", read(f"/proc/{pid}/cgroup"))
+    if not unit:
+        return []
+    name = re.sub(r"\\x([0-9a-f]{2})", lambda code: chr(int(code[1], 16)), unit[1])
+    leader = unit[2] or ""
+    # What is opened from a terminal, or by another program, is in its unit too. A script that opens the program is not another one.
+    return [name] if leader in ("", str(pid)) or SHELLS.fullmatch(program_of(leader)) or not program_of(leader) else []
 
 
 def copy_icon(inside, folder, name):
@@ -88,12 +130,14 @@ def unpin(entry):
 
 def main():
     words = sys.argv[1:]
-    if len(words) == 3 and words[0] in ("look", "pin") and words[1].isdigit() and is_name(words[2]):
+    if len(words) == 3 and words[0] in ("look", "pin") and words[1].isdigit() and (words[0] == "look" or is_name(words[2])):
         if words[0] == "pin":
             sys.exit(pin(words[1], words[2]))
         inside, path = look(words[1])
-        icon = copy_icon(inside, os.path.join(os.environ["XDG_RUNTIME_DIR"], "umbriel-edit-icons"), words[2])
-        print(json.dumps({"icon": icon, "file": path} if inside else {}))
+        result = {"ids": origin(words[1]), "programs": words_of(words[1])}
+        if inside and is_name(words[2]):
+            result.update({"icon": copy_icon(inside, os.path.join(os.environ["XDG_RUNTIME_DIR"], "umbriel-edit-icons"), words[2]), "file": path})
+        print(json.dumps(result))
     elif len(words) == 2 and words[0] == "unpin":
         sys.exit(unpin(words[1]))
     else:

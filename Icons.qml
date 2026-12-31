@@ -34,10 +34,10 @@ Singleton {
         return late ? `file://${late}` : address;
     }
 
-    // An AppImage that is not in the menu carries its icon inside, which can be read while it is open: { app_id: { icon, file } },
-    // empty for those that are something else.
+    // What is known of the windows whose name says nothing: { app_id: { ids, programs, icon, file } }, as appimage.py tells it.
+    // Apps.qml looks for their program with it. An AppImage that is not in the menu carries its icon inside.
     property var carried: ({})
-    readonly property var unknown: Umbriel.windows.find(w => w.pid > 0 && /^\w[\w.-]*$/.test(w.app_id ?? "") && !(w.app_id in carried) && !Apps.ofWindow(w.app_id)) ?? null
+    readonly property var unknown: Umbriel.windows.find(w => w.pid > 0 && (w.app_id ?? "") !== "" && !(w.app_id in carried) && !Apps.ofWindow(w.app_id)) ?? null
     onUnknownChanged: lookInside()
     function lookInside() {
         if (unknown && !inside.running) {
@@ -58,6 +58,8 @@ Singleton {
 
     readonly property var names: DesktopEntries.applications.values.map(app => app.icon)
     onNamesChanged: {
+        // The program of an unknown one may have just been installed.
+        carried = Object.keys(carried).filter(id => carried[id].icon).reduce((all, id) => Object.assign(all, { [id]: carried[id] }), {});
         look.isLast = false;
         look.interval = 1500;
         look.restart();

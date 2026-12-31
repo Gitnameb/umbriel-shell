@@ -32,18 +32,18 @@ ShellButton {
     glyphs: {
         const connected = Airplane.isOn ? [{ name: "airplane", color: Theme.text }] : isConnected ? [] : [{ name: "offline", color: Theme.text }];
         if (hasCable) {
-            connected.push({ name: "ethernet", color: Theme.text });
+            connected.push({ name: "ethernet", color: Internet.color });
         }
         if (Wired.hasPhone) {
-            connected.push({ name: "usb", color: Theme.text });
+            connected.push({ name: "usb", color: Internet.color });
         }
         if (Mobile.isOn) {
-            connected.push({ name: "mobile", color: Mobile.isConnected ? Theme.text : Theme.idle });
+            connected.push({ name: "mobile", color: Mobile.isConnected ? Internet.color : Theme.idle });
         }
         if (Hotspot.isOn) {
             connected.push({ name: "hotspot", color: Hotspot.isUnused ? Theme.idle : Theme.text });
         } else if (Wifi.network) {
-            connected.push({ name: Wifi.glyph, color: Theme.text });
+            connected.push({ name: Wifi.glyph, color: Internet.color });
         } else if (isIdleWifi) {
             connected.push({ name: "wifi-3", color: Theme.idle });
         }
@@ -59,7 +59,7 @@ ShellButton {
         anchorItem: root
         visible: root.hovered && !menu.visible
         text: [
-            Airplane.isOn ? Translations.t.airplaneMode : root.isConnected ? "" : Translations.t.notConnected,
+            Airplane.isOn ? Translations.t.airplaneMode : root.isConnected ? Internet.text : Translations.t.notConnected,
             root.hasCable ? `${Translations.t.cable}: ${root.cableStatus}` : "",
             Wired.hasPhone ? `${Translations.t.usbInternet}: ${root.phoneStatus}` : "",
             Mobile.isOn ? `${Translations.t.mobileNetwork}: ${Mobile.isConnected ? Mobile.status : Translations.t.onUnused}` : "",
@@ -96,6 +96,21 @@ ShellButton {
                 }
             }
             onOptionsRequested: Menus.openPage(root.page)
+        }
+        ListRow {
+            visible: root.page === "" && Internet.isMissing && root.isConnected
+            width: 300
+            glyph: "offline"
+            glyphColor: Internet.color
+            title: Internet.text
+            status: Internet.asksToSignIn ? Translations.t.signInAbout : Translations.t.noInternetAbout
+            enabled: Internet.asksToSignIn
+            isPlain: !enabled
+            endGlyph: enabled ? "open" : ""
+            onClicked: {
+                Internet.signIn();
+                menu.visible = false;
+            }
         }
         ListRow {
             visible: root.page === "" && root.cable !== null

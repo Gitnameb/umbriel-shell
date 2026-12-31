@@ -37,6 +37,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `Settings.qml`: reads and writes those settings.
 - `Bar.qml`: applications, workspaces, tray, layout, network, Bluetooth, sound, notifications and time, as a full bar, a floating one or islands.
 - `Clock.qml`: time, date and weather; each part opens its own tab of the launcher. On a birthday, `CandleTime.qml` writes the time with candles.
+- `Internet.qml`: whether the connection has internet, which only NetworkManager with its connectivity package tells.
 - `Wired.qml`: tells the network cable from a phone that shares its internet over USB.
 - `NetworkButton.qml`: cable, phone over USB, Wi-Fi, hotspot and Bluetooth in one button, with what is on without any use dimmed.
 - `Traffic.qml`: how fast data comes and goes, for the bar.
