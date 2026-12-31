@@ -6,13 +6,14 @@ Rectangle {
     property string text: ""
     property string glyph: ""
     property bool isMain: false
+    property color accent: Theme.accent
     readonly property color ink: isMain ? Theme.background : Theme.text
     signal clicked()
 
     width: Math.max(90, content.width + 36)
     height: 40
     radius: 20
-    color: isMain ? (mouse.containsMouse ? Theme.raise(Theme.accent, 1.1) : Theme.accent) : mouse.containsMouse ? Theme.highlight : Theme.surface
+    color: isMain ? (mouse.containsMouse ? Theme.raise(accent, 1.1) : accent) : mouse.containsMouse ? Theme.highlight : Theme.surface
     border { width: activeFocus ? 2 : 0; color: isMain ? Theme.text : Theme.accent }
     opacity: enabled ? 1 : 0.4
     activeFocusOnTab: enabled

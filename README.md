@@ -60,7 +60,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   notifications with a `value`. `TaskCard.qml` shows each one over the notifications, and `NotificationButton.qml` all of them as a ring.
 - `ProgramInstaller.qml`: the window that installs a program: what it is, and whether it is new, an update or an older version. If it fails, it tells
   what was brought for it and stays. `deb-install.py` is for a double click on a `.deb` file, with apt: it never removes other programs, and a new one
-  that fails is taken out. `flatpak-install.py` is for the button of Flathub (`flatpak+https://` links) and `.flatpakref` files. `install_common.py`
+  that fails is taken out. `flatpak-install.py` is for the button of Flathub (`flatpak+https://` links) and `.flatpakref` files. `remove-program.py` removes them, from the right-click
+  menu of each application (`AppMenu.qml`), and has the list of what cannot be removed. `install_common.py`
   has what both share.
 - `WindowMenu.qml`: menu on right click on a window icon, with the options of `WindowOptions.qml`.
 - `Launcher.qml`: tabs with applications, notifications and `Calendar.qml`, quick settings and `PowerMenu.qml`, with the session actions; `RailTab.qml`

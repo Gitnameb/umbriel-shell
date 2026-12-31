@@ -8,22 +8,18 @@ flatpak-install.py install LINK
 flatpak-install.py --install makes it what opens these links and files
 """
 import configparser
-import fcntl
 import json
 import os
-import pty
 import re
 import shutil
-import struct
 import sys
-import termios
 import urllib.error
 import urllib.parse
 import urllib.request
 
 sys.dont_write_bytecode = True
 import install_common as common
-from install_common import run
+from install_common import flatpak_errors, run, talk
 
 ENTRY = "umbriel-flatpak-install.desktop"
 KINDS = ["x-scheme-handler/flatpak+https", "application/vnd.flatpak.ref"]
@@ -81,44 +77,12 @@ def place_of(reference):
     return "", "--system"
 
 
-def talk(command, accepts, on_text):
-    """flatpak only tells how it goes to a terminal, so it gets one. With its option to say yes to everything it would not ask for the
-    password either: here it is told yes to what the window has shown, and no to anything else."""
-    child, terminal = pty.fork()
-    if child == 0:
-        os.environ.update(LC_ALL="C.UTF-8", TERM="dumb")
-        os.execvp(command[0], command)
-    fcntl.ioctl(terminal, termios.TIOCSWINSZ, struct.pack("HHHH", 50, 240, 0, 0))
-    text = ""
-    while True:
-        try:
-            piece = os.read(terminal, 65536)
-        except OSError:
-            break
-        if not piece:
-            break
-        piece = re.sub(r"\x1b\[[?\d;]*[A-Za-z]", "", piece.decode(errors="replace")).replace("\xa0", " ").replace("\r\n", "\n")
-        text += piece
-        question = re.search(r"[^\n]*(\[[Yy]/[Nn]\]|\[0-\d+\]):?\s*$", piece)
-        if question:
-            # The runtime it needs is only chosen here. What starts everything is the last question.
-            is_runtime = "Do you want to install it" in question.group()
-            is_expected = "Proceed with these changes" in question.group() or "remote be kept" in piece
-            os.write(terminal, b"0\n" if "[0-" in question.group() else b"y\n" if is_runtime or accepts and is_expected else b"n\n")
-        on_text(piece, text)
-    return os.waitstatus_to_exitcode(os.waitpid(child, 0)[1]), text
-
-
 def rows_of(text):
     """What it is going to do: { number: (id, is it an update, bytes to download) }"""
     result = {}
     for number, name, _, action, size, unit in ROW.findall(text):
         result[int(number)] = (name, action == "u", float(size.replace(",", ".") or 0) * UNITS.get(unit, 0) if size else 0)
     return result
-
-
-def errors_of(text):
-    return [line.split(":", 1)[1].strip() for line in text.splitlines() if re.match(r"(error|Error):", line)][-3:]
 
 
 def about_flathub(name):
@@ -176,10 +140,10 @@ def info(link):
     if result["kind"] != "same":
         # It says what it would do, and the answer is no.
         action = ["update", scope, name] if result["kind"] == "update" else ["install", scope, remote, f"{name}//{reference['Branch']}"]
-        code, text = talk(["flatpak", *action], False, lambda *_: None)
+        code, text = talk(["flatpak", *action], [], lambda *_: None)
         rows = rows_of(text).values()
         if not rows and code:
-            return dict(result, problem="refused", details=errors_of(text))
+            return dict(result, problem="refused", details=flatpak_errors(text))
         result["added"] = [row[0] for row in rows if row[0] != name and not row[1]]
         result["updated"] = [row[0] for row in rows if row[0] != name and row[1]]
         result["download"] = sum(row[2] for row in rows) or result.get("download", 0)
@@ -227,16 +191,16 @@ def install(link):
         state.set(step="downloading", package=rows[number][0] if number in rows else name, number=number, total=total,
                   progress=max(state.values["progress"], done / sum(weights)))
 
-    code, text = talk(["flatpak", *action], True, on_text)
+    code, text = talk(["flatpak", *action], ["Proceed with these changes", "remote be kept"], on_text)
     if code == 0:
         state.set(True, step="done", progress=1)
         return
-    wrong = errors_of(text)
+    wrong = flatpak_errors(text)
     after = installed()
     others = [line for line in after if line.split("/")[0] != name]
     added = [line.split("/")[0] for line in others if line not in before]
     updated = [line.split("/")[0] for line in others if before.get(line, after[line]) != after[line]]
-    if not added and not updated and re.search(r"not allowed for user|NotAuthorized|dismissed", text):
+    if not added and not updated and common.is_refused(text):
         state.set(True, step="cancelled")
     else:
         state.set(True, step="failed", errors=wrong, added=added, updated=updated)

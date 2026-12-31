@@ -1,19 +1,20 @@
 import QtQuick
 import Quickshell
 
-// Right-click menu of an application of the launcher: what it offers and where it is installed.
+// Right-click menu of an application of the launcher: what it offers, where it is installed, and to remove it.
 LauncherMenu {
     id: root
     property var app: null
     readonly property int contentWidth: 240
     readonly property bool hasFileManager: DesktopEntries.applications.values.some(a => a.categories.includes("FileManager"))
+    readonly property bool canRemove: Apps.removable.includes(app?.id)
     signal launched()
 
     function openAt(newApp, x, y) {
         app = newApp;
         place = Qt.point(x, y);
         // Nothing to offer.
-        visible = hasFileManager || app.actions.length > 0;
+        visible = hasFileManager || app.actions.length > 0 || canRemove;
     }
 
     component Option: ShellButton {
@@ -46,6 +47,15 @@ LauncherMenu {
                 text: Translations.t.openLocation
                 onClicked: {
                     Apps.showLocation(root.app);
+                    root.launched();
+                }
+            }
+            Option {
+                visible: root.canRemove
+                glyph: "trash"
+                text: Translations.t.uninstall
+                onClicked: {
+                    Apps.removalRequested(root.app);
                     root.launched();
                 }
             }

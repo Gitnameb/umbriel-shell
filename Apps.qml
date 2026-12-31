@@ -5,6 +5,7 @@ import Quickshell.Io
 
 // Which application a window belongs to, the icons of what each one offers, and where it is installed.
 Singleton {
+    id: root
     // The icons that applications give to their options do not match the others, so the usual ones are told by their names.
     readonly property var actionGlyphs: [
         [/private|incognito/i, "private-window"], [/new-.*window/i, "new-window"], [/^play/i, "play"], [/^stop/i, "stop"],
@@ -25,6 +26,17 @@ Singleton {
             command: [Quickshell.shellPath("open-app.sh"), app.id, ...(app.runInTerminal ? [Quickshell.shellPath("terminal.sh")] : []), ...entry.command],
             workingDirectory: app.workingDirectory
         });
+    }
+    // The ids of those that remove-program.py can remove.
+    property var removable: []
+    signal removalRequested(var app)
+    readonly property var ids: DesktopEntries.applications.values.map(app => app.id)
+    onIdsChanged: lookAtRemovable.restart()
+    Timer { id: lookAtRemovable; interval: 3000; onTriggered: removableReader.running = true }
+    Process {
+        id: removableReader
+        command: [Quickshell.shellPath("remove-program.py"), "list"]
+        stdout: StdioCollector { onStreamFinished: root.removable = text ? JSON.parse(text) : [] }
     }
     // In the file manager.
     function showLocation(app) {
