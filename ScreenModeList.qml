@@ -19,9 +19,8 @@ Column {
             status: modelData.preferred ? Translations.t.recommended : ""
             endText: root.isRate ? "" : Screens.ratioText(modelData)
             endTextColor: Theme.mutedText
-            keepsCheck: true
             active: Screens.mode !== null && (root.isRate ? modelData.current : Screens.sameSize(modelData, Screens.mode))
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: root.isRate ? Screens.setMode(modelData) : Screens.setResolution(modelData)
         }
     }

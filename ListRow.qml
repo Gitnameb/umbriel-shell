@@ -19,12 +19,11 @@ Rectangle {
     property string endGlyph: ""
     property string endText: ""
     property color endTextColor: Theme.accentText
-    // Leaves the place of the check, or of the button of the options, when other rows of the list have it, for the texts to line up.
-    property bool keepsCheck: false
-    property bool keepsOptions: false
     // A gear that opens the options of this row.
     property bool hasOptions: false
     property string optionsGlyph: "gear"
+    // Before the text at the end, which then has the same place in the rows without the button.
+    property bool optionsFirst: false
     // The same with a button that says what it does.
     property string buttonText: ""
     property bool canPress: true
@@ -35,18 +34,21 @@ Rectangle {
     property bool isPlain: false
     // Connected or chosen.
     property bool active: false
+    // The chosen one is told by the color of the accent, without a check that moves the text at the end.
+    property bool fills: false
+    readonly property bool isFilled: fills && active
     property bool first: true
     property bool last: true
     signal clicked()
     signal optionsRequested()
 
     implicitHeight: 50
-    color: mouse.containsMouse ? Theme.highlight : Theme.surface
+    color: isFilled ? mouse.containsMouse ? Theme.raise(Theme.accent, 1.1) : Theme.accent : mouse.containsMouse ? Theme.highlight : Theme.surface
     topLeftRadius: first ? 14 : 4
     topRightRadius: topLeftRadius
     bottomLeftRadius: last ? 14 : 4
     bottomRightRadius: bottomLeftRadius
-    border { width: activeFocus ? 2 : 0; color: Theme.accent }
+    border { width: activeFocus ? 2 : 0; color: isFilled ? Theme.text : Theme.accent }
     activeFocusOnTab: enabled
     Keys.onPressed: event => KeyNav.handle(root, event, () => root.clicked())
 
@@ -63,7 +65,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         size: 20
         name: root.glyph
-        color: root.glyphColor ? root.glyphColor : root.active ? Theme.accentText : root.enabled || root.isPlain ? Theme.text : Theme.mutedText
+        color: root.isFilled ? Theme.background : root.glyphColor ? root.glyphColor : root.active ? Theme.accentText : root.enabled || root.isPlain ? Theme.text : Theme.mutedText
     }
     Rectangle {
         visible: root.dotColor !== null
@@ -95,7 +97,7 @@ Rectangle {
             text: root.title
             textFormat: Text.PlainText
             elide: Text.ElideRight
-            color: root.enabled || root.isPlain ? Theme.text : Theme.mutedText
+            color: root.isFilled ? Theme.background : root.enabled || root.isPlain ? Theme.text : Theme.mutedText
             font { family: Theme.fontFamily; pixelSize: Theme.fontSize; weight: root.active ? Font.DemiBold : Font.Normal }
         }
         Row {
@@ -107,7 +109,7 @@ Rectangle {
                 text: root.status
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
-                color: Theme.mutedText
+                color: root.isFilled ? Theme.background : Theme.mutedText
                 font { family: Theme.fontFamily; pixelSize: 11 }
             }
             Text {
@@ -120,13 +122,14 @@ Rectangle {
     }
     Row {
         id: end
-        anchors { right: parent.right; rightMargin: root.hasOptions || root.keepsOptions || root.buttonText !== "" ? 8 : 14; verticalCenter: parent.verticalCenter }
+        anchors { right: parent.right; rightMargin: root.hasOptions && !root.optionsFirst || root.buttonText !== "" ? 8 : 14; verticalCenter: parent.verticalCenter }
         spacing: 8
+        layoutDirection: root.optionsFirst ? Qt.RightToLeft : Qt.LeftToRight
         Text {
             visible: root.endText !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: root.endText
-            color: root.endTextColor
+            color: root.isFilled ? Theme.background : root.endTextColor
             font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
         }
         PillButton {
@@ -141,7 +144,7 @@ Rectangle {
             onClicked: root.pressed()
         }
         Glyph {
-            visible: root.endGlyph !== "" || root.keepsCheck
+            visible: root.endGlyph !== ""
             anchors.verticalCenter: parent.verticalCenter
             size: 16
             name: root.endGlyph
@@ -155,11 +158,10 @@ Rectangle {
             checked: root.checked
         }
         IconButton {
-            visible: root.hasOptions || root.keepsOptions
-            enabled: root.hasOptions
-            opacity: root.hasOptions ? 1 : 0
+            visible: root.hasOptions
             glyph: root.optionsGlyph
-            quiet: true
+            quiet: !root.isFilled
+            tint: root.isFilled && !hovered ? Theme.background : Theme.text
             onClicked: root.optionsRequested()
         }
     }

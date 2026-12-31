@@ -59,12 +59,11 @@ Column {
                 title: modelData.replace("x", " × ")
                 endText: Screens.ratioText({ width: Number(modelData.split("x")[0]), height: Number(modelData.split("x")[1]) })
                 endTextColor: Theme.mutedText
-                keepsCheck: true
-                keepsOptions: VirtualScreen.savedSizes.length > 0
                 active: VirtualScreen.size === modelData
-                endGlyph: active ? "check" : ""
+                fills: true
                 hasOptions: VirtualScreen.savedSizes.includes(modelData)
                 optionsGlyph: "close"
+                optionsFirst: true
                 onOptionsRequested: VirtualScreen.removeSize(modelData)
                 onClicked: Settings.virtualScreenSize = modelData
             }
@@ -86,7 +85,7 @@ Column {
             property bool isLeft: false
             width: parent.width
             active: VirtualScreen.isOnLeft === isLeft
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: Settings.virtualScreenOnLeft = isLeft
         }
         Side { last: false; isLeft: true; title: Translations.t.onTheLeft }
