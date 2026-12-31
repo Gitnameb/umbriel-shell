@@ -38,6 +38,43 @@ Scope {
         progress = { step: "asking" };
         Quickshell.execDetached([helper, "install", file, String((about.added?.length ?? 0) + (about.updated?.length ?? 0))]);
     }
+    readonly property string stepText: {
+        const { step, package: id, number, total } = progress;
+        // Without who makes it: "org.gnome.Platform" is "Platform".
+        const name = id === about.package ? about.name : (id ?? "").replace(kind === "flatpak" ? /^\w+\.[\w-]+\./ : "", "");
+        if (step === "downloading") {
+            return Translations.t.setupDownloading.arg(name) + (total > 1 ? ` (${number}/${Math.max(number, total)})` : "");
+        }
+        return step === "installing" && name ? Translations.t.setupInstalling.arg(name) : Translations.t.setupPreparing;
+    }
+    Binding {
+        target: Tasks
+        property: "installation"
+        value: scope.isBusy && scope.step !== "asking"
+            ? { app: scope.about.source ?? "", title: scope.about.name ?? "", detail: scope.stepText, icon: scope.about.icon ? `file://${scope.about.icon}` : "", progress: scope.progress.progress ?? 0 }
+            : null
+    }
+    Connections {
+        target: Tasks
+        function onInstallationOpened() { scope.isOpen = true; }
+    }
+    // To go on following it if the shell reloads.
+    readonly property string kept: isBusy ? JSON.stringify({ kind, file, about, progress: { step: "preparing" } }) : ""
+    onKeptChanged: saved.text = kept
+    PersistentProperties {
+        id: saved
+        reloadableId: "installer"
+        property string text: ""
+        onReloaded: {
+            if (text !== "") {
+                const last = JSON.parse(text);
+                scope.kind = last.kind;
+                scope.about = last.about;
+                scope.file = last.file;
+                scope.progress = last.progress;
+            }
+        }
+    }
     function versionText(version) {
         // Without what only matters to apt.
         return (version ?? "").replace(/^\d+:/, "");
@@ -274,20 +311,7 @@ Scope {
                     Label { visible: root.canInstall && !root.hasFailed && !root.about.isVerified; text: Translations.t.setupTrust; font.pixelSize: 11 }
 
                     // Meanwhile.
-                    Rectangle {
-                        visible: scope.isBusy
-                        width: parent.width
-                        height: 8
-                        radius: 4
-                        color: Theme.highlight
-                        Rectangle {
-                            width: Math.max(8, parent.width * (scope.progress.progress ?? 0))
-                            height: 8
-                            radius: 4
-                            color: Theme.accent
-                            Behavior on width { NumberAnimation { duration: 200 } }
-                        }
-                    }
+                    ProgressLine { visible: scope.isBusy; width: parent.width; height: 8; progress: scope.progress.progress ?? 0 }
                     Item {
                         visible: scope.isBusy
                         width: parent.width
@@ -296,15 +320,7 @@ Scope {
                             width: parent.width - 48
                             wrapMode: Text.NoWrap
                             elide: Text.ElideRight
-                            text: {
-                                const { step, package: id, number, total } = scope.progress;
-                                // Without who makes it: "org.gnome.Platform" is "Platform".
-                                const name = id === root.about.package ? root.about.name : (id ?? "").replace(scope.kind === "flatpak" ? /^\w+\.[\w-]+\./ : "", "");
-                                if (step === "downloading") {
-                                    return Translations.t.setupDownloading.arg(name) + (total > 1 ? ` (${number}/${Math.max(number, total)})` : "");
-                                }
-                                return step === "installing" && name ? Translations.t.setupInstalling.arg(name) : Translations.t.setupPreparing;
-                            }
+                            text: scope.stepText
                         }
                         Label { text: `${Math.round((scope.progress.progress ?? 0) * 100)}%`; horizontalAlignment: Text.AlignRight; color: Theme.text }
                     }

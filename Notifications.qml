@@ -16,12 +16,14 @@ Singleton {
     // Ids of the applications they come from.
     readonly property var unseenApps: unseenList.map(a => appOf(a)?.id).filter(id => id)
     property alias doNotDisturb: saved.doNotDisturb
+    // Those of something that has not ended, which Tasks.qml shows.
+    readonly property var ongoing: all.filter(a => isOngoing(a))
     // Newest first.
     readonly property var recent: [...all].sort((a, b) => (live.times[b.id] ?? 0) - (live.times[a.id] ?? 0) || b.id - a.id)
     // The same ones by application, and the applications from the newest notification to the oldest.
     readonly property var byApp: {
         const groups = {};
-        for (const notification of recent) {
+        for (const notification of recent.filter(a => !ongoing.includes(a))) {
             const app = notification.desktopEntry || notification.appName;
             // The prefix keeps the order: keys that look like numbers would go first.
             const key = app ? `app:${app}` : `id:${notification.id}`;
@@ -87,6 +89,15 @@ Singleton {
         const name = notification.hints["x-shell-glyph"] ?? "";
         return name in Drawings.all ? name : "";
     }
+    // From 0 to 1, or -1 if it does not tell. Volume and brightness use it too, in notifications that are not kept.
+    function progress(notification) {
+        const value = notification.hints["value"];
+        return value === undefined || notification.transient || !(value >= 0) ? -1 : Math.min(1, value / 100);
+    }
+    function isOngoing(notification) {
+        const part = progress(notification);
+        return part >= 0 && part < 1;
+    }
     function dismissAll(notifications) {
         // A copy, because the list changes with each one.
         for (const notification of [...notifications]) {
@@ -101,7 +112,7 @@ Singleton {
             times[id] = times[id] ?? live.times[id];
         }
         live.times = times;
-        if (listOpen) {
+        if (listOpen || isOngoing(notification)) {
             return;
         }
         live.unseen = append(live.unseen);
@@ -143,7 +154,9 @@ Singleton {
             notification.tracked = true;
             if (!notification.lastGeneration) {
                 root.record(notification);
-                AlertSounds.notify(notification);
+                if (!root.isOngoing(notification)) {
+                    AlertSounds.notify(notification);
+                }
                 if (root.all.length > root.maximum) {
                     root.all[0].dismiss();
                 }
@@ -167,6 +180,15 @@ Singleton {
             target: modelData
             function onSummaryChanged() { root.record(modelData); }
             function onBodyChanged() { root.record(modelData); }
+            // Something that has just ended is told as any other.
+            property bool wasOngoing: root.isOngoing(modelData)
+            function onHintsChanged() {
+                const isOngoing = root.isOngoing(modelData);
+                if (wasOngoing && !isOngoing) {
+                    root.record(modelData);
+                }
+                wasOngoing = isOngoing;
+            }
         }
     }
 }

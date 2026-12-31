@@ -55,6 +55,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `edit-as-admin.py`: "Edit as administrator", what opens text files, with the icon of the editor of each person. Those that need no permission go
   straight to that editor (`--remove` leaves everything as before). Of the others it opens a copy of the file in the text editor of each person,
   asks for the password when it is saved, and puts it in its place. The previous ones stay in `/var/backups/umbriel-edit`, up to ten of each file.
+- `Tasks.qml`: what is in progress, with how far it is: installations, what programs tell to the icons of Ubuntu and KDE (`LauncherEntry`), and
+  notifications with a `value`. `TaskCard.qml` shows each one over the notifications, and `NotificationButton.qml` all of them as a ring.
 - `ProgramInstaller.qml`: the window that installs a program: what it is, and whether it is new, an update or an older version. If it fails, it tells
   what was brought for it and stays. `deb-install.py` is for a double click on a `.deb` file, with apt: it never removes other programs, and a new one
   that fails is taken out. `flatpak-install.py` is for the button of Flathub (`flatpak+https://` links) and `.flatpakref` files. `install_common.py`

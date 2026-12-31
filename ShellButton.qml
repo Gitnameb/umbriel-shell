@@ -21,6 +21,8 @@ Rectangle {
     property int maxWidth: 220
     property int padding: 8
     property int iconSize: 18
+    // Smaller, in the same space.
+    property real iconScale: 1
     property alias buttons: mouse.acceptedButtons
     // Whether it uses the wheel. Otherwise the wheel goes to the list the button is in.
     property bool scrollable: false
@@ -60,6 +62,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             name: root.glyph
             color: root.textColor
+            scale: root.iconScale
         }
         Repeater {
             model: root.glyphs

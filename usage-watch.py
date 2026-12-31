@@ -1,12 +1,14 @@
 #!/usr/bin/python3
-"""Tells the shell which programs use a camera, whether something asks for the location, and how many ask to stay awake; and locks
-the session before the computer sleeps.
+"""Tells the shell which programs use a camera, whether something asks for the location, how many ask to stay awake, and what they
+are downloading or copying; and locks the session before the computer sleeps.
 
 Most programs open cameras directly, so PipeWire does not know. The kernel tells when one is opened or closed, and only then
 are its users looked for; GeoClue tells about the location. Those that do not want the session to lock, as browsers while they
 show a video, ask the service org.freedesktop.ScreenSaver, that desktops provide; what asks in the way of Wayland instead goes
 straight to Umbriel. logind tells before sleeping, whatever asked for it, and waits up to 5 seconds. All of it in one program, as each one takes about 14 MB. InUse.qml runs this and gets a JSON object per line:
     {"camera": ["brave"], "location": false, "awake": 0}
+What is in progress goes apart, as it changes much more:
+    {"tasks": {"freedownloadmanager": {"progress": 0.4, "count": 2}}}
 """
 import ctypes
 import glob
@@ -92,6 +94,51 @@ class AwakeRequests:
         self.tell(len(self.requests))
 
 
+class Tasks:
+    """How far the downloads and copies of each program are, which is what the icons of Ubuntu and KDE show."""
+    def __init__(self):
+        self.tasks = {}
+        # The connection that told each one: a program that closes does not say that it has ended.
+        self.senders = {}
+        self.shown = {}
+        self.pending = 0
+        Gio.bus_get_sync(Gio.BusType.SESSION).signal_subscribe(
+            None, "com.canonical.Unity.LauncherEntry", "Update", None, None, Gio.DBusSignalFlags.NONE, self.on_update)
+
+    def on_update(self, bus, sender, _path, _interface, _signal, parameters):
+        if parameters.get_type_string() != "(sa{sv})":
+            return
+        address, changes = parameters.unpack()
+        name = address.removeprefix("application://").removesuffix(".desktop")
+        # Each time it only tells what changes.
+        task = self.tasks.setdefault(name, {})
+        task.update({key: changes[key] for key in ("progress", "progress-visible", "count", "count-visible") if key in changes})
+        if name not in self.senders:
+            self.senders[name] = Gio.bus_watch_name_on_connection(
+                bus, sender, Gio.BusNameWatcherFlags.NONE, None, lambda *_: self.forget(name))
+        self.plan()
+
+    def forget(self, name):
+        Gio.bus_unwatch_name(self.senders.pop(name))
+        del self.tasks[name]
+        self.plan()
+
+    def plan(self):
+        # They can tell it many times a second.
+        if not self.pending:
+            self.pending = GLib.timeout_add(250, self.tell)
+
+    def tell(self):
+        self.pending = 0
+        shown = {name: {"progress": round(min(1, max(0, task.get("progress", 0))), 2),
+                        "count": task.get("count", 0) if task.get("count-visible") else 0}
+                 for name, task in self.tasks.items() if task.get("progress-visible")}
+        if shown != self.shown:
+            self.shown = shown
+            print(json.dumps({"tasks": shown}), flush=True)
+        return False
+
+
 class SleepLock:
     """Locks the session before the computer sleeps: otherwise the desktop would be seen on waking up."""
     def __init__(self, bus):
@@ -162,6 +209,7 @@ class Watch:
         self.on_location()
         self.sleep_lock = SleepLock(bus)
         AwakeRequests(lambda count: self.tell(awake=count))
+        Tasks()
 
     def watch_cameras(self):
         for path in glob.glob("/dev/video[0-9]*"):

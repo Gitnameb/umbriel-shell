@@ -62,6 +62,8 @@ Singleton {
     // Their state and properties are only known while tracked.
     PwObjectTracker { objects: [...root.groups, ...root.groups.map(g => g.source), ...root.groups.map(g => g.target)] }
 
+    // What programs are doing, by the id of each one: { progress, count }. For Tasks.qml.
+    property var tasks: ({})
     readonly property var unknown: ({ camera: [], location: false, awake: 0 })
     property var watched: unknown
     // How many programs ask not to lock the session, for AutoLock.qml.
@@ -70,10 +72,20 @@ Singleton {
         id: watcher
         running: true
         command: ["python3", Quickshell.shellPath("usage-watch.py")]
-        stdout: SplitParser { onRead: line => root.watched = JSON.parse(line) }
+        stdout: SplitParser { 
+            onRead: line => {
+                const read = JSON.parse(line);
+                if (read.tasks) {
+                    root.tasks = read.tasks;
+                } else {
+                    root.watched = read;
+                }
+            }
+        }
         stderr: SplitParser { onRead: line => console.warn("usage-watch:", line) }
         onExited: {
             root.watched = root.unknown;
+            root.tasks = {};
             again.restart();
         }
     }

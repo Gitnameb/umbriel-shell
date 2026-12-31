@@ -126,6 +126,7 @@ Why things are the way they are, to know it before changing them. What went wron
 
 - **.deb files have a window of their own.** They needed the terminal. gdebi looks old, and the stores of GNOME and KDE bring 13 and 70 packages. Underneath it is apt, so everything is updated and removed as usual.
 - **The button of Flathub opens the same window.** Its name, icon and author are asked to flathub.org, only when the button is pressed. Flathub is not added to the system until something from it is installed.
+- **Only programs that tell their progress have a card.** Free Download Manager does. Brave does not, not even with libunity9 or as if this was KDE, and Arke only shows it in its window. Looking at their files to guess it would be fragile.
 - **Umbriel comes already compiled.** It takes seconds and no tools. Compiling it stays as a choice, and is what happens where there is no package.
 - **Each part can be run on its own.** A failure tells how to go on, and `--dry-run` rehearses it without changing anything.
 - **The boot menu hides with a single system.** It only made the start slower. The settings can bring it back.
