@@ -141,7 +141,8 @@ Rectangle {
                 base: root.textHeight
                 text: root.told("dddd")
                 // Lighter than the candle, as the letters are small.
-                color: root.isBirthday ? Qt.lighter(root.candleColors[2], 1.15) : Theme.mutedText
+                // The color of the candle cannot be read over a light panel.
+                color: root.isBirthday && !Theme.isLight ? Qt.lighter(root.candleColors[2], 1.15) : Theme.mutedText
             }
         }
         Line { id: firstLine }

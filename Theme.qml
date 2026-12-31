@@ -44,7 +44,27 @@ Singleton {
     readonly property color solidSurface: tinted(isLight ? "#ffffff" : "#1f1f27", isLight ? 0.3 : 0.08)
     // Over a strong color it has to be as far from it as it can.
     readonly property color text: mix(Qt.color(isLight ? "#1b1b21" : "#e8e8ea"), Qt.color(isLight ? "#000000" : "#ffffff"), tintLevel)
-    readonly property color mutedText: Appearance.opacity < Appearance.faint ? Qt.tint(plainMutedText, Qt.alpha(text, 0.8 * (1 - Appearance.opacity / Appearance.faint))) : isTinted ? Qt.tint(plainMutedText, Qt.alpha(text, 0.7 * tintLevel)) : plainMutedText
+    readonly property color mutedText: isTinted ? quietText
+        : Appearance.opacity < Appearance.faint ? Qt.tint(plainMutedText, Qt.alpha(text, 0.8 * (1 - Appearance.opacity / Appearance.faint))) : plainMutedText
+    // Over a color: the text mixed with it, as far from the main one as it can be read. Without a color the main one has a contrast of 15 and
+    // this one of 5.4; a color in the middle leaves less room for both.
+    readonly property color quietText: {
+        const behind = Qt.alpha(solidSurface, 1);
+        const contrast = color => {
+            const [a, b] = [Appearance.luminance(color) + 0.05, Appearance.luminance(behind) + 0.05];
+            return Math.max(a, b) / Math.min(a, b);
+        };
+        const goal = Math.max(Appearance.isTransparent ? 4.5 : 3.6, Math.pow(contrast(text), 0.62));
+        let result = text;
+        for (let amount = 0.02; amount < 0.8; amount += 0.02) {
+            const quieter = mix(text, behind, amount);
+            if (contrast(quieter) < goal) {
+                break;
+            }
+            result = quieter;
+        }
+        return result;
+    }
     // With another color behind, it needs to be further from it.
     readonly property bool isUneven: Appearance.isTransparent || isTinted
     readonly property color plainMutedText: isLight ? (isUneven ? "#484953" : "#62636e") : isUneven ? "#b4b4bd" : "#8a8a92"

@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## With a color in the panels, all the text had the same tone
+
+2026-12-30 · `Theme.qml`, `Clock.qml`
+
+- **What.** The month and the year of the clock, and every secondary text, were almost as strong as the main one. And on a birthday the weekday could not be read over a light panel.
+- **Why.** The secondary text got closer to the main one with the intensity of the color, up to 70 %, for it to be always readable.
+- **How.** It is now the main one mixed with the color of the panel, as far as it can go: a contrast of at least 3.6, or 4.5 with transparency. On a birthday the weekday only takes the color of the candle over dark panels.
+
 ## Shuffle and repeat looked on when they were not, and off when they were on
 
 2026-12-30 · `MusicMode.qml`, `MusicPage.qml`
