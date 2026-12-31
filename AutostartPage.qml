@@ -46,7 +46,7 @@ Column {
         width: parent.width
         glyph: "pin"
         title: Translations.t.pinnedApps
-        status: Settings.opensPinnedApps && PinnedApps.installed.length > 0 ? root.texts.pinned.arg(PinnedApps.installed.length) : root.texts.off
+        status: !Settings.opensPinnedApps ? root.texts.off : PinnedApps.installed.length > 0 ? root.texts.pinned.arg(PinnedApps.installed.length) : ""
         endGlyph: "chevron-right"
         onClicked: root.pinnedAppsRequested()
     }
