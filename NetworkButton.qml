@@ -35,7 +35,7 @@ ShellButton {
             connected.push({ name: "ethernet", color: Internet.color });
         }
         if (Wired.hasPhone) {
-            connected.push({ name: "usb", color: Internet.color });
+            connected.push({ name: "phone-cable", color: Internet.color });
         }
         if (Mobile.isOn) {
             connected.push({ name: "mobile", color: Mobile.isConnected ? Internet.color : Theme.idle });
@@ -129,7 +129,7 @@ ShellButton {
             width: 300
             first: root.cable === null
             last: !mobileRow.visible && !wifiRow.visible && !hotspotRow.visible && !bluetoothRow.visible
-            glyph: "usb"
+            glyph: "phone-cable"
             title: Translations.t.usbInternet
             status: root.phoneStatus
             active: Wired.hasPhone
