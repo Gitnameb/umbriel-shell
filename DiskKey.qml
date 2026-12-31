@@ -1,14 +1,12 @@
 import QtQuick
 
-// What the bars of the disks say, only of what is seen in them.
+// What the bars of the disks say. All of it is always there, to be learned once.
 Flow {
     id: root
     // The room there is: in a narrow one it takes two lines.
     property real maxWidth: 400
     readonly property var texts: Translations.t.disks
-    readonly property var parts: [].concat(...Disks.drives.filter(d => !Disks.isSimple(d)).map(d => d.parts))
-    readonly property var looks: parts.map(p => Disks.lookOf(p))
-    readonly property bool isOnlyBoot: !parts.some(p => p.state === "swap" || p.state === "other")
+    readonly property bool isOnlyBoot: !Disks.drives.some(d => d.parts.some(p => p.state === "swap" || p.state === "other"))
     width: Math.min(maxWidth, entries.implicitWidth)
     spacing: 12
 
@@ -24,7 +22,7 @@ Flow {
         { look: "closed", used: 0, words: texts.keyClosed },
         { look: "plain", used: 0, words: isOnlyBoot ? texts.bootPart : texts.keySystem },
         { look: "none", used: 0, words: texts.keyNone }
-    ].filter(e => looks.includes(e.look))
+    ]
     Repeater { model: root.shown; Entry {} }
     // Only to measure them in one line.
     Row {
