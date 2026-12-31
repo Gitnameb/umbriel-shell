@@ -25,6 +25,8 @@ Singleton {
     property alias showLyrics: values.showLyrics
     property alias lyricsAlignment: values.lyricsAlignment
     property alias theme: values.theme
+    property alias themeBefore: values.themeBefore
+    property alias isThemeBorrowed: values.isThemeBorrowed
     property alias themeInApps: values.themeInApps
     property alias appThemes: values.appThemes
     property alias accent: values.accent
@@ -144,8 +146,11 @@ Singleton {
             property bool showLyrics: true
             // Of the tab: "center" or "left".
             property string lyricsAlignment: "center"
-            // "dark", "light" or "automatic", which is dark from sunset to sunrise.
+            // "dark", "light", "automatic", which is dark from sunset to sunrise, or "adaptive", by what is behind the text.
             property string theme: "dark"
+            // The one there was before "adaptive", and whether it is only there for the color of the panels.
+            property string themeBefore: "dark"
+            property bool isThemeBorrowed: false
             property bool themeInApps: true
             // What the applications had before AppTheme.qml changed it: { key: name }.
             property var appThemes: ({})

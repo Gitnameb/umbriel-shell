@@ -6,12 +6,14 @@ import Quickshell.Io
 // Without the option, they go back to what they had.
 Scope {
     id: root
-    readonly property string wanted: !Settings.isLoaded ? "" : !Settings.themeInApps ? "own" : Appearance.isLightTheme ? "light" : "dark"
+    readonly property string wanted: !Settings.isLoaded || Appearance.isAdaptive && Appearance.adaptiveLight < 0 ? "" : !Settings.themeInApps ? "own" : Appearance.isLightTheme ? "light" : "dark"
     // One change at a time: reading in the middle of the previous one would leave it halfway.
     property bool isBusy: false
     property bool isPending: false
-    onWantedChanged: apply()
-    Component.onCompleted: apply()
+    // Choosing a color can go through light and dark many times.
+    onWantedChanged: delay.restart()
+    Component.onCompleted: delay.restart()
+    Timer { id: delay; interval: 400; onTriggered: root.apply() }
 
     function apply() {
         if (isBusy) {

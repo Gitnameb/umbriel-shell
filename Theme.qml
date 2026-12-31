@@ -13,7 +13,7 @@ Singleton {
         if (!isTinted) {
             return color;
         }
-        const mixed = mix(Qt.color(color), Qt.color(Appearance.tint), tintLevel);
+        const mixed = mix(Qt.color(color), Qt.color(Appearance.tint || color), tintLevel);
         return step ? mix(mixed, Qt.color(step > 0 ? "#ffffff" : "#000000"), Math.abs(step) * tintLevel) : mixed;
     }
     // With transparency, the text may not have the color behind that it was chosen for: this one has to do by itself.

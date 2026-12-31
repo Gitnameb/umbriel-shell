@@ -8,8 +8,38 @@ Singleton {
     // In the lock screen, which is always dark and has nothing to tell Umbriel.
     property bool isLockScreen: false
     // How the shell is drawn: as the theme says, unless the color of the panels is too light or too dark for its text.
-    readonly property bool isLight: tint === "" ? isLightTheme : opacity * luminance(panelColor) + (1 - opacity) * (isLightTheme ? 0.88 : 0.01) > 0.15
-    readonly property bool isLightTheme: !isLockScreen && (Settings.theme === "light" || Settings.theme === "automatic" && !Sun.isDown)
+    readonly property bool isLight: tint === "" || isAdaptive ? isLightTheme : opacity * luminance(panelColor) + (1 - opacity) * (isLightTheme ? 0.88 : 0.01) > 0.15
+    readonly property bool isLightTheme: !isLockScreen && (isAdaptive && adaptiveLight >= 0 ? adaptiveLight > 0.15 : isLightBase)
+    // The theme without what is behind the text. When it adapts, the one there was before.
+    readonly property string baseTheme: Settings.theme === "adaptive" ? Settings.themeBefore : Settings.theme
+    readonly property bool isLightBase: !isLockScreen && (baseTheme === "light" || baseTheme === "automatic" && !Sun.isDown)
+
+    // As light or dark as what the text has behind: the color of the panels and, through them or without one, the wallpaper.
+    readonly property bool isAdaptive: Settings.theme === "adaptive" && !isLockScreen
+    // From 0 to 1, or -1 while the image is not read yet.
+    readonly property real wallpaperLight: Settings.wallpaper === "" ? 0.01 : quantizer.colors.length === 0 ? -1
+        : quantizer.colors.reduce((sum, color) => sum + luminance(color), 0) / quantizer.colors.length
+    readonly property real adaptiveLight: tint !== "" && opacity === 1 ? luminance(Qt.color(tint)) : wallpaperLight < 0 ? -1
+        : tint === "" ? wallpaperLight : opacity * luminance(Qt.color(tint)) + (1 - opacity) * wallpaperLight
+    // Choosing a color makes the theme adapt to it, until another theme is chosen by hand. Without color, it goes back.
+    function setTint(value) {
+        if (value !== "" && Settings.tint === "" && Settings.theme !== "adaptive") {
+            Settings.themeBefore = Settings.theme;
+            Settings.isThemeBorrowed = true;
+            Settings.theme = "adaptive";
+        } else if (value === "" && Settings.isThemeBorrowed) {
+            Settings.isThemeBorrowed = false;
+            Settings.theme = Settings.themeBefore;
+        }
+        Settings.tint = value;
+    }
+    function setTheme(name) {
+        if (name === "adaptive" && Settings.theme !== "adaptive") {
+            Settings.themeBefore = Settings.theme;
+        }
+        Settings.isThemeBorrowed = false;
+        Settings.theme = name;
+    }
 
     // In the order of the rainbow, with hues as far from each other as eight of them can be, and not too close to the yellow
     // and red of the warnings. Dark text reads well on them, and in the light theme, where they are darker, white text.
@@ -30,10 +60,10 @@ Singleton {
 
     // The color of the panels, or empty for none. Not in the lock screen, over the wallpaper. Of the palette, the ones that the
     // text of the theme reads well on, which are not those of the accent; the accent stands out from its own for it.
-    readonly property var tints: isLightTheme ? brightColors : darkColors
+    readonly property var tints: isLightBase ? brightColors : darkColors
     readonly property bool isCustomTint: Settings.tint.startsWith("#")
     readonly property string tint: isLockScreen ? "" : isCustomTint ? Settings.tint : Settings.tint !== "accent" ? tints[Settings.tint] ?? ""
-        : isCustom ? Settings.accent : isAutomatic && Settings.wallpaper !== "" ? pick(quantizer.colors, !isLightTheme) : tints[Settings.accent] ?? tints.blue
+        : isCustom ? Settings.accent : isAutomatic && Settings.wallpaper !== "" ? pick(quantizer.colors, !isLightBase) : tints[Settings.accent] ?? tints.blue
     // From 0 to 1, where it is the very color that was chosen. Kept here while it changes, and saved when it settles.
     property real tintLevel: Settings.tintLevel
     readonly property color panelColor: blend(isLightTheme ? "#f1f1f6" : "#141419", tint, tintLevel)

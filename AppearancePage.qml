@@ -10,7 +10,7 @@ Column {
     }
     function setCustomTint(value) {
         Settings.customTint = value;
-        Settings.tint = value;
+        Appearance.setTint(value);
     }
     spacing: 10
 
@@ -22,7 +22,7 @@ Column {
             last: false
             glyph: Appearance.isLightTheme ? "sun" : "moon"
             title: Translations.t.theme
-            status: Settings.theme === "automatic" ? Translations.t.automatic : Appearance.isLightTheme ? Translations.t.lightTheme : Translations.t.darkTheme
+            status: Appearance.isAdaptive ? Translations.t.adaptive : Settings.theme === "automatic" ? Translations.t.byTheHour : Appearance.isLightTheme ? Translations.t.lightTheme : Translations.t.darkTheme
             endGlyph: "chevron-right"
             onClicked: root.pageRequested("theme")
         }
@@ -135,7 +135,7 @@ Column {
                     ring: Theme.mutedText
                     glyph: "close"
                     chosen: Settings.tint === ""
-                    onClicked: Settings.tint = ""
+                    onClicked: Appearance.setTint("")
                 }
                 ColorSwatch {
                     swatch: Appearance.accent
@@ -143,7 +143,7 @@ Column {
                     glyph: "link"
                     ink: Theme.background
                     chosen: Settings.tint === "accent"
-                    onClicked: Settings.tint = "accent"
+                    onClicked: Appearance.setTint("accent")
                 }
                 Repeater {
                     model: Object.keys(Appearance.tints)
@@ -153,7 +153,7 @@ Column {
                         // The panel can be of the same color.
                         ring: Theme.text
                         chosen: Settings.tint === modelData
-                        onClicked: Settings.tint = modelData
+                        onClicked: Appearance.setTint(modelData)
                     }
                 }
                 ColorSwatch {
