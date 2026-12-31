@@ -29,6 +29,7 @@ FocusScope {
     readonly property var pages: ({
         appearance: { title: Translations.t.appearance },
         theme: { title: Translations.t.theme, parent: "appearance" },
+        themeEditor: { title: Themes.current?.name ?? "", parent: "theme" },
         wallpaper: { title: Translations.t.wallpaper, parent: "appearance" },
         bar: { title: Translations.t.bar },
         windows: {
@@ -221,7 +222,8 @@ FocusScope {
         }
 
         Page { name: "appearance"; AppearancePage { onPageRequested: page => root.openPage(page) } }
-        Page { name: "theme"; ThemePage {} }
+        Page { name: "theme"; ThemePage { onEditing: root.openPage("themeEditor") } }
+        Page { name: "themeEditor"; ThemeEditor { onRemoved: root.back() } }
         // It waits for the folder to be chosen with the launcher hidden.
         Page { name: "wallpaper"; staysLoaded: true; WallpaperPage { onLeaving: root.leaving(); onReturning: root.returning("wallpaper") } }
         Page { name: "bar"; BarPage {} }

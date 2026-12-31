@@ -9,7 +9,11 @@ Singleton {
     id: root
     readonly property string look: JSON.stringify({
         wallpaper: Settings.wallpaper,
-        accent: Settings.accent,
+        theme: Settings.theme,
+        // Only the one in use, and its name is nobody else's business.
+        themes: Themes.current ? [Object.assign({}, Themes.current, { name: "" })] : [],
+        // For a login screen that was installed before there were themes.
+        accent: Themes.look.accent,
         keyboardLayouts: Keyboard.chosen,
         keyboardLayout: Keyboard.current,
         screenKeyboardSize: Settings.screenKeyboardSize

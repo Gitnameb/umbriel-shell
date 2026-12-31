@@ -25,20 +25,9 @@ Singleton {
     property alias showLyrics: values.showLyrics
     property alias lyricsAlignment: values.lyricsAlignment
     property alias theme: values.theme
-    property alias themeBefore: values.themeBefore
-    property alias isThemeBorrowed: values.isThemeBorrowed
+    property alias themes: values.themes
     property alias themeInApps: values.themeInApps
     property alias appThemes: values.appThemes
-    property alias accent: values.accent
-    property alias customAccent: values.customAccent
-    property alias tint: values.tint
-    property alias customTint: values.customTint
-    property alias accentChoices: values.accentChoices
-    property alias accentBefore: values.accentBefore
-    property alias tintChoices: values.tintChoices
-    property alias tintBefore: values.tintBefore
-    property alias tintLevel: values.tintLevel
-    property alias accentInText: values.accentInText
     property alias transparency: values.transparency
     property alias transparencyLevel: values.transparencyLevel
     property alias textShadow: values.textShadow
@@ -118,7 +107,7 @@ Singleton {
             // Not with those of the previous person.
             if (folder !== ownFolder) {
                 values.wallpaper = "";
-                values.accent = "blue";
+                values.theme = "dark";
                 values.keyboardLayouts = [];
             }
         }
@@ -150,30 +139,13 @@ Singleton {
             property bool showLyrics: true
             // Of the tab: "center" or "left".
             property string lyricsAlignment: "center"
-            // "dark", "light", "automatic", which is dark from sunset to sunrise, or "adaptive", by what is behind the text.
+            // "dark", "light", "automatic", which is dark from sunset to sunrise, or the id of one of "themes".
             property string theme: "dark"
-            // The one there was before "adaptive", and whether it is only there for the color of the panels.
-            property string themeBefore: "dark"
-            property bool isThemeBorrowed: false
+            // Those that each person makes, as Themes.qml explains.
+            property var themes: []
             property bool themeInApps: true
             // What the applications had before AppTheme.qml changed it: { key: name }.
             property var appThemes: ({})
-            // One of the names in Appearance.qml, or "automatic" for the one of the wallpaper.
-            property string accent: "blue"
-            // The last one that was not of the palette, to come back to it.
-            property string customAccent: ""
-            // Also in titles, icons and lyrics, and not only in buttons.
-            property bool accentInText: false
-            // Of the bar and the menus: empty for none, "accent" for the same one, "automatic" for one of the wallpaper, or as the accent.
-            property string tint: ""
-            property string customTint: ""
-            // Which colors there are to choose from: "palette" or "wallpaper". And what there was before "automatic".
-            property string accentChoices: "palette"
-            property string accentBefore: ""
-            property string tintChoices: "palette"
-            property string tintBefore: ""
-            // How much of it, from 0 to 1.
-            property real tintLevel: 0.3
             property bool transparency: false
             // From 0 to 1.
             property real transparencyLevel: 0.25

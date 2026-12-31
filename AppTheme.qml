@@ -6,7 +6,7 @@ import Quickshell.Io
 // Without the option, they go back to what they had.
 Scope {
     id: root
-    readonly property string wanted: !Settings.isLoaded || Appearance.isAdaptive && Appearance.adaptiveLight < 0 ? "" : !Settings.themeInApps ? "own" : Appearance.isLightTheme ? "light" : "dark"
+    readonly property string wanted: !Settings.isLoaded || Appearance.isAdaptive && Appearance.adaptiveLight < 0 ? "" : !Settings.themeInApps ? "own" : Appearance.isLight ? "light" : "dark"
     // One change at a time: reading in the middle of the previous one would leave it halfway.
     property bool isBusy: false
     property bool isPending: false

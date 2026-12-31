@@ -50,6 +50,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `DefaultAppsPage.qml`, `DefaultAppList.qml`: the browser, file manager, text editor and terminal to use, among the installed ones; `DefaultApps.qml` has
   them, and `default-apps.py` reads and changes them where every program looks (`mimeapps.list`, and `xdg-terminals.list` for the terminal).
 - `terminal.sh`: opens the chosen terminal, with a command inside if there is one. If it is not installed any more, foot or any other one.
+- `Themes.qml`: dark, light and by the time of day, and those that each person makes with a name, which are the ones that have colors of their own.
+  `ThemePage.qml` has the list, and `ThemeEditor.qml` changes the one in use. `Appearance.qml` works out the colors from it.
 - `edit-as-admin.py`: "Edit as administrator", what opens text files, with the icon of the editor of each person. Those that need no permission go
   straight to that editor (`--remove` leaves everything as before). Of the others it opens a copy of the file in the text editor of each person,
   asks for the password when it is saved, and puts it in its place. The previous ones stay in `/var/backups/umbriel-edit`, up to ten of each file.

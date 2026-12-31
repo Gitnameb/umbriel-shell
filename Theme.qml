@@ -75,7 +75,7 @@ Singleton {
     property color accent: Appearance.accent
     Behavior on accent { ColorAnimation { duration: 200 } }
     // For the texts and icons that are over a panel, where some accents are hard to read. Not for what is on only by its color.
-    readonly property color accentText: Settings.accentInText ? accent : text
+    readonly property color accentText: Appearance.look.accentInText ? accent : text
     readonly property color warning: isLight ? "#cc2b2b" : "#ff6b6b"
     readonly property color caution: isLight ? "#946200" : "#f2c14e"
     // For the icons of what is listening or watching.
