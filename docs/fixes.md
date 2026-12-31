@@ -2,6 +2,15 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## Applications in light after logging out and in again
+
+2026-12-31 · `start.sh`
+
+- **What.** Coming back soon after closing the session, some applications were light with the dark theme, and changed on their own after 2 minutes.
+- **Why.** They ask the portal of the desktop for the theme, and it did not answer. When the session closed, D-Bus tried to start a piece of it
+  (`xdg-desktop-portal-gtk`) without a screen. It failed, but D-Bus kept waiting for it for 2 minutes, and so did whoever asked for it.
+- **How.** The shell starts the portal by its services when the session opens. As soon as it is there, D-Bus stops waiting.
+
 ## Windows without the icon of their program
 
 2026-12-31 · `Apps.qml`, `Icons.qml`, `appimage.py`
