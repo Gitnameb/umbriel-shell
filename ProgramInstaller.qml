@@ -299,7 +299,7 @@ Scope {
                             text: {
                                 const { step, package: id, number, total } = scope.progress;
                                 // Without who makes it: "org.gnome.Platform" is "Platform".
-                                const name = id === root.about.package ? root.about.name : scope.kind === "flatpak" ? id.replace(/^\w+\.[\w-]+\./, "") : id ?? "";
+                                const name = id === root.about.package ? root.about.name : (id ?? "").replace(scope.kind === "flatpak" ? /^\w+\.[\w-]+\./ : "", "");
                                 if (step === "downloading") {
                                     return Translations.t.setupDownloading.arg(name) + (total > 1 ? ` (${number}/${Math.max(number, total)})` : "");
                                 }
