@@ -91,7 +91,7 @@ Column {
             status: Translations.t.automaticScale
             active: Screens.isAutomatic
             endText: active ? `${Math.round((Screens.current?.scale ?? 1) * 100)} %` : ""
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: Screens.setAutomatic()
         }
         Repeater {
@@ -105,7 +105,7 @@ Column {
                 title: `${Math.round(modelData * 100)} %`
                 status: Screens.mode ? Translations.t.roomFor.arg(Screens.roomText(modelData)) : ""
                 active: !Screens.isAutomatic && Math.abs(modelData - (Screens.current?.scale ?? 1)) < 0.01
-                endGlyph: active ? "check" : ""
+                fills: true
                 onClicked: Screens.setScale(modelData)
             }
         }

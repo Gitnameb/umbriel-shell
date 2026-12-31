@@ -118,6 +118,8 @@ Why things are the way they are, to know it before changing them. What went wron
 - **A theme that adapts.** With a strong color in the panels, light or dark said little of the shell, and the applications could end up the other way around. The adaptive theme goes by what the text has behind, also in the applications: the color of the panels and, without one or through them, the wallpaper. Choosing a color turns it on and removing it brings the previous theme back; one chosen by hand stays.
 - **The accent color can be left out of texts and icons.** Some are hard to read over some backgrounds. Buttons, sliders and switches keep it.
 - **The text has a shadow when the panels are transparent.** Without a color behind, it could not be read over some wallpapers. It can be turned off.
+- **The chosen one has the color of the accent.** In the lists where only one can be. A check mark at the end moved the text that was there. It stays where several can be chosen at once.
+- **A resolution can be typed, and is saved only once it is seen.** Umbriel tries those that the screen does not announce, and goes to the recommended one if it is not taken, which is told. Up to twice the largest of the screen: one of 8000 × 8000 closed the shell in a virtual machine.
 - **Everything takes the same part of any screen.** The scale follows the resolution, unless one is written in the configuration of Umbriel.
 
 ## On-screen keyboard

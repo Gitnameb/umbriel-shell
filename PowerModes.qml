@@ -21,7 +21,7 @@ Column {
             glyph: ["leaf", "gauge", "bolt"][index]
             title: Translations.t.powerProfiles[index]
             active: PowerProfiles.profile === modelData
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: PowerProfiles.profile = modelData
         }
     }

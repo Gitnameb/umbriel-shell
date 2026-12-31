@@ -27,7 +27,7 @@ Column {
             glyph: root.isInput ? "microphone" : "speaker"
             title: root.label(modelData)
             active: modelData === root.current
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: {
                 if (root.isInput) {
                     Pipewire.preferredDefaultAudioSource = modelData;

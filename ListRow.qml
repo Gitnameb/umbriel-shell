@@ -115,7 +115,7 @@ Rectangle {
             Text {
                 visible: text !== ""
                 text: root.detail
-                color: root.detailColor
+                color: root.isFilled ? Theme.background : root.detailColor
                 font { family: Theme.fontFamily; pixelSize: 11 }
             }
         }

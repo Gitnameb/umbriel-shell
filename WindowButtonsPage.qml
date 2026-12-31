@@ -21,7 +21,7 @@ Column {
             title: Translations.t.onlyFloating
             status: Translations.t.onlyFloatingStatus
             active: root.onFloating
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: {
                 UmbrielSettings.set("appearance.title_bar.mode", "mod_held");
                 Settings.titleBarOnFloating = true;

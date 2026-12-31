@@ -19,7 +19,7 @@ Column {
             property string name: ""
             width: parent.width
             active: NightLight.schedule === name
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: NightLight.setSchedule(name)
         }
         Option { name: "manual"; last: false; title: Translations.t.manual }

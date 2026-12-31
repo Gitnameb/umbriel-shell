@@ -57,7 +57,7 @@ Column {
             property bool windows: false
             width: parent.width
             active: Settings.showWindowsBehind === windows
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: Settings.showWindowsBehind = windows
         }
         Behind { last: false; title: Translations.t.showWallpaperBehind }

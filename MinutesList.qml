@@ -19,7 +19,7 @@ Column {
             last: index === root.times.length - 1
             title: modelData > 0 ? Translations.duration(modelData * 60) : Translations.t.never
             active: root.current === modelData
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: Settings[root.key] = modelData
         }
     }

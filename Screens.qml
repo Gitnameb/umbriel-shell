@@ -15,7 +15,14 @@ Singleton {
     readonly property int realCount: all.filter(s => !isVirtual(s)).length
     property string chosenName: ""
     readonly property var current: all.find(s => s.name === chosenName) ?? all.find(s => s.focused) ?? all[0] ?? null
-    readonly property var modes: current?.modes ?? []
+    // Those that it announces, and those typed by hand, with how they were saved in "own".
+    readonly property var modes: {
+        const own = (Settings.ownModes[current?.name] ?? []).map(text => Object.assign(parseMode(text), { own: text, current: false, preferred: false }));
+        const isSame = (a, b) => sameSize(a, b) && Math.abs(a.refresh_mhz - b.refresh_mhz) < 600;
+        // The one in use is there too, with the rate that it really got.
+        const announced = (current?.modes ?? []).map(m => Object.assign({}, m, { own: own.find(o => isSame(o, m))?.own }));
+        return [...announced, ...own.filter(o => !announced.some(m => m.own === o.own))];
+    }
     readonly property var mode: modes.find(m => m.current) ?? null
     readonly property var keys: [].concat(...known.map(s => ["scale", "mode", "transform", "enabled", "position"].map(option => key(s, option))))
 
@@ -46,6 +53,8 @@ Singleton {
     // The change that waits for an answer: { key, value, mode }, with the mode only when that is what changes.
     property var trial: null
     property int secondsLeft: 0
+    // The resolution that the screen did not take, to tell it.
+    property string refused: ""
     onTrialChanged: saved.trial = JSON.stringify(trial)
     // A reload of the shell must not leave a screen as it was being tried: it asks again.
     function resume() {
@@ -91,7 +100,7 @@ Singleton {
     // The shape of a size as screens are sold, such as "16:9" or "19.5:9". Few of them are exact: 1366x768 is 16:9 too.
     function ratioText(m) {
         const shape = Math.max(m.width, m.height) / Math.min(m.width, m.height);
-        const known = [["1:1", 1], ["5:4", 5 / 4], ["4:3", 4 / 3], ["3:2", 3 / 2], ["16:10", 16 / 10], ["5:3", 5 / 3], ["16:9", 16 / 9], ["18:9", 2],
+        const known = [["1:1", 1], ["5:4", 5 / 4], ["4:3", 4 / 3], ["3:2", 3 / 2], ["16:10", 16 / 10], ["5:3", 5 / 3], ["16:9", 16 / 9], ["17:9", 17 / 9], ["18:9", 2],
             ["18.5:9", 18.5 / 9], ["19:9", 19 / 9], ["19.5:9", 19.5 / 9], ["20:9", 20 / 9], ["21:9", 64 / 27], ["32:9", 32 / 9]];
         const off = pair => Math.abs(shape / pair[1] - 1);
         const nearest = known.reduce((best, pair) => off(pair) < off(best) ? pair : best);
@@ -149,6 +158,38 @@ Singleton {
         if (m !== mode) {
             tryOut(key(current, "mode"), `${m.width}x${m.height}@${m.refresh_mhz / 1000}`, m);
         }
+    }
+    // From what someone types, such as "1920 × 864" or "1920x864@75"; null when it is not one, or there would be no way back from it.
+    function parseMode(text) {
+        const [, width, height, rate] = text.match(/^\s*(\d+)\s*[x×*]\s*(\d+)\s*(?:@\s*(\d+(?:[.,]\d+)?)\s*(?:hz)?)?\s*$/i) ?? [];
+        const m = { width: Number(width), height: Number(height), refresh_mhz: Math.round(Number((rate ?? "60").replace(",", ".")) * 1000) };
+        return m.width > 0 && m.height > 0 && m.refresh_mhz >= 23000 && m.refresh_mhz <= 500000 ? m : null;
+    }
+    function canAdd(text) {
+        const m = parseMode(text);
+        // A much larger one than those of the screen is a mistake, and could take all the memory of the graphics card.
+        const most = side => 2 * Math.max(...current.modes.map(o => o[side]));
+        return m !== null && m.width <= most("width") && m.height <= most("height") && fits(m, scaleFor(m));
+    }
+    // It is only saved once someone tells that it is seen.
+    function addMode(text) {
+        const m = parseMode(text);
+        const known = modes.find(o => sameSize(o, m) && Math.abs(o.refresh_mhz - m.refresh_mhz) < 600);
+        if (known) {
+            setMode(known);
+        } else {
+            m.own = `${m.width}x${m.height}@${m.refresh_mhz / 1000}`;
+            setMode(m);
+        }
+    }
+    function removeMode(m) {
+        const own = Object.assign({}, Settings.ownModes);
+        own[current.name] = own[current.name].filter(text => text !== m.own);
+        // To the recommended one, which can always be seen.
+        if (m.current) {
+            UmbrielSettings.reset([key(current, "mode")]);
+        }
+        Settings.ownModes = own;
     }
     // The fastest one of that size.
     function setResolution(size) {
@@ -273,16 +314,24 @@ Singleton {
 
     function tryOut(key, value, mode) {
         revert();
-        trial = { key, value, mode };
+        trial = { key, value, mode, screen: current.name };
+        refused = "";
         secondsLeft = trialSeconds;
         Umbriel.setConfig(key, value);
         // At once, not to see the new size with the scale of the other.
         updateAutomatic();
         readAgain.restart();
+        if (mode) {
+            refusal.restart();
+        }
     }
     function keep() {
-        const { key, value } = trial;
+        const { key, value, mode, screen } = trial;
         trial = null;
+        const saved = Settings.ownModes[screen] ?? [];
+        if (mode?.own && !saved.includes(mode.own)) {
+            Settings.ownModes = Object.assign({}, Settings.ownModes, { [screen]: [...saved, mode.own] });
+        }
         UmbrielSettings.set(key, value);
     }
     function revert() {
@@ -313,6 +362,19 @@ Singleton {
         onTriggered: {
             root.secondsLeft--;
             if (root.secondsLeft <= 0) {
+                root.revert();
+            }
+        }
+    }
+    // Umbriel goes to the recommended one when the screen, or the graphics card, does not take the one that is asked for.
+    Timer {
+        id: refusal
+        interval: 2000
+        onTriggered: {
+            const tried = root.trial?.mode;
+            const now = root.known.find(s => s.name === root.trial?.screen)?.modes.find(m => m.current);
+            if (tried && now && !root.sameSize(tried, now)) {
+                root.refused = root.sizeText(tried);
                 root.revert();
             }
         }

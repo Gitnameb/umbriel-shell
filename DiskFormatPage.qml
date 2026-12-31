@@ -118,7 +118,7 @@ Column {
                 active: root.kind === modelData.value
                 title: modelData.name
                 status: modelData.about
-                endGlyph: active ? "check" : ""
+                fills: true
                 onClicked: root.kind = modelData.value
             }
         }

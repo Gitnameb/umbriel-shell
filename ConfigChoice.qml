@@ -6,6 +6,6 @@ ListRow {
     property string value: ""
 
     active: UmbrielSettings.value(key) === value
-    endGlyph: active ? "check" : ""
+    fills: true
     onClicked: UmbrielSettings.set(key, value)
 }

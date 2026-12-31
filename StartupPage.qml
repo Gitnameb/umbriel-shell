@@ -37,7 +37,7 @@ Column {
                     : root.result === "hidden" ? Translations.t.oneSystem
                     : root.result === "shown" ? Translations.t.severalSystems : modelData.status
                 active: root.chosen === modelData.name
-                endGlyph: active ? "check" : ""
+                fills: true
                 enabled: !change.running
                 onClicked: {
                     if (active) {

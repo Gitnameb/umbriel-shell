@@ -34,7 +34,7 @@ Column {
             title: Translations.t.allItsWindows
             status: WindowRules.of(root.app, "") ? Translations.t.withRules : ""
             active: root.title === ""
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: root.titleChosen("")
         }
         ListRow {
@@ -43,7 +43,7 @@ Column {
             title: Translations.t.onlyThisTitle
             status: root.titleToChoose
             active: root.title !== ""
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: root.titleChosen(root.titleToChoose)
         }
     }

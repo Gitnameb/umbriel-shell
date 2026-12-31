@@ -17,7 +17,7 @@ Column {
             glyph: "keyboard"
             title: Keyboard.name(modelData)
             active: modelData === Keyboard.current
-            endGlyph: active ? "check" : ""
+            fills: true
             optionsGlyph: "close"
             hasOptions: !active
             onClicked: Keyboard.use(modelData)

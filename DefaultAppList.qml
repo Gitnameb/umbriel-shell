@@ -19,7 +19,7 @@ Column {
             icon: Icons.ofApp(modelData.icon)
             title: modelData.name
             active: DefaultApps.chosen(root.kind)?.id === modelData.id
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: DefaultApps.choose(root.kind, modelData.id)
         }
     }

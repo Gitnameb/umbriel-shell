@@ -21,7 +21,7 @@ Column {
                 glyph: "bell"
                 title: Translations.t.notificationTones[index]
                 active: Settings.notificationTone === modelData
-                endGlyph: active ? "check" : ""
+                fills: true
                 onClicked: {
                     Settings.notificationTone = modelData;
                     AlertSounds.hear();

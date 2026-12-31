@@ -26,7 +26,7 @@ Column {
                 title: WifiBand.label(modelData.band)
                 status: modelData.status
                 active: root.choice === modelData.band
-                endGlyph: active ? "check" : ""
+                fills: true
                 onClicked: root.chosen(modelData.band)
             }
         }

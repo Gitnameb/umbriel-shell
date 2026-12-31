@@ -13,7 +13,7 @@ Column {
             property string name: ""
             width: parent.width
             active: Settings.barPosition === name
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: Settings.barPosition = name
         }
         Side { last: false; name: "top"; title: Translations.t.atTheTop }

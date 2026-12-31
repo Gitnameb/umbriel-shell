@@ -15,7 +15,7 @@ Column {
             last: index === Screens.rotations.length - 1
             title: Screens.rotationText(modelData)
             active: Screens.current?.transform === modelData
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: Screens.setRotation(modelData)
         }
     }

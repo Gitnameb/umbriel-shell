@@ -14,7 +14,7 @@ Column {
             property string name: ""
             width: parent.width
             active: Settings.theme === name
-            endGlyph: active ? "check" : ""
+            fills: true
             onClicked: Appearance.setTheme(name)
         }
         Option { name: "dark"; last: false; glyph: "moon"; title: Translations.t.darkTheme }
@@ -43,7 +43,7 @@ Column {
                 title: modelData.name
                 readonly property var colors: Appearance.colorsOf(modelData)
                 active: Settings.theme === modelData.id
-                endGlyph: active ? "check" : ""
+                fills: true
                 hasOptions: true
                 optionsGlyph: "pencil"
                 glyph: "palette"

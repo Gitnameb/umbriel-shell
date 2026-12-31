@@ -56,6 +56,7 @@ Singleton {
     property alias screenKeyboardY: values.screenKeyboardY
     property alias virtualScreenSize: values.virtualScreenSize
     property alias virtualScreenSizes: values.virtualScreenSizes
+    property alias ownModes: values.ownModes
     property alias virtualScreenForGames: values.virtualScreenForGames
     property alias virtualScreenOnLeft: values.virtualScreenOnLeft
     property alias wifiAutoOff: values.wifiAutoOff
@@ -199,6 +200,8 @@ Singleton {
             // Those typed by hand, to choose them again.
             property var virtualScreenSizes: []
             property bool virtualScreenOnLeft: false
+            // Resolutions typed by hand, which the screen does not announce: { "HDMI-A-1": ["1920x864@60"] }.
+            property var ownModes: ({})
             property bool virtualScreenForGames: false
             // Minutes without use after which they are turned off; 0 is never. Only the hotspot by default: the others would not
             // connect again by themselves.
