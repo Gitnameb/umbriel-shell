@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## A program that fails to install
+
+2026-12-31 · `deb-install.py`
+
+- **What.** After a badly made `.deb`, the next ones said that they could not be installed, although they were.
+- **Why.** The first one was left half installed, and apt fails each time that it finds it there.
+- **How.** A new program that fails is taken out, and each one is judged by whether it is installed, not by how apt ends.
+
 ## With a color in the panels, all the text had the same tone
 
 2026-12-30 · `Theme.qml`, `Clock.qml`

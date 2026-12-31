@@ -61,6 +61,8 @@ fi
 xdg-user-dirs-update || true
 # "Edit as administrator": text files of the system can be edited too.
 "$HOME/shell/edit-as-admin.py" --install || true
+# A double click on a .deb file installs it.
+"$HOME/shell/deb-install.py" --install || true
 
 step "Checking" "Comprobando"
 if [ ! -x /usr/local/bin/umbriel ]; then

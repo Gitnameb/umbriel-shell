@@ -17,7 +17,7 @@ PanelWindow {
         };
         return DesktopEntries.applications.values
             // It needs a file: it is only for the file managers, and some of them do not show the ones that are marked as hidden.
-            .filter(a => a.id !== "umbriel-edit-as-admin")
+            .filter(a => !["umbriel-edit-as-admin", "umbriel-deb-install"].includes(a.id))
             .map(a => ({ app: a, score: score(a) }))
             .filter(r => r.score >= 0)
             .sort((x, y) => x.score - y.score || x.app.name.localeCompare(y.app.name))

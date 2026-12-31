@@ -31,6 +31,7 @@ ShellRoot {
     AutoLock { id: autoLock }
     BluetoothPrompt {}
     PolkitPrompt {}
+    DebInstaller {}
     ScreenPrompt {}
     ScreenKeyboardPanel { onSettingsRequested: launcher.openKeyboardSettings() }
     ScreenKeyboardRoom {}

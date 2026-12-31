@@ -124,6 +124,7 @@ Why things are the way they are, to know it before changing them. What went wron
 
 ## Installer
 
+- **.deb files have a window of their own.** They needed the terminal. gdebi looks old, and the stores of GNOME and KDE bring 13 and 70 packages. Underneath it is apt, so everything is updated and removed as usual.
 - **Umbriel comes already compiled.** It takes seconds and no tools. Compiling it stays as a choice, and is what happens where there is no package.
 - **Each part can be run on its own.** A failure tells how to go on, and `--dry-run` rehearses it without changing anything.
 - **The boot menu hides with a single system.** It only made the start slower. The settings can bring it back.
