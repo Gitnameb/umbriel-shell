@@ -44,7 +44,7 @@ Rectangle {
         x: 14
         y: 54
         width: parent.width - 28
-        spacing: 2
+        spacing: 3
         // The small ones are drawn a bit larger, or they would not be seen.
         readonly property var widths: {
             const room = width - spacing * (root.parts.length - 1);
@@ -56,22 +56,19 @@ Rectangle {
         }
         Repeater {
             model: root.parts.length
-            Rectangle {
+            PartBar {
                 required property int index
                 readonly property var part: root.parts[index] ?? {}
-                readonly property bool isEmpty: ["free", "blank", "raw"].includes(part.state)
                 width: Math.max(1, bar.widths[index] ?? 1)
-                height: 10
-                radius: 3
-                color: isEmpty ? "transparent" : part.state === "disk" ? Qt.alpha(Theme.accent, 0.35) : Theme.mutedText
-                border { width: isEmpty ? 1 : 0; color: Theme.mutedText }
-                Rectangle { visible: parent.part.used > 0; width: Math.max(3, parent.width * parent.part.used); height: 10; radius: 3; color: Theme.accent }
+                look: Disks.lookOf(part)
+                tone: Disks.toneOf(root.drive, index)
+                used: part.used ?? 0
             }
         }
     }
     Column {
         id: list
-        y: 70
+        y: 72
         width: parent.width
         Repeater {
             model: root.parts.length
@@ -85,12 +82,23 @@ Rectangle {
                 readonly property string problem: disk ? Disks.problems[disk.id] ?? "" : ""
                 width: list.width
                 height: Math.max(48, words.implicitHeight + 16)
+                // The color of its piece of the bar.
+                Rectangle {
+                    visible: row.disk !== null && !row.disk.isLocked
+                    x: 17
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 14
+                    height: 14
+                    radius: 4
+                    color: Disks.toneOf(root.drive, row.index)
+                }
                 Glyph {
+                    visible: row.disk === null || row.disk.isLocked
                     x: 15
                     anchors.verticalCenter: parent.verticalCenter
                     size: 18
-                    color: row.isDim ? Theme.mutedText : Theme.text
-                    name: row.disk ? (row.disk.isLocked ? "lock" : row.disk.isSystem ? "computer" : "partition") : ({ boot: "power", swap: "memory", other: "info", raw: "partition" })[row.part.state] ?? "plus"
+                    color: row.disk ? Disks.toneOf(root.drive, row.index) : row.isDim ? Theme.mutedText : Theme.text
+                    name: row.disk ? "lock" : ({ boot: "power", swap: "memory", other: "info" })[row.part.state] ?? "plus"
                 }
                 Column {
                     id: words

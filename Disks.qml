@@ -40,6 +40,24 @@ Singleton {
     function isSimple(drive) {
         return drive.health !== "bad" && drive.parts.length === 1 && drive.parts[0].state === "disk";
     }
+    // Of each part of a disk, the first with the accent. The others are those that do not look like it.
+    readonly property var tones: {
+        const light = Theme.isLight;
+        const near = h => {
+            const distance = Math.abs(h - Theme.accent.hslHue);
+            return Theme.accent.hslSaturation > 0.15 && Math.min(distance, 1 - distance) < 0.09;
+        };
+        // Turns of the color wheel: green, orange, violet, yellow, pink and blue.
+        return [Theme.accent, ...[0.44, 0.07, 0.75, 0.14, 0.91, 0.6].filter(h => !near(h)).map(h => Qt.hsla(h, light ? 0.6 : 0.55, light ? 0.42 : 0.62, 1))];
+    }
+    function toneOf(drive, index) {
+        const position = drive.parts.slice(0, index).filter(p => p.state === "disk").length;
+        return drive.parts[index]?.state === "disk" ? tones[position % tones.length] : Theme.mutedText;
+    }
+    // As in PartBar.qml.
+    function lookOf(part) {
+        return part.state === "disk" ? (find(part.disk)?.path ? "open" : "closed") : ["free", "blank", "raw"].includes(part.state) ? "none" : "plain";
+    }
     function healthText(drive) {
         return ({ good: texts.healthGood, bad: texts.healthBad })[drive?.health] ?? "";
     }
