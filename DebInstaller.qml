@@ -29,7 +29,7 @@ Scope {
     }
     function install() {
         progress = { step: "asking" };
-        Quickshell.execDetached([helper, "install", file, String(about.added?.length ?? 0)]);
+        Quickshell.execDetached([helper, "install", file, String((about.added?.length ?? 0) + (about.updated?.length ?? 0))]);
     }
     function versionText(version) {
         // Without what only matters to apt.
@@ -97,6 +97,11 @@ Scope {
             readonly property var app: isDone && about.entry ? DesktopEntries.byId(about.entry) : null
             property bool isInTrash: false
 
+            // The names of the first ones, and how many more there are.
+            function few(names) {
+                const all = names ?? [];
+                return all.slice(0, 4).join(", ") + (all.length > 4 ? ` +${all.length - 4}` : "");
+            }
             function close() {
                 scope.isOpen = false;
             }
@@ -135,9 +140,10 @@ Scope {
             component Fact: Item {
                 property alias name: name.text
                 property alias value: value.text
+                property alias wrapMode: value.wrapMode
                 visible: value.text !== ""
                 width: parent.width
-                height: 20
+                height: Math.max(20, value.implicitHeight + 3)
                 Label { id: name; width: implicitWidth }
                 Label {
                     id: value
@@ -246,6 +252,7 @@ Scope {
                                 name: Translations.t.debAdded
                                 value: root.about.added?.length ? (root.about.added.length === 1 ? Translations.t.debOnePackage : Translations.t.debPackages.arg(root.about.added.length)).arg(Translations.size(root.about.addedSize)) : ""
                             }
+                            Fact { name: Translations.t.debAlsoUpdates; value: root.few(root.about.updated); wrapMode: Text.Wrap }
                             Fact { name: Translations.t.debFile; value: scope.file.split("/").pop() }
                         }
                     }
@@ -309,6 +316,14 @@ Scope {
                         text: (root.hasFailed ? scope.progress.errors : root.about.details)?.join(root.problem === "removes" ? ", " : "\n") ?? ""
                     }
                     Label { visible: root.problem !== ""; text: Translations.t.debNothingChanged }
+                    // A failure does not undo what was brought for it.
+                    Label {
+                        readonly property string added: root.few(scope.progress.added)
+                        readonly property string updated: root.few(scope.progress.updated)
+                        visible: root.hasFailed
+                        text: [added ? Translations.t.debAddedStays.arg(added) : "", updated ? Translations.t.debUpdatedStays.arg(updated) : ""].filter(line => line).join("\n")
+                            || Translations.t.debNothingElse
+                    }
 
                     Row {
                         anchors.right: parent.right

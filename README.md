@@ -57,7 +57,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   asks for the password when it is saved, and puts it in its place. The previous ones stay in `/var/backups/umbriel-edit`, up to ten of each file.
 - `DebInstaller.qml`: the window that a double click on a `.deb` file opens: what it is, and whether it is new, an update or an older version.
   `deb-install.py` reads the file and installs it with apt, which brings what it needs. It never removes other programs, and a new one that fails is
-  taken out.
+  taken out: what was brought for it stays, and the window says so.
 - `WindowMenu.qml`: menu on right click on a window icon, with the options of `WindowOptions.qml`.
 - `Launcher.qml`: tabs with applications, notifications and `Calendar.qml`, quick settings and `PowerMenu.qml`, with the session actions; `RailTab.qml`
   is each tab.

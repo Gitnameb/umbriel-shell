@@ -4,7 +4,7 @@
 deb-install.py FILE          what a double click does: opens the window of the shell
 deb-install.py info FILE     what it is, and what would change, as JSON. It does not need permission
 deb-install.py install FILE N
-                             installs it, and leaves how it goes in state.json, in the runtime folder. N is how many others it adds
+                             installs it, and leaves how it goes in state.json, in the runtime folder. N is how many others it adds or updates
 deb-install.py --install     makes it what opens these files
 """
 import hashlib
@@ -157,9 +157,12 @@ def info(file):
         return dict(result, problem="machine", details=[about.get("Architecture", "")])
     # What apt would do, without doing it.
     plan = run("apt-get", "-s", "--allow-downgrades", "--reinstall", "install", file)
-    changed = [line.split()[1] for line in plan.stdout.splitlines() if line.startswith("Inst ")]
+    # "Inst sl (5.02 ...)" is new, and "Inst sl [5.01] (5.02 ...)" takes the place of another version.
+    changed = [line.split()[1:3] for line in plan.stdout.splitlines() if line.startswith("Inst ")]
+    others = [(package, before.startswith("[")) for package, before in changed if package.split(":")[0] != name]
     removed = [line.split()[1] for line in plan.stdout.splitlines() if line.startswith("Remv ")]
-    result["added"] = [package for package in changed if package.split(":")[0] != name]
+    result["added"] = [package for package, is_update in others if not is_update]
+    result["updated"] = [package for package, is_update in others if is_update]
     result["addedSize"] = sizes(result["added"])
     if removed:
         return dict(result, problem="removes", details=removed)
@@ -167,6 +170,11 @@ def info(file):
         missing = re.findall(r"(?:Depends|PreDepends): (\S+(?: \([^)]*\))?)", plan.stdout)
         return dict(result, problem="missing" if missing else "refused", details=missing or errors_of(plan.stderr))
     return result
+
+
+def installed():
+    lines = run("dpkg-query", "-W", "-f", "${db:Status-Status} ${binary:Package} ${Version}\n").stdout.splitlines()
+    return dict(line.split()[1:3] for line in lines if line.startswith("installed "))
 
 
 def errors_of(text):
@@ -193,6 +201,7 @@ def install(file, total, path):
     state.set(True, file=file, step="asking", package="", number=0, total=0, progress=0, errors=[])
     with open(file, "rb") as source:
         digest = hashlib.file_digest(source, "sha256").hexdigest()
+    before = installed()
     lists = "update-lists" if total else "as-they-are"
     with tempfile.TemporaryFile("w+") as errors:
         process = subprocess.Popen(["pkexec", "/bin/sh", "-c", INSTALL, "sh", digest, lists, file], stdout=subprocess.PIPE, stderr=errors, text=True, errors="replace")
@@ -226,7 +235,11 @@ def install(file, total, path):
     elif code in (126, 127):
         state.set(True, step="cancelled")
     else:
-        state.set(True, step="failed", errors=reasons[:3] or wrong)
+        # What was brought for it stays.
+        after, name = installed(), fields(file).get("Package")
+        others = [package for package in after if package.split(":")[0] != name]
+        state.set(True, step="failed", errors=reasons[:3] or wrong, added=[package for package in others if package not in before],
+                  updated=[package for package in others if before.get(package, after[package]) != after[package]])
 
 
 def register():
