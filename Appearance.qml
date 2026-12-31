@@ -62,8 +62,12 @@ Singleton {
     // text of the theme reads well on, which are not those of the accent; the accent stands out from its own for it.
     readonly property var tints: isLightBase ? brightColors : darkColors
     readonly property bool isCustomTint: Settings.tint.startsWith("#")
-    readonly property string tint: isLockScreen ? "" : isCustomTint ? Settings.tint : Settings.tint !== "accent" ? tints[Settings.tint] ?? ""
+    readonly property bool isTintAutomatic: Settings.tint === "automatic"
+    readonly property string tint: isLockScreen ? "" : isTintAutomatic ? tintFromWallpaper : isCustomTint ? Settings.tint : Settings.tint !== "accent" ? tints[Settings.tint] ?? ""
         : isCustom ? Settings.accent : isAutomatic && Settings.wallpaper !== "" ? pick(quantizer.colors, !isLightBase) : tints[Settings.accent] ?? tints.blue
+    // When the theme adapts, it is as light or dark as the image itself.
+    readonly property bool isTintDark: isAdaptive ? wallpaperLight <= 0.18 : !isLightBase
+    readonly property string tintFromWallpaper: Settings.wallpaper === "" ? (isTintDark ? "#23263a" : "#c6cadd") : quantizer.colors.length === 0 ? "" : pickCalm(quantizer.colors, isTintDark)
     // From 0 to 1, where it is the very color that was chosen. Kept here while it changes, and saved when it settles.
     property real tintLevel: Settings.tintLevel
     readonly property color panelColor: blend(isLightTheme ? "#f1f1f6" : "#141419", tint, tintLevel)
@@ -129,11 +133,36 @@ Singleton {
         }
         return result.toString();
     }
+    function chroma(color) {
+        return Math.max(color.r, color.g, color.b) - Math.min(color.r, color.g, color.b);
+    }
+    // How far two hues are, from 0 to 0.5.
+    function hueDistance(a, b) {
+        const distance = Math.abs(a.hslHue - b.hslHue);
+        return Math.min(distance, 1 - distance);
+    }
+    // The hue that is seen the most in the image, for something as big as the panels: quiet, and deep or pale. Each of the
+    // colors stands for as much of the image as the others, so it is the one with the most of them around, by how vivid they are.
+    function pickCalm(colors, isDark) {
+        const colored = [...colors].filter(color => chroma(color) >= 0.06);
+        const weight = color => colored.reduce((sum, other) => sum + chroma(other) * Math.max(0, 1 - hueDistance(color, other) / 0.09), 0);
+        const best = colored.sort((a, b) => weight(b) - weight(a))[0];
+        const hue = best ? best.hslHue : 0;
+        const saturation = !best ? 0 : isDark ? Math.max(0.25, Math.min(0.5, best.hslSaturation)) : Math.max(0.3, Math.min(0.65, best.hslSaturation));
+        const goal = isDark ? 0.035 : 0.58;
+        let result = Qt.hsla(hue, saturation, 0.02, 1);
+        for (let lightness = 0.02; lightness < 0.95 && luminance(result) < goal; lightness += 0.01) {
+            result = Qt.hsla(hue, saturation, lightness, 1);
+        }
+        return result.toString();
+    }
     // The most vivid of the main colors of the image, made as light as the ones of the palette, or as dark.
     function pick(colors, isDark) {
         const palette = isDark ? darkColors : brightColors;
-        const chroma = c => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b);
-        const best = [...colors].sort((a, b) => chroma(b) - chroma(a))[0];
+        const vivid = [...colors].sort((a, b) => chroma(b) - chroma(a));
+        // Of another hue than the panels, if there is one, to stand out from them.
+        const panel = isTintAutomatic || isCustomTint || tints[Settings.tint] ? Qt.color(tint || "black") : null;
+        const best = panel && chroma(panel) >= 0.06 ? vivid.find(color => chroma(color) >= 0.15 && hueDistance(color, panel) >= 0.12) ?? vivid[0] : vivid[0];
         if (!best || chroma(best) < 0.08) {
             return best ? palette.gray : palette.blue;
         }

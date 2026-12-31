@@ -102,12 +102,22 @@ Column {
     Column {
         width: parent.width
         spacing: 2
+        ListRow {
+            width: parent.width
+            last: false
+            title: Translations.t.panelsFromWallpaper
+            status: Translations.t.panelsFromWallpaperAbout
+            active: Appearance.isTintAutomatic
+            hasSwitch: true
+            checked: Appearance.isTintAutomatic
+            onClicked: Appearance.setTint(checked ? "" : "automatic")
+        }
         Rectangle {
             width: parent.width
             height: 82
             color: Theme.surface
-            topLeftRadius: 14
-            topRightRadius: 14
+            topLeftRadius: 4
+            topRightRadius: 4
             bottomLeftRadius: Appearance.tint !== "" ? 4 : 14
             bottomRightRadius: bottomLeftRadius
             Text {

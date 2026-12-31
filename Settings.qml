@@ -160,7 +160,7 @@ Singleton {
             property string customAccent: ""
             // Also in titles, icons and lyrics, and not only in buttons.
             property bool accentInText: false
-            // Of the bar and the menus: empty for none, "accent" for the same one, or as the accent.
+            // Of the bar and the menus: empty for none, "accent" for the same one, "automatic" for one of the wallpaper, or as the accent.
             property string tint: ""
             property string customTint: ""
             // How much of it, from 0 to 1.
