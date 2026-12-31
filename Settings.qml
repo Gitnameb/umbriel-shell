@@ -33,6 +33,10 @@ Singleton {
     property alias customAccent: values.customAccent
     property alias tint: values.tint
     property alias customTint: values.customTint
+    property alias accentChoices: values.accentChoices
+    property alias accentBefore: values.accentBefore
+    property alias tintChoices: values.tintChoices
+    property alias tintBefore: values.tintBefore
     property alias tintLevel: values.tintLevel
     property alias accentInText: values.accentInText
     property alias transparency: values.transparency
@@ -163,6 +167,11 @@ Singleton {
             // Of the bar and the menus: empty for none, "accent" for the same one, "automatic" for one of the wallpaper, or as the accent.
             property string tint: ""
             property string customTint: ""
+            // Which colors there are to choose from: "palette" or "wallpaper". And what there was before "automatic".
+            property string accentChoices: "palette"
+            property string accentBefore: ""
+            property string tintChoices: "palette"
+            property string tintBefore: ""
             // How much of it, from 0 to 1.
             property real tintLevel: 0.3
             property bool transparency: false

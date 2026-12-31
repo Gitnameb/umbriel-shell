@@ -55,7 +55,78 @@ Singleton {
     readonly property bool isAutomatic: Settings.accent === "automatic"
     // Any other one, as "#rrggbb".
     readonly property bool isCustom: Settings.accent.startsWith("#")
-    readonly property string accent: isAutomatic ? fromWallpaper : isCustom ? readable(Settings.accent) : palette[Settings.accent] ?? palette.blue
+    readonly property string accent: apart(isAutomatic ? fromWallpaper : isCustom ? readable(Settings.accent) : palette[Settings.accent] ?? palette.blue)
+    readonly property string accentMode: isAutomatic ? "automatic" : Settings.accentChoices
+    readonly property string tintMode: isTintAutomatic ? "automatic" : Settings.tintChoices
+    // The real colors of the image, as "#rrggbb": first the most vivid one, and then always the one that is the least like
+    // those before it. The ones that look the same are left out.
+    readonly property var wallpaperColors: {
+        const left = Settings.wallpaper === "" ? [] : [...quantizer.colors];
+        const result = [];
+        const nearest = color => Math.min(...result.map(other => difference(color, other)));
+        while (left.length > 0 && result.length < 8) {
+            left.sort(result.length === 0 ? (a, b) => chroma(b) - chroma(a) : (a, b) => nearest(b) - nearest(a));
+            if (result.length > 0 && nearest(left[0]) < 0.03) {
+                break;
+            }
+            result.push(left.shift());
+        }
+        return result.map(color => color.toString());
+    }
+    // How different two colors look: from 0 to 1, which is from black to white. In Oklab.
+    function difference(a, b) {
+        const linear = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        const lab = c => {
+            const [r, g, b] = [linear(c.r), linear(c.g), linear(c.b)];
+            const l = Math.cbrt(0.4122 * r + 0.5363 * g + 0.0514 * b);
+            const m = Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * b);
+            const s = Math.cbrt(0.0883 * r + 0.2817 * g + 0.63 * b);
+            return [0.2105 * l + 0.7936 * m - 0.0041 * s, 1.978 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7828 * m - 0.8087 * s];
+        };
+        const [one, other] = [lab(a), lab(b)];
+        return Math.hypot(one[0] - other[0], one[1] - other[1], one[2] - other[2]);
+    }
+    // The buttons cannot be of the color of the panel that they are on.
+    function apart(value) {
+        if (tint === "" || isLockScreen) {
+            return value;
+        }
+        const behind = luminance(panelColor) + 0.05;
+        const isFine = c => isLight ? behind / (luminance(c) + 0.05) >= 2.2 : (luminance(c) + 0.05) / behind >= 2.2;
+        const color = Qt.color(value);
+        let result = color;
+        for (let lightness = color.hslLightness; !isFine(result) && lightness > 0 && lightness < 1; ) {
+            lightness += isLight ? -0.01 : 0.01;
+            result = Qt.hsla(Math.max(0, color.hslHue), color.hslSaturation, lightness, 1);
+        }
+        return result.toString();
+    }
+    function setAccentMode(mode) {
+        if (mode === "automatic") {
+            if (!isAutomatic) {
+                Settings.accentBefore = Settings.accent;
+                Settings.accent = "automatic";
+            }
+            return;
+        }
+        Settings.accentChoices = mode;
+        if (isAutomatic) {
+            Settings.accent = Settings.accentBefore || "blue";
+        }
+    }
+    function setTintMode(mode) {
+        if (mode === "automatic") {
+            if (!isTintAutomatic) {
+                Settings.tintBefore = Settings.tint;
+                setTint("automatic");
+            }
+            return;
+        }
+        Settings.tintChoices = mode;
+        if (isTintAutomatic) {
+            setTint(Settings.tintBefore);
+        }
+    }
     readonly property string fromWallpaper: Settings.wallpaper === "" ? palette.blue : pick(quantizer.colors, isLight)
 
     // The color of the panels, or empty for none. Not in the lock screen, over the wallpaper. Of the palette, the ones that the
