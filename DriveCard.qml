@@ -121,9 +121,10 @@ Rectangle {
                     id: buttons
                     anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                     spacing: 4
+                    IconButton { visible: row.isMounted; enabled: !(Disks.working[row.part.disk] ?? false); glyph: "folder"; onClicked: Disks.open(row.disk) }
                     PillButton {
                         readonly property bool isNew: ["free", "blank", "raw"].includes(row.part.state)
-                        visible: row.disk !== null || (isNew && (row.part.canUse ?? true))
+                        visible: row.disk ? !row.isMounted : (isNew && (row.part.canUse ?? true))
                         enabled: !root.isWorking && !(Disks.working[row.part.disk] ?? false)
                         anchors.verticalCenter: parent.verticalCenter
                         width: implicitTextWidth + 24
@@ -131,12 +132,10 @@ Rectangle {
                         radius: 15
                         isMain: row.part.state === "blank"
                         color: Theme.raise(isMain ? Theme.accent : Theme.highlight, isUnder ? (isMain ? 1.1 : 1.6) : isMain ? 1 : 1.3)
-                        text: !row.disk ? (row.part.state === "free" ? root.texts.use : root.texts.prepare) : row.isMounted ? Translations.t.open : row.disk.isLocked ? root.texts.unlock : root.texts.mount
+                        text: !row.disk ? (row.part.state === "free" ? root.texts.use : root.texts.prepare) : row.disk.isLocked ? root.texts.unlock : root.texts.mount
                         onClicked: {
                             if (!row.disk) {
                                 root.prepareRequested({ action: ({ free: "space", blank: "whole", raw: "raw" })[row.part.state], drive: root.drive, part: row.part });
-                            } else if (row.isMounted) {
-                                Disks.open(row.disk);
                             } else {
                                 Disks.mount(row.disk);
                             }

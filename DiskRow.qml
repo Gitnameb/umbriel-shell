@@ -49,15 +49,17 @@ Rectangle {
         anchors { right: parent.right; rightMargin: 8 }
         y: 10
         spacing: 4
+        IconButton { visible: root.isMounted; enabled: !root.isWorking; glyph: "folder"; onClicked: Disks.open(root.disk) }
         PillButton {
+            visible: !root.isMounted
             anchors.verticalCenter: parent.verticalCenter
             enabled: !root.isWorking
             width: implicitTextWidth + 24
             height: 30
             radius: 15
             color: Theme.raise(Theme.highlight, isUnder ? 1.6 : 1.3)
-            text: root.isMounted ? Translations.t.open : root.disk.isLocked ? root.texts.unlock : root.texts.mount
-            onClicked: root.isMounted ? Disks.open(root.disk) : Disks.mount(root.disk)
+            text: root.disk.isLocked ? root.texts.unlock : root.texts.mount
+            onClicked: Disks.mount(root.disk)
         }
         IconButton {
             visible: root.disk.isExternal
