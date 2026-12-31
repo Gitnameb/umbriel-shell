@@ -28,7 +28,7 @@ Column {
                 disk: group.disks[index] ?? group.disks[0]
                 first: index === 0
                 last: index === group.disks.length - 1
-                hasOptions: !disk.isSystem && !disk.isLocked && (!disk.isExternal || !disk.isMine)
+                hasOptions: !disk.isSystem && !disk.isLocked 
                 onOptionsRequested: root.chosen(disk.id)
             }
         }

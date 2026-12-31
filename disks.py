@@ -8,6 +8,8 @@ disks.py unmount ID
 disks.py eject ID        all the parts of that memory, and turns it off
 disks.py unlock ID       opens one that is encrypted, with the password from the input, and mounts it
 disks.py own ID          makes everything in it belong to this person
+disks.py format ID KIND NAME
+                         erases it and leaves it empty, as "ext4", "exfat" or "ntfs", belonging to this person
 disks.py boot ID on|off  whether it is mounted when starting the computer, in /etc/fstab
 They answer with JSON: {"error": "", ...}. usage-watch.py uses this too, to tell what changes.
 """
@@ -88,6 +90,83 @@ if done.returncode:
     if made:
         os.rmdir(point)
     sys.exit(done.stderr.strip() or "it could not be mounted")
+"""
+
+
+# What is erased has to be the same that was shown, and never what the system uses. If it was mounted when starting, it still is.
+FORMAT = r"""# ERASE a disk and leave it empty:
+import os, re, shutil, subprocess, sys, time
+from gi.repository import Gio, GLib
+device, uuid, size, kind, name, uid, gid = sys.argv[1:]
+path = "/dev/" + device
+if not (re.fullmatch(r"[a-z0-9]+", device) and kind in ("ext4", "exfat", "ntfs") and uid.isdigit() and gid.isdigit() and re.fullmatch(r"[^/\\\x00-\x1f]{0,32}", name)):
+    sys.exit("wrong words")
+def run(*words): return subprocess.run(words, capture_output=True, text=True)
+bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+place = "/org/freedesktop/UDisks2/block_devices/" + device
+def look(name):
+    return bus.call_sync("org.freedesktop.UDisks2", place, "org.freedesktop.DBus.Properties", "Get",
+                         GLib.Variant("(ss)", ("org.freedesktop.UDisks2.Block", name)), None, Gio.DBusCallFlags.NONE, -1, None).unpack()[0]
+if not uuid or look("IdUUID") != uuid or str(look("Size")) != size:
+    sys.exit("it is not the same disk any more")
+points = run("findmnt", "-lno", "TARGET", "--source", path).stdout.splitlines()
+if any(point in ("/", "/home", "/usr", "/var", "/boot", "/boot/efi") or point.startswith(("/home/", "/usr/", "/var/", "/boot/")) for point in points):
+    sys.exit("the system uses it")
+if any(line.split()[0] == path for line in open("/proc/swaps").read().splitlines()[1:]) or os.listdir(f"/sys/class/block/{device}/holders"):
+    sys.exit("the system uses it")
+for point in points:
+    if run("umount", point).returncode:
+        # Nothing has been touched.
+        for other in points:
+            os.path.ismount(other) or run("mount", other)
+        sys.exit(3)
+options = {"label": GLib.Variant("s", name), "update-partition-type": GLib.Variant("b", True)}
+try:
+    bus.call_sync("org.freedesktop.UDisks2", place, "org.freedesktop.UDisks2.Block", "Format", GLib.Variant("(sa{sv})", (kind, options)), None, Gio.DBusCallFlags.NONE, GLib.MAXINT, None)
+except GLib.Error as problem:
+    Gio.DBusError.strip_remote_error(problem)
+    sys.exit(problem.message)
+if kind == "ext4":
+    # It keeps 5% for root, which only makes sense in the disk of the system: 50 GB of each 1000.
+    run("tune2fs", "-m", "1", path)
+run("udevadm", "settle", "--timeout=5")
+for _ in range(50):
+    new = look("IdUUID")
+    if new and new != uuid:
+        break
+    time.sleep(0.1)
+FSTAB = "/etc/fstab"
+before = open(FSTAB).read()
+lines = before.splitlines(True)
+point = ""
+for number, line in enumerate(lines):
+    if line.split()[:1] in (["UUID=" + uuid], [path]):
+        words = line.split()
+        point = words[1]
+        owner = "" if kind == "ext4" else f"uid={uid},gid={gid},umask=022," + ("windows_names," if kind == "ntfs" else "")
+        shown = [word for word in words[3].split(",") if word.startswith(("x-", "nofail", "noauto"))]
+        shown += [word for word in ("nofail", "x-systemd.device-timeout=5s") if word.split("=")[0] not in [other.split("=")[0] for other in shown]]
+        lines[number] = f"UUID={new} {point} {'ntfs-3g' if kind == 'ntfs' else kind} {owner}{','.join(shown)} 0 {2 if kind == 'ext4' else 0}\n"
+if point and new:
+    if not os.path.exists(FSTAB + ".before-umbriel-edit"):
+        shutil.copy2(FSTAB, FSTAB + ".before-umbriel-edit")
+    with open(FSTAB + ".new", "w") as output:
+        output.writelines(lines)
+        output.flush()
+        os.fsync(output.fileno())
+    os.chmod(FSTAB + ".new", 0o644)
+    os.replace(FSTAB + ".new", FSTAB)
+    run("systemctl", "daemon-reload")
+if kind == "ext4":
+    # Empty, it belongs to root: only its folder has to change.
+    work = "/run/umbriel-format"
+    os.makedirs(work, mode=0o700, exist_ok=True)
+    if run("mount", path, work).returncode == 0:
+        os.chown(work, int(uid), int(gid))
+        run("umount", work)
+    os.rmdir(work)
+if point:
+    run("mount", point.replace("\\040", " "))
 """
 
 
@@ -285,6 +364,27 @@ def boot(name, action):
     return {"error": "" if done.returncode == 0 else "refused" if done.returncode in (126, 127) else "failed", "about": done.stderr.strip()}
 
 
+def format_(name, kind, label):
+    all_ = objects()
+    one = next((one for one in listing(all_) if one["id"] == name), None)
+    if not one or one["isSystem"] or one["isLocked"] or not one["canBoot"]:
+        return {"error": "failed", "about": ""}
+    if one["path"] and (programs := programs_in(one["path"])):
+        return {"error": "busy", "programs": programs}
+    block = all_[f"{ROOT}/block_devices/{name}"][BLOCK]
+    done = subprocess.run(["pkexec", "/usr/bin/python3", "-I", "-c", FORMAT, name, block["IdUUID"], str(block["Size"]), kind, label, str(os.getuid()), str(os.getgid())],
+                          capture_output=True, text=True)
+    if done.returncode in (126, 127):
+        return {"error": "refused"}
+    if done.returncode == 3:
+        return {"error": "busy", "programs": []}
+    if done.returncode:
+        return {"error": "failed", "about": done.stderr.strip()}
+    if not any(one["id"] == name and one["path"] for one in listing()):
+        return mount(name)
+    return {"error": ""}
+
+
 class Watcher:
     """For usage-watch.py: tells the list each time that it changes, and what is taken out without ejecting it."""
     def __init__(self, tell):
@@ -337,6 +437,8 @@ def main():
             result = mount(words[1])
         elif len(words) == 2 and words[0] == "unlock":
             result = unlock(words[1], sys.stdin.readline().rstrip("\n"))
+        elif len(words) == 4 and words[0] == "format":
+            result = format_(*words[1:])
         elif len(words) == 3 and words[0] == "boot" and words[2] in ("on", "off"):
             result = boot(words[1], words[2])
         else:

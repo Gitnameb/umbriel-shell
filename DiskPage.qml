@@ -10,6 +10,7 @@ Column {
     readonly property bool isWorking: Disks.working[diskId] ?? false
     readonly property string boot: disk?.boot ?? ""
     signal gone()
+    signal formatRequested()
     spacing: 10
     onDiskChanged: {
         if (!disk) {
@@ -63,5 +64,15 @@ Column {
         glyph: root.isMounted ? "eject" : "disk"
         title: root.isMounted ? root.texts.unmount : root.texts.mount
         onClicked: root.isMounted ? Disks.unmount(root.disk) : Disks.mount(root.disk)
+    }
+    ListRow {
+        visible: root.disk !== null && root.disk.canBoot && !root.disk.isSystem
+        width: parent.width
+        enabled: !root.isWorking
+        glyph: "trash"
+        title: root.texts.format
+        status: root.texts.formatAbout
+        endGlyph: "chevron-right"
+        onClicked: root.formatRequested()
     }
 }

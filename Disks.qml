@@ -14,6 +14,8 @@ Singleton {
     // What each one is doing, or what went wrong, by its id.
     property var working: ({})
     property var problems: ({})
+    // "" if it went well.
+    property var results: ({})
     // The encrypted one that waits for its password, or null.
     property var asking: null
     property bool isWrong: false
@@ -102,6 +104,13 @@ Singleton {
     function own(disk) {
         act(disk, ["own", disk.id]);
     }
+    function format(disk, kind, name) {
+        act(disk, ["format", disk.id, kind, name], result => {
+            if (result.error === "") {
+                tell(name || nameOf(disk), texts.formatted);
+            }
+        });
+    }
     function setBoot(disk, isOn) {
         act(disk, ["boot", disk.id, isOn ? "on" : "off"]);
     }
@@ -125,8 +134,9 @@ Singleton {
         working = Object.assign({}, working, { [disk.id]: true });
         problems = Object.assign({}, problems, { [disk.id]: "" });
         run(words, result => {
-            working = Object.assign({}, working, { [disk.id]: false });
             problems = Object.assign({}, problems, { [disk.id]: problemText(result) });
+            working = Object.assign({}, working, { [disk.id]: false });
+            results = Object.assign({}, results, { [disk.id]: result.error });
             done?.(result);
             refresh();
         });
