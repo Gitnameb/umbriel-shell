@@ -1,12 +1,11 @@
 import QtQuick
 import QtQuick.Shapes
 
-// Bell: how many notifications are unseen, or that they are silenced; otherwise it is not there. With
-// something in progress, a ring around it tells how far it is. The list is in the launcher.
+// Bell, always there: how many notifications are unseen, or that they are silenced. With something in progress, a ring around
+// it tells how far it is. The list is in the launcher.
 ShellButton {
     id: root
     readonly property bool hasRing: Tasks.keys.length > 0
-    visible: Notifications.unseen > 0 || Notifications.doNotDisturb || hasRing
     iconScale: hasRing ? 14 / 18 : 1
     glyph: Notifications.doNotDisturb ? "bell-off" : "bell"
     text: Notifications.unseen > 0 ? Notifications.unseen : ""
