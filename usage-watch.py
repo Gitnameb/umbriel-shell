@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """Tells the shell which programs use a camera, whether something asks for the location, how many ask to stay awake, and what they
-are downloading or copying; and locks the session before the computer sleeps.
+are downloading or copying; and locks the session before the computer sleeps. It also lets the programs of Flatpak ask to open with it.
 
 Most programs open cameras directly, so PipeWire does not know. The kernel tells when one is opened or closed, and only then
 are its users looked for; GeoClue tells about the location. Those that do not want the session to lock, as browsers while they
@@ -34,6 +34,14 @@ LOGIND = "org.freedesktop.login1"
 SCREEN_SAVER_INTERFACE = f"""<node><interface name="{SCREEN_SAVER}">
 <method name="Inhibit"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="u" direction="out"/></method>
 <method name="UnInhibit"><arg type="u" direction="in"/></method>
+</interface></node>"""
+# As in config/umbriel-edit.portal. Only this answers it here: the desktops of others bring their own.
+BACKGROUND = "org.freedesktop.impl.portal.Background"
+BACKGROUND_INTERFACE = f"""<node><interface name="{BACKGROUND}">
+<method name="GetAppState"><arg type="a{{sv}}" direction="out"/></method>
+<method name="NotifyBackground"><arg type="o" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="in"/>
+<arg type="u" direction="out"/><arg type="a{{sv}}" direction="out"/></method>
+<signal name="RunningApplicationsChanged"/>
 </interface></node>"""
 libc = ctypes.CDLL(None, use_errno=True)
 
@@ -189,6 +197,23 @@ class SleepLock:
             self.take()
 
 
+class Background:
+    """The portal only lets the programs of Flatpak ask to open with the session if somebody is in charge of the ones in the background, though
+    it writes the file by itself. autostart.py has the rest."""
+    def __init__(self):
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+        bus.register_object("/org/freedesktop/portal/desktop", Gio.DBusNodeInfo.new_for_xml(BACKGROUND_INTERFACE).interfaces[0], self.on_call)
+        Gio.bus_own_name_on_connection(bus, "org.freedesktop.impl.portal.desktop.umbriel_edit", Gio.BusNameOwnerFlags.NONE, None, None)
+
+    def on_call(self, _bus, _sender, _path, _interface, method, _parameters, invocation):
+        if method == "NotifyBackground":
+            # They can stay there.
+            invocation.return_value(GLib.Variant("(ua{sv})", (0, {"result": GLib.Variant("u", 1)})))
+        else:
+            # Which ones have a window is not told.
+            invocation.return_value(GLib.Variant("(a{sv})", ({},)))
+
+
 class Watch:
     def __init__(self):
         self.state = {"camera": [], "location": False, "awake": 0}
@@ -210,6 +235,7 @@ class Watch:
         self.sleep_lock = SleepLock(bus)
         AwakeRequests(lambda count: self.tell(awake=count))
         Tasks()
+        Background()
 
     def watch_cameras(self):
         for path in glob.glob("/dev/video[0-9]*"):

@@ -73,6 +73,9 @@ FocusScope {
         },
         layouts: { title: Translations.t.addLayout, parent: "keyboard" },
         startup: { title: Translations.t.bootMenu },
+        autostart: { title: Translations.t.autostart.name },
+        autostartApp: { title: Autostart.find(autostartId)?.name ?? "", parent: "autostart" },
+        autostartAdd: { title: Translations.t.autostart.add, parent: "autostart" },
         defaultApps: { title: Translations.t.defaultApps },
         defaultApp: { title: Translations.t.defaultKinds[appKind] ?? "", parent: "defaultApps" },
         about: { title: Translations.t.about }
@@ -96,6 +99,7 @@ FocusScope {
             { name: "mouse", glyph: "mouse", about: Translations.t.mouseSection },
             { name: "keyboard", glyph: "keyboard", about: Translations.t.keyboardSection },
             { name: "defaultApps", glyph: "open", about: Translations.t.defaultAppsSection },
+            { name: "autostart", glyph: "play", about: Translations.t.autostart.section },
             { name: "startup", glyph: "power", about: Translations.t.startup },
             { name: "about", glyph: "info" }
         ]
@@ -115,6 +119,8 @@ FocusScope {
     }
     // The one of the page "defaultApp".
     property string appKind: ""
+    // The one of the page "autostartApp".
+    property string autostartId: ""
     // The one of the page "pinnedApp".
     property string pinnedKey: ""
     function openPinned(key) {
@@ -157,7 +163,7 @@ FocusScope {
                         required property var modelData
                         width: parent.width
                         maxWidth: width
-                        implicitHeight: 31
+                        implicitHeight: 29
                         focusable: true
                         glyph: modelData.glyph
                         text: root.pages[modelData.name].title
@@ -255,6 +261,19 @@ FocusScope {
         Page { name: "layouts"; height: scroll.maxHeight; KeyboardSearch { onChosen: root.back() } }
         // It waits for the password with the launcher hidden.
         Page { name: "startup"; staysLoaded: true; StartupPage { onLeaving: root.leaving(); onReturning: root.returning("startup") } }
+        Page {
+            name: "autostart"
+            AutostartPage {
+                onChosen: id => {
+                    root.autostartId = id;
+                    root.openPage("autostartApp");
+                }
+                onAddRequested: root.openPage("autostartAdd")
+                onPinnedAppsRequested: root.openPage("pinnedApps")
+            }
+        }
+        Page { name: "autostartApp"; AutostartAppPage { entryId: root.autostartId; onRemoved: root.back() } }
+        Page { name: "autostartAdd"; height: scroll.maxHeight; AutostartSearch { onChosen: root.back() } }
         Page { name: "googleCalendar"; GoogleCalendarPage { onLeaving: root.leaving() } }
         Page { name: "weather"; WeatherSettings {} }
         Page {

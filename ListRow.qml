@@ -131,6 +131,7 @@ Rectangle {
         ToggleSwitch {
             // Only shows the state: the row takes the mouse and the keyboard.
             visible: root.hasSwitch
+            anchors.verticalCenter: parent.verticalCenter
             enabled: false
             checked: root.checked
         }

@@ -2,6 +2,16 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## Programs that open with the session seemed not to
+
+2026-12-31 · `autostart.py`, `usage-watch.py`
+
+- **What.** Easy Effects and others stayed hidden and without an icon in the tray. And the programs of Flatpak could not turn on their own option to
+  start with the system.
+- **Why.** Many only look for the tray when they open, and systemd opens them at the same time as the shell. The portal, for its part, only offers
+  that option if some program answers to `org.freedesktop.impl.portal.Background`, which only GNOME and KDE bring.
+- **How.** A systemd rule for `app-@autostart.service` waits for the tray. The helper that is always running answers to the portal, that does the rest.
+
 ## "Open its location" opened a file manager that was uninstalled
 
 2026-12-31 · `app-location.sh`, `remove-program.py`, `ProgramInstaller.qml`

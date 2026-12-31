@@ -130,6 +130,7 @@ Why things are the way they are, to know it before changing them. What went wron
 - **Programs are removed from their own menu.** What others need, what the system needs and the only terminal are told before. The data of a Flatpak program (its folder in ~/.var/app) goes too unless it is turned off: the window tells how much it is. What came in another way does not have the option, for it is not known what belongs to it.
 - **What Flathub leaves unused is offered after removing.** Flatpak only tells it exactly once the program is gone. It is a button, and not done on its own, for it can be over 1 GB to download again.
 - **Pinning an AppImage puts it in the menu.** It has a pin there, and goes when it is unpinned; the file is not touched. The entry is an ordinary one, so the search, the bar and other programs understand it.
+- **What opens with the session are the usual files.** Those of ~/.config/autostart, that systemd starts. What other programs write there shows in the settings, and it goes on working without the shell. A single rule makes them all wait for the tray, up to 10 seconds.
 - **The password window shows the command as it is.** A nicer text would have to be recognised by what it says, and any program could copy it to pass for ours.
 - **Umbriel comes already compiled.** It takes seconds and no tools. Compiling it stays as a choice, and is what happens where there is no package.
 - **Each part can be run on its own.** A failure tells how to go on, and `--dry-run` rehearses it without changing anything.

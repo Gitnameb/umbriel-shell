@@ -55,6 +55,9 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `edit-as-admin.py`: "Edit as administrator", what opens text files, with the icon of the editor of each person. Those that need no permission go
   straight to that editor (`--remove` leaves everything as before). Of the others it opens a copy of the file in the text editor of each person,
   asks for the password when it is saved, and puts it in its place. The previous ones stay in `/var/backups/umbriel-edit`, up to ten of each file.
+- `AutostartPage.qml`, `AutostartAppPage.qml`, `AutostartSearch.qml`: what opens when logging in, and whether it failed. `Autostart.qml` has it and
+  `autostart.py` does it, with the usual files of `~/.config/autostart`; its `--install` makes them all wait for the tray and lets the programs of
+  Flatpak ask to be there (`config/umbriel-edit.portal`, which `usage-watch.py` answers).
 - `Icons.qml`: where the icon of each application is, also of those installed with the shell running, which Qt does not find, and of an AppImage
   without a menu entry, with `appimage.py`, which also puts in the menu the ones that are pinned.
 - `Tasks.qml`: what is in progress, with how far it is: installations, what programs tell to the icons of Ubuntu and KDE (`LauncherEntry`), and

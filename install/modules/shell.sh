@@ -65,6 +65,8 @@ xdg-user-dirs-update || true
 "$HOME/shell/deb-install.py" --install || true
 # And so does the button of Flathub.
 "$HOME/shell/flatpak-install.py" --install || true
+# The programs that open with the session wait for the tray.
+"$HOME/shell/autostart.py" --install || true
 
 step "Checking" "Comprobando"
 if [ ! -x /usr/local/bin/umbriel ]; then
