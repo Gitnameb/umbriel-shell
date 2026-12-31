@@ -54,6 +54,24 @@ if ! grep -qs 'pkg.noctalia.dev' /etc/apt/sources.list.d/*; then
     run install -m 644 "$download/$source" "/etc/apt/sources.list.d/$source"
     rm -rf "$download"
 fi
+# The applications are only installed the first time: if someone removes one, updating does not bring it back.
+if [ -e /usr/local/bin/umbriel ]; then first=; else first=1; fi
+# As in the documentation of Brave: https://brave.com/linux/
+if [ -n "$first" ] && ! grep -qs 'brave-browser-apt-release' /etc/apt/sources.list.d/*; then
+    download=$(mktemp -d)
+    if run wget -q -P "$download" https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg; then
+        run install -m 644 "$download/brave-browser-archive-keyring.gpg" /usr/share/keyrings/brave-browser-archive-keyring.gpg
+        put /etc/apt/sources.list.d/brave-browser-release.sources <<'END'
+Types: deb
+URIs: https://brave-browser-apt-release.s3.brave.com
+Suites: stable
+Components: main
+Architectures: amd64 arm64
+Signed-By: /usr/share/keyrings/brave-browser-archive-keyring.gpg
+END
+    fi
+    rm -rf "$download"
+fi
 run apt-get update
 
 step "Installing the packages" "Instalando los paquetes"
@@ -69,11 +87,27 @@ set -- "$@" udisks2 ntfs-3g exfatprogs dosfstools
 set -- "$@" python3 python3-gi libglib2.0-bin gsettings-desktop-schemas libnotify-bin sound-theme-freedesktop xdg-utils xdg-user-dirs openssl qrencode wayvnc grim slurp wl-clipboard \
     qt6-wayland qt6-image-formats-plugins qml6-module-qtquick-shapes qml6-module-qtquick-effects qml6-module-qt-labs-folderlistmodel \
     fonts-inter-variable fonts-noto-color-emoji breeze-icon-theme adwaita-icon-theme librsvg2-common
-# The only application
-set -- "$@" foot
+# Trash, network folders and phones in the file manager
+set -- "$@" gvfs gvfs-backends
 apt_install "$@"
 # Those that Debian 13 has too old, or does not have.
 apt_new quickshell xdg-desktop-portal-umbriel
+# The terminal, the file manager and the browser. The desktop works without them: if one cannot be installed, the rest goes on.
+if [ -n "$first" ]; then
+    for app in foot luciole brave-origin; do
+        run apt-get install -y --no-install-recommends "$app" \
+            || say "$app could not be installed. Later: sudo apt install $app" "No se pudo instalar $app. Más tarde: sudo apt install $app"
+    done
+fi
+# Those that open folders and links in this session, until each person chooses others in the settings. If they are removed, any other one does.
+put /etc/xdg/umbriel-mimeapps.list <<'END'
+[Default Applications]
+inode/directory=dev.noctalia.luciole.desktop
+x-scheme-handler/http=brave-origin.desktop
+x-scheme-handler/https=brave-origin.desktop
+text/html=brave-origin.desktop
+application/xhtml+xml=brave-origin.desktop
+END
 # Debian sends the programs that only know ALSA to a piece of PipeWire that the backports do not have in 32 bits, and those had no sound. PipeWire
 # also answers as PulseAudio, and that piece is in both.
 put /etc/alsa/conf.d/99-umbriel-edit.conf <<'END'
