@@ -79,7 +79,7 @@ Rectangle {
                     width: 18
                     height: 18
                     sourceSize: Qt.size(36, 36)
-                    source: Icons.ofApp(icon.app?.icon ?? icon.appId)
+                    source: Icons.ofWindow(icon.app, icon.appId)
                     opacity: icon.windowInfo.minimized || icon.isClosed ? 0.4 : 1
                     SequentialAnimation on opacity {
                         running: icon.isOpening

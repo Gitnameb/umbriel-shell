@@ -20,7 +20,7 @@ Column {
                 width: root.width
                 first: index === 0
                 last: index === WindowRules.windows.length - 1
-                icon: Icons.ofApp(app?.icon ?? modelData.app)
+                icon: Icons.ofWindow(app, modelData.app)
                 title: app?.name ?? (modelData.app || modelData.title)
                 status: modelData.title ?? Translations.t.allItsWindows
                 endGlyph: "chevron-right"

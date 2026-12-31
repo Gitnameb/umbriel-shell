@@ -8,7 +8,8 @@ What went wrong, why, and how it was solved, newest first. For whoever touches t
 
 - **What.** PineconeMC, added with Gear Lever, had the icon of any program in the bar, the window rules and the notifications.
 - **Why.** Its menu entry is named after the file and says `ElyPrismLauncher`, but its window says `io.github.elyprismlauncher.ElyPrismLauncher`.
-- **How.** If nothing has the whole name, its last part is compared too.
+- **How.** If nothing has the whole name, its last part is compared too. Without Gear Lever there is no entry at all: then the icon that the AppImage
+  carries inside is copied while it is open (`appimage-icon.sh`).
 
 ## A program just installed had no icon
 

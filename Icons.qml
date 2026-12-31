@@ -25,10 +25,35 @@ Singleton {
     function ofApp(name) {
         return path(name) || Quickshell.iconPath("application-x-executable");
     }
+    function ofWindow(app, appId) {
+        return app ? ofApp(app.icon) : carried[appId] || ofApp(appId);
+    }
     // Those of the tray come as an address with the name, or with a picture of their own.
     function ofTray(address) {
         const late = found[address.match(/^image:\/\/icon\/([^?]+)/)?.[1] ?? ""];
         return late ? `file://${late}` : address;
+    }
+
+    // An AppImage that is not in the menu carries its icon inside, which can be read while it is open: { app_id: address, or "" if there is none }
+    property var carried: ({})
+    readonly property var unknown: Umbriel.windows.find(w => w.pid > 0 && /^\w[\w.-]*$/.test(w.app_id ?? "") && !(w.app_id in carried) && !Apps.ofWindow(w.app_id)) ?? null
+    onUnknownChanged: lookInside()
+    function lookInside() {
+        if (unknown && !inside.running) {
+            inside.appId = unknown.app_id;
+            inside.command = [Quickshell.shellPath("appimage-icon.sh"), unknown.pid, unknown.app_id];
+            inside.running = true;
+        }
+    }
+    Process {
+        id: inside
+        property string appId: ""
+        stdout: StdioCollector { id: insideText }
+        onExited: {
+            const path = insideText.text.trim();
+            root.carried = Object.assign({}, root.carried, { [appId]: path ? `file://${path}` : "" });
+            Qt.callLater(root.lookInside);
+        }
     }
 
     readonly property var names: DesktopEntries.applications.values.map(app => app.icon)
