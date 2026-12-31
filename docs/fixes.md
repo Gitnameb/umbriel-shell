@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## An ejected memory could not be mounted again
+
+2026-12-31 · `disks.py`, `Disks.qml`
+
+- **What.** After ejecting it, it was not in the list until it was unplugged and plugged in again.
+- **Why.** Ejecting also cut its power, and for the computer it was not there any more.
+- **How.** It is only closed, and stays in the list. Turning it off is in its options.
+
 ## The pin options of a window opened an empty page
 
 2026-12-31 · `WindowMenu.qml`, `Menus.qml`

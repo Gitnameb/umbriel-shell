@@ -5,7 +5,8 @@ disks.py list            as JSON: "disks" are the ones that can be mounted, and 
 disks.py mount ID        ID is the name of the device, such as sdb1
 disks.py mount-new ID    the same, but not while the session is locked: it waits
 disks.py unmount ID
-disks.py eject ID        all the parts of that memory, and turns it off
+disks.py eject ID        closes all the parts of that memory, which stays in the list
+disks.py turn-off ID     the same, and cuts its power: to use it again it has to be plugged in again
 disks.py unlock ID       opens one that is encrypted, with the password from the input, and mounts it
 disks.py own ID          makes everything in it belong to this person
 disks.py format ID KIND NAME
@@ -339,7 +340,10 @@ def listing(all_=None):
         one = {
             "id": path.rsplit("/", 1)[1], "drive": drive.rsplit("/", 1)[1], "name": block["HintName"] or block["IdLabel"], "kind": block["IdType"], "size": block["Size"],
             "isExternal": not holder[BLOCK]["HintSystem"] and drive not in system_drives, "isSystem": bool(OF_SYSTEM & set(mounts)),
-            "isStick": about.get("ConnectionBus") == "usb" and about.get("RotationRate", 0) <= 0, "isLocked": block["IdUsage"] == "crypto",
+            "isStick": about.get("ConnectionBus") == "usb" and about.get("RotationRate", 0) <= 0,
+            # A reader of cards is not turned off with its card.
+            "canTurnOff": not holder[BLOCK]["HintSystem"] and drive not in system_drives and bool(about.get("CanPowerOff"))
+                          and not about.get("Media", "").startswith(("flash_", "optical")) and not about.get("Optical", False), "isLocked": block["IdUsage"] == "crypto",
             "canBoot": block.get("CryptoBackingDevice", "/") == "/" and bool(block["IdUUID"]),
             "boot": "" if not entry or "noauto" in options else "ours" if "x-umbriel-edit" in options else "theirs",
             "path": mounts[0] if mounts else "", "free": 0, "total": 0, "isReadOnly": False, "isMine": True, "hasSystem": False,
@@ -420,7 +424,8 @@ def unmount(name):
     return {"error": ""}
 
 
-def eject(name):
+def eject(name, turns_off=False):
+    """Leaves all of it written and closed. It stays plugged in, to be mounted again; turned off, it does not come back until it is plugged in again."""
     all_ = objects()
     drive = drive_of(all_, all_[f"{ROOT}/block_devices/{name}"])
     parts = [path for path, faces in all_.items() if BLOCK in faces and (drive_of(all_, faces) == drive if drive != "/" else path.endswith(f"/{name}"))]
@@ -432,14 +437,11 @@ def eject(name):
         for path in parts:
             if all_[path].get(ENCRYPTED, {}).get("CleartextDevice", "/") != "/":
                 call(path, ENCRYPTED, "Lock", GLib.Variant("(a{sv})", ({},)))
-        about = all_.get(drive, {}).get(DRIVE, {})
-        # A reader of cards is not turned off with its card.
-        is_card = about.get("Media", "").startswith(("flash_", "optical")) or about.get("Optical", False)
-        if about.get("CanPowerOff") and not is_card:
+        if turns_off:
             call(drive, DRIVE, "PowerOff", GLib.Variant("(a{sv})", ({},)))
-        elif about.get("Ejectable"):
-            call(drive, DRIVE, "Eject", GLib.Variant("(a{sv})", ({},)))
     except GLib.Error as problem:
+        if turns_off:
+            return error_of(problem)
         # Everything is written by now: it can be taken out all the same.
         print(problem.message, file=sys.stderr)
     return {"error": ""}
@@ -625,7 +627,7 @@ class Watcher:
 
 def main():
     words = sys.argv[1:]
-    actions = {"mount": mount, "unmount": unmount, "eject": eject, "own": own}
+    actions = {"mount": mount, "unmount": unmount, "eject": eject, "turn-off": lambda name: eject(name, True), "own": own}
     try:
         if words == ["list"]:
             result = everything()

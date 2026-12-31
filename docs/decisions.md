@@ -131,6 +131,7 @@ Why things are the way they are, to know it before changing them. What went wron
 - **What Flathub leaves unused is offered after removing.** Flatpak only tells it exactly once the program is gone. It is a button, and not done on its own, for it can be over 1 GB to download again.
 - **Pinning an AppImage puts it in the menu.** It has a pin there, and goes when it is unpinned; the file is not touched. The entry is an ordinary one, so the search, the bar and other programs understand it.
 - **A disk without a format is not called new, nor empty.** It cannot be known: one that was erased looks the same, and one with an unknown format too. Pieces of all of it are read first, and if something is written, its name is asked for.
+- **Ejecting does not cut the power.** All is written and closed, and the memory stays in the list to be mounted again without unplugging it. Turning it off is apart, for disks with a motor.
 - **Each part of a disk has its color.** The same in the bar and in its row. One that is not mounted has stripes: dim, it looked empty, and nobody knows how full it is.
 - **Parts are not moved nor resized.** It is the riskiest of all and is done very few times: GParted is there for that. Only empty space is used, or everything erased.
 - **Formatting asks for the name of the disk.** And for the password. What is erased has to be the same disk that was shown, never one that the system uses, and its line of /etc/fstab goes on with the new format, in the same folder.

@@ -141,7 +141,7 @@ Rectangle {
                             }
                         }
                     }
-                    IconButton { visible: row.disk?.isExternal ?? false; glyph: "eject"; quiet: true; onClicked: Disks.eject(row.disk) }
+                    IconButton { visible: row.isMounted && row.disk.isExternal; glyph: "eject"; quiet: true; onClicked: Disks.eject(row.disk) }
                     IconButton { visible: row.disk !== null && !row.disk.isSystem && !row.disk.isLocked; glyph: "gear"; quiet: true; onClicked: root.diskChosen(row.disk.id) }
                 }
             }

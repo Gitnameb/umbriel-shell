@@ -65,7 +65,7 @@ Singleton {
         return disk?.isLocked ? "lock" : disk?.isSystem ? "computer" : disk?.isStick ? "usb" : "disk";
     }
     function roomText(disk) {
-        return disk.path === "" ? `${Translations.size(disk.size)} · ${disk.isLocked ? texts.locked : texts.notMounted}`
+        return disk.path === "" ? `${Translations.size(disk.size)} · ${disk.isLocked ? texts.locked : canBeTaken(disk) ? texts.idle : texts.notMounted}`
             : texts.room.arg(Translations.size(disk.free)).arg(Translations.size(disk.total)) + (disk.isReadOnly ? ` · ${texts.readOnly}` : !disk.isMine && !disk.isSystem ? ` · ${texts.notMine}` : disk.boot !== "" && !disk.isSystem ? ` · ${texts.atBoot}` : "");
     }
 
@@ -83,7 +83,7 @@ Singleton {
         drives = read.drives;
         all = read.disks;
         seen.isStarted = true;
-        seen.ids = JSON.stringify([...external.map(d => d.id), ...drives.filter(blank).map(d => d.id)]);
+        seen.ids = JSON.stringify([...external.map(d => d.id), ...external.filter(d => d.id.startsWith("dm_2d")).map(d => `open ${d.drive}`), ...drives.filter(blank).map(d => d.id)]);
         for (const drive of drives.filter(d => blank(d) && !before.includes(d.id))) {
             if (!isFirst && Settings.tellsDisks) {
                 notify(drive, glyphOfDrive(drive), driveName(drive), `${Translations.size(drive.size)} · ${texts.noFormat}`, [["prepare", texts.prepare]]);
@@ -92,7 +92,8 @@ Singleton {
         for (const disk of external.filter(d => !before.includes(d.id) && d.path === "")) {
             // What is inside an encrypted one is mounted by who opened it.
             if (disk.isLocked) {
-                if (!isFirst && Settings.mountsDisks) {
+                // Not when it has just been closed.
+                if (!isFirst && Settings.mountsDisks && !before.includes(`open ${disk.drive}`)) {
                     ask(disk);
                 }
             } else if (Settings.mountsDisks && !disk.id.startsWith("dm_2d")) {
@@ -177,6 +178,18 @@ Singleton {
                 tell(name, problemText(result));
             }
         });
+    }
+    function turnOff(disk) {
+        const name = nameOf(disk);
+        act(disk, ["turn-off", disk.id], result => {
+            if (result.error === "") {
+                tell(name, texts.canBeTaken);
+            }
+        });
+    }
+    // Nothing of it is in use.
+    function canBeTaken(disk) {
+        return disk.isExternal && !all.some(d => d.drive === disk.drive && d.path !== "");
     }
     function problemText(result) {
         const programs = (result.programs ?? []).map(p => Apps.ofWindow(p)?.name ?? p);

@@ -77,7 +77,7 @@ Singleton {
             disks: {
                 title: "Disks", section: "Memories, and what is mounted", name: "Memories and disks", system: "System", unnamed: "Disk of %1", room: "%1 free of %2",
                 notMounted: "not mounted", locked: "with a password", readOnly: "only to read", notMine: "it does not let you write", twin: "Another disk has the same identifier, as copies do, and the computer could take the wrong one.", atBoot: "when starting", plugged: "Plugged in", inside: "In this computer",
-                mount: "Mount", unmount: "Unmount", eject: "Eject", unlock: "Unlock", unlockAbout: "It is encrypted. Its password is not kept.",
+                mount: "Mount", idle: "you can take it out", turnOff: "Turn off", turnOffAbout: "To use it again, it has to be plugged in again", unmount: "Unmount", eject: "Eject", unlock: "Unlock", unlockAbout: "It is encrypted. Its password is not kept.",
                 mounts: "Mount memories when they are plugged in", mountsAbout: "The disks of this computer are chosen one by one", tells: "Tell me when one is plugged in",
                 bootTitle: "Mount when starting the computer", bootAbout: "If it is missing some day, the computer starts all the same", bootTheirs: "Written by hand in /etc/fstab",
                 keySystem: "Of the system", keyFull: "Full", keyFree: "Free", keyClosed: "Not mounted", keyNone: "Without use", noFormat: "without a format", prepare: "Prepare", prepareTitle: "Prepare %1", use: "Use", healthGood: "Good", healthBad: "It is failing: save what it has", health: "Health of the disk",
@@ -311,7 +311,7 @@ Singleton {
             disks: {
                 title: "Discos", section: "Memorias, y qué se monta", name: "Memorias y discos", system: "Sistema", unnamed: "Disco de %1", room: "%1 libres de %2",
                 notMounted: "sin montar", locked: "con contraseña", readOnly: "solo lectura", notMine: "no te deja escribir", twin: "Otro disco tiene el mismo identificador, como pasa con las copias, y el PC podría montar el que no es.", atBoot: "al encender", plugged: "Conectados", inside: "De este equipo",
-                mount: "Montar", unmount: "Desmontar", eject: "Expulsar", unlock: "Abrir con contraseña", unlockAbout: "Está cifrado. La contraseña no se guarda.",
+                mount: "Montar", idle: "ya puedes quitarla", turnOff: "Apagar", turnOffAbout: "Para volver a usarlo hay que conectarlo otra vez", unmount: "Desmontar", eject: "Expulsar", unlock: "Abrir con contraseña", unlockAbout: "Está cifrado. La contraseña no se guarda.",
                 mounts: "Montar las memorias al conectarlas", mountsAbout: "Los discos de este equipo se eligen uno a uno", tells: "Avisarme al conectar una",
                 bootTitle: "Montar al encender", bootAbout: "Si un día falta, el PC arranca igual", bootTheirs: "Está puesto a mano en /etc/fstab",
                 keySystem: "Del sistema", keyFull: "Lleno", keyFree: "Libre", keyClosed: "Sin montar", keyNone: "Sin usar", noFormat: "sin formato", prepare: "Preparar", prepareTitle: "Preparar %1", use: "Usar", healthGood: "Buena", healthBad: "Está fallando: guarda lo que tenga", health: "Salud del disco",

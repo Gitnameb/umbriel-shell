@@ -62,7 +62,7 @@ Rectangle {
             onClicked: Disks.mount(root.disk)
         }
         IconButton {
-            visible: root.disk.isExternal
+            visible: root.disk.isExternal && root.isMounted
             enabled: !root.isWorking
             glyph: "eject"
             quiet: true
