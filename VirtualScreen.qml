@@ -38,17 +38,6 @@ Singleton {
         const fits = side => side >= 320 && side <= 4096;
         return fits(width) && fits(height) ? `${Number(width)}x${Number(height)}` : "";
     }
-    // The shape of a size as screens are sold, such as "16:9" or "19.5:9". Few of them are exact: 1366x768 is 16:9 too.
-    function ratio(size) {
-        const [width, height] = size.split("x").map(Number);
-        const shape = Math.max(width, height) / Math.min(width, height);
-        const known = [["1:1", 1], ["5:4", 5 / 4], ["4:3", 4 / 3], ["3:2", 3 / 2], ["16:10", 16 / 10], ["5:3", 5 / 3], ["16:9", 16 / 9], ["18:9", 2], ["18.5:9", 18.5 / 9],
-            ["19:9", 19 / 9], ["19.5:9", 19.5 / 9], ["20:9", 20 / 9], ["21:9", 64 / 27], ["32:9", 32 / 9]];
-        const off = pair => Math.abs(shape / pair[1] - 1);
-        const nearest = known.reduce((best, pair) => off(pair) < off(best) ? pair : best);
-        const name = off(nearest) < 0.012 ? nearest[0] : `${Number(shape.toFixed(2))}:1`;
-        return width >= height ? name : name.split(":").reverse().join(":");
-    }
     function addSize(text) {
         const size = parseSize(text);
         if (!sizes.includes(size)) {

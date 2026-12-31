@@ -55,6 +55,8 @@ Column {
             last: false
             title: Translations.t.resolution
             status: Screens.mode ? Screens.sizeText(Screens.mode) : ""
+            endText: Screens.mode ? Screens.ratioText(Screens.mode) : ""
+            endTextColor: Theme.mutedText
             endGlyph: "chevron-right"
             onClicked: root.pageRequested("resolution")
         }

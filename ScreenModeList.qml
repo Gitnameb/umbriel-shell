@@ -17,6 +17,9 @@ Column {
             last: index === root.modes.length - 1
             title: root.isRate ? Screens.rateText(modelData) : Screens.sizeText(modelData)
             status: modelData.preferred ? Translations.t.recommended : ""
+            endText: root.isRate ? "" : Screens.ratioText(modelData)
+            endTextColor: Theme.mutedText
+            keepsCheck: true
             active: Screens.mode !== null && (root.isRate ? modelData.current : Screens.sameSize(modelData, Screens.mode))
             endGlyph: active ? "check" : ""
             onClicked: root.isRate ? Screens.setMode(modelData) : Screens.setResolution(modelData)

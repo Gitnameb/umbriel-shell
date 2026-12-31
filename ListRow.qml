@@ -18,6 +18,10 @@ Rectangle {
     property color detailColor: Theme.mutedText
     property string endGlyph: ""
     property string endText: ""
+    property color endTextColor: Theme.accentText
+    // Leaves the place of the check, or of the button of the options, when other rows of the list have it, for the texts to line up.
+    property bool keepsCheck: false
+    property bool keepsOptions: false
     // A gear that opens the options of this row.
     property bool hasOptions: false
     property string optionsGlyph: "gear"
@@ -116,13 +120,13 @@ Rectangle {
     }
     Row {
         id: end
-        anchors { right: parent.right; rightMargin: root.hasOptions || root.buttonText !== "" ? 8 : 14; verticalCenter: parent.verticalCenter }
+        anchors { right: parent.right; rightMargin: root.hasOptions || root.keepsOptions || root.buttonText !== "" ? 8 : 14; verticalCenter: parent.verticalCenter }
         spacing: 8
         Text {
             visible: root.endText !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: root.endText
-            color: Theme.accentText
+            color: root.endTextColor
             font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
         }
         PillButton {
@@ -137,7 +141,7 @@ Rectangle {
             onClicked: root.pressed()
         }
         Glyph {
-            visible: root.endGlyph !== ""
+            visible: root.endGlyph !== "" || root.keepsCheck
             anchors.verticalCenter: parent.verticalCenter
             size: 16
             name: root.endGlyph
@@ -151,7 +155,9 @@ Rectangle {
             checked: root.checked
         }
         IconButton {
-            visible: root.hasOptions
+            visible: root.hasOptions || root.keepsOptions
+            enabled: root.hasOptions
+            opacity: root.hasOptions ? 1 : 0
             glyph: root.optionsGlyph
             quiet: true
             onClicked: root.optionsRequested()

@@ -88,6 +88,16 @@ Singleton {
     function sizeText(m, scale) {
         return `${Math.round(m.width / (scale ?? 1))} × ${Math.round(m.height / (scale ?? 1))}`;
     }
+    // The shape of a size as screens are sold, such as "16:9" or "19.5:9". Few of them are exact: 1366x768 is 16:9 too.
+    function ratioText(m) {
+        const shape = Math.max(m.width, m.height) / Math.min(m.width, m.height);
+        const known = [["1:1", 1], ["5:4", 5 / 4], ["4:3", 4 / 3], ["3:2", 3 / 2], ["16:10", 16 / 10], ["5:3", 5 / 3], ["16:9", 16 / 9], ["18:9", 2],
+            ["18.5:9", 18.5 / 9], ["19:9", 19 / 9], ["19.5:9", 19.5 / 9], ["20:9", 20 / 9], ["21:9", 64 / 27], ["32:9", 32 / 9]];
+        const off = pair => Math.abs(shape / pair[1] - 1);
+        const nearest = known.reduce((best, pair) => off(pair) < off(best) ? pair : best);
+        const name = off(nearest) < 0.012 ? nearest[0] : `${Number(shape.toFixed(2))}:1`;
+        return m.width >= m.height ? name : name.split(":").reverse().join(":");
+    }
     // What fits in the screen in use with that scale.
     function roomText(scale) {
         return sizeText(isSideways(current?.transform) ? { width: mode.height, height: mode.width } : mode, scale);

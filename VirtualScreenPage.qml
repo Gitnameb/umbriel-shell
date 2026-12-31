@@ -57,7 +57,10 @@ Column {
                 first: index === 0
                 last: false
                 title: modelData.replace("x", " × ")
-                status: VirtualScreen.ratio(modelData)
+                endText: Screens.ratioText({ width: Number(modelData.split("x")[0]), height: Number(modelData.split("x")[1]) })
+                endTextColor: Theme.mutedText
+                keepsCheck: true
+                keepsOptions: VirtualScreen.savedSizes.length > 0
                 active: VirtualScreen.size === modelData
                 endGlyph: active ? "check" : ""
                 hasOptions: VirtualScreen.savedSizes.includes(modelData)
