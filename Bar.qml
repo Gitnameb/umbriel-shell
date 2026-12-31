@@ -282,6 +282,7 @@ PanelWindow {
                     }
                 }
                 HardwareButton { shown: bar.shown && !bar.screensAreOff }
+                DisksButton { }
                 NetworkButton { }
                 SoundButton { }
                 BatteryButton { }

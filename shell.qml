@@ -31,6 +31,7 @@ ShellRoot {
     AutoLock { id: autoLock }
     BluetoothPrompt {}
     PolkitPrompt { id: polkit }
+    DiskPassword {}
     ProgramInstaller { isHidden: polkit.isAsking }
     ScreenPrompt {}
     ScreenKeyboardPanel { onSettingsRequested: launcher.openKeyboardSettings() }

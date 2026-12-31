@@ -1,0 +1,352 @@
+#!/usr/bin/python3
+"""The memories and disks, for the shell. udisks does the work, and asks for permission when it is needed. Disks.qml shows it.
+
+disks.py list            as JSON: the ones there are
+disks.py mount ID        ID is the name of the device, such as sdb1
+disks.py mount-new ID    the same, but not while the session is locked: it waits
+disks.py unmount ID
+disks.py eject ID        all the parts of that memory, and turns it off
+disks.py unlock ID       opens one that is encrypted, with the password from the input, and mounts it
+disks.py own ID          makes everything in it belong to this person
+disks.py boot ID on|off  whether it is mounted when starting the computer, in /etc/fstab
+They answer with JSON: {"error": "", ...}. usage-watch.py uses this too, to tell what changes.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+from gi.repository import Gio, GLib
+
+UDISKS = "org.freedesktop.UDisks2"
+ROOT = "/org/freedesktop/UDisks2"
+BLOCK, DRIVE, PARTITION, FILESYSTEM, ENCRYPTED, LOOP = (f"{UDISKS}.{name}" for name in ("Block", "Drive", "Partition", "Filesystem", "Encrypted", "Loop"))
+# Parts that only the computer uses: EFI, reserved and recovery of Windows, BIOS boot, and the recovery of the old tables.
+HIDDEN = {"c12a7328-f81f-11d2-ba4b-00a0c93ec93b", "e3c9e316-0b5c-4db8-817d-f92df00215ae", "de94bba4-06d1-4d40-a16a-bfd50179d6ac",
+          "21686148-6449-6e6f-744e-656564454649", "0xef", "0x27"}
+OF_SYSTEM = {"/", "/home", "/usr", "/var"}
+
+# As text, and not as a file, for root not to run what the user can change. What was written by hand is never touched, and "nofail" lets the
+# computer start without the disk.
+BOOT = r"""# Choose whether a disk is mounted when starting the computer:
+import os, re, shutil, subprocess, sys
+action, uuid, kind, name, uid, gid = sys.argv[1:]
+if not (re.fullmatch(r"[\w-]+", uuid) and re.fullmatch(r"[\w-]+", name) and uid.isdigit() and gid.isdigit()):
+    sys.exit("wrong words")
+FSTAB = "/etc/fstab"
+def run(*words): return subprocess.run(words, capture_output=True, text=True)
+def write(text):
+    with open(FSTAB + ".new", "w") as output:
+        output.write(text)
+        output.flush()
+        os.fsync(output.fileno())
+    os.chmod(FSTAB + ".new", 0o644)
+    os.replace(FSTAB + ".new", FSTAB)
+    run("systemctl", "daemon-reload")
+before = open(FSTAB).read()
+is_ours = lambda line: line.split()[:1] == ["UUID=" + uuid] and "x-umbriel-edit" in line
+if action == "off":
+    write("".join(line for line in before.splitlines(True) if not is_ours(line)))
+    sys.exit()
+if any(line.split()[:1] == ["UUID=" + uuid] for line in before.splitlines()):
+    sys.exit("it is already there")
+always = "nofail,x-systemd.device-timeout=5s,x-gvfs-show,x-umbriel-edit"
+# These do not know of owners: everything belongs to who is said here.
+owner = f"uid={uid},gid={gid},umask=022,"
+has_3g = os.path.exists("/sbin/mount.ntfs-3g")
+kinds = {
+    "ntfs": ("ntfs-3g" if has_3g else "ntfs3", owner + "windows_names,", 0),
+    "exfat": ("exfat", owner, 0),
+    "vfat": ("vfat", owner + "utf8=1,", 0),
+    # These keep who each file belongs to inside the disk. Only the first ones are checked by fsck.
+    "ext2": ("ext2", "", 2), "ext3": ("ext3", "", 2), "ext4": ("ext4", "", 2),
+    "btrfs": ("btrfs", "", 0), "xfs": ("xfs", "", 0), "f2fs": ("f2fs", "", 0),
+}
+if kind not in kinds:
+    sys.exit("this kind cannot be there")
+kind, options, order = kinds[kind]
+taken = {line.split()[1] for line in before.splitlines() if len(line.split()) > 1 and not line.startswith("#")}
+base = point = "/mnt/" + name
+number = 1
+while point in taken or os.path.ismount(point) or (os.path.isdir(point) and os.listdir(point)) or os.path.isfile(point):
+    number += 1
+    point = f"{base}-{number}"
+if not os.path.exists(FSTAB + ".before-umbriel-edit"):
+    shutil.copy2(FSTAB, FSTAB + ".before-umbriel-edit")
+made = not os.path.isdir(point)
+os.makedirs(point, exist_ok=True)
+write(before + ("" if before.endswith("\n") else "\n") + f"UUID={uuid} {point} {kind} {options}{always} 0 {order}\n")
+for target in run("findmnt", "-lno", "TARGET", "--source", os.path.realpath("/dev/disk/by-uuid/" + uuid)).stdout.splitlines():
+    if run("umount", target).returncode:
+        # Something is using it: it stays where it is until the next start.
+        sys.exit()
+done = run("mount", point)
+if done.returncode:
+    write(before)
+    if made:
+        os.rmdir(point)
+    sys.exit(done.stderr.strip() or "it could not be mounted")
+"""
+
+
+def bus():
+    return Gio.bus_get_sync(Gio.BusType.SYSTEM)
+
+
+def call(path, interface, method, parameters=None, seconds=-1):
+    # As long as the password takes to be typed.
+    return bus().call_sync(UDISKS, path, interface, method, parameters, None, Gio.DBusCallFlags.NONE, seconds * 1000 if seconds > 0 else GLib.MAXINT, None)
+
+
+def objects():
+    return call(ROOT, "org.freedesktop.DBus.ObjectManager", "GetManagedObjects", seconds=10).unpack()[0]
+
+
+def text_of(value):
+    return bytes(value).rstrip(b"\0").decode(errors="replace")
+
+
+def mounts_of(faces):
+    return [text_of(point) for point in faces.get(FILESYSTEM, {}).get("MountPoints", [])]
+
+
+def drive_of(all_, faces):
+    """That of what holds it, if it is inside an encrypted one."""
+    backing = faces[BLOCK].get("CryptoBackingDevice", "/")
+    return all_[backing][BLOCK]["Drive"] if backing in all_ else faces[BLOCK]["Drive"]
+
+
+def listing(all_=None):
+    all_ = all_ or objects()
+    result = []
+    system_drives = {drive_of(all_, faces) for faces in all_.values() if BLOCK in faces and "/" in mounts_of(faces)} - {"/"}
+    for path, faces in sorted(all_.items()):
+        block = faces.get(BLOCK)
+        if not block or block["IdUsage"] not in ("filesystem", "crypto") or block["HintIgnore"] or faces.get(LOOP, {}).get("BackingFile"):
+            continue
+        if faces.get(PARTITION, {}).get("Type", "").lower() in HIDDEN or block["IdType"] == "squashfs":
+            continue
+        mounts = mounts_of(faces)
+        if any(point == "/boot" or point.startswith("/boot/") for point in mounts):
+            continue
+        if ENCRYPTED in faces and faces[ENCRYPTED].get("CleartextDevice", "/") != "/":
+            # What is inside is there by itself.
+            continue
+        drive = drive_of(all_, faces)
+        about = all_.get(drive, {}).get(DRIVE, {})
+        holder = all_.get(block.get("CryptoBackingDevice", "/"), faces)
+        entry = next((values for kind, values in block["Configuration"] if kind == "fstab"), None)
+        options = text_of(entry["opts"]).split(",") if entry else []
+        one = {
+            "id": path.rsplit("/", 1)[1], "drive": drive.rsplit("/", 1)[1], "name": block["HintName"] or block["IdLabel"], "kind": block["IdType"], "size": block["Size"],
+            "isExternal": not holder[BLOCK]["HintSystem"] and drive not in system_drives, "isSystem": bool(OF_SYSTEM & set(mounts)),
+            "isStick": about.get("ConnectionBus") == "usb" and about.get("RotationRate", 0) <= 0, "isLocked": block["IdUsage"] == "crypto",
+            "canBoot": block.get("CryptoBackingDevice", "/") == "/" and bool(block["IdUUID"]),
+            "boot": "" if not entry or "noauto" in options else "ours" if "x-umbriel-edit" in options else "theirs",
+            "path": mounts[0] if mounts else "", "free": 0, "total": 0, "isReadOnly": False, "isMine": True, "hasSystem": False,
+        }
+        if mounts:
+            try:
+                room = os.statvfs(mounts[0])
+                one.update({"free": room.f_bavail * room.f_frsize, "total": room.f_blocks * room.f_frsize, "isReadOnly": bool(room.f_flag & os.ST_RDONLY),
+                            "isMine": os.access(mounts[0], os.W_OK), "hasSystem": all(os.path.isdir(f"{mounts[0]}/{name}") for name in ("etc", "usr"))})
+            except OSError:
+                pass
+        result.append(one)
+    return result
+
+
+def error_of(problem):
+    name = Gio.DBusError.get_remote_error(problem) or ""
+    Gio.DBusError.strip_remote_error(problem)
+    kind = "busy" if name.endswith("DeviceBusy") else "refused" if "NotAuthorized" in name else "failed"
+    return {"error": kind, "about": problem.message}
+
+
+def programs_in(folder):
+    """The ones of this person with something open there."""
+    names = set()
+    for process in filter(str.isdigit, os.listdir("/proc")):
+        base = f"/proc/{process}"
+        try:
+            links = [f"{base}/cwd", f"{base}/exe", *(f"{base}/fd/{name}" for name in os.listdir(f"{base}/fd"))]
+        except OSError:
+            continue
+        for link in links:
+            try:
+                if (os.readlink(link) + "/").startswith(folder.rstrip("/") + "/"):
+                    with open(f"{base}/comm", encoding="utf-8", errors="replace") as source:
+                        names.add(source.read().strip())
+                    break
+            except OSError:
+                pass
+    return sorted(names)
+
+
+def mount(name):
+    path = f"{ROOT}/block_devices/{name}"
+    options = [{}]
+    if objects()[path][BLOCK]["IdType"] == "ntfs":
+        # ntfs-3g sees when Windows is only asleep, and then it opens the disk only to read. The one of the kernel would write on it.
+        options.insert(0, {"fstype": GLib.Variant("s", "ntfs")})
+    for number, option in enumerate(options, 1):
+        try:
+            return {"error": "", "path": call(path, FILESYSTEM, "Mount", GLib.Variant("(a{sv})", (option,))).unpack()[0]}
+        except GLib.Error as problem:
+            result = error_of(problem)
+            if result["error"] == "refused" or number == len(options):
+                return result
+
+
+def is_locked():
+    """Whether the lock screen is there."""
+    for process in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            with open(f"/proc/{process}/cmdline", "rb") as source:
+                if b"/lock.qml" in source.read() and os.stat(f"/proc/{process}").st_uid == os.getuid():
+                    return True
+        except OSError:
+            pass
+    return False
+
+
+def unmount(name):
+    path = f"{ROOT}/block_devices/{name}"
+    for point in mounts_of(objects()[path]):
+        try:
+            call(path, FILESYSTEM, "Unmount", GLib.Variant("(a{sv})", ({},)))
+        except GLib.Error as problem:
+            result = error_of(problem)
+            return dict(result, programs=programs_in(point)) if result["error"] == "busy" else result
+    return {"error": ""}
+
+
+def eject(name):
+    all_ = objects()
+    drive = drive_of(all_, all_[f"{ROOT}/block_devices/{name}"])
+    parts = [path for path, faces in all_.items() if BLOCK in faces and (drive_of(all_, faces) == drive if drive != "/" else path.endswith(f"/{name}"))]
+    for path in parts:
+        result = unmount(path.rsplit("/", 1)[1]) if mounts_of(all_[path]) else {"error": ""}
+        if result["error"]:
+            return result
+    try:
+        for path in parts:
+            if all_[path].get(ENCRYPTED, {}).get("CleartextDevice", "/") != "/":
+                call(path, ENCRYPTED, "Lock", GLib.Variant("(a{sv})", ({},)))
+        about = all_.get(drive, {}).get(DRIVE, {})
+        # A reader of cards is not turned off with its card.
+        is_card = about.get("Media", "").startswith(("flash_", "optical")) or about.get("Optical", False)
+        if about.get("CanPowerOff") and not is_card:
+            call(drive, DRIVE, "PowerOff", GLib.Variant("(a{sv})", ({},)))
+        elif about.get("Ejectable"):
+            call(drive, DRIVE, "Eject", GLib.Variant("(a{sv})", ({},)))
+    except GLib.Error as problem:
+        # Everything is written by now: it can be taken out all the same.
+        print(problem.message, file=sys.stderr)
+    return {"error": ""}
+
+
+def unlock(name, password):
+    try:
+        path = call(f"{ROOT}/block_devices/{name}", ENCRYPTED, "Unlock", GLib.Variant("(sa{sv})", (password, {}))).unpack()[0]
+    except GLib.Error as problem:
+        result = error_of(problem)
+        return dict(result, error="wrong") if result["error"] == "failed" else result
+    # What it has inside takes a moment to be known.
+    for _ in range(30):
+        if FILESYSTEM in objects().get(path, {}):
+            return mount(path.rsplit("/", 1)[1])
+        time.sleep(0.1)
+    return {"error": ""}
+
+
+def own(name):
+    one = next((one for one in listing() if one["id"] == name), None)
+    if not one or not one["path"] or one["hasSystem"] or one["isSystem"]:
+        return {"error": "failed", "about": ""}
+    try:
+        call(f"{ROOT}/block_devices/{name}", FILESYSTEM, "TakeOwnership", GLib.Variant("(a{sv})", ({"recursive": GLib.Variant("b", True)},)))
+    except GLib.Error as problem:
+        return error_of(problem)
+    return {"error": ""}
+
+
+def boot(name, action):
+    all_ = objects()
+    block = all_[f"{ROOT}/block_devices/{name}"][BLOCK]
+    # A copy of a whole disk has the same one, and the computer could take either.
+    if action == "on" and sum(faces.get(BLOCK, {}).get("IdUUID") == block["IdUUID"] for faces in all_.values()) > 1:
+        return {"error": "twin"}
+    folder = re.sub(r"[^\w-]+", "-", block["HintName"] or block["IdLabel"]).strip("-") or f"disk-{block['IdUUID'][:8]}"
+    done = subprocess.run(["pkexec", "/usr/bin/python3", "-I", "-c", BOOT, action, block["IdUUID"], block["IdType"], folder, str(os.getuid()), str(os.getgid())],
+                          capture_output=True, text=True)
+    return {"error": "" if done.returncode == 0 else "refused" if done.returncode in (126, 127) else "failed", "about": done.stderr.strip()}
+
+
+class Watcher:
+    """For usage-watch.py: tells the list each time that it changes, and what is taken out without ejecting it."""
+    def __init__(self, tell):
+        self.tell, self.pending, self.shown, self.names = tell, 0, None, {}
+        for interface, signal, action in (("org.freedesktop.DBus.ObjectManager", None, self.on_object), ("org.freedesktop.DBus.Properties", "PropertiesChanged", self.on_change)):
+            bus().signal_subscribe(UDISKS, interface, signal, None, None, Gio.DBusSignalFlags.NONE, action)
+        self.plan()
+
+    def on_change(self, _bus, _sender, path, _interface, _signal, parameters):
+        interface, changes, _ = parameters.unpack()
+        if interface == FILESYSTEM and "MountPoints" in changes and not changes["MountPoints"]:
+            self.names.pop(path, None)
+        self.plan()
+
+    def on_object(self, _bus, _sender, _path, _interface, signal, parameters):
+        path, faces = parameters.unpack()
+        if signal == "InterfacesRemoved" and path in self.names and (BLOCK in faces or FILESYSTEM in faces):
+            self.tell({"takenOut": self.names.pop(path)})
+        self.plan()
+
+    def plan(self):
+        if not self.pending:
+            self.pending = GLib.timeout_add(300, self.look)
+
+    def look(self):
+        self.pending = 0
+        try:
+            disks = listing()
+        except GLib.Error:
+            # Without udisks there is nothing to tell.
+            disks = []
+        self.names = {f"{ROOT}/block_devices/{one['id']}": one["name"] for one in disks if one["isExternal"] and one["path"]}
+        if disks != self.shown:
+            self.shown = disks
+            self.tell({"disks": disks})
+        return False
+
+
+def main():
+    words = sys.argv[1:]
+    actions = {"mount": mount, "unmount": unmount, "eject": eject, "own": own}
+    try:
+        if words == ["list"]:
+            result = listing()
+        elif len(words) == 2 and words[0] in actions:
+            result = actions[words[0]](words[1])
+        elif len(words) == 2 and words[0] == "mount-new":
+            while is_locked():
+                time.sleep(1)
+            result = mount(words[1])
+        elif len(words) == 2 and words[0] == "unlock":
+            result = unlock(words[1], sys.stdin.readline().rstrip("\n"))
+        elif len(words) == 3 and words[0] == "boot" and words[2] in ("on", "off"):
+            result = boot(words[1], words[2])
+        else:
+            sys.exit(__doc__)
+    except KeyError:
+        result = {"error": "gone"}
+    except GLib.Error as problem:
+        result = error_of(problem)
+    print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    main()

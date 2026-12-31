@@ -74,6 +74,8 @@ FocusScope {
         },
         layouts: { title: Translations.t.addLayout, parent: "keyboard" },
         startup: { title: Translations.t.bootMenu },
+        disks: { title: Translations.t.disks.title },
+        disk: { title: Disks.nameOf(Disks.find(diskId)), parent: "disks" },
         updates: { title: Translations.t.updates.name, parent: "about" },
         updatePackages: { title: Translations.t.updates.system, parent: "updates" },
         autostart: { title: Translations.t.autostart.name },
@@ -99,6 +101,7 @@ FocusScope {
             { name: "lock", glyph: "lock", about: Translations.t.lockSection },
             { name: "mouse", glyph: "mouse", about: Translations.t.mouseSection },
             { name: "keyboard", glyph: "keyboard", about: Translations.t.keyboardSection },
+            { name: "disks", glyph: "disk", about: Translations.t.disks.section },
             { name: "defaultApps", glyph: "open", about: Translations.t.defaultAppsSection },
             { name: "autostart", glyph: "play", about: Translations.t.autostart.section },
             { name: "startup", glyph: "power", about: Translations.t.startup },
@@ -122,6 +125,8 @@ FocusScope {
     property string appKind: ""
     // The one of the page "autostartApp".
     property string autostartId: ""
+    // The one of the page "disk".
+    property string diskId: ""
     // The one of the page "pinnedApp".
     property string pinnedKey: ""
     function openPinned(key) {
@@ -273,6 +278,16 @@ FocusScope {
                 onPinnedAppsRequested: root.openPage("pinnedApps")
             }
         }
+        Page {
+            name: "disks"
+            DisksPage {
+                onChosen: id => {
+                    root.diskId = id;
+                    root.openPage("disk");
+                }
+            }
+        }
+        Page { name: "disk"; DiskPage { diskId: root.diskId; onGone: root.back() } }
         Page { name: "updates"; UpdatesPage { onPackagesRequested: root.openPage("updatePackages") } }
         Page { name: "updatePackages"; UpdatePackagesPage {} }
         Page { name: "autostartApp"; AutostartAppPage { entryId: root.autostartId; onRemoved: root.back() } }

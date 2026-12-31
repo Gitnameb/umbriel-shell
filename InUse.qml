@@ -77,6 +77,10 @@ Singleton {
                 const read = JSON.parse(line);
                 if (read.tasks) {
                     root.tasks = read.tasks;
+                } else if (read.disks) {
+                    Disks.update(read.disks);
+                } else if (read.takenOut !== undefined) {
+                    Disks.onTakenOut(read.takenOut);
                 } else {
                     root.watched = read;
                 }

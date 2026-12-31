@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Tells the shell which programs use a camera, whether something asks for the location, how many ask to stay awake, and what they
-are downloading or copying; and locks the session before the computer sleeps. It also lets the programs of Flatpak ask to open with it.
+are downloading or copying; and locks the session before the computer sleeps. It also lets the programs of Flatpak ask to open with it,
+and tells the memories and disks, which disks.py finds.
 
 Most programs open cameras directly, so PipeWire does not know. The kernel tells when one is opened or closed, and only then
 are its users looked for; GeoClue tells about the location. Those that do not want the session to lock, as browsers while they
@@ -18,6 +19,8 @@ import re
 import subprocess
 import sys
 
+sys.dont_write_bytecode = True
+import disks
 from gi.repository import Gio, GLib
 
 IN_CLOSE = 0x08 | 0x10
@@ -236,6 +239,7 @@ class Watch:
         AwakeRequests(lambda count: self.tell(awake=count))
         Tasks()
         Background()
+        disks.Watcher(lambda news: print(json.dumps(news), flush=True))
 
     def watch_cameras(self):
         for path in glob.glob("/dev/video[0-9]*"):

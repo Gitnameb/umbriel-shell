@@ -74,6 +74,18 @@ Singleton {
             setupPreparing: "Preparing…", setupDownloading: "Downloading %1", setupInstalling: "Installing %1", tasks: "In progress", tasksBefore: "Earlier", tasksInProgress: "%1 in progress", setupHide: "Hide", setupCanClose: "You can hide this window: you will be told when it ends.",
             setupDone: "Installed", setupInMenu: "It is in the menu of programs", setupToTrash: "Delete file", setupInTrash: "In the trash", setupInstall: "Install", setupUpdate: "Update", setupReinstall: "Reinstall", setupInstallOlder: "Go back to this one",
             setupFailed: "It could not be installed", setupBroken: "This file is damaged or is not a program", setupMachine: "This program is for another kind of computer", setupRemoves: "It cannot be installed without removing other programs:", setupMissing: "It needs something that your system does not have:", setupRefused: "Your system does not let it be installed:", setupNothingChanged: "Nothing has changed in your computer.",
+            disks: {
+                title: "Disks", section: "Memories, and what is mounted", name: "Memories and disks", system: "System", unnamed: "Disk of %1", room: "%1 free of %2",
+                notMounted: "not mounted", locked: "with a password", readOnly: "only to read", notMine: "it does not let you write", twin: "Another disk has the same identifier, as copies do, and the computer could take the wrong one.", atBoot: "when starting", plugged: "Plugged in", inside: "In this computer",
+                mount: "Mount", unmount: "Unmount", eject: "Eject", unlock: "Unlock", unlockAbout: "It is encrypted. Its password is not kept.",
+                mounts: "Mount memories when they are plugged in", mountsAbout: "The disks of this computer are chosen one by one", tells: "Tell me when one is plugged in",
+                bootTitle: "Mount when starting the computer", bootAbout: "If it is missing some day, the computer starts all the same", bootTheirs: "Written by hand in /etc/fstab",
+                own: "Let me change what is in it", ownAbout: "Everything in it will belong to you", readOnlyAbout: "It can only be read.",
+                readOnlyWindows: "It can only be read: Windows left it half closed. Start Windows and shut it down with Shift pressed, and it will let you write.",
+                ofAnother: "It has another system inside, whose files must go on belonging to it.", canBeTaken: "It can be taken out now",
+                takenOut: "It was taken out without ejecting it: something may be left half written.", cannotMount: "It could not be mounted.",
+                busyWith: "Being used by: %1", busy: "Something is using it", failed: "It could not be done. %1"
+            },
             updates: {
                 name: "Updates", one: "1 update", many: "%1 updates", ofSecurity: ", %1 of security", download: "%1 to download", install: "Update all", installOne: "Update",
                 upToDate: "Up to date", checking: "Checking…", checkedToday: "Checked today at %1", checked: "Checked on %1", never: "Not checked yet", offline: "Without internet",
@@ -288,6 +300,18 @@ Singleton {
             setupPreparing: "Preparando…", setupDownloading: "Descargando %1", setupInstalling: "Instalando %1", tasks: "En curso", tasksBefore: "Anteriores", tasksInProgress: "%1 en curso", setupHide: "Ocultar", setupCanClose: "Puedes ocultar esta ventana: te avisará al terminar.",
             setupDone: "Instalado", setupInMenu: "Ya está en el menú de programas", setupToTrash: "Borrar archivo", setupInTrash: "En la papelera", setupInstall: "Instalar", setupUpdate: "Actualizar", setupReinstall: "Reinstalar", setupInstallOlder: "Volver a esta",
             setupFailed: "No se pudo instalar", setupBroken: "Este archivo está dañado o no es un programa", setupMachine: "Este programa es para otro tipo de computadora", setupRemoves: "No se puede instalar sin quitar otros programas:", setupMissing: "Necesita algo que tu sistema no tiene:", setupRefused: "Tu sistema no deja instalarlo:", setupNothingChanged: "No se ha cambiado nada en tu PC.",
+            disks: {
+                title: "Discos", section: "Memorias, y qué se monta", name: "Memorias y discos", system: "Sistema", unnamed: "Disco de %1", room: "%1 libres de %2",
+                notMounted: "sin montar", locked: "con contraseña", readOnly: "solo lectura", notMine: "no te deja escribir", twin: "Otro disco tiene el mismo identificador, como pasa con las copias, y el PC podría montar el que no es.", atBoot: "al encender", plugged: "Conectados", inside: "De este equipo",
+                mount: "Montar", unmount: "Desmontar", eject: "Expulsar", unlock: "Abrir con contraseña", unlockAbout: "Está cifrado. La contraseña no se guarda.",
+                mounts: "Montar las memorias al conectarlas", mountsAbout: "Los discos de este equipo se eligen uno a uno", tells: "Avisarme al conectar una",
+                bootTitle: "Montar al encender", bootAbout: "Si un día falta, el PC arranca igual", bootTheirs: "Está puesto a mano en /etc/fstab",
+                own: "Dejarme cambiar lo que hay dentro", ownAbout: "Todo lo que contiene pasará a ser tuyo", readOnlyAbout: "Solo se puede leer.",
+                readOnlyWindows: "Solo se puede leer: Windows lo dejó a medio cerrar. Entra en Windows y apágalo con Mayús pulsada, y podrás escribir.",
+                ofAnother: "Tiene otro sistema dentro, y sus archivos deben seguir siendo suyos.", canBeTaken: "Ya puedes quitarla",
+                takenOut: "Se quitó sin expulsarla: puede que algo quedara a medias.", cannotMount: "No se pudo montar.",
+                busyWith: "La está usando: %1", busy: "Algo la está usando", failed: "No se pudo hacer. %1"
+            },
             updates: {
                 name: "Actualizaciones", one: "1 disponible", many: "%1 disponibles", ofSecurity: ", %1 de seguridad", download: "Descarga de %1", install: "Actualizar todo", installOne: "Actualizar",
                 upToDate: "Todo al día", checking: "Buscando…", checkedToday: "Comprobado hoy a las %1", checked: "Comprobado el %1", never: "Sin comprobar todavía", offline: "Sin internet",
