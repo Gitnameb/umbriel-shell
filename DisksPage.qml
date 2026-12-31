@@ -58,29 +58,6 @@ Column {
     }
     Group { isExternal: true }
     Group { isExternal: false }
-    // What the bars say, only of what is seen in them.
-    Flow {
-        readonly property var looks: [].concat(...Disks.drives.filter(d => !Disks.isSimple(d)).map(d => d.parts.map(p => Disks.lookOf(p))))
-        x: 6
-        width: parent.width - 12
-        spacing: 14
-        visible: looks.length > 0
-        Repeater {
-            model: [
-                { look: "open", used: 1, words: root.texts.keyFull },
-                { look: "open", used: 0, words: root.texts.keyFree },
-                { look: "closed", used: 0, words: root.texts.keyClosed },
-                { look: "none", used: 0, words: root.texts.keyNone }
-            ]
-            Row {
-                required property var modelData
-                visible: parent.looks.includes(modelData.look)
-                spacing: 6
-                PartBar { anchors.verticalCenter: parent.verticalCenter; width: 18; look: parent.modelData.look; used: parent.modelData.used }
-                Text { text: parent.modelData.words; color: Theme.mutedText; font { family: Theme.fontFamily; pixelSize: 11 } }
-            }
-        }
-    }
     Column {
         width: parent.width
         spacing: 2

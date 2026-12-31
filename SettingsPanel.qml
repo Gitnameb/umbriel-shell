@@ -197,6 +197,11 @@ FocusScope {
         title: root.current.title ?? Translations.t.settings
         canGoBack: root.isInside
         onBack: root.back()
+        Loader {
+            active: root.shownPage === "disks"
+            anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+            sourceComponent: DiskKey { maxWidth: header.width - (header.canGoBack ? 42 : 10) - 90 }
+        }
     }
     ScrollColumn {
         id: scroll

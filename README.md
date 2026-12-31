@@ -58,7 +58,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `AutostartPage.qml`, `AutostartAppPage.qml`, `AutostartSearch.qml`: what opens when logging in, and whether it failed. `Autostart.qml` has it and
   `autostart.py` does it, with the usual files of `~/.config/autostart`; its `--install` makes them all wait for the tray and lets the programs of
   Flatpak ask to be there (`config/umbriel-edit.portal`, which `usage-watch.py` answers).
-- `Disks.qml`, `DisksButton.qml`, `DisksPage.qml`, `DiskPage.qml`, `DiskFormatPage.qml`, `DriveCard.qml` (a disk with its parts), `PartBar.qml` (a piece of its bar), `DrivePage.qml`, `DiskRow.qml`, `DiskPassword.qml`: memories and disks. `disks.py` mounts, ejects,
+- `Disks.qml`, `DisksButton.qml`, `DisksPage.qml`, `DiskPage.qml`, `DiskFormatPage.qml`, `DriveCard.qml` (a disk with its parts), `PartBar.qml` (a piece of its bar), `DiskKey.qml` (what its colors mean), `DrivePage.qml`, `DiskRow.qml`, `DiskPassword.qml`: memories and disks. `disks.py` mounts, ejects,
   formats and unlocks them through udisks, and writes in `/etc/fstab` the ones that are mounted when starting; `usage-watch.py` tells when one is plugged in.
 - `Updates.qml`, `UpdatesPage.qml`, `UpdatePackagesPage.qml`: the updates of the repositories of apt and of Flatpak, inside About. `updates.py` finds
   them, without permission and once a day, with lists of its own in `~/.cache/umbriel-edit/updates` (43 MB), and installs all of them,
