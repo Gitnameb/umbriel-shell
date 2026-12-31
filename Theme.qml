@@ -91,7 +91,8 @@ Singleton {
     }
     readonly property string fontFamily: "Inter Variable"
     readonly property int fontSize: 13
-    readonly property int barPanelHeight: 38
+    // As islands there is no panel to see: as tall as the largest ones, for them to be as far from everything as the windows are.
+    readonly property int barPanelHeight: Settings.barStyle === "islands" ? 34 : 38
     // Between the bar and the edges of the screen, the same as between the windows and them.
     readonly property int barMargin: Settings.barStyle === "full" ? 0 : 8
     // What it takes from the screen.
