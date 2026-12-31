@@ -5,6 +5,8 @@ Column {
     id: root
     readonly property var texts: Translations.t.disks
     signal chosen(string id)
+    signal driveChosen(string id)
+    signal prepareRequested(var target)
     spacing: 10
     Component.onCompleted: Disks.refresh()
 
@@ -16,27 +18,46 @@ Column {
     }
     component Group: Column {
         id: group
-        required property var disks
-        visible: disks.length > 0
+        required property bool isExternal
+        readonly property var drives: Disks.drives.filter(d => d.isExternal === isExternal)
+        // Those that are not in a disk of their own, as the ones of LVM.
+        readonly property var loose: Disks.all.filter(d => d.isExternal === isExternal && !Disks.drives.some(o => o.parts.some(p => p.disk === d.id)))
+        readonly property var rows: [...drives.map(d => Disks.isSimple(d) ? { disk: d.parts[0].disk } : { drive: d }), ...loose.map(d => ({ disk: d.id }))]
+        visible: rows.length > 0
         width: parent.width
-        spacing: 2
+        spacing: 6
+        Heading { text: group.isExternal ? root.texts.plugged : root.texts.inside }
         Repeater {
-            model: group.disks.length
-            DiskRow {
+            model: group.rows.length
+            Loader {
+                id: loader
                 required property int index
+                readonly property var row: group.rows[index] ?? {}
+                readonly property var disk: row.disk ? Disks.find(row.disk) : null
                 width: root.width
-                disk: group.disks[index] ?? group.disks[0]
-                first: index === 0
-                last: index === group.disks.length - 1
-                hasOptions: !disk.isSystem && !disk.isLocked 
-                onOptionsRequested: root.chosen(disk.id)
+                sourceComponent: disk ? diskComponent : row.drive ? driveComponent : null
+                Component {
+                    id: diskComponent
+                    DiskRow {
+                        disk: loader.disk
+                        hasOptions: !disk.isSystem && !disk.isLocked
+                        onOptionsRequested: root.chosen(disk.id)
+                    }
+                }
+                Component {
+                    id: driveComponent
+                    DriveCard {
+                        drive: loader.row.drive
+                        onDiskChosen: id => root.chosen(id)
+                        onDriveChosen: id => root.driveChosen(id)
+                        onPrepareRequested: target => root.prepareRequested(target)
+                    }
+                }
             }
         }
     }
-    Heading { visible: Disks.external.length > 0; text: root.texts.plugged }
-    Group { disks: Disks.external }
-    Heading { visible: Disks.internal.length > 0; text: root.texts.inside }
-    Group { disks: Disks.internal }
+    Group { isExternal: true }
+    Group { isExternal: false }
     Column {
         width: parent.width
         spacing: 2

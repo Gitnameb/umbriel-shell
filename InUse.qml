@@ -78,7 +78,7 @@ Singleton {
                 if (read.tasks) {
                     root.tasks = read.tasks;
                 } else if (read.disks) {
-                    Disks.update(read.disks);
+                    Disks.update(read);
                 } else if (read.takenOut !== undefined) {
                     Disks.onTakenOut(read.takenOut);
                 } else {

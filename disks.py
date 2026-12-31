@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """The memories and disks, for the shell. udisks does the work, and asks for permission when it is needed. Disks.qml shows it.
 
-disks.py list            as JSON: the ones there are
+disks.py list            as JSON: "disks" are the ones that can be mounted, and "drives" the real ones with all their parts
 disks.py mount ID        ID is the name of the device, such as sdb1
 disks.py mount-new ID    the same, but not while the session is locked: it waits
 disks.py unmount ID
@@ -10,6 +10,9 @@ disks.py unlock ID       opens one that is encrypted, with the password from the
 disks.py own ID          makes everything in it belong to this person
 disks.py format ID KIND NAME
                          erases it and leaves it empty, as "ext4", "exfat" or "ntfs", belonging to this person
+disks.py prepare WHICH KIND NAME BOOT SURE
+                         makes a new part, empty: WHICH is JSON, one of "drives" with "action": "whole", "space" or "raw". BOOT and SURE are "yes" or
+                         "no": to mount it when starting, and to go on although something is written there
 disks.py boot ID on|off  whether it is mounted when starting the computer, in /etc/fstab
 They answer with JSON: {"error": "", ...}. usage-watch.py uses this too, to tell what changes.
 """
@@ -126,10 +129,8 @@ try:
 except GLib.Error as problem:
     Gio.DBusError.strip_remote_error(problem)
     sys.exit(problem.message)
-if kind == "ext4":
-    # It keeps 5% for root, which only makes sense in the disk of the system: 50 GB of each 1000.
-    run("tune2fs", "-m", "1", path)
-run("udevadm", "settle", "--timeout=5")
+FINISH_HERE
+finish(path, kind, uid, gid)
 for _ in range(50):
     new = look("IdUUID")
     if new and new != uuid:
@@ -157,7 +158,123 @@ if point and new:
     os.chmod(FSTAB + ".new", 0o644)
     os.replace(FSTAB + ".new", FSTAB)
     run("systemctl", "daemon-reload")
-if kind == "ext4":
+if point:
+    run("mount", point.replace("\\040", " "))
+"""
+
+
+# Makes parts. What it touches has to be as it was shown, and nothing of it in use.
+PREPARE = r"""# ERASE a disk, or make a new part in it:
+import json, os, re, shutil, subprocess, sys, time
+from gi.repository import Gio, GLib
+which, kind, name, boot, sure, uid, gid = sys.argv[1:]
+which = json.loads(which)
+action, device = which["action"], which["device"]
+if not (re.fullmatch(r"[a-z0-9]+", device) and kind in ("ext4", "exfat", "ntfs") and uid.isdigit() and gid.isdigit() and re.fullmatch(r"[^/\\\x00-\x1f]{0,32}", name)):
+    sys.exit("wrong words")
+def run(*words): return subprocess.run(words, capture_output=True, text=True)
+U, ROOT = "org.freedesktop.UDisks2", "/org/freedesktop/UDisks2"
+bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+def call(path, interface, method, parameters=None):
+    return bus.call_sync(U, path, interface, method, parameters, None, Gio.DBusCallFlags.NONE, GLib.MAXINT, None)
+def objects(): return call(ROOT, "org.freedesktop.DBus.ObjectManager", "GetManagedObjects").unpack()[0]
+SIGNATURE_HERE
+all_ = objects()
+path = f"{ROOT}/block_devices/{device}"
+if path not in all_ or signature(all_, all_[path][U + ".Block"]["Drive"]) != which["signature"]:
+    sys.exit("it is not as it was any more")
+mine = [device] if action != "space" else []
+if action == "whole":
+    mine += [other.rsplit("/", 1)[1] for other, faces in all_.items() if faces.get(U + ".Partition", {}).get("Table") == path]
+swaps = [line.split()[0] for line in open("/proc/swaps").read().splitlines()[1:]]
+points = []
+for one in mine:
+    holders = f"/sys/class/block/{one}/holders"
+    if "/dev/" + one in swaps or os.listdir(holders):
+        sys.exit("something uses it")
+    points += run("findmnt", "-lno", "TARGET", "--source", "/dev/" + one).stdout.splitlines()
+if any(point in ("/", "/home", "/usr", "/var", "/boot") or point.startswith(("/home/", "/usr/", "/var/", "/boot/")) for point in points):
+    sys.exit("the system uses it")
+if action != "space" and sure != "yes":
+    # Without a format is not the same as empty.
+    with open("/dev/" + device, "rb") as source:
+        size = source.seek(0, 2)
+        places = [(0, 4 << 20), (max(0, size - (1 << 20)), 1 << 20), *((size * number // 512 // 4096 * 4096, 65536) for number in range(1, 512))]
+        for start, length in places:
+            source.seek(start)
+            if source.read(length).strip(b"\0"):
+                sys.exit(4)
+for point in points:
+    if run("umount", point).returncode:
+        for other in points:
+            os.path.ismount(other) or run("mount", other)
+        sys.exit(3)
+old = [all_[f"{ROOT}/block_devices/{one}"][U + ".Block"]["IdUUID"] for one in mine]
+label = {"label": GLib.Variant("s", name)}
+try:
+    if action == "raw":
+        call(path, U + ".Block", "Format", GLib.Variant("(sa{sv})", (kind, dict(label, **{"update-partition-type": GLib.Variant("b", True)}))))
+        new = device
+    else:
+        start, size = which.get("offset", 0), which.get("size", 0)
+        if action == "whole":
+            # The old table is what every other device understands, up to its limit of 2 TB.
+            table = "dos" if which["isExternal"] and all_[path][U + ".Block"]["Size"] < 2 * 10 ** 12 else "gpt"
+            call(path, U + ".Block", "Format", GLib.Variant("(sa{sv})", (table, {})))
+            run("udevadm", "settle", "--timeout=5")
+            # All of it.
+            start, size = 0, 0
+        for number in range(50):
+            if U + ".PartitionTable" in objects().get(path, {}):
+                break
+            time.sleep(0.1)
+        new = call(path, U + ".PartitionTable", "CreatePartitionAndFormat", GLib.Variant("(ttssa{sv}sa{sv})",
+            (start, size, "", "", {}, kind, dict(label, **{"update-partition-type": GLib.Variant("b", True)})))).unpack()[0].rsplit("/", 1)[1]
+except GLib.Error as problem:
+    Gio.DBusError.strip_remote_error(problem)
+    sys.exit(problem.message)
+FINISH_HERE
+finish("/dev/" + new, kind, uid, gid)
+uuid = ""
+for _ in range(50):
+    uuid = objects().get(f"{ROOT}/block_devices/{new}", {}).get(U + ".Block", {}).get("IdUUID", "")
+    if uuid and uuid not in old:
+        break
+    time.sleep(0.1)
+text = open("/etc/fstab").read()
+gone = ["UUID=" + one for one in old if one]
+if any(line.split()[:1] and line.split()[0] in gone for line in text.splitlines()):
+    # The lines of what was erased.
+    if not os.path.exists("/etc/fstab.before-umbriel-edit"):
+        shutil.copy2("/etc/fstab", "/etc/fstab.before-umbriel-edit")
+    with open("/etc/fstab.new", "w") as output:
+        output.writelines(line for line in text.splitlines(True) if not (line.split()[:1] and line.split()[0] in gone))
+        output.flush()
+        os.fsync(output.fileno())
+    os.chmod("/etc/fstab.new", 0o644)
+    os.replace("/etc/fstab.new", "/etc/fstab")
+    run("systemctl", "daemon-reload")
+if boot == "yes" and uuid:
+    folder = re.sub(r"[^\w-]+", "-", name).strip("-") or "disk-" + uuid[:8]
+    run("udevadm", "settle", "--timeout=5")
+    done = run(sys.executable, "-I", "-c", BOOT, "on", uuid, kind, folder, uid, gid)
+    if done.returncode:
+        sys.exit(done.stderr.strip())
+"""
+
+# For both: who draws it, and what is left to do with a new one.
+SIGNATURE = r"""
+def signature(all_, drive):
+    return "|".join(sorted(f"{path.rsplit('/', 1)[1]}:{faces['org.freedesktop.UDisks2.Block']['IdUUID']}:{faces['org.freedesktop.UDisks2.Block']['Size']}"
+                           for path, faces in all_.items() if faces.get("org.freedesktop.UDisks2.Block", {}).get("Drive") == drive))
+"""
+FINISH = r"""
+def finish(path, kind, uid, gid):
+    run("udevadm", "settle", "--timeout=5")
+    if kind != "ext4":
+        return
+    # It keeps 5% for root, which only makes sense in the disk of the system: 50 GB of each 1000.
+    run("tune2fs", "-m", "1", path)
     # Empty, it belongs to root: only its folder has to change.
     work = "/run/umbriel-format"
     os.makedirs(work, mode=0o700, exist_ok=True)
@@ -165,9 +282,10 @@ if kind == "ext4":
         os.chown(work, int(uid), int(gid))
         run("umount", work)
     os.rmdir(work)
-if point:
-    run("mount", point.replace("\\040", " "))
 """
+PREPARE = PREPARE.replace("SIGNATURE_HERE", SIGNATURE).replace("FINISH_HERE", FINISH + f"BOOT = {BOOT!r}")
+FORMAT = FORMAT.replace("FINISH_HERE", FINISH)
+exec(SIGNATURE)
 
 
 def bus():
@@ -385,6 +503,87 @@ def format_(name, kind, label):
     return {"error": ""}
 
 
+def health_of(faces):
+    """What the disk says of itself: "good", "bad" or "" """
+    ata, nvme = faces.get(f"{DRIVE}.Ata", {}), faces.get(f"{UDISKS}.NVMe.Controller", {})
+    about = ata if ata.get("SmartUpdated") else nvme if nvme.get("SmartUpdated") else None
+    if not about:
+        return ""
+    is_bad = about.get("SmartFailing") or about.get("SmartCriticalWarning")
+    return "bad" if is_bad else "good"
+
+
+def drives(all_, disks):
+    """The real ones, each with its parts in order, and the room that no part uses."""
+    result = []
+    names = {one["id"]: one for one in disks}
+    inside = {faces[BLOCK]["CryptoBackingDevice"]: path for path, faces in all_.items() if BLOCK in faces and faces[BLOCK].get("CryptoBackingDevice", "/") != "/"}
+    for path, faces in sorted(all_.items()):
+        block, about = faces.get(BLOCK), all_.get(faces.get(BLOCK, {}).get("Drive"), {})
+        drive = about.get(DRIVE)
+        if not drive or PARTITION in faces or not block["Size"] or drive["Optical"] or block["HintIgnore"] or path.rsplit("/", 1)[1].startswith("fd"):
+            continue
+        table = faces.get(f"{UDISKS}.PartitionTable")
+        parts = []
+        if table is None:
+            ids = [path]
+        else:
+            ids = sorted((other for other, more in all_.items() if more.get(PARTITION, {}).get("Table") == path and not more[PARTITION]["IsContainer"]),
+                         key=lambda other: all_[other][PARTITION]["Offset"])
+        def row(other):
+            more = all_[other]
+            shown = names.get(inside.get(other, other).rsplit("/", 1)[1])
+            kind = more[BLOCK]["IdType"]
+            state = "disk" if shown else "swap" if kind == "swap" else "boot" if more.get(PARTITION, {}).get("Type", "").lower() in HIDDEN or mounts_of(more) \
+                else "raw" if not kind and not more[BLOCK]["IdUsage"] else "other"
+            return {"state": state, "device": other.rsplit("/", 1)[1], "disk": shown["id"] if shown else "", "kind": kind, "size": more[BLOCK]["Size"],
+                    "used": 1 - shown["free"] / shown["total"] if shown and shown["total"] else 0}
+        if table is None:
+            only = row(path)
+            parts = [dict(only, state="blank") if only["state"] == "raw" else only]
+        else:
+            containers = [more[PARTITION] for more in all_.values() if more.get(PARTITION, {}).get("Table") == path and more[PARTITION]["IsContainer"]]
+            primaries = sum(more.get(PARTITION, {}).get("Table") == path and not more[PARTITION]["IsContained"] for more in all_.values())
+            position = 1 << 20
+            for other in [*ids, None]:
+                start = all_[other][PARTITION]["Offset"] if other else block["Size"] - (1 << 20)
+                # Less is only the space that is left to align them.
+                if start - position > 100 * 10 ** 6:
+                    is_inside = any(one["Offset"] <= position < one["Offset"] + one["Size"] for one in containers)
+                    can = table["Type"] == "gpt" or table["Type"] == "dos" and primaries < 4 and not is_inside
+                    parts.append({"state": "free", "device": "", "disk": "", "kind": "", "offset": position, "size": start - position, "used": 0, "canUse": can})
+                if other:
+                    parts.append(row(other))
+                    position = start + all_[other][PARTITION]["Size"]
+            if not ids:
+                parts = [{"state": "blank", "device": path.rsplit("/", 1)[1], "disk": "", "kind": "", "size": block["Size"], "used": 0}]
+        mounts = {point for other in ids for point in mounts_of(all_[inside.get(other, other)])}
+        result.append({"id": block["Drive"].rsplit("/", 1)[1], "device": path.rsplit("/", 1)[1], "name": " ".join((drive["Model"] or drive["Vendor"]).split()), "size": block["Size"],
+                       "isExternal": not block["HintSystem"], "isStick": drive["ConnectionBus"] == "usb" and drive["RotationRate"] <= 0,
+                       # Nothing of it can be erased.
+                       "isSystem": any(point in OF_SYSTEM or point.startswith("/boot") for point in mounts) or any(one["state"] in ("swap", "other") for one in parts),
+                       "health": health_of(about), "parts": parts, "signature": signature(all_, block["Drive"])})
+    return result
+
+
+def everything():
+    all_ = objects()
+    disks = listing(all_)
+    return {"disks": disks, "drives": drives(all_, disks)}
+
+
+def prepare(which, kind, label, boots, sure):
+    which = json.loads(which)
+    if which["action"] == "whole":
+        for one in listing():
+            if one["drive"] == which["id"] and one["path"] and (programs := programs_in(one["path"])):
+                return {"error": "busy", "programs": programs}
+    done = subprocess.run(["pkexec", "/usr/bin/python3", "-I", "-c", PREPARE, json.dumps(which), kind, label, boots, sure, str(os.getuid()), str(os.getgid())],
+                          capture_output=True, text=True)
+    kinds = {0: "", 126: "refused", 127: "refused", 3: "busy", 4: "written"}
+    return {"error": kinds.get(done.returncode, "failed"), "about": done.stderr.strip()}
+
+
 class Watcher:
     """For usage-watch.py: tells the list each time that it changes, and what is taken out without ejecting it."""
     def __init__(self, tell):
@@ -412,14 +611,15 @@ class Watcher:
     def look(self):
         self.pending = 0
         try:
-            disks = listing()
+            news = everything()
         except GLib.Error:
             # Without udisks there is nothing to tell.
-            disks = []
+            news = {"disks": [], "drives": []}
+        disks = news["disks"]
         self.names = {f"{ROOT}/block_devices/{one['id']}": one["name"] for one in disks if one["isExternal"] and one["path"]}
-        if disks != self.shown:
-            self.shown = disks
-            self.tell({"disks": disks})
+        if news != self.shown:
+            self.shown = news
+            self.tell(news)
         return False
 
 
@@ -428,7 +628,7 @@ def main():
     actions = {"mount": mount, "unmount": unmount, "eject": eject, "own": own}
     try:
         if words == ["list"]:
-            result = listing()
+            result = everything()
         elif len(words) == 2 and words[0] in actions:
             result = actions[words[0]](words[1])
         elif len(words) == 2 and words[0] == "mount-new":
@@ -437,6 +637,8 @@ def main():
             result = mount(words[1])
         elif len(words) == 2 and words[0] == "unlock":
             result = unlock(words[1], sys.stdin.readline().rstrip("\n"))
+        elif len(words) == 6 and words[0] == "prepare":
+            result = prepare(*words[1:])
         elif len(words) == 4 and words[0] == "format":
             result = format_(*words[1:])
         elif len(words) == 3 and words[0] == "boot" and words[2] in ("on", "off"):

@@ -9,6 +9,10 @@ Singleton {
     readonly property var texts: Translations.t.disks
     // As disks.py says.
     property var all: []
+    // The real ones, with all their parts: { id, device, name, size, isExternal, isStick, isSystem, health, parts, signature }.
+    property var drives: []
+    // What the page "diskFormat" is about: { action, drive, part }. The action is "part", "whole", "space" or "raw".
+    property var target: null
     readonly property var external: all.filter(d => d.isExternal)
     readonly property var internal: all.filter(d => !d.isExternal)
     // What each one is doing, or what went wrong, by its id.
@@ -26,6 +30,19 @@ Singleton {
     function nameOf(disk) {
         return !disk ? "" : disk.isSystem && disk.path === "/" ? texts.system : disk.name || texts.unnamed.arg(Translations.size(disk.size));
     }
+    function driveOf(id) {
+        return drives.find(d => d.id === id) ?? null;
+    }
+    function driveName(drive) {
+        return drive?.name || texts.unnamed.arg(Translations.size(drive?.size ?? 0));
+    }
+    // With a single part there is nothing to tell apart, unless the disk is failing.
+    function isSimple(drive) {
+        return drive.health !== "bad" && drive.parts.length === 1 && drive.parts[0].state === "disk";
+    }
+    function healthText(drive) {
+        return ({ good: texts.healthGood, bad: texts.healthBad })[drive?.health] ?? "";
+    }
     function glyph(disk) {
         return disk?.isLocked ? "lock" : disk?.isSystem ? "computer" : disk?.isStick ? "usb" : "disk";
     }
@@ -41,12 +58,19 @@ Singleton {
         property bool isStarted: false
         property string ids: "[]"
     }
-    function update(list) {
+    function update(read) {
         const before = JSON.parse(seen.ids);
         const isFirst = !seen.isStarted;
-        all = list;
+        const blank = d => d.isExternal && d.parts.some(p => p.state === "blank");
+        drives = read.drives;
+        all = read.disks;
         seen.isStarted = true;
-        seen.ids = JSON.stringify(external.map(d => d.id));
+        seen.ids = JSON.stringify([...external.map(d => d.id), ...drives.filter(blank).map(d => d.id)]);
+        for (const drive of drives.filter(d => blank(d) && !before.includes(d.id))) {
+            if (!isFirst && Settings.tellsDisks) {
+                notify(drive, glyphOfDrive(drive), driveName(drive), `${Translations.size(drive.size)} · ${texts.noFormat}`, [["prepare", texts.prepare]]);
+            }
+        }
         for (const disk of external.filter(d => !before.includes(d.id) && d.path === "")) {
             // What is inside an encrypted one is mounted by who opened it.
             if (disk.isLocked) {
@@ -71,8 +95,9 @@ Singleton {
     }
     function refresh() {
         run(["list"], result => {
-            if (Array.isArray(result)) {
-                root.all = result;
+            if (result.disks) {
+                root.drives = result.drives;
+                root.all = result.disks;
             }
         });
     }
@@ -111,6 +136,16 @@ Singleton {
             }
         });
     }
+    // As "target". It is kept by the drive.
+    function prepare(target, kind, name, boots, isSure) {
+        const { id, device, signature, isExternal } = target.drive;
+        const which = { action: target.action, id, device: target.action === "raw" ? target.part.device : device, signature, isExternal, offset: target.part?.offset ?? 0, size: target.part?.size ?? 0 };
+        act(target.drive, ["prepare", JSON.stringify(which), kind, name, boots ? "yes" : "no", isSure ? "yes" : "no"], result => {
+            if (result.error === "") {
+                tell(name || driveName(target.drive), texts.formatted);
+            }
+        });
+    }
     function setBoot(disk, isOn) {
         act(disk, ["boot", disk.id, isOn ? "on" : "off"]);
     }
@@ -128,7 +163,12 @@ Singleton {
     function problemText(result) {
         const programs = (result.programs ?? []).map(p => Apps.ofWindow(p)?.name ?? p);
         return result.error === "" || result.error === "refused" || result.error === "gone" ? ""
-            : result.error === "twin" ? texts.twin : result.error === "busy" ? (programs.length > 0 ? texts.busyWith.arg(programs.join(", ")) : texts.busy) : texts.failed.arg(result.about ?? "");
+            : result.error === "twin" ? texts.twin : result.error === "written" ? texts.written : result.error === "busy" ? (programs.length > 0 ? texts.busyWith.arg(programs.join(", ")) : texts.busy) : texts.failed.arg(result.about ?? "");
+    }
+    // The last answer, to start again.
+    function forget(id) {
+        results = Object.assign({}, results, { [id]: undefined });
+        problems = Object.assign({}, problems, { [id]: "" });
     }
     function act(disk, words, done) {
         working = Object.assign({}, working, { [disk.id]: true });
@@ -177,21 +217,27 @@ Singleton {
     // With its buttons, once it is known how much room it has.
     function announce(id) {
         run(["list"], result => {
-            const disk = Array.isArray(result) ? result.find(d => d.id === id) : null;
+            const disk = result.disks?.find(d => d.id === id);
             if (!disk || !Settings.tellsDisks) {
                 return;
             }
-            all = result;
+            all = result.disks;
             const actions = disk.path === "" ? [["mount", texts.mount]] : [["open", Translations.t.open], ["eject", texts.eject]];
-            const teller = tellerComponent.createObject(root, { disk });
-            teller.command = ["notify-send", "-a", texts.name, "-h", `string:x-shell-glyph:${glyph(disk)}`, "-h", `string:x-shell-disk:${id}`,
-                ...[].concat(...actions.map(a => ["-A", a.join("=")])), "--", nameOf(disk), roomText(disk)];
-            teller.running = true;
+            notify(disk, glyph(disk), nameOf(disk), roomText(disk), actions);
         });
+    }
+    function glyphOfDrive(drive) {
+        return drive.isStick ? "usb" : "disk";
+    }
+    function notify(disk, icon, title, text, actions) {
+        const teller = tellerComponent.createObject(root, { disk });
+        teller.command = ["notify-send", "-a", texts.name, "-h", `string:x-shell-glyph:${icon}`, "-h", `string:x-shell-disk:${disk.id}`,
+            ...[].concat(...actions.map(a => ["-A", a.join("=")])), "--", title, text];
+        teller.running = true;
     }
     // Its notification says nothing once it is not there.
     onAllChanged: {
-        Notifications.dismissAll(Notifications.all.filter(n => n.hints["x-shell-disk"] && !all.some(d => d.id === n.hints["x-shell-disk"])));
+        Notifications.dismissAll(Notifications.all.filter(n => n.hints["x-shell-disk"] && ![...all, ...drives].some(d => d.id === n.hints["x-shell-disk"])));
         if (asking && !find(asking.id)) {
             asking = null;
         }
@@ -208,6 +254,8 @@ Singleton {
                         root.open(teller.disk);
                     } else if (chosen === "eject") {
                         root.eject(teller.disk, true);
+                    } else if (chosen === "prepare") {
+                        Menus.openSettings("disks");
                     } else if (chosen === "mount") {
                         root.mount(teller.disk);
                     }

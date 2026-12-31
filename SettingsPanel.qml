@@ -76,7 +76,11 @@ FocusScope {
         startup: { title: Translations.t.bootMenu },
         disks: { title: Translations.t.disks.title },
         disk: { title: Disks.nameOf(Disks.find(diskId)), parent: "disks" },
-        diskFormat: { title: Translations.t.disks.formatTitle.arg(Disks.nameOf(Disks.find(diskId))), parent: "disk" },
+        drive: { title: Disks.driveName(Disks.driveOf(driveId)), parent: "disks" },
+        diskFormat: {
+            title: (Disks.target?.action === "part" ? Translations.t.disks.formatTitle : Translations.t.disks.prepareTitle).arg(Disks.target?.action === "part" ? Disks.nameOf(Disks.find(Disks.target.disk)) : Disks.driveName(Disks.target?.drive)),
+            parent: "disks"
+        },
         updates: { title: Translations.t.updates.name, parent: "about" },
         updatePackages: { title: Translations.t.updates.system, parent: "updates" },
         autostart: { title: Translations.t.autostart.name },
@@ -128,6 +132,11 @@ FocusScope {
     property string autostartId: ""
     // The one of the page "disk".
     property string diskId: ""
+    property string driveId: ""
+    function prepareDisk(target) {
+        Disks.target = target;
+        openPage("diskFormat");
+    }
     // The one of the page "pinnedApp".
     property string pinnedKey: ""
     function openPinned(key) {
@@ -286,10 +295,16 @@ FocusScope {
                     root.diskId = id;
                     root.openPage("disk");
                 }
+                onDriveChosen: id => {
+                    root.driveId = id;
+                    root.openPage("drive");
+                }
+                onPrepareRequested: target => root.prepareDisk(target)
             }
         }
-        Page { name: "disk"; DiskPage { diskId: root.diskId; onGone: root.back(); onFormatRequested: root.openPage("diskFormat") } }
-        Page { name: "diskFormat"; DiskFormatPage { diskId: root.diskId; onGone: root.openPage("disks"); onFormatted: root.openPage("disk") } }
+        Page { name: "disk"; DiskPage { diskId: root.diskId; onGone: root.back(); onFormatRequested: root.prepareDisk({ action: "part", disk: root.diskId }) } }
+        Page { name: "drive"; DrivePage { driveId: root.driveId; onGone: root.back(); onPrepareRequested: target => root.prepareDisk(target) } }
+        Page { name: "diskFormat"; DiskFormatPage { onGone: root.openPage("disks"); onFormatted: root.openPage("disks") } }
         Page { name: "updates"; UpdatesPage { onPackagesRequested: root.openPage("updatePackages") } }
         Page { name: "updatePackages"; UpdatePackagesPage {} }
         Page { name: "autostartApp"; AutostartAppPage { entryId: root.autostartId; onRemoved: root.back() } }
