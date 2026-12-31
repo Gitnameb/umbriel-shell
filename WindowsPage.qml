@@ -1,9 +1,33 @@
 import QtQuick
 
-// Look and behavior of the windows.
+// Look and behavior of the windows, with the way to their buttons and rules.
 Column {
     id: root
+    signal pageRequested(string page)
     spacing: 8
+
+    Column {
+        width: parent.width
+        spacing: 2
+        ListRow {
+            width: parent.width
+            last: false
+            glyph: "window-buttons"
+            title: Translations.t.windowButtons
+            status: Translations.t.windowButtonsSection
+            endGlyph: "chevron-right"
+            onClicked: root.pageRequested("windowButtons")
+        }
+        ListRow {
+            width: parent.width
+            first: false
+            glyph: "gear"
+            title: Translations.t.windowRules
+            status: Translations.t.windowRulesSection
+            endGlyph: "chevron-right"
+            onClicked: root.pageRequested("windowRules")
+        }
+    }
 
     ConfigSlider { width: parent.width; key: "layout.gap"; to: 40; suffix: " px"; glyph: "gap"; title: Translations.t.windowGap }
     ConfigSlider { width: parent.width; key: "appearance.corner_radius"; to: 30; suffix: " px"; glyph: "corner"; title: Translations.t.roundedCorners }

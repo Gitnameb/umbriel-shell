@@ -44,12 +44,13 @@ FocusScope {
         },
         windowButtons: {
             title: Translations.t.windowButtons,
+            parent: "windows",
             keys: ["appearance.title_bar.mode", "appearance.title_bar.mod_held_blur", "appearance.title_bar.mod_held_delay_ms"],
             isChanged: Settings.titleBarOnFloating,
             restore: () => Settings.titleBarOnFloating = false
         },
         workspaces: { title: Translations.t.workspaces, keys: ["layout.mode", "workspace", "layout.master.max_tiled", "workspaces.back_and_forth", "hot_corners.top_left.enabled"] },
-        windowRules: { title: Translations.t.windowRules },
+        windowRules: { title: Translations.t.windowRules, parent: "windows" },
         googleCalendar: { title: "Google Calendar" },
         weather: { title: Translations.t.weather.name },
         pinnedApps: { title: Translations.t.pinnedApps, parent: "workspaces" },
@@ -89,9 +90,7 @@ FocusScope {
         ],
         [
             { name: "windows", glyph: "window", about: Translations.t.windowsSection },
-            { name: "windowButtons", glyph: "window-buttons", about: Translations.t.windowButtonsSection },
-            { name: "workspaces", glyph: "apps", about: Translations.t.workspacesSection },
-            { name: "windowRules", glyph: "gear", about: Translations.t.windowRulesSection }
+            { name: "workspaces", glyph: "apps", about: Translations.t.workspacesSection }
         ],
         [
             { name: "screen", glyph: "computer", about: Translations.t.screenSection },
@@ -163,7 +162,7 @@ FocusScope {
                         required property var modelData
                         width: parent.width
                         maxWidth: width
-                        implicitHeight: 29
+                        implicitHeight: 31
                         focusable: true
                         glyph: modelData.glyph
                         text: root.pages[modelData.name].title
@@ -233,7 +232,7 @@ FocusScope {
         // It waits for the folder to be chosen with the launcher hidden.
         Page { name: "wallpaper"; staysLoaded: true; WallpaperPage { onLeaving: root.leaving(); onReturning: root.returning("wallpaper") } }
         Page { name: "bar"; BarPage {} }
-        Page { name: "windows"; WindowsPage {} }
+        Page { name: "windows"; WindowsPage { onPageRequested: page => root.openPage(page) } }
         Page { name: "windowButtons"; WindowButtonsPage {} }
         Page { name: "workspaces"; WorkspacesPage { onPinnedAppsRequested: root.openPage("pinnedApps") } }
         Page { name: "windowRules"; WindowRulesPage { onChosen: (app, title) => root.openRules(app, title, "") } }
