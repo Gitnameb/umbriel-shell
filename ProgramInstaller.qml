@@ -13,7 +13,7 @@ Scope {
     // "deb", "flatpak" or "remove".
     property string kind: "deb"
     readonly property bool isRemoval: kind === "remove"
-    property bool deletesData: false
+    property bool deletesData: true
     // While the password is asked for.
     property bool isHidden: false
     // What is known of the file. Empty while it is read.
@@ -30,7 +30,7 @@ Scope {
     function openRemoval(newApp) {
         if (!isBusy) {
             app = { name: newApp.name, icon: Icons.path(newApp.icon) };
-            deletesData = false;
+            deletesData = true;
             cleaning = "";
         }
         open("remove", newApp.id);
