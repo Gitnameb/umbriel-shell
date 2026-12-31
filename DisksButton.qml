@@ -35,5 +35,16 @@ ShellButton {
                 last: index === Disks.external.length - 1
             }
         }
+        // Those with several parts open, all at once.
+        Repeater {
+            model: Disks.drives.filter(v => v.isExternal && Disks.external.filter(d => d.drive === v.id && d.path !== "").length > 1)
+            ListRow {
+                required property var modelData
+                width: 340
+                glyph: "eject"
+                title: root.texts.ejectAll.arg(Disks.driveName(modelData))
+                onClicked: Disks.ejectDrive(modelData)
+            }
+        }
     }
 }

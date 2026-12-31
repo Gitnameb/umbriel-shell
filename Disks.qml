@@ -169,8 +169,22 @@ Singleton {
         act(disk, ["boot", disk.id, isOn ? "on" : "off"]);
     }
     // From a notification there is no other place to tell how it went.
-    function eject(disk, tellsAll) {
-        const name = nameOf(disk);
+    // Only that part, unless it is the last one that is open: then it can be taken out.
+    function close(disk) {
+        if (all.some(d => d.drive === disk.drive && d.id !== disk.id && d.path !== "")) {
+            unmount(disk);
+        } else {
+            eject(disk);
+        }
+    }
+    function ejectDrive(drive) {
+        eject(all.find(d => d.drive === drive.id && d.path !== ""), false, driveName(drive));
+    }
+    // All of the memory where it is.
+    function eject(disk, tellsAll, shownName) {
+        const name = shownName ?? nameOf(disk);
+        // What was said of its other parts is old.
+        all.filter(d => d.drive === disk.drive).forEach(d => forget(d.id));
         act(disk, ["eject", disk.id], result => {
             if (result.error === "") {
                 tell(name, texts.canBeTaken);
@@ -205,7 +219,7 @@ Singleton {
         working = Object.assign({}, working, { [disk.id]: true });
         problems = Object.assign({}, problems, { [disk.id]: "" });
         run(words, result => {
-            problems = Object.assign({}, problems, { [disk.id]: problemText(result) });
+            problems = Object.assign({}, problems, { [result.id ?? disk.id]: problemText(result) });
             working = Object.assign({}, working, { [disk.id]: false });
             results = Object.assign({}, results, { [disk.id]: result.error });
             done?.(result);

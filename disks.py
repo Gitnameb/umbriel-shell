@@ -4,7 +4,7 @@
 disks.py list            as JSON: "disks" are the ones that can be mounted, and "drives" the real ones with all their parts
 disks.py mount ID        ID is the name of the device, such as sdb1
 disks.py mount-new ID    the same, but not while the session is locked: it waits
-disks.py unmount ID
+disks.py unmount ID      only that part
 disks.py eject ID        closes all the parts of that memory, which stays in the list
 disks.py turn-off ID     the same, and cuts its power: to use it again it has to be plugged in again
 disks.py unlock ID       opens one that is encrypted, with the password from the input, and mounts it
@@ -424,6 +424,16 @@ def unmount(name):
     return {"error": ""}
 
 
+def close(name):
+    """Only that part. One that is encrypted and can be carried around is locked too."""
+    result = unmount(name)
+    all_ = objects()
+    holder = all_[f"{ROOT}/block_devices/{name}"][BLOCK].get("CryptoBackingDevice", "/")
+    if not result["error"] and holder != "/" and not all_[holder][BLOCK]["HintSystem"]:
+        call(holder, ENCRYPTED, "Lock", GLib.Variant("(a{sv})", ({},)))
+    return result
+
+
 def eject(name, turns_off=False):
     """Leaves all of it written and closed. It stays plugged in, to be mounted again; turned off, it does not come back until it is plugged in again."""
     all_ = objects()
@@ -432,7 +442,8 @@ def eject(name, turns_off=False):
     for path in parts:
         result = unmount(path.rsplit("/", 1)[1]) if mounts_of(all_[path]) else {"error": ""}
         if result["error"]:
-            return result
+            # The one that is in use may be another.
+            return dict(result, id=path.rsplit("/", 1)[1])
     try:
         for path in parts:
             if all_[path].get(ENCRYPTED, {}).get("CleartextDevice", "/") != "/":
@@ -627,7 +638,7 @@ class Watcher:
 
 def main():
     words = sys.argv[1:]
-    actions = {"mount": mount, "unmount": unmount, "eject": eject, "turn-off": lambda name: eject(name, True), "own": own}
+    actions = {"mount": mount, "unmount": close, "eject": eject, "turn-off": lambda name: eject(name, True), "own": own}
     try:
         if words == ["list"]:
             result = everything()
