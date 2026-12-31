@@ -103,6 +103,7 @@ default_pinned = true
 "Mod" = { action = "spawn qs -p ~/shell ipc call launcher toggle", repeat = false }
 "Mod+V" = { action = "spawn qs -p ~/shell ipc call launcher open clipboard", repeat = false }
 "Mod+Return" = { action = "spawn ~/shell/terminal.sh", repeat = false }
+"Mod+E" = { action = "spawn xdg-open ~", repeat = false }
 "Mod+Shift+L" = { action = "spawn ~/shell/lock.sh", repeat = false }
 "Print" = { action = "spawn ~/shell/screenshot.sh", repeat = false }
 "Shift+Print" = { action = "spawn ~/shell/screenshot.sh region", repeat = false }
