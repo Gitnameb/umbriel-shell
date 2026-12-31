@@ -59,6 +59,8 @@ chooser_cmd = "$HOME/shell/screen-picker.py"
 END
 fi
 xdg-user-dirs-update || true
+# "Edit as administrator", in the "Open with" of the file managers.
+"$HOME/shell/edit-as-admin.py" --install || true
 
 step "Checking" "Comprobando"
 if [ ! -x /usr/local/bin/umbriel ]; then

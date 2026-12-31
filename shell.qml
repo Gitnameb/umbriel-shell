@@ -64,6 +64,11 @@ ShellRoot {
             Quickshell.execDetached(["notify-send", "-u", "critical", "-i", "dialog-error", Translations.t.lockFailed, Translations.t.lockFailedAbout]);
         }
     }
+    // What edit-as-admin.py says.
+    IpcHandler {
+        target: "admin"
+        function text(key: string): string { return key.startsWith("admin") ? Translations.t[key] ?? "" : ""; }
+    }
     // qs -p ~/shell ipc call clock stop or snooze, for the alarm that rings
     IpcHandler {
         target: "clock"
