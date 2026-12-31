@@ -51,6 +51,10 @@ Singleton {
     function ofWindow(window) {
         return find(owners[window?.id] ?? "");
     }
+    // The slots in use. With no window left "owners" still has the last one.
+    function takenSlots() {
+        return Umbriel.windows.map(w => owners[w.id]).filter(key => key);
+    }
     // While starting, the windows may be known before the pins: the ones left without a slot get another chance.
     property bool isSettled: false
     // A new window takes the slot that was opening, or the first free one that its application has in that workspace.
@@ -67,7 +71,7 @@ Singleton {
                 next[id] = owners[id];
             // At first the windows are known before the workspaces.
             } else if (app !== "" && workspace) {
-                const isFree = p => p.id === app && !Object.values(owners).includes(p.key) && !Object.values(next).includes(p.key);
+                const isFree = p => p.id === app && !takenSlots().includes(p.key) && !Object.values(next).includes(p.key);
                 next[id] = (opening.map(key => find(key)).find(p => p && isFree(p)) ?? of(workspace).find(isFree))?.key ?? "";
             }
         }
@@ -88,7 +92,48 @@ Singleton {
     function change(key, values) {
         Settings.pinnedApps = all.map(p => p.key === key ? Object.assign({}, p, values) : p);
     }
+    // An AppImage that is not in the menu gets an entry there, which goes with its last pin. As in appimage.py.
+    readonly property string prefix: "umbriel-edit-pinned-"
+    function isOnlyPinned(id) {
+        return (id ?? "").startsWith(prefix);
+    }
+    function canPin(window) {
+        return idOf(window) !== "" || !window?.parent && Boolean(Icons.carried[window?.app_id]?.file);
+    }
+    // The window that waits for its entry.
+    property string entering: ""
+    Process {
+        id: entries
+        onExited: code => {
+            if (code !== 0) {
+                root.entering = "";
+            }
+        }
+    }
+    readonly property var entered: Umbriel.windows.find(w => w.id === entering && idOf(w) !== "") ?? null
+    onEnteredChanged: {
+        if (entered) {
+            const window = entered;
+            entering = "";
+            pin(window);
+        }
+    }
+    function forget(id) {
+        if (isOnlyPinned(id) && !all.some(p => p.id === id)) {
+            Quickshell.execDetached([Quickshell.shellPath("appimage.py"), "unpin", id]);
+        }
+    }
+    // From the menu, where it is there once.
+    function unpinApp(id) {
+        all.filter(p => p.id === id).forEach(p => unpin(p.key));
+        forget(id);
+    }
     function pin(window) {
+        if (idOf(window) === "" && canPin(window) && !entries.running) {
+            entering = window.id;
+            entries.exec([Quickshell.shellPath("appimage.py"), "pin", window.pid, window.app_id]);
+            return;
+        }
         const workspace = Umbriel.workspaces.find(w => w.id === window.workspace);
         const id = idOf(window);
         if (id === "" || ofWindow(window)) {
@@ -112,7 +157,9 @@ Singleton {
         if (window) {
             owners = Object.assign({}, owners, { [window.id]: "" });
         }
+        const id = all.find(p => p.key === key)?.id;
         Settings.pinnedApps = all.filter(p => p.key !== key);
+        forget(id);
     }
 
     // The icons of a workspace: the ids of its windows, and "pin:" with the key of each slot without one there. They follow the screen,
@@ -187,7 +234,7 @@ Singleton {
     readonly property var windowRules: {
         const workspace = Umbriel.workspaces.find(w => w.focused) ?? Umbriel.workspaces.find(w => w.active);
         const here = workspace ? of(workspace) : [];
-        const taken = Object.values(owners);
+        const taken = takenSlots();
         const next = {};
         for (const pin of [...opening.map(key => find(key)).filter(p => p), ...here]) {
             if (!taken.includes(pin.key) && !(pin.id in next)) {

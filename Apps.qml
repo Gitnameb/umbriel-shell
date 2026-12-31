@@ -16,6 +16,8 @@ Singleton {
     }
     function ofWindow(appId) {
         // X11 programs often give their name instead of the one of their menu entry, such as "AIMP" for ru.aimp.app.
+        // First, for who asks to know when it changes: the search does not tell.
+        const all = DesktopEntries.applications.values;
         const exact = DesktopEntries.heuristicLookup(appId ?? "");
         if (exact || !appId) {
             return exact ?? null;
@@ -24,14 +26,17 @@ Singleton {
         // for io.github.elyprismlauncher.ElyPrismLauncher.
         const id = appId.toLowerCase();
         const end = id.split(".").length > 2 ? id.split(".").pop() : id;
-        const all = DesktopEntries.applications.values;
         return all.find(app => app.name.toLowerCase() === id) ?? all.find(app => (app.startupClass ?? "").toLowerCase() === end) ?? null;
+    }
+    // Quickshell leaves "%%" as it is written, which stands for one.
+    function commandOf(entry) {
+        return entry.command.map(word => word.replace(/%%/g, "%"));
     }
     // An application, or one of its options.
     function open(app, option) {
         const entry = option ?? app;
         Quickshell.execDetached({
-            command: [Quickshell.shellPath("open-app.sh"), app.id, ...(app.runInTerminal ? [Quickshell.shellPath("terminal.sh")] : []), ...entry.command],
+            command: [Quickshell.shellPath("open-app.sh"), app.id, ...(app.runInTerminal ? [Quickshell.shellPath("terminal.sh")] : []), ...commandOf(entry)],
             workingDirectory: app.workingDirectory
         });
     }
@@ -49,7 +54,7 @@ Singleton {
     // In the file manager.
     function showLocation(app) {
         location.appName = app.name;
-        location.exec(["sh", Quickshell.shellPath("app-location.sh"), ...app.command]);
+        location.exec(["sh", Quickshell.shellPath("app-location.sh"), ...commandOf(app)]);
     }
     Process {
         id: location

@@ -270,6 +270,7 @@ PanelWindow {
                 dot: Notifications.unseenApps.includes(modelData.id)
                 text: modelData.name
                 active: ListView.isCurrentItem
+                endGlyph: PinnedApps.isOnlyPinned(modelData.id) ? "pin" : ""
                 buttons: Qt.LeftButton | Qt.RightButton
                 onClicked: event => {
                     if (event.button === Qt.RightButton) {

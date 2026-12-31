@@ -130,7 +130,7 @@ Column {
     }
     Option {
         readonly property var pin: PinnedApps.ofWindow(root.windowInfo)
-        visible: PinnedApps.idOf(root.windowInfo) !== ""
+        visible: PinnedApps.canPin(root.windowInfo)
         glyph: "pin"
         text: pin ? Translations.t.unpinApp : Translations.t.pinApp
         onClicked: pin ? PinnedApps.unpin(pin.key) : PinnedApps.pin(root.windowInfo)

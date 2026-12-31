@@ -7,6 +7,8 @@ LauncherMenu {
     property var app: null
     readonly property int contentWidth: 240
     readonly property bool hasFileManager: DesktopEntries.applications.values.some(a => a.categories.includes("FileManager"))
+    // It is in the menu for being pinned, so nothing has to be uninstalled.
+    readonly property bool isOnlyPinned: PinnedApps.isOnlyPinned(app?.id)
     readonly property bool canRemove: Apps.removable.includes(app?.id)
     signal launched()
 
@@ -14,7 +16,7 @@ LauncherMenu {
         app = newApp;
         place = Qt.point(x, y);
         // Nothing to offer.
-        visible = hasFileManager || app.actions.length > 0 || canRemove;
+        visible = hasFileManager || app.actions.length > 0 || canRemove || isOnlyPinned;
     }
 
     component Option: ShellButton {
@@ -48,6 +50,15 @@ LauncherMenu {
                 onClicked: {
                     Apps.showLocation(root.app);
                     root.launched();
+                }
+            }
+            Option {
+                visible: root.isOnlyPinned
+                glyph: "pin"
+                text: Translations.t.unpinApp
+                onClicked: {
+                    PinnedApps.unpinApp(root.app.id);
+                    root.visible = false;
                 }
             }
             Option {

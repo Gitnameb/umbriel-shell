@@ -56,7 +56,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   straight to that editor (`--remove` leaves everything as before). Of the others it opens a copy of the file in the text editor of each person,
   asks for the password when it is saved, and puts it in its place. The previous ones stay in `/var/backups/umbriel-edit`, up to ten of each file.
 - `Icons.qml`: where the icon of each application is, also of those installed with the shell running, which Qt does not find, and of an AppImage
-  without a menu entry, with `appimage-icon.sh`.
+  without a menu entry, with `appimage.py`, which also puts in the menu the ones that are pinned.
 - `Tasks.qml`: what is in progress, with how far it is: installations, what programs tell to the icons of Ubuntu and KDE (`LauncherEntry`), and
   notifications with a `value`. `TaskCard.qml` shows each one over the notifications, and `NotificationButton.qml` all of them as a ring.
 - `ProgramInstaller.qml`: the window that installs a program: what it is, and whether it is new, an update or an older version. If it fails, it tells

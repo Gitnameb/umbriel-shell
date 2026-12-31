@@ -16,6 +16,8 @@ Rectangle {
     property bool active: false
     // The keys that do the same: on the other side, only while it is pointed at. For the options of a menu.
     property string shortcut: ""
+    // On the other side, quieter.
+    property string endGlyph: ""
     property color textColor: Theme.text
     property int fontSize: Theme.fontSize
     property int maxWidth: 220
@@ -95,7 +97,7 @@ Rectangle {
         Text {
             visible: root.text !== ""
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, root.maxWidth - (root.icon !== "" || root.glyph !== "" ? 41 : 16) - (keys.visible ? keys.width + 8 : 0))
+            width: Math.min(implicitWidth, root.maxWidth - (root.icon !== "" || root.glyph !== "" ? 41 : 16) - (keys.visible ? keys.width + 8 : 0) - (root.endGlyph !== "" ? 26 : 0))
             text: root.text
             textFormat: Text.PlainText
             elide: Text.ElideRight
@@ -103,6 +105,13 @@ Rectangle {
             font.family: Theme.fontFamily
             font.pixelSize: root.fontSize
         }
+    }
+    Glyph {
+        visible: root.endGlyph !== ""
+        anchors { right: parent.right; rightMargin: root.padding; verticalCenter: parent.verticalCenter }
+        name: root.endGlyph
+        color: Theme.mutedText
+        scale: 0.85
     }
     Text {
         id: keys
