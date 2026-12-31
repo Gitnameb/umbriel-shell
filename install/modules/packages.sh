@@ -95,9 +95,10 @@ set -- "$@" gvfs gvfs-backends
 apt_install "$@"
 # Those that Debian 13 has too old, or does not have.
 apt_new quickshell xdg-desktop-portal-umbriel
-# The terminal, the file manager, the browser, and the text editor with the terminal that it has inside. The desktop works without them: if one cannot be installed, the rest goes on.
+# The terminal, the file manager, the browser and the text editor. This one goes with the piece that colors its icons, black over black without
+# it, and with the terminal that it has inside. The desktop works without them: if one cannot be installed, the rest goes on.
 if [ -n "$first" ]; then
-    for app in foot luciole brave-origin kate konsole-kpart; do
+    for app in foot luciole brave-origin kate libkf6iconthemes-bin konsole-kpart; do
         run apt-get install -y --no-install-recommends "$app" \
             || say "$app could not be installed. Later: sudo apt install $app" "No se pudo instalar $app. Más tarde: sudo apt install $app"
     done

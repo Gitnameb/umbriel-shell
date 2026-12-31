@@ -2,6 +2,15 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## Kate with black icons over black
+
+2026-12-31 · `install/modules/packages.sh`
+
+- **What.** On a clean Debian with the dark theme, most of the icons of Kate could not be seen.
+- **Why.** The icons are black, and a piece of KDE paints them with the color of the text. It is in a package that is only recommended
+  (`libkf6iconthemes-bin`), and the installer does not take the recommended ones.
+- **How.** It is installed with Kate. It takes 68 kB, and works in light and in dark.
+
 ## Applications in light after logging out and in again
 
 2026-12-31 · `start.sh`
