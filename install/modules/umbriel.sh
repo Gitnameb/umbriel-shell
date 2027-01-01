@@ -1,4 +1,4 @@
-# Installs Umbriel: its package if "$umbriel" is one, or else compiling the source code that it has.
+# Installs Umbriel: its package if "$umbriel" is one, or else compiling the source code that it has. Any of them can be an address.
 . "$(dirname "$0")/../common.sh"
 is_packaged() { dpkg-query -W -f '${Status}' umbriel-edit 2>/dev/null | grep -q ' installed$'; }
 # What a previous one, compiled here, had and the package does not.
@@ -18,7 +18,16 @@ case "$umbriel" in
         # "apt" reads it as its own user, which cannot enter the folders of the person.
         copy=$(mktemp -d)
         chmod 755 "$copy"
-        cp "$umbriel" "$copy/"
+        case "$umbriel" in
+            *://*)
+                run wget -q -P "$copy" "$umbriel" || {
+                    rm -rf "$copy"
+                    fail "It could not be downloaded: $umbriel. What there was stays. It can be compiled with --build." \
+                        "No se pudo descargar: $umbriel. Lo que había sigue igual. Se puede compilar con --build."
+                }
+                ;;
+            *) cp "$umbriel" "$copy/" ;;
+        esac
         run apt-get install -y --no-install-recommends --allow-downgrades --reinstall "$copy/${umbriel##*/}" || {
             rm -rf "$copy"
             fail "The package of Umbriel cannot be installed here. What there was stays. It can be compiled instead." \
@@ -44,10 +53,24 @@ if [ -n "${DRY:-}" ]; then
     printf '  + meson setup, compile, install: %s -> /usr/local\n' "$umbriel"
     exit 0
 fi
-# As the user, in a folder kept so that updates only compile what changes.
+# As the user, in folders kept so that updates only download and compile what changes.
 home=$(getent passwd "$user" | cut -d: -f6)
 build="$home/.cache/umbriel-edit/build"
 as_user() { runuser -u "$user" -- env HOME="$home" "$@"; }
+case "$umbriel" in
+    *://*)
+        source="$home/.cache/umbriel-edit/source"
+        [ "$(as_user git -C "$source" remote get-url origin 2>/dev/null)" = "$umbriel" ] || rm -rf "$source"
+        {
+            if [ -d "$source" ]; then
+                as_user git -C "$source" fetch -q --depth 1 origin "$umbriel_branch" && as_user git -C "$source" reset -q --hard FETCH_HEAD
+            else
+                as_user git clone -q --depth 1 -b "$umbriel_branch" "$umbriel" "$source"
+            fi
+        } || fail "It could not be downloaded: $umbriel" "No se pudo descargar: $umbriel"
+        umbriel=$source
+        ;;
+esac
 # Each compiler process takes up to 650 MB.
 jobs=$(awk '/MemAvailable/{print int($2 / 900000)}' /proc/meminfo)
 [ "$jobs" -ge 1 ] || jobs=1

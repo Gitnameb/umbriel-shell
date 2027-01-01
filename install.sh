@@ -22,7 +22,7 @@ usage() {
                     off: apt as it comes in Debian
   --yes             do not ask before starting
   --replace-login   use the login screen of this shell even if there is another one
-  --umbriel FOLDER  source code of Umbriel (by default, the \"umbriel\" folder next to this one)
+  --umbriel FOLDER  source code of Umbriel (by default, the \"umbriel\" folder next to this one, or else it is downloaded)
 Parts:" \
         "Uso: ./install.sh [OPCIONES]
   --dry-run          solo decir qué haría, sin cambiar nada
@@ -40,7 +40,7 @@ Parts:" \
                      off: apt como viene en Debian
   --yes              no preguntar antes de empezar
   --replace-login    usar la pantalla de inicio de esta shell aunque haya otra
-  --umbriel CARPETA  código de Umbriel (por defecto, la carpeta \"umbriel\" junto a esta)
+  --umbriel CARPETA  código de Umbriel (por defecto, la carpeta \"umbriel\" junto a esta; si no está, se descarga)
 Partes:"
     for module in $MODULES; do printf '  %-10s %s\n' "$module" "$(about "$module")"; done
 }
@@ -64,6 +64,7 @@ families=$(cat /usr/local/share/umbriel-edit/families 2>/dev/null || echo on)
 only=$MODULES
 skip=
 umbriel="$here/../umbriel"
+is_given=
 while [ $# -gt 0 ]; do
     case "$1" in
         --yes) ask=false ;;
@@ -75,7 +76,7 @@ while [ $# -gt 0 ]; do
             case "$1" in
                 --only) only=$(parts "$2") ;;
                 --skip) skip=$(parts "$2") ;;
-                --umbriel) umbriel=$2 ;;
+                --umbriel) umbriel=$2 is_given=1 ;;
                 --families)
                     case "$2" in on | off) families=$2 ;; *) usage; exit 2 ;; esac
                     ;;
@@ -122,6 +123,13 @@ package=
 is_testing || for file in "$here"/../umbriel-edit_*_"$(dpkg --print-architecture)".deb; do
     [ ! -f "$file" ] || package=$(cd "$(dirname "$file")" && pwd)/${file##*/}
 done
+# Not the original one either, that somebody may have there.
+is_edit() { [ -f "$1/meson.build" ] && grep -q mod_held "$1"/src/config/*.cpp 2>/dev/null; }
+downloads=
+if [ -z "$package$is_given" ] && [ -n "$umbriel_repository" ] && ! is_edit "$umbriel"; then
+    downloads=1
+    is_testing || [ "$(dpkg --print-architecture)" != amd64 ] || package=$umbriel_repository/releases/latest/download/$umbriel_package
+fi
 if has "$chosen" umbriel; then
     if [ -z "$package" ]; then
         [ "$how" != prebuilt ] || fail "There is no compiled Umbriel for this computer next to this folder. Use --build." \
@@ -146,11 +154,13 @@ if has "$chosen" umbriel; then
 fi
 if [ "$how" = prebuilt ]; then
     umbriel=$package
+elif [ -n "$downloads" ]; then
+    umbriel=$umbriel_repository
 elif has "$chosen" umbriel; then
     [ -f "$umbriel/meson.build" ] || fail "The source code of Umbriel is not in $umbriel. Use --umbriel FOLDER." \
         "El código de Umbriel no está en $umbriel. Usa --umbriel CARPETA."
     umbriel=$(cd "$umbriel" && pwd)
-    grep -q mod_held "$umbriel"/src/config/*.cpp 2>/dev/null \
+    is_edit "$umbriel" \
         || fail "$umbriel is not the edit of Umbriel that this shell needs." "$umbriel no es el edit de Umbriel que necesita esta shell."
 fi
 if has "$chosen" packages || has "$chosen" umbriel; then

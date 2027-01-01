@@ -3,12 +3,19 @@
 For a Debian 13 or testing just installed, without any desktop ("Debian desktop environment" and the like unchecked in its installer),
 or for one already in use. It needs an Internet connection, 2 GB of free space (4 to compile Umbriel) and an Intel or AMD graphics card with the free drivers.
 
+    sudo apt install git
+    git clone https://github.com/OWNER/REPOSITORY ~/shell
+    ~/shell/install.sh
+
+Umbriel is downloaded from [its own repository](https://github.com/OWNER/umbriel), already compiled or to compile it there. Without git, the file of
+the releases has everything inside:
+
     tar -xf umbriel-edit-debian13.tar.gz
     ./umbriel-edit/install.sh
 
 It is run as your user and asks for the password once: yours with `sudo`, or the one of root. When it ends, restart and log in.
 
-To update, run it again with a newer file. Your configuration is kept.
+To update, `git -C ~/shell pull` and run it again, or run it from a newer file. Your configuration is kept.
 
 ## What it does
 
