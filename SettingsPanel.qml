@@ -77,9 +77,9 @@ FocusScope {
         layouts: { title: Translations.t.addLayout, parent: "keyboard" },
         startup: { title: Translations.t.bootMenu },
         disks: { title: Translations.t.disks.title },
-        network: { title: Translations.t.networkName },
-        privateDns: { title: Translations.t.dns.name, parent: "network" },
-        vpn: { title: "VPN", parent: "network" },
+        privateDns: { title: Translations.t.dns.name },
+        vpns: { title: "VPN" },
+        vpn: { title: "VPN", parent: "vpns" },
         disk: { title: Disks.nameOf(Disks.find(diskId)), parent: "disks" },
         drive: { title: Disks.driveName(Disks.driveOf(driveId)), parent: "disks" },
         diskFormat: {
@@ -114,7 +114,8 @@ FocusScope {
             { name: "lock", glyph: "lock", about: Translations.t.lockSection },
             { name: "mouse", glyph: "mouse", about: Translations.t.mouseSection },
             { name: "keyboard", glyph: "keyboard", about: Translations.t.keyboardSection },
-            { name: "network", glyph: "globe", about: Translations.t.networkSection },
+            { name: "privateDns", glyph: "dns", about: Translations.t.dns.section },
+            { name: "vpns", glyph: "vpn", about: Translations.t.vpn.section },
             { name: "disks", glyph: "disk", about: Translations.t.disks.section },
             { name: "apps", glyph: "apps", about: Translations.t.apps.section },
             { name: "defaultApps", glyph: "open", about: Translations.t.defaultAppsSection },
@@ -345,17 +346,16 @@ FocusScope {
         Page { name: "diskFormat"; DiskFormatPage { onGone: root.openPage("disks"); onFormatted: root.openPage("disks") } }
         // It waits for the file to be chosen with the launcher hidden.
         Page {
-            name: "network"
+            name: "vpns"
             staysLoaded: true
-            NetworkPage {
-                onPageRequested: page => root.openPage(page)
+            VpnsPage {
                 onVpnRequested: uuid => root.openVpn(uuid)
                 onLeaving: root.leaving()
-                onReturning: root.returning("network")
+                onReturning: root.returning("vpns")
             }
         }
         Page { name: "privateDns"; PrivateDnsPage {} }
-        Page { name: "vpn"; VpnPage { uuid: root.vpnId; onGone: root.openPage("network") } }
+        Page { name: "vpn"; VpnPage { uuid: root.vpnId; onGone: root.openPage("vpns") } }
         Page { name: "updates"; UpdatesPage { onPackagesRequested: root.openPage("updatePackages") } }
         Page { name: "updatePackages"; UpdatePackagesPage {} }
         Page { name: "autostartApp"; AutostartAppPage { entryId: root.autostartId; onRemoved: root.back() } }

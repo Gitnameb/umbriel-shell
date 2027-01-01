@@ -27,6 +27,7 @@ Item {
         pairing: { title: Translations.t.pairDevice, parent: "bluetooth" },
         computer: { title: Translations.t.thisComputer, parent: "bluetooth" },
         hotspot: { title: Translations.t.hotspot, tile: hotspotTile, hasSwitch: true, toggle: Hotspot.toggle },
+        privateDns: { title: Translations.t.dns.name, tile: privateDnsTile, hasSwitch: true, toggle: PrivateDns.toggle },
         vpn: { title: "VPN", tile: vpnTile },
         virtualScreen: { title: Translations.t.virtualScreen, tile: virtualScreenTile, hasSwitch: true, toggle: VirtualScreen.toggle },
         airplane: { title: Translations.t.airplaneMode, tile: airplaneTile, hasSwitch: true, toggle: Airplane.toggle },
@@ -136,6 +137,18 @@ Item {
                 hasDetails: true
                 onToggled: Airplane.toggle()
                 onExpanded: byKeyboard => root.openPage("airplane", byKeyboard)
+            }
+            QuickTile {
+                id: privateDnsTile
+                visible: PrivateDns.available
+                glyph: "dns"
+                title: Translations.t.dns.name
+                status: PrivateDns.isBusy ? Translations.t.connecting : PrivateDns.status
+                active: PrivateDns.isOn
+                isBusy: PrivateDns.isBusy
+                hasDetails: true
+                onToggled: PrivateDns.toggle()
+                onExpanded: byKeyboard => root.openPage("privateDns", byKeyboard)
             }
             QuickTile {
                 id: vpnTile
@@ -389,6 +402,10 @@ Item {
                 visible: root.page === "computer"
                 width: parent.width
             }
+            PrivateDnsList {
+                visible: root.page === "privateDns"
+                width: parent.width
+            }
             VpnList {
                 visible: root.page === "vpn"
                 width: parent.width
@@ -401,7 +418,7 @@ Item {
                 glyph: "gear"
                 title: Translations.t.vpn.options
                 endGlyph: "chevron-right"
-                onClicked: Menus.openSettings("network")
+                onClicked: Menus.openSettings("vpns")
             }
             AirplanePage {
                 visible: root.page === "airplane"

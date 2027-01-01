@@ -8,6 +8,8 @@ Singleton {
     id: root
     // { uuid, name, kind, state, needsLogin, user, hasPassword }
     property var all: []
+    // Until then, none does not mean that there is none.
+    property bool isRead: false
     readonly property bool available: all.length > 0
     readonly property var connected: all.filter(v => v.state === "connected")
     readonly property bool isOn: connected.length > 0
@@ -75,7 +77,14 @@ Singleton {
     Process {
         id: reader
         command: [Quickshell.shellPath("vpn.py"), "list"]
-        stdout: StdioCollector { onStreamFinished: root.all = text !== "" ? JSON.parse(text) : [] }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text !== "") {
+                    root.all = JSON.parse(text);
+                    root.isRead = true;
+                }
+            }
+        }
     }
     Process {
         running: root.available

@@ -70,7 +70,9 @@ if [ -f "$state/greetd.before" ]; then
     systemctl disable greetd.service || true
     cp "$state/greetd.before" /etc/greetd/config.toml
 fi
-rm -f /etc/systemd/user.conf.d/20-umbriel-edit.conf /etc/systemd/resolved.conf.d/umbriel-edit.conf
+rm -f /etc/systemd/user.conf.d/20-umbriel-edit.conf /etc/systemd/resolved.conf.d/umbriel-edit.conf \
+    /etc/polkit-1/actions/io.github.umbriel-edit.private-dns.policy /usr/local/lib/umbriel-edit/private-dns
+rmdir /usr/local/lib/umbriel-edit 2>/dev/null || true
 # The packages stay, and so does /etc/apt/preferences.d/umbriel-edit, which keeps their families together. It is no longer renewed.
 rm -f /etc/apt/apt.conf.d/90umbriel-edit /etc/alsa/conf.d/99-umbriel-edit.conf /etc/xdg/umbriel-mimeapps.list
 ! grep -qs 'the installer of umbriel-edit' /etc/xdg/katerc || rm -f /etc/xdg/katerc

@@ -23,6 +23,9 @@ Singleton {
     property alias showBatteryLevel: values.showBatteryLevel
     property alias showMusic: values.showMusic
     property alias lastVpn: values.lastVpn
+    property alias lastPrivateDns: values.lastPrivateDns
+    property alias pausedPrivateDns: values.pausedPrivateDns
+    property alias privateDnsRestsWithVpn: values.privateDnsRestsWithVpn
     property alias showLyrics: values.showLyrics
     property alias lyricsAlignment: values.lyricsAlignment
     property alias theme: values.theme
@@ -149,6 +152,11 @@ Singleton {
             property bool showMusic: true
             // The one that the quick setting connects.
             property string lastVpn: ""
+            // The one that the quick setting turns on.
+            property string lastPrivateDns: "automatic"
+            // The one that comes back when the VPN ends.
+            property string pausedPrivateDns: ""
+            property bool privateDnsRestsWithVpn: false
             property bool showLyrics: true
             // Of the tab: "center" or "left".
             property string lyricsAlignment: "center"

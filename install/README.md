@@ -27,6 +27,7 @@ To update, run it again with a newer file. Your configuration is kept.
 - Installs the login screen, the same as the lock screen, only if there is none; `--replace-login` uses it anyway. It runs in greetd, with a copy
   of the shell of its own in `/usr/local/share/umbriel-edit/login`, and leaves tuigreet for when it cannot be shown.
 - Hands the network over to NetworkManager if it got its address by itself; a network configured by hand is left alone.
+- Lets the person at the computer change the private DNS without a password, as the rest of the network.
 
 - Makes the shutdown wait 20 seconds, and not 90, for a program that does not close.
 - Hides the menu of GRUB while there is only one system in the computer, and starts it directly; with another one, the menu is shown. It is

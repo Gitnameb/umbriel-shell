@@ -1,45 +1,21 @@
 import QtQuick
 
-// Choice of the one that tells the addresses, or the name of another one.
+// Which one, and whether it rests while a VPN is connected.
 Column {
     id: root
-    readonly property bool isOther: !PrivateDns.known.some(k => k.server === PrivateDns.server)
-    spacing: 10
-    Component.onCompleted: PrivateDns.problem = ""
+    spacing: 8
+    Component.onCompleted: PrivateDns.read()
 
-    Column {
+    PrivateDnsList { visible: PrivateDns.available; width: parent.width }
+    ListRow {
+        visible: PrivateDns.available
         width: parent.width
-        spacing: 2
-        Repeater {
-            model: PrivateDns.known
-            ListRow {
-                required property var modelData
-                required property int index
-                width: root.width
-                first: index === 0
-                last: false
-                title: modelData.name
-                status: modelData.about
-                active: PrivateDns.server === modelData.server
-                fills: true
-                onClicked: PrivateDns.choose(modelData.server)
-            }
-        }
-        EditRow {
-            width: root.width
-            first: false
-            label: Translations.t.dns.other
-            value: root.isOther ? PrivateDns.server : ""
-            placeholder: "dns.example.com"
-            maximumLength: 253
-            pattern: /^([a-z0-9-]+\.)+[a-z0-9-]+$/i
-            onEdited: text => PrivateDns.choose(text)
-        }
+        title: Translations.t.dns.rests
+        status: !PrivateDns.isFree ? Translations.t.dns.needsInstaller : PrivateDns.isPaused ? Translations.t.dns.paused : Translations.t.dns.restsAbout
+        enabled: PrivateDns.isOn && PrivateDns.isFree
+        hasSwitch: true
+        checked: Settings.privateDnsRestsWithVpn
+        onClicked: Settings.privateDnsRestsWithVpn = !checked
     }
-    Hint {
-        width: parent.width
-        height: implicitHeight + 8
-        color: PrivateDns.problem !== "" ? Theme.warning : Theme.mutedText
-        text: PrivateDns.isBusy ? Translations.t.dns.testing : PrivateDns.problem || Translations.t.dns.about
-    }
+    Hint { width: parent.width; height: implicitHeight + 8; text: PrivateDns.available ? Translations.t.dns.about : Translations.t.dns.missing }
 }

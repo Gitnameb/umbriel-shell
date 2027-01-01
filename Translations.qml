@@ -34,7 +34,7 @@ Singleton {
             tooHot: "Too hot: %1 °C", heatLimit: "At %1 °C it slows down to protect itself. Check the fans and the dust.",
             settings: "Settings", networkTraffic: "Network", showTraffic: "Network speed", bar: "Bar", barSection: "Position, hide, what it shows", textShadow: "Text shadow", textShadowAbout: "Easier to read with high transparency", panelBorder: "Panel border", subtleBorder: "Subtle", glassBorder: "Glass", accentBorder: "Accent color", barStyle: "Style", fullBar: "Full", floatingBar: "Floating", barIslands: "Islands", barPosition: "Position", atTheTop: "At the top", atTheBottom: "At the bottom", autoHideBar: "Hide automatically", restoreDefaults: "Restore defaults",
             appearanceSection: "Theme, wallpaper, color, bar", windowsSection: "Space, corners, buttons, rules", windowButtonsSection: "When they are shown",
-            workspacesSection: "How many, layout, pinned applications", mouseSection: "Speed, wheel, focus", networkName: "Network", networkSection: "Private DNS, VPN", keyboardSection: "Layouts, key repeat",
+            workspacesSection: "How many, layout, pinned applications", mouseSection: "Speed, wheel, focus", keyboardSection: "Layouts, key repeat",
             windows: "Windows", windowGap: "Space between windows", firstFloatSize: "Size when it floats", roundedCorners: "Rounded corners", border: "Border", shadow: "Shadow", animations: "Animations",
             snapToEdges: "Snap to the edges", snapToEdgesStatus: "Dragging a floating window to an edge resizes it",
             onlyFloating: "Only on floating windows", onlyFloatingStatus: "The tiled ones show the buttons while holding Super",
@@ -148,13 +148,15 @@ Singleton {
             openOnFields: "Open automatically", openOnFieldsAbout: "When a text field is touched",
             deleteKey: "Del", homeKey: "Home", endKey: "End", pageUpKey: "PgUp", pageDownKey: "PgDn",
             dns: {
-                name: "Private DNS", network: "The one of each network", networkAbout: "Not encrypted", fast: "Fast", safe: "Blocks dangerous sites", noAds: "Blocks ads and trackers",
+                name: "Private DNS", section: "Encrypted server for every network", fast: "Fast, blocks nothing",
+                malware: "Blocks dangerous sites", noAds: "Blocks ads and trackers",
+                automatic: "Automatic", automaticAbout: "Encrypted only if the network can",
                 other: "Another one, by its name", about: "It tells the computer where each site is. Encrypted, the network you are in cannot see which ones you look for.",
                 testing: "Checking that it answers…", notFound: "There is no server with that name.", noAnswer: "It does not answer from this network. The one from before stays.",
-                missing: "Needs systemd-resolved"
+                missing: "Needs systemd-resolved", rests: "Turn off with VPN", restsAbout: "It comes back when disconnecting", needsInstaller: "Needs the installer to be run again", paused: "Waiting for the VPN to end"
             },
             vpn: {
-                add: "Add a VPN", addAbout: "From a file of OpenVPN or WireGuard", addFailed: "It could not be added. It has to be an .ovpn or .conf file given by the VPN.",
+                section: "OpenVPN and WireGuard", add: "Add a VPN", addAbout: "From a file of OpenVPN or WireGuard", addFailed: "It could not be added. It has to be an .ovpn or .conf file given by the VPN.",
                 failed: "Could not connect", lacksLogin: "Needs its user and password", user: "User", enterSaves: "Enter saves it", options: "VPN settings"
             },
             keyboard: "Keyboard", addLayout: "Add layout", searchLayouts: "Search language",
@@ -297,7 +299,7 @@ Singleton {
             tooHot: "Demasiado calor: %1 °C", heatLimit: "A %1 °C baja su velocidad para protegerse. Revisa los ventiladores y el polvo.",
             settings: "Ajustes", networkTraffic: "Red", showTraffic: "Velocidad de red", bar: "Barra", barSection: "Posición, ocultar, lo que muestra", textShadow: "Sombra del texto", textShadowAbout: "Para leer mejor con mucha transparencia", panelBorder: "Borde de los paneles", subtleBorder: "Sutil", glassBorder: "Cristal", accentBorder: "Color de acento", barStyle: "Estilo", fullBar: "Completa", floatingBar: "Flotante", barIslands: "Islas", barPosition: "Posición", atTheTop: "Arriba", atTheBottom: "Abajo", autoHideBar: "Ocultar automáticamente", restoreDefaults: "Restablecer",
             appearanceSection: "Tema, fondo, color, barra", windowsSection: "Espacio, esquinas, botones, reglas", windowButtonsSection: "Cuándo se muestran",
-            workspacesSection: "Cuántos, modo, aplicaciones ancladas", mouseSection: "Velocidad, rueda, enfoque", networkName: "Red", networkSection: "DNS privado, VPN", keyboardSection: "Distribuciones, repetición",
+            workspacesSection: "Cuántos, modo, aplicaciones ancladas", mouseSection: "Velocidad, rueda, enfoque", keyboardSection: "Distribuciones, repetición",
             windows: "Ventanas", windowGap: "Espacio entre ventanas", firstFloatSize: "Tamaño al flotar", roundedCorners: "Esquinas redondeadas", border: "Borde", shadow: "Sombra", animations: "Animaciones",
             snapToEdges: "Ajustar a los bordes", snapToEdgesStatus: "Al arrastrar una ventana flotante a un borde cambia de tamaño",
             onlyFloating: "Solo en ventanas flotantes", onlyFloatingStatus: "Las del mosaico muestran los botones al mantener Super",
@@ -411,13 +413,15 @@ Singleton {
             openOnFields: "Abrir automáticamente", openOnFieldsAbout: "Al tocar un campo de texto",
             deleteKey: "Supr", homeKey: "Inicio", endKey: "Fin", pageUpKey: "RePág", pageDownKey: "AvPág",
             dns: {
-                name: "DNS privado", network: "El de cada red", networkAbout: "Sin cifrar", fast: "Rápido", safe: "Bloquea webs peligrosas", noAds: "Bloquea anuncios y rastreadores",
+                name: "DNS privado", section: "Servidor cifrado para todas las redes", fast: "Rápido, no bloquea nada",
+                malware: "Bloquea webs peligrosas", noAds: "Bloquea anuncios y rastreadores",
+                automatic: "Automático", automaticAbout: "Cifrado solo si la red puede",
                 other: "Otro, por su nombre", about: "Le dice al equipo dónde está cada web. Cifrado, la red en la que estás no ve cuáles buscas.",
                 testing: "Comprobando que responde…", notFound: "No hay ningún servidor con ese nombre.", noAnswer: "No responde desde esta red. Se queda el de antes.",
-                missing: "Necesita systemd-resolved"
+                missing: "Necesita systemd-resolved", rests: "Desactivar con VPN", restsAbout: "Vuelve al desconectarla", needsInstaller: "Hay que volver a pasar el instalador", paused: "Esperando a que acabe la VPN"
             },
             vpn: {
-                add: "Añadir una VPN", addAbout: "Desde un archivo de OpenVPN o WireGuard", addFailed: "No se pudo añadir. Tiene que ser un archivo .ovpn o .conf de los que da la VPN.",
+                section: "OpenVPN y WireGuard", add: "Añadir una VPN", addAbout: "Desde un archivo de OpenVPN o WireGuard", addFailed: "No se pudo añadir. Tiene que ser un archivo .ovpn o .conf de los que da la VPN.",
                 failed: "No se pudo conectar", lacksLogin: "Necesita su usuario y contraseña", user: "Usuario", enterSaves: "Intro la guarda", options: "Ajustes de VPN"
             },
             keyboard: "Teclado", addLayout: "Añadir distribución", searchLayouts: "Buscar idioma",
