@@ -51,6 +51,7 @@ FocusScope {
         },
         workspaces: { title: Translations.t.workspaces, keys: ["layout.mode", "workspace", "layout.master.max_tiled", "workspaces.back_and_forth", "hot_corners.top_left.enabled"] },
         windowRules: { title: Translations.t.windowRules, parent: "windows" },
+        notifications: { title: Translations.t.notifications },
         googleCalendar: { title: "Google Calendar" },
         weather: { title: Translations.t.weather.name },
         pinnedApps: { title: Translations.t.pinnedApps, parent: "workspaces" },
@@ -95,6 +96,7 @@ FocusScope {
         [
             { name: "appearance", glyph: "palette", about: Translations.t.appearanceSection },
             { name: "bar", glyph: "bar", about: Translations.t.barSection },
+            { name: "notifications", glyph: "bell", about: Translations.t.notificationsSection },
             { name: "googleCalendar", glyph: "calendar", about: Translations.t.googleCalendar.section },
             { name: "weather", glyph: "cloud", about: Translations.t.weather.section }
         ],
@@ -323,6 +325,7 @@ FocusScope {
         Page { name: "updatePackages"; UpdatePackagesPage {} }
         Page { name: "autostartApp"; AutostartAppPage { entryId: root.autostartId; onRemoved: root.back() } }
         Page { name: "autostartAdd"; height: scroll.maxHeight; AutostartSearch { onChosen: root.back() } }
+        Page { name: "notifications"; NotificationsPage {} }
         Page { name: "googleCalendar"; GoogleCalendarPage { onLeaving: root.leaving() } }
         Page { name: "weather"; WeatherSettings {} }
         Page {

@@ -160,6 +160,8 @@ Singleton {
             fullscreen: "Fullscreen", exitFullscreen: "Exit fullscreen",
             float: "Float", tile: "Tile",
             fixedResolution: "Fixed resolution", turnOffFixedResolution: "Turn off fixed resolution",
+            notificationsSection: "How long they stay, sound", popupTime: "Time on screen", keepImportant: "Important ones stay until closed",
+            keepImportantAbout: "Such as low battery or too much heat", importantLeave: "They go after %1 seconds, except an alarm that rings",
             media: "Media", alerts: "Notifications and alarms", notificationSound: "Sound of the notifications", notificationTones: ["Message", "Notice", "Bell", "Soft"],
             alertsAbout: "The alarms ring even with this off, and each one chooses its sound in the clock.",
             clock: {
@@ -399,6 +401,8 @@ Singleton {
             fullscreen: "Pantalla completa", exitFullscreen: "Salir de pantalla completa",
             float: "Flotar", tile: "Volver al mosaico",
             fixedResolution: "Resolución fija", turnOffFixedResolution: "Quitar resolución fija",
+            notificationsSection: "Cuánto duran, sonido", popupTime: "Tiempo en pantalla", keepImportant: "Las importantes esperan a que las cierres",
+            keepImportantAbout: "Como batería baja o demasiado calor", importantLeave: "Se van a los %1 segundos, salvo una alarma que suena",
             media: "Multimedia", alerts: "Notificaciones y alarmas", notificationSound: "Sonido de las notificaciones", notificationTones: ["Mensaje", "Aviso", "Campana", "Suave"],
             alertsAbout: "Las alarmas suenan aunque esto esté apagado, y cada una elige su sonido en el reloj.",
             clock: {

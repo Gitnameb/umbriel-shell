@@ -36,10 +36,14 @@ PanelWindow {
                 floating: true
                 readonly property Region blurred: PanelRegion { panel: card; isPainted: !card.hasPlainBorder && Settings.panelBorder === "accent" }
 
-                // Critical ones wait to be closed by hand.
+                // The important ones, which are the critical ones and those that ask to stay, wait to be closed by hand or take
+                // longer. What is ringing always waits.
+                readonly property bool isImportant: critical || notification.expireTimeout === 0
+                readonly property bool waits: isImportant && (Settings.keepsImportant || "x-shell-alarm" in notification.hints)
                 Timer {
-                    running: !card.critical && card.notification.expireTimeout !== 0 && !card.hovered
-                    interval: card.notification.expireTimeout > 0 ? card.notification.expireTimeout : 6000
+                    running: !card.waits && !card.hovered
+                    interval: card.isImportant ? 1000 * Math.max(15, Settings.notificationSeconds)
+                        : card.notification.expireTimeout > 0 ? card.notification.expireTimeout : 1000 * Settings.notificationSeconds
                     onTriggered: Notifications.hide(card.notification)
                 }
             }

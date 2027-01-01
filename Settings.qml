@@ -77,6 +77,8 @@ Singleton {
     property alias calendarRemindedUntil: values.calendarRemindedUntil
     property alias notificationSound: values.notificationSound
     property alias notificationTone: values.notificationTone
+    property alias notificationSeconds: values.notificationSeconds
+    property alias keepsImportant: values.keepsImportant
     property alias alarms: values.alarms
     property alias timers: values.timers
     property alias timerRepeats: values.timerRepeats
@@ -233,6 +235,9 @@ Singleton {
             property bool notificationSound: false
             // One of those in AlertSounds.qml.
             property string notificationTone: "message-new-instant"
+            // How long a popup stays, and whether the important ones wait to be closed by hand.
+            property int notificationSeconds: 6
+            property bool keepsImportant: true
             // [{ id, time, days, name, sound, snooze, isOn, next, snoozed }], as Alarms.qml explains.
             property var alarms: []
             // [{ id, name, total, left, end }]
