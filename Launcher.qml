@@ -77,6 +77,15 @@ PanelWindow {
         }
     }
     Connections {
+        target: Umbriel
+        function onLayerCloseRequested(name) {
+            if (name === root.WlrLayershell.namespace) {
+                Menus.close();
+                root.visible = false;
+            }
+        }
+    }
+    Connections {
         target: GoogleCalendar
         function onLeaving() { root.visible = false; }
     }

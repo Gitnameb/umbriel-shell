@@ -1,6 +1,7 @@
 //@ pragma UseQApplication
 //@ pragma IconTheme breeze-dark
 // Basic shell for Umbriel. Each piece lives in its own file; this one only puts them together.
+import QtQuick
 import Quickshell
 import Quickshell.Io
 
@@ -14,13 +15,27 @@ ShellRoot {
         model: Settings.isLoaded ? Quickshell.screens : []
         Bar { launcherOpen: launcher.visible; screensAreOff: autoLock.screensAreOff; onLauncherRequested: tab => launcher.request(tab); onLauncherDismissed: launcher.visible = false }
     }
-    // Umbriel puts what is in fullscreen over the bar, which is what a video or a game needs. With the launcher open there is
-    // another one above: the first cannot be raised, as a covered window is not asked to paint and does not attend to changes.
+    // Umbriel puts what is in fullscreen over the bar, which is what a video or a game needs. With the launcher open, and for a
+    // moment before it, there is another one above: the first cannot be raised, as a covered window is not asked to paint and does not attend to changes.
     Variants {
-        model: Settings.isLoaded && launcher.visible ? Quickshell.screens.filter(s => Umbriel.hasFullscreen(s.name)) : []
-        Bar { isRaised: true; launcherOpen: launcher.visible; onLauncherRequested: tab => launcher.request(tab); onLauncherDismissed: launcher.visible = false }
+        model: !Settings.isLoaded ? [] : Quickshell.screens.filter(s => Umbriel.hasFullscreen(s.name) && (launcher.visible || glance.isOn && s.name === Umbriel.focusedOutput))
+        Bar { isRaised: true; onUsed: glance.again(); launcherOpen: launcher.visible; onLauncherRequested: tab => launcher.request(tab); onLauncherDismissed: launcher.visible = false }
     }
     Launcher { id: launcher }
+    // Over what is in fullscreen, Super shows only the bar at first, to look at the time without stopping the game. It stays
+    // while it is in use.
+    Timer {
+        id: glance
+        property bool isOn: false
+        interval: 3000
+        running: isOn && Menus.open === null
+        onTriggered: isOn = false
+        function again() {
+            if (running) {
+                restart();
+            }
+        }
+    }
     NotificationPopups {}
     LevelPopup { launcherOpen: launcher.visible }
     BatteryAlerts {}
@@ -43,7 +58,13 @@ ShellRoot {
     // qs -p ~/shell ipc call launcher toggle, or open with the key of a tab in Launcher.qml
     IpcHandler {
         target: "launcher"
-        function toggle(): void { launcher.toggle(); }
+        function toggle(): void {
+            const isFirst = !launcher.visible && !glance.isOn && Umbriel.hasFullscreen(Umbriel.focusedOutput);
+            if (!isFirst) {
+                launcher.toggle();
+            }
+            glance.isOn = isFirst;
+        }
         function open(tab: string): void { launcher.toggle(tab); }
     }
     // qs -p ~/shell ipc call music toggle, next or previous

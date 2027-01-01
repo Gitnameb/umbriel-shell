@@ -10,6 +10,8 @@ PanelWindow {
     signal launcherDismissed()
     // Above what is in fullscreen, and without taking room.
     property bool isRaised: false
+    // The mouse moved over it.
+    signal used()
 
     readonly property var workspaces: Umbriel.workspaces.filter(e => e.output === modelData.name)
     readonly property var current: workspaces.find(e => e.active) ?? null
@@ -93,7 +95,7 @@ PanelWindow {
     Item {
         anchors.fill: parent
         // Around the bar and not above it, so that the buttons notice the mouse too.
-        HoverHandler { id: hover }
+        HoverHandler { id: hover; onPointChanged: bar.used() }
         MouseArea {
             anchors.fill: parent
             enabled: bar.launcherOpen

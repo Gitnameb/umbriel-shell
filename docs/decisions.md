@@ -18,7 +18,7 @@ Why things are the way they are, to know it before changing them. What went wron
 - **What is in use appears by itself.** The microphone, the camera, the screen and the location only show while a program uses them.
 - **A dimmed icon is on without any use.** Wi-Fi without a network or Bluetooth without devices. When off, they are not there.
 - **Windows are pinned, not applications.** Several of the same application can be pinned, each with its place and where it floated.
-- **There is a second bar over what is in fullscreen.** Umbriel puts a window in fullscreen over the bar. The other one only exists while the launcher is open.
+- **There is a second bar over what is in fullscreen.** Umbriel puts a window in fullscreen over the bar. The other one only exists while the launcher is open, and for three seconds with the first press of Super.
 
 ## Launcher
 
@@ -136,6 +136,8 @@ Why things are the way they are, to know it before changing them. What went wron
 - **What Flathub leaves unused is offered after removing.** Flatpak only tells it exactly once the program is gone. It is a button, and not done on its own, for it can be over 1 GB to download again.
 - **Pinning an AppImage puts it in the menu.** It has a pin there, and goes when it is unpinned; the file is not touched. The entry is an ordinary one, so the search, the bar and other programs understand it.
 - **A disk without a format is not called new, nor empty.** It cannot be known: one that was erased looks the same, and one with an unknown format too. Pieces of all of it are read first, and if something is written, its name is asked for.
+- **In fullscreen, Super shows the bar first.** The time or the battery can be seen without leaving the game or the video. Another press while the bar is there opens the launcher, and the bar stays while the mouse moves over it.
+- **Super+Q closes the launcher, not what is behind.** The shortcuts go to what is in use, and with the launcher open that is the launcher.
 - **The shortcuts act on the window in use.** Before, the mouse chose it if it was the last thing used, and the keyboard otherwise. Going fast, nobody could tell which one Super+Q would close. Now there are two options, each with a single rule: the window in use, from the start, or the one under the mouse.
 - **Two heights in the bar.** 34 for what stands out: the launcher button, the workspace on screen, the clock, the music and the notifications with the memories. 28 for the rest. As islands the bar is 34 too, so that the large ones are 8 away from the screen and the windows, as these are from each other.
 - **Connected without internet, in red.** And in yellow if the network asks to sign in. NetworkManager looks for it, with the page of Debian for that: nothing of the user is sent.

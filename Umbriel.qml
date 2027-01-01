@@ -118,6 +118,27 @@ Singleton {
             }
         }
     }
+    // The shortcut that closes windows, while something of a shell has the keyboard: the namespace of its surface.
+    signal layerCloseRequested(string name)
+    // On its own for the same reason too.
+    Socket {
+        path: root.socketPath
+        connected: true
+        onConnectedChanged: {
+            if (connected) {
+                write('{"cmd":"subscribe","events":["layer_close"]}\n');
+                flush();
+            }
+        }
+        parser: SplitParser {
+            onRead: line => {
+                const message = line ? JSON.parse(line) : {};
+                if (message.event === "layer_close") {
+                    root.layerCloseRequested(message.data.namespace);
+                }
+            }
+        }
+    }
     // fields: those of the "action" request described in Umbriel's docs/user/ipc.md.
     function action(name, fields) {
         request(Object.assign({ cmd: "action", action: name }, fields ?? {}));
