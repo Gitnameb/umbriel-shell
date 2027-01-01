@@ -57,6 +57,15 @@ Singleton {
         all = all.filter(v => v !== vpn);
         settle.restart();
     }
+    // The dialog would be left behind the launcher.
+    signal aboutToAsk()
+    function askFile() {
+        if (!choosing.running) {
+            addFailed = false;
+            choosing.running = true;
+            aboutToAsk();
+        }
+    }
     function add(file) {
         addFailed = false;
         adding.command = [Quickshell.shellPath("vpn.py"), "add", file];
@@ -97,6 +106,18 @@ Singleton {
         onExited: code => {
             root.failed = code !== 0 && command.includes("up") ? uuid : "";
             settle.restart();
+        }
+    }
+    Process {
+        id: choosing
+        command: ["python3", Quickshell.shellPath("choose-folder.py"), "--file", Translations.t.vpn.add]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.trim() !== "") {
+                    root.add(text.replace(/\n$/, ""));
+                }
+                Menus.openSettings("vpns");
+            }
         }
     }
     Process {

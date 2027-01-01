@@ -1,19 +1,13 @@
 import QtQuick
-import Quickshell
-import Quickshell.Io
 
-// The VPNs, and adding another one.
+// The VPNs. The header has the button to add another one.
 Column {
     id: root
     signal vpnRequested(string uuid)
-    // To hide the launcher while the file is chosen, and to come back.
-    signal leaving()
-    signal returning()
     spacing: 8
-    Component.onCompleted: {
-        Vpn.addFailed = false;
-        Vpn.refresh();
-    }
+    Component.onCompleted: Vpn.refresh()
+    // What went wrong is told once.
+    Component.onDestruction: Vpn.addFailed = false
 
     VpnList {
         visible: Vpn.available
@@ -21,35 +15,11 @@ Column {
         hasOptions: true
         onOptionsRequested: uuid => root.vpnRequested(uuid)
     }
-    ListRow {
-        width: parent.width
-        glyph: "plus"
-        title: Translations.t.vpn.add
-        status: Translations.t.vpn.addAbout
-        onClicked: {
-            if (!choosing.running) {
-                choosing.running = true;
-                root.leaving();
-            }
-        }
-    }
     Hint {
-        visible: Vpn.addFailed
+        visible: !Vpn.available || Vpn.addFailed
         width: parent.width
         height: implicitHeight + 8
-        color: Theme.warning
-        text: Translations.t.vpn.addFailed
-    }
-    Process {
-        id: choosing
-        command: ["python3", Quickshell.shellPath("choose-folder.py"), "--file", Translations.t.vpn.add]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                if (text.trim() !== "") {
-                    Vpn.add(text.replace(/\n$/, ""));
-                }
-                root.returning();
-            }
-        }
+        color: Vpn.addFailed ? Theme.warning : Theme.mutedText
+        text: Vpn.addFailed ? Translations.t.vpn.addFailed : Translations.t.vpn.none
     }
 }

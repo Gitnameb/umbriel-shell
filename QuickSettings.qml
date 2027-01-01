@@ -271,6 +271,8 @@ Item {
             title: root.current.title ?? ""
             canGoBack: true
             hasOptions: root.current.options !== undefined && (root.current.tile?.active ?? false)
+            canAdd: root.page === "vpn"
+            onAddRequested: Vpn.askFile()
             hasSwitch: root.current.hasSwitch ?? false
             checked: root.current.isOn ?? root.current.tile?.active ?? false
             onBack: root.back()
@@ -411,14 +413,6 @@ Item {
                 width: parent.width
                 hasOptions: true
                 onOptionsRequested: uuid => Menus.openVpn(uuid)
-            }
-            ListRow {
-                visible: root.page === "vpn"
-                width: parent.width
-                glyph: "gear"
-                title: Translations.t.vpn.options
-                endGlyph: "chevron-right"
-                onClicked: Menus.openSettings("vpns")
             }
             AirplanePage {
                 visible: root.page === "airplane"

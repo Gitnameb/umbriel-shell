@@ -223,6 +223,8 @@ FocusScope {
         title: root.current.title ?? Translations.t.settings
         canGoBack: root.isInside
         onBack: root.back()
+        canAdd: root.shownPage === "vpns"
+        onAddRequested: Vpn.askFile()
         Loader {
             active: root.shownPage === "disks"
             anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
@@ -344,16 +346,7 @@ FocusScope {
         Page { name: "disk"; DiskPage { diskId: root.diskId; onGone: root.back(); onFormatRequested: root.prepareDisk({ action: "part", disk: root.diskId }) } }
         Page { name: "drive"; DrivePage { driveId: root.driveId; onGone: root.back(); onPrepareRequested: target => root.prepareDisk(target) } }
         Page { name: "diskFormat"; DiskFormatPage { onGone: root.openPage("disks"); onFormatted: root.openPage("disks") } }
-        // It waits for the file to be chosen with the launcher hidden.
-        Page {
-            name: "vpns"
-            staysLoaded: true
-            VpnsPage {
-                onVpnRequested: uuid => root.openVpn(uuid)
-                onLeaving: root.leaving()
-                onReturning: root.returning("vpns")
-            }
-        }
+        Page { name: "vpns"; VpnsPage { onVpnRequested: uuid => root.openVpn(uuid) } }
         Page { name: "privateDns"; PrivateDnsPage {} }
         Page { name: "vpn"; VpnPage { uuid: root.vpnId; onGone: root.openPage("vpns") } }
         Page { name: "updates"; UpdatesPage { onPackagesRequested: root.openPage("updatePackages") } }

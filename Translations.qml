@@ -156,8 +156,8 @@ Singleton {
                 missing: "Needs systemd-resolved", rests: "Turn off with VPN", restsAbout: "It comes back when disconnecting", needsInstaller: "Needs the installer to be run again", paused: "Waiting for the VPN to end"
             },
             vpn: {
-                section: "OpenVPN and WireGuard", add: "Add a VPN", addAbout: "From a file of OpenVPN or WireGuard", addFailed: "It could not be added. It has to be an .ovpn or .conf file given by the VPN.",
-                failed: "Could not connect", lacksLogin: "Needs its user and password", user: "User", enterSaves: "Enter saves it", options: "VPN settings"
+                section: "OpenVPN and WireGuard", add: "Add a VPN", none: "None yet. They are added with their OpenVPN or WireGuard file.", addFailed: "It could not be added. It has to be an .ovpn or .conf file given by the VPN.",
+                failed: "Could not connect", lacksLogin: "Needs its user and password", user: "User", enterSaves: "Enter saves it"
             },
             keyboard: "Keyboard", addLayout: "Add layout", searchLayouts: "Search language",
             forget: "Forget", clickAgain: "Click again", saved: "Saved", deviceOptions: "Device",
@@ -421,8 +421,8 @@ Singleton {
                 missing: "Necesita systemd-resolved", rests: "Desactivar con VPN", restsAbout: "Vuelve al desconectarla", needsInstaller: "Hay que volver a pasar el instalador", paused: "Esperando a que acabe la VPN"
             },
             vpn: {
-                section: "OpenVPN y WireGuard", add: "Añadir una VPN", addAbout: "Desde un archivo de OpenVPN o WireGuard", addFailed: "No se pudo añadir. Tiene que ser un archivo .ovpn o .conf de los que da la VPN.",
-                failed: "No se pudo conectar", lacksLogin: "Necesita su usuario y contraseña", user: "Usuario", enterSaves: "Intro la guarda", options: "Ajustes de VPN"
+                section: "OpenVPN y WireGuard", add: "Añadir una VPN", none: "Ninguna todavía. Se añaden con su archivo de OpenVPN o WireGuard.", addFailed: "No se pudo añadir. Tiene que ser un archivo .ovpn o .conf de los que da la VPN.",
+                failed: "No se pudo conectar", lacksLogin: "Necesita su usuario y contraseña", user: "Usuario", enterSaves: "Intro la guarda"
             },
             keyboard: "Teclado", addLayout: "Añadir distribución", searchLayouts: "Buscar idioma",
             forget: "Olvidar", clickAgain: "Pulsa otra vez", saved: "Guardado", deviceOptions: "Dispositivo",

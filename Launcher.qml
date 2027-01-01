@@ -62,6 +62,10 @@ PanelWindow {
         function onAboutToAsk() { root.visible = false; }
     }
     Connections {
+        target: Vpn
+        function onAboutToAsk() { root.visible = false; }
+    }
+    Connections {
         target: Menus
         function onPageRequested(page) {
             root.show("apps");

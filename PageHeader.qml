@@ -1,14 +1,16 @@
 import QtQuick
 
-// Title of a page or a menu, with a way back, a gear for its options and a switch, as needed.
+// Title of a page or a menu, with a way back, a button to add something, a gear for its options and a switch, as needed.
 Item {
     id: root
     property string title: ""
     property bool canGoBack: false
+    property bool canAdd: false
     property bool hasOptions: false
     property bool hasSwitch: false
     property alias checked: toggle.checked
     signal back()
+    signal addRequested()
     signal optionsRequested()
     signal toggled()
 
@@ -40,6 +42,12 @@ Item {
         id: controls
         anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
         spacing: 8
+        IconButton {
+            visible: root.canAdd
+            glyph: "plus"
+            quiet: true
+            onClicked: root.addRequested()
+        }
         IconButton {
             visible: root.hasOptions
             glyph: "gear"
