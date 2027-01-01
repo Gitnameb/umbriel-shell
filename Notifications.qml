@@ -293,22 +293,24 @@ Singleton {
     // An application can change a notification it already sent: that counts as a new one.
     Instantiator {
         model: server.trackedNotifications
-        Connections {
+        QtObject {
+            id: watched
             required property var modelData
             readonly property string site: root.siteOf(modelData)
             onSiteChanged: SiteIcons.look(site)
-            Component.onCompleted: SiteIcons.look(site)
-            target: modelData
-            function onSummaryChanged() { root.record(modelData); }
-            function onBodyChanged() { root.record(modelData); }
-            // Something that has just ended is told as any other.
-            property bool wasOngoing: root.isOngoing(modelData)
-            function onHintsChanged() {
-                const isOngoing = root.isOngoing(modelData);
-                if (wasOngoing && !isOngoing) {
-                    root.record(modelData);
+            readonly property Connections changes: Connections {
+                target: watched.modelData
+                function onSummaryChanged() { root.record(watched.modelData); }
+                function onBodyChanged() { root.record(watched.modelData); }
+                // Something that has just ended is told as any other.
+                property bool wasOngoing: root.isOngoing(watched.modelData)
+                function onHintsChanged() {
+                    const isOngoing = root.isOngoing(watched.modelData);
+                    if (wasOngoing && !isOngoing) {
+                        root.record(watched.modelData);
+                    }
+                    wasOngoing = isOngoing;
                 }
-                wasOngoing = isOngoing;
             }
         }
     }
