@@ -37,7 +37,7 @@ PanelWindow {
         { key: "settings", glyph: "gear", name: Translations.t.settings }
     ]
     // The two sides are for the same thing, instead of having the quick settings in one.
-    readonly property bool isSplit: ["clock", "calendar", "weather", "music", "clipboard", "settings"].includes(tab)
+    readonly property bool isSplit: ["notifications", "clock", "calendar", "weather", "music", "clipboard", "settings"].includes(tab)
     onVisibleChanged: {
         ScreenKeyboard.covers += visible ? 1 : -1;
         powerMenu.visible = false;
@@ -238,13 +238,19 @@ PanelWindow {
                 } else if (root.tab === "weather" && step) {
                     weather.move(step);
                     event.accepted = true;
+                } else if (notificationsTab.visible && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+                    notificationsTab.expandCurrent(event.key === Qt.Key_Right);
+                    event.accepted = true;
+                } else if (notificationsTab.visible && event.key === Qt.Key_Delete) {
+                    notificationsTab.removeCurrent();
+                    event.accepted = true;
                 } else if (root.tab === "clipboard" && event.key === Qt.Key_Delete) {
                     clipboardList.removeCurrent();
                     event.accepted = true;
                 }
             }
-            Keys.onDownPressed: root.tab === "clipboard" ? clipboardList.move(1) : root.tab === "calendar" ? calendar.moveDay(7) : root.tab === "weather" ? weather.move(1) : appList.incrementCurrentIndex()
-            Keys.onUpPressed: root.tab === "clipboard" ? clipboardList.move(-1) : root.tab === "calendar" ? calendar.moveDay(-7) : root.tab === "weather" ? weather.move(-1) : appList.decrementCurrentIndex()
+            Keys.onDownPressed: notificationsTab.visible ? notificationsTab.move(1) : root.tab === "clipboard" ? clipboardList.move(1) : root.tab === "calendar" ? calendar.moveDay(7) : root.tab === "weather" ? weather.move(1) : appList.incrementCurrentIndex()
+            Keys.onUpPressed: notificationsTab.visible ? notificationsTab.move(-1) : root.tab === "clipboard" ? clipboardList.move(-1) : root.tab === "calendar" ? calendar.moveDay(-7) : root.tab === "weather" ? weather.move(-1) : appList.decrementCurrentIndex()
             onAccepted: {
                 if (root.tab === "apps") {
                     root.launch(root.results[appList.currentIndex]);
@@ -252,6 +258,8 @@ PanelWindow {
                     calendar.add();
                 } else if (root.tab === "clipboard") {
                     clipboardList.chooseCurrent();
+                } else if (notificationsTab.visible) {
+                    notificationsTab.openCurrent();
                 }
             }
             Text {
@@ -296,8 +304,16 @@ PanelWindow {
             }
         }
 
+        NotificationsTab {
+            id: notificationsTab
+            visible: root.tab === "notifications" && !panel.isCompact
+            splitAt: divider.x - x
+            anchors { top: parent.top; bottom: parent.bottom; left: rail.right; right: parent.right; margins: 10; bottomMargin: 0 }
+            onOpened: root.visible = false
+        }
+        // On a low screen there is a single side.
         NotificationList {
-            visible: root.tab === "notifications"
+            visible: root.tab === "notifications" && panel.isCompact
             anchors { top: parent.top; bottom: parent.bottom; bottomMargin: 0; left: rail.right; right: divider.left; margins: 10 }
             onOpened: root.visible = false
         }
@@ -371,7 +387,7 @@ PanelWindow {
             id: divider
             anchors { top: parent.top; bottom: parent.bottom; right: parent.right; rightMargin: panel.isCompact ? 0 : root.tab === "settings" ? panel.width - rail.width - 214 : root.isSplit ? Math.round((panel.width - rail.width) / 2) : quickSettings.width + 28 }
             // Without music there is a single text.
-            visible: !panel.isCompact && (root.tab !== "music" || Music.current !== null)
+            visible: !panel.isCompact && (root.tab !== "music" || Music.current !== null) && (root.tab !== "notifications" || !notificationsTab.isEmpty)
             width: 1
             color: Theme.highlight
         }

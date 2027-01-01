@@ -115,9 +115,9 @@ Item {
             QuickTile {
                 glyph: active ? "bell-off" : "bell"
                 title: Translations.t.doNotDisturb
-                status: active ? Translations.t.on : Translations.t.off
+                status: !active ? Translations.t.off : Notifications.quietFor === "always" ? Translations.t.on : Notifications.quietText
                 active: Notifications.doNotDisturb
-                onToggled: Notifications.doNotDisturb = !Notifications.doNotDisturb
+                onToggled: Notifications.setQuiet(!Notifications.doNotDisturb)
             }
             QuickTile {
                 id: airplaneTile

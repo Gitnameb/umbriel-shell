@@ -16,6 +16,68 @@ Singleton {
     // Ids of the applications they come from.
     readonly property var unseenApps: unseenList.map(a => appOf(a)?.id).filter(id => id)
     property alias doNotDisturb: saved.doNotDisturb
+    // For how long: one of quietTimes, and when it ends, or 0.
+    readonly property var quietTimes: ["half", "hour", "tomorrow", "always"]
+    readonly property string quietFor: saved.quietFor
+    readonly property string quietText: saved.quietUntil > 0 ? Translations.t.until.arg(timeText(new Date(saved.quietUntil))) : Translations.t.untilTurnedOff
+    function setQuiet(isOn) {
+        saved.quietFor = "always";
+        saved.quietUntil = 0;
+        doNotDisturb = isOn;
+    }
+    function setQuietFor(time) {
+        const end = new Date();
+        if (time === "tomorrow") {
+            // Of the same day, for who is still up.
+            end.setDate(end.getDate() + (end.getHours() < 5 ? 0 : 1));
+            end.setHours(7, 0, 0, 0);
+        } else {
+            end.setMinutes(end.getMinutes() + (time === "half" ? 30 : 60));
+        }
+        saved.quietFor = time;
+        saved.quietUntil = time === "always" ? 0 : end.getTime();
+        doNotDisturb = true;
+    }
+    // By the clock and not by adding up, as the computer can be suspended meanwhile.
+    Timer {
+        running: saved.doNotDisturb && saved.quietUntil > 0
+        interval: 15000
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            if (Date.now() >= saved.quietUntil) {
+                root.setQuiet(false);
+            }
+        }
+    }
+
+    // How each application tells things. In the settings there are only those that are not as the rest.
+    readonly property var modes: [
+        { value: "", glyph: "bell", name: Translations.t.modeNormal, about: Translations.t.modeNormalAbout },
+        { value: "listed", glyph: "bell-off", name: Translations.t.modeListed, about: Translations.t.modeListedAbout },
+        { value: "blocked", glyph: "forbidden", name: Translations.t.modeBlocked, about: Translations.t.modeBlockedAbout }
+    ]
+    function appKey(notification) {
+        return notification.desktopEntry || notification.appName;
+    }
+    function modeOf(key) {
+        return Settings.notificationModes[key] ?? "";
+    }
+    function setMode(key, mode) {
+        const all = Object.assign({}, Settings.notificationModes);
+        delete all[key];
+        if (mode !== "") {
+            all[key] = mode;
+        }
+        Settings.notificationModes = all;
+    }
+    // Neither a popup nor a sound. What is important is always told, but not by an application that was silenced. An alarm that
+    // rings always is.
+    function isQuiet(notification) {
+        return !("x-shell-alarm" in notification.hints) && (modeOf(appKey(notification)) !== ""
+            || notification.urgency !== NotificationUrgency.Critical
+            && (doNotDisturb || Settings.quietInFullscreen && Umbriel.hasFullscreen(Umbriel.focusedOutput)));
+    }
     // Those of something that has not ended, which Tasks.qml shows.
     readonly property var ongoing: all.filter(a => isOngoing(a))
     // Newest first.
@@ -24,7 +86,7 @@ Singleton {
     readonly property var byApp: {
         const groups = {};
         for (const notification of recent.filter(a => !ongoing.includes(a))) {
-            const app = notification.desktopEntry || notification.appName;
+            const app = appKey(notification);
             // The prefix keeps the order: keys that look like numbers would go first.
             const key = app ? `app:${app}` : `id:${notification.id}`;
             groups[key] = [...(groups[key] ?? []), notification];
@@ -116,7 +178,7 @@ Singleton {
             return;
         }
         live.unseen = append(live.unseen);
-        if (!doNotDisturb || notification.urgency === NotificationUrgency.Critical) {
+        if (!isQuiet(notification)) {
             live.popups = append(live.popups);
         }
     }
@@ -135,6 +197,8 @@ Singleton {
         id: saved
         reloadableId: "notifications"
         property bool doNotDisturb: false
+        property string quietFor: "always"
+        property real quietUntil: 0
         property string popups: "[]"
         property string unseen: "[]"
         property string times: "{}"
@@ -151,6 +215,10 @@ Singleton {
         imageSupported: true
         persistenceSupported: true
         onNotification: notification => {
+            // Without keeping it, it is closed right away.
+            if (root.modeOf(root.appKey(notification)) === "blocked" && !notification.lastGeneration && !("x-shell-alarm" in notification.hints)) {
+                return;
+            }
             notification.tracked = true;
             if (!notification.lastGeneration) {
                 root.record(notification);

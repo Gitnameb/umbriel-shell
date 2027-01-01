@@ -79,6 +79,8 @@ Singleton {
     property alias notificationTone: values.notificationTone
     property alias notificationSeconds: values.notificationSeconds
     property alias keepsImportant: values.keepsImportant
+    property alias quietInFullscreen: values.quietInFullscreen
+    property alias notificationModes: values.notificationModes
     property alias alarms: values.alarms
     property alias timers: values.timers
     property alias timerRepeats: values.timerRepeats
@@ -238,6 +240,9 @@ Singleton {
             // How long a popup stays, and whether the important ones wait to be closed by hand.
             property int notificationSeconds: 6
             property bool keepsImportant: true
+            property bool quietInFullscreen: false
+            // { "Discord": "listed" or "blocked" }
+            property var notificationModes: ({})
             // [{ id, time, days, name, sound, snooze, isOn, next, snoozed }], as Alarms.qml explains.
             property var alarms: []
             // [{ id, name, total, left, end }]

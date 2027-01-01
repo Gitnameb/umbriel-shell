@@ -71,7 +71,7 @@ Singleton {
 
     function notify(notification) {
         const hints = notification.hints;
-        const isQuiet = Notifications.listOpen || Notifications.doNotDisturb && notification.urgency !== NotificationUrgency.Critical;
+        const isQuiet = Notifications.listOpen || Notifications.isQuiet(notification);
         // Those with a sound of their own say so. The alarms already ring.
         const isOwn = hints["suppress-sound"] || "sound-file" in hints || "x-shell-alarm" in hints;
         if (!Settings.notificationSound || isQuiet || isOwn || notification.urgency === NotificationUrgency.Low || Date.now() - lastTime < 2000) {
