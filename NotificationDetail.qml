@@ -8,7 +8,9 @@ Rectangle {
     required property var notification
     readonly property bool hovered: mouse.containsMouse || closeButton.hovered
     // Square, or nearly: a face or an icon, which go small next to the title.
-    readonly property bool isPicture: Notifications.siteOf(notification) !== "" || Math.abs(image.implicitWidth - image.implicitHeight) < 0.1 * image.implicitWidth
+    readonly property bool isPicture: image.implicitWidth > 0 && Math.abs(image.implicitWidth - image.implicitHeight) < 0.1 * image.implicitWidth
+    // The title does not say which page it is.
+    property bool showsSite: false
     signal opened()
     // One of its buttons was pressed.
     signal leaving()
@@ -51,18 +53,18 @@ Rectangle {
             spacing: 12
             // Who writes, or the icon of the page.
             ClippingRectangle {
-                visible: image.status === Image.Ready && root.isPicture
+                visible: picture.status === Image.Ready && picture.source != ""
                 width: 40
                 height: 40
                 radius: 10
                 color: "transparent"
-                Image { anchors.fill: parent; source: root.isPicture ? image.source : ""; sourceSize: Qt.size(80, 80); fillMode: Image.PreserveAspectCrop }
+                Image { id: picture; anchors.fill: parent; source: root.isPicture && image.status === Image.Ready ? image.source : SiteIcons.path(Notifications.siteOf(root.notification)); sourceSize: Qt.size(80, 80); fillMode: Image.PreserveAspectCrop }
             }
             Column {
                 width: parent.width - x
                 spacing: 4
-                Label { text: Notifications.time(root.notification); color: Theme.mutedText; font.pixelSize: 11 }
-                Label { text: root.notification.summary; font { pixelSize: 15; weight: Font.DemiBold } }
+                Label { text: [root.showsSite ? Notifications.siteName(root.notification) : "", Notifications.time(root.notification)].filter(t => t).join(" · "); color: Theme.mutedText; font.pixelSize: 11 }
+                Label { text: root.notification.summary || (root.showsSite ? "" : Notifications.nameOf(root.notification)); font { pixelSize: 15; weight: Font.DemiBold } }
             }
         }
         Label { text: Notifications.textOf(root.notification); lineHeight: 1.2 }

@@ -80,6 +80,7 @@ Singleton {
     property alias notificationSeconds: values.notificationSeconds
     property alias keepsImportant: values.keepsImportant
     property alias quietInFullscreen: values.quietInFullscreen
+    property alias groupsSites: values.groupsSites
     property alias notificationModes: values.notificationModes
     property alias alarms: values.alarms
     property alias timers: values.timers
@@ -241,6 +242,7 @@ Singleton {
             property int notificationSeconds: 6
             property bool keepsImportant: true
             property bool quietInFullscreen: false
+            property bool groupsSites: false
             // { "Discord": "listed" or "blocked" }
             property var notificationModes: ({})
             // [{ id, time, days, name, sound, snooze, isOn, next, snoozed }], as Alarms.qml explains.

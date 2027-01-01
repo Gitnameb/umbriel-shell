@@ -194,6 +194,8 @@ Item {
                 readonly property bool isInside: modelData.id !== 0
                 // It can be gone while the row is still there.
                 readonly property var notification: isInside ? group.find(n => n.id === modelData.id) ?? null : group[0] ?? null
+                // Some pages send them without any text.
+                readonly property string title: notification ? notification.summary || Notifications.nameOf(notification) : ""
                 readonly property string body: notification ? Notifications.textOf(notification).replace(/\s+/g, " ") : ""
                 readonly property bool isChosen: root.current?.row === modelData.row
                 readonly property bool isOpen: root.expanded.includes(modelData.key)
@@ -227,10 +229,13 @@ Item {
                 }
                 NotificationPicture {
                     id: picture
-                    x: 12
+                    // Smaller inside a group, and centered with that of the application.
+                    x: entry.isInside ? 17 : 12
+                    width: entry.isInside ? 22 : 32
+                    height: width
                     anchors.verticalCenter: parent.verticalCenter
-                    glyph: !entry.isInside && entry.notification ? Notifications.glyph(entry.notification) : ""
-                    source: !entry.isInside && entry.notification ? Notifications.appIcon(entry.notification) : ""
+                    glyph: entry.notification ? Notifications.glyph(entry.notification) : ""
+                    source: !entry.notification ? "" : entry.isInside ? Notifications.pictureOf(entry.notification) : Notifications.groupPicture(entry.notification)
                 }
                 Column {
                     visible: !entry.isInside
@@ -240,11 +245,11 @@ Item {
                     spacing: 1
                     Label {
                         width: parent.width - (counter.visible ? 44 : 0)
-                        text: entry.notification ? [Notifications.nameOf(entry.notification), Notifications.time(entry.notification)].filter(t => t).join(" · ") : ""
+                        text: entry.notification ? Notifications.groupHeader(entry.notification) : ""
                         color: entry.quietInk
                         font.pixelSize: 11
                     }
-                    Label { width: parent.width; text: entry.notification?.summary ?? ""; color: entry.ink; font.weight: Font.Medium }
+                    Label { width: parent.width; text: entry.title; color: entry.ink; font.weight: Font.Medium }
                     Label { visible: text !== ""; width: parent.width; text: entry.body; color: entry.quietInk; font.pixelSize: 11 }
                 }
                 // Inside a group, a single line.
@@ -255,7 +260,7 @@ Item {
                     x: 56
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, arrivedAt.x - x - 8)
-                    text: entry.notification?.summary ?? ""
+                    text: entry.title
                     color: entry.ink
                     font.weight: Font.Medium
                 }
@@ -304,12 +309,14 @@ Item {
 
     Item {
         id: detail
-        readonly property string app: root.shown[0] ? Notifications.appKey(root.shown[0]) : ""
+        // One page on its own, chosen inside the group of its browser, is told apart from the rest of them.
+        readonly property bool isSite: Settings.groupsSites || (root.current?.id ?? 0) !== 0
+        readonly property string app: !root.shown[0] ? "" : isSite && Notifications.siteOf(root.shown[0]) || Notifications.appKey(root.shown[0])
         visible: root.shown.length > 0
         x: root.splitAt + 10
         width: parent.width - x
         height: parent.height
-        Title { x: 8; width: modes.x - 16; text: root.shown[0] ? Notifications.nameOf(root.shown[0]) || Translations.t.notifications : "" }
+        Title { x: 8; width: modes.x - 16; text: !root.shown[0] ? "" : (detail.isSite ? Notifications.nameOf(root.shown[0]) : root.shown[0].appName) || Translations.t.notifications }
         // How that application tells things from now on.
         Row {
             id: modes
@@ -345,6 +352,7 @@ Item {
                 NotificationDetail {
                     required property var modelData
                     notification: modelData
+                    showsSite: !detail.isSite
                     width: detail.width
                     onOpened: root.open(modelData)
                     onLeaving: root.opened()

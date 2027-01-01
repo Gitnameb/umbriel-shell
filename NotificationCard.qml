@@ -12,7 +12,7 @@ Rectangle {
     property bool floating: false
     // Inside a group, which already shows the application.
     property bool grouped: false
-    readonly property string imageSource: Notifications.imageOf(notification) || (grouped ? "" : Notifications.appIcon(notification))
+    readonly property string imageSource: Notifications.pictureOf(notification)
     // Whether Tab and the arrow keys can reach it.
     property bool focusable: false
     signal opened()
@@ -54,7 +54,7 @@ Rectangle {
         id: picture
         x: 12
         y: 12
-        glyph: root.grouped ? "" : Notifications.glyph(root.notification)
+        glyph: Notifications.glyph(root.notification)
         source: root.imageSource
     }
     Column {
@@ -65,7 +65,7 @@ Rectangle {
         spacing: 4
         Text {
             width: parent.width - 22
-            text: [root.grouped ? "" : Notifications.nameOf(root.notification), Notifications.time(root.notification)].filter(t => t).join(" · ")
+            text: [!root.grouped ? Notifications.nameOf(root.notification) : Settings.groupsSites ? "" : Notifications.siteName(root.notification), Notifications.time(root.notification)].filter(t => t).join(" · ")
             textFormat: Text.PlainText
             elide: Text.ElideRight
             color: Theme.mutedText

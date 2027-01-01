@@ -57,21 +57,35 @@ Singleton {
         { value: "listed", glyph: "bell-off", name: Translations.t.modeListed, about: Translations.t.modeListedAbout },
         { value: "blocked", glyph: "forbidden", name: Translations.t.modeBlocked, about: Translations.t.modeBlockedAbout }
     ]
-    // Browsers write the address of the page as a first line, apart from the text. Each page counts as an application, and its
-    // address is always shown: the page chooses everything else.
+    // Browsers write the address of the page as a first line, apart from the text. It is always shown, next to the time: the page
+    // chooses everything else, and could pose as another.
     function siteOf(notification) {
         const [line, next] = notification.body.split("\n");
         const isAddress = /^(localhost|[^\s\/@:]+\.[^\s\/@:]+)(:\d+)?$/.test(line) && !next;
         return isAddress && appOf(notification)?.categories.includes("WebBrowser") ? line : "";
     }
+    function siteName(notification) {
+        return siteOf(notification).replace(/^www\./, "");
+    }
     function textOf(notification) {
         return siteOf(notification) === "" ? notification.body : notification.body.split("\n").slice(2).join("\n");
     }
+    // Who tells it, when it goes alone.
     function nameOf(notification) {
-        return siteOf(notification).replace(/^www\./, "") || notification.appName;
+        return siteName(notification) || notification.appName;
+    }
+    // Each page can count as an application.
+    function groupName(notification) {
+        return Settings.groupsSites ? nameOf(notification) : notification.appName;
+    }
+    function groupHeader(notification) {
+        return [groupName(notification), Settings.groupsSites ? "" : siteName(notification), time(notification)].filter(t => t).join(" · ");
     }
     function appKey(notification) {
-        return siteOf(notification) || notification.desktopEntry || notification.appName;
+        return notification.desktopEntry || notification.appName;
+    }
+    function groupKey(notification) {
+        return Settings.groupsSites && siteOf(notification) || appKey(notification);
     }
     // Not the one of the browser for its own settings, as how each page tells things is chosen here.
     function actionsOf(notification) {
@@ -80,6 +94,10 @@ Singleton {
     }
     function modeOf(key) {
         return Settings.notificationModes[key] ?? "";
+    }
+    // A page can have its own, other than that of its browser.
+    function modeFor(notification) {
+        return modeOf(siteOf(notification)) || modeOf(appKey(notification));
     }
     function setMode(key, mode) {
         const all = Object.assign({}, Settings.notificationModes);
@@ -92,7 +110,7 @@ Singleton {
     // Neither a popup nor a sound. What is important is always told, but not by an application that was silenced. An alarm that
     // rings always is.
     function isQuiet(notification) {
-        return !("x-shell-alarm" in notification.hints) && (modeOf(appKey(notification)) !== ""
+        return !("x-shell-alarm" in notification.hints) && (modeFor(notification) !== ""
             || notification.urgency !== NotificationUrgency.Critical
             && (doNotDisturb || Settings.quietInFullscreen && Umbriel.hasFullscreen(Umbriel.focusedOutput)));
     }
@@ -104,7 +122,7 @@ Singleton {
     readonly property var byApp: {
         const groups = {};
         for (const notification of recent.filter(a => !ongoing.includes(a))) {
-            const app = appKey(notification);
+            const app = groupKey(notification);
             // The prefix keeps the order: keys that look like numbers would go first.
             const key = app ? `app:${app}` : `id:${notification.id}`;
             groups[key] = [...(groups[key] ?? []), notification];
@@ -161,16 +179,21 @@ Singleton {
     function appOf(notification) {
         return Apps.ofWindow(notification.desktopEntry || notification.appName);
     }
+    // What it brings, or the icon of its page, or that of its application.
+    function pictureOf(notification) {
+        return imageOf(notification) || SiteIcons.path(siteOf(notification)) || appIcon(notification);
+    }
+    function groupPicture(notification) {
+        const site = Settings.groupsSites ? siteOf(notification) : "";
+        return site === "" ? appIcon(notification) : SiteIcons.path(site) || pictureOf(notification);
+    }
     // Empty too when it is an icon by its name and there is none.
     function imageOf(notification) {
         const name = notification.image.startsWith("image://icon/") ? notification.image.slice(13).split("?")[0] : "";
         return name === "" || name.startsWith("/") ? notification.image : Icons.path(name);
     }
     function appIcon(notification) {
-        // The one of the page, which not all of them send each time.
-        const site = siteOf(notification);
-        const ofSite = site === "" ? "" : imageOf(notification) || imageOf(recent.find(n => n.image && siteOf(n) === site) ?? notification);
-        return ofSite || Icons.path(notification.appIcon) || Icons.path(appOf(notification)?.icon ?? "");
+        return Icons.path(notification.appIcon) || Icons.path(appOf(notification)?.icon ?? "");
     }
     // Icon of Glyph.qml that the shell asks for in its own notifications.
     function glyph(notification) {
@@ -193,6 +216,7 @@ Singleton {
         }
     }
     function record(notification) {
+        SiteIcons.look(siteOf(notification));
         const alive = all.map(a => a.id);
         const append = ids => [...ids.filter(id => id !== notification.id && alive.includes(id)), notification.id];
         const times = { [notification.id]: Date.now() };
@@ -233,6 +257,7 @@ Singleton {
             live.popups = e;
             live.unseen = s;
             live.times = h;
+            Qt.callLater(() => root.all.forEach(n => SiteIcons.look(root.siteOf(n))));
         }
     }
     NotificationServer {
@@ -242,7 +267,7 @@ Singleton {
         persistenceSupported: true
         onNotification: notification => {
             // Without keeping it, it is closed right away.
-            if (root.modeOf(root.appKey(notification)) === "blocked" && !notification.lastGeneration && !("x-shell-alarm" in notification.hints)) {
+            if (root.modeFor(notification) === "blocked" && !notification.lastGeneration && !("x-shell-alarm" in notification.hints)) {
                 return;
             }
             notification.tracked = true;

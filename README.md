@@ -138,6 +138,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   bell, `NotificationList.qml` the list in the launcher, `NotificationGroup.qml` those of one application and
   `NotificationCard.qml` each card. `NotificationPicture.qml` is its picture. `NotificationDot.qml` marks the applications with unseen ones.
 - `NotificationsTab.qml`: the notifications tab with both sides, with `NotificationDetail.qml` at the right. `NotificationList.qml` is the one of low screens.
+  `SiteIcons.qml` and `site-icons.py` find the icon of the pages that send none.
 - `lock.sh`, `lock.qml`, `LockScreen.qml`, `pam/lock`: lock screen. It is a program apart from the shell, which `lock.sh` starts again if it stops:
   meanwhile Umbriel keeps everything hidden. `lock.sh preview` shows it in a window that Escape closes, to try changes or the password.
 - `login.sh`, `login.qml`, `login-sessions.py`, `LoginChoice.qml`, `Users.qml`: the login screen, which is `LockScreen.qml` before a session. greetd runs a

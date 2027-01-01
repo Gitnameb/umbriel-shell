@@ -61,7 +61,7 @@ Rectangle {
             x: 12
             y: 12
             glyph: root.latest ? Notifications.glyph(root.latest) : ""
-            source: root.latest ? Notifications.appIcon(root.latest) : ""
+            source: root.latest ? Notifications.groupPicture(root.latest) : ""
         }
         Column {
             id: content
@@ -71,7 +71,7 @@ Rectangle {
             spacing: 4
             Text {
                 width: parent.width - 76
-                text: root.latest ? `${Notifications.nameOf(root.latest)} · ${Notifications.time(root.latest)}` : ""
+                text: root.latest ? Notifications.groupHeader(root.latest) : ""
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: Theme.mutedText

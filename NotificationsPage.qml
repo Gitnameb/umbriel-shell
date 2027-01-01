@@ -32,6 +32,14 @@ Column {
         checked: Settings.quietInFullscreen
         onClicked: Settings.quietInFullscreen = !checked
     }
+    ListRow {
+        width: root.width
+        title: Translations.t.groupSites
+        status: Translations.t.groupSitesAbout
+        hasSwitch: true
+        checked: Settings.groupsSites
+        onClicked: Settings.groupsSites = !checked
+    }
     AlertSlider { width: root.width; hasDetails: false }
     // The blocked ones are nowhere else.
     Column {

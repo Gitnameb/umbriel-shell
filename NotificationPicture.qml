@@ -12,9 +12,9 @@ Item {
     Rectangle {
         visible: root.glyph !== ""
         anchors.fill: parent
-        radius: 10
+        radius: Math.round(root.width * 0.31)
         color: Theme.highlight
-        Glyph { anchors.centerIn: parent; size: 20; name: root.glyph; color: Theme.accentText }
+        Glyph { anchors.centerIn: parent; size: Math.round(root.width * 0.625); name: root.glyph; color: Theme.accentText }
     }
     Image {
         id: image
