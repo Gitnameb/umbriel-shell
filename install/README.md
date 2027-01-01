@@ -8,20 +8,20 @@ Log in as your user, not as root. There are three ways; the result is the same.
 **With git**, to see the code before running it:
 
     sudo apt install git
-    git clone https://github.com/OWNER/REPOSITORY ~/shell
+    git clone https://github.com/Gitnameb/umbriel-shell ~/shell
     ~/shell/install.sh
 
 **With one line.** It downloads the last release, checks that it arrived whole and runs its installer:
 
     sudo apt install wget
-    sh -c "$(wget -qO- https://raw.githubusercontent.com/OWNER/REPOSITORY/main/get.sh)"
+    sh -c "$(wget -qO- https://raw.githubusercontent.com/Gitnameb/umbriel-shell/main/get.sh)"
 
 **With the file** of the releases, `umbriel-edit-debian13.tar.gz`, which has everything inside:
 
     tar -xf umbriel-edit-debian13.tar.gz
     ./umbriel-edit/install.sh
 
-With git, Umbriel is downloaded from [its own repository](https://github.com/OWNER/umbriel), already compiled or to compile it there.
+With git, Umbriel is downloaded from [its own repository](https://github.com/Gitnameb/umbriel), already compiled or to compile it there.
 
 ### If something does not go
 

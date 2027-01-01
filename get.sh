@@ -1,11 +1,11 @@
 #!/bin/sh
 # Downloads the installer and runs it, all with one line:
-#     sh -c "$(wget -qO- https://raw.githubusercontent.com/OWNER/REPOSITORY/main/get.sh)"
+#     sh -c "$(wget -qO- https://raw.githubusercontent.com/Gitnameb/umbriel-shell/main/get.sh)"
 # With options for install.sh, after another "sh":  sh -c "$(wget -qO- …/get.sh)" sh --dry-run
 set -eu
 
 # Where the releases are. UMBRIEL_EDIT_URL is for another place, such as a copy to try it.
-repository=OWNER/REPOSITORY
+repository=Gitnameb/umbriel-shell
 url=${UMBRIEL_EDIT_URL:-https://github.com/$repository/releases/latest/download}
 file=umbriel-edit-debian13.tar.gz
 

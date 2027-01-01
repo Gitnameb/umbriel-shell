@@ -71,8 +71,8 @@ about() {
 # apt_new PACKAGE...: those that Debian 13 has too old, or does not have. Testing already has them new, and must not take them from the 13.
 apt_new() { if is_testing; then apt_install "$@"; else apt_install -t trixie-backports "$@"; fi; }
 # Where the edit of Umbriel is published, for when it is not next to the shell, as on cloning only this repository. The releases there have
-# the package with this name. Empty while it is not published.
-umbriel_repository=${UMBRIEL_REPOSITORY:-}
+# the package with this name.
+umbriel_repository=${UMBRIEL_REPOSITORY:-https://github.com/Gitnameb/umbriel}
 umbriel_branch=${UMBRIEL_BRANCH:-edit}
 umbriel_package=umbriel-edit_debian13_amd64.deb
 # How it is compiled, here and in the package.
