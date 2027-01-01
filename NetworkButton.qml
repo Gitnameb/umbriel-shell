@@ -47,6 +47,9 @@ ShellButton {
         } else if (isIdleWifi) {
             connected.push({ name: "wifi-3", color: Theme.idle });
         }
+        if (PrivateDns.isOn) {
+            connected.push({ name: "dns", color: PrivateDns.isPaused ? Theme.idle : Theme.text });
+        }
         if (Vpn.isOn) {
             connected.push({ name: "vpn", color: Theme.text });
         }
@@ -65,8 +68,9 @@ ShellButton {
     }
     // Each icon opens its page, and those without one, the list.
     onPartClicked: name => {
-        if (name === "hotspot" || name === "vpn") {
-            Menus.openPage(name);
+        const shortcut = ({ hotspot: "hotspot", dns: "privateDns", vpn: "vpn" })[name];
+        if (shortcut) {
+            Menus.openPage(shortcut);
             return;
         }
         Menus.togglePart(menu, shownPart === name);
@@ -82,7 +86,7 @@ ShellButton {
             const isUnused = (name === "hotspot" && Hotspot.isUnused) || (root.pageOf(name) === "wifi" && root.isIdleWifi) || (name === "bluetooth" && root.isIdleBluetooth)
                 || (name === "mobile" && !Mobile.isConnected);
             const [title, status] = ({
-                airplane: [Translations.t.airplaneMode], vpn: ["VPN", Vpn.connected.map(v => v.name).join(", ")], ethernet: [Translations.t.cable, root.cableStatus], "phone-cable": [Translations.t.usbInternet, root.phoneStatus],
+                airplane: [Translations.t.airplaneMode], dns: [Translations.t.dns.name, PrivateDns.status], vpn: ["VPN", Vpn.connected.map(v => v.name).join(", ")], ethernet: [Translations.t.cable, root.cableStatus], "phone-cable": [Translations.t.usbInternet, root.phoneStatus],
                 mobile: [Translations.t.mobileNetwork, Mobile.status], hotspot: [Translations.t.hotspot, root.hotspotStatus], bluetooth: ["Bluetooth", root.bluetoothStatus]
             })[name] ?? (root.pageOf(name) === "wifi" ? ["Wi-Fi", root.wifiStatus] : [Translations.t.notConnected]);
             const isInternet = root.isConnected && ["ethernet", "phone-cable", "mobile", "wifi"].includes(root.pageOf(name) === "wifi" ? "wifi" : name) && !isUnused;
