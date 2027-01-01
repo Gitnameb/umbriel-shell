@@ -20,3 +20,5 @@ put /etc/polkit-1/actions/io.github.umbriel-edit.private-dns.policy <<'END'
   </action>
 </policyconfig>
 END
+# It does not look at a folder that was not there when it started.
+run systemctl reload polkit.service || true

@@ -2,6 +2,13 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## The private DNS still asked for the password after running the installer
+
+2026-12-31 · `install/modules/network.sh`
+
+- **Why.** polkit only watches the folders that were there when it started, and `/etc/polkit-1/actions` was not. It went on ignoring ours until the next start.
+- **How.** The installer tells it to read everything again.
+
 ## Changing the private DNS a few times left no names at all
 
 2026-12-31 · `private-dns.py`, `install/modules/packages.sh`
