@@ -3,6 +3,8 @@
 For a Debian 13 or testing just installed, without any desktop ("Debian desktop environment" and the like unchecked in its installer),
 or for one already in use. It needs an Internet connection, 2 GB of free space (4 to compile Umbriel) and an Intel or AMD graphics card with the free drivers.
 
+If you have never used Debian, follow the [first steps](../docs/first-steps.md) ([en español](../docs/first-steps.es.md)).
+
 Log in as your user, not as root. There are three ways; the result is the same.
 
 **With git**, to see the code before running it:

@@ -25,6 +25,8 @@ settings, in one shell built with [Quickshell](https://quickshell.org). The look
 
 For **Debian 13** (also testing), on a computer with Intel or AMD graphics. It can be one just installed, without any desktop.
 
+**New to Debian?** Follow the [first steps](docs/first-steps.md), from installing it and having `sudo` · **¿Empiezas de cero?** [Primeros pasos](docs/first-steps.es.md)
+
     sudo apt install git
     git clone https://github.com/Gitnameb/umbriel-shell ~/shell
     ~/shell/install.sh
