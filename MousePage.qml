@@ -46,8 +46,7 @@ Column {
         spacing: 2
         component Focus: ConfigChoice { width: parent.width; key: "input.focus.follows_mouse" }
         Caption { text: Translations.t.focusedWindow }
-        Focus { last: false; value: "off"; title: Translations.t.focusClicked }
-        Focus { first: false; last: false; value: "mod"; title: Translations.t.focusWithSuper }
-        Focus { first: false; value: "sloppy"; title: Translations.t.focusPointed }
+        Focus { last: false; value: "off"; title: Translations.t.focusClicked; status: Translations.t.focusClickedAbout }
+        Focus { first: false; value: "sloppy"; title: Translations.t.focusPointed; status: Translations.t.focusPointedAbout }
     }
 }
