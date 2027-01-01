@@ -11,8 +11,8 @@ In `~/.config/umbriel-edit/shell.json`; changes apply right away:
 
     {
         "wallpaper": "/path/to/image.png",
-        "barPosition": "bottom",
-        "barStyle": "full",
+        "barPosition": "top",
+        "barStyle": "islands",
         "panelBorder": "subtle",
         "autoHideBar": true,
         "keyboardLayouts": ["es", "us"],
@@ -24,6 +24,8 @@ file, under `umbriel`, and applied over its configuration, which is never writte
 
 Without `keyboardLayouts`, the keyboard stays as Umbriel or the system configure it. Edited by hand, they apply
 on starting.
+
+The values of a new installation, and with them its look, are those of `Settings.qml`. `wallpapers/` has the images that come with the shell.
 
 The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc call wallpaper set /path/to/image.png`.
 

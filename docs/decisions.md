@@ -161,3 +161,4 @@ Why things are the way they are, to know it before changing them. What went wron
 - **Umbriel comes already compiled.** It takes seconds and no tools. Compiling it stays as a choice, and is what happens where there is no package.
 - **Each part can be run on its own.** A failure tells how to go on, and `--dry-run` rehearses it without changing anything.
 - **The boot menu hides with a single system.** It only made the start slower. The settings can bring it back.
+- **A new installation looks like its pictures.** Islands at the top, transparency and the sunset, as in the README and in the demo of the web: whoever liked that finds it. Only without anything chosen: who already uses the shell keeps what they had.

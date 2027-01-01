@@ -132,14 +132,15 @@ Singleton {
         }
         JsonAdapter {
             id: values
+            // The look of a new installation is the one of these values, the same as in the pictures of the README and in the demo of the web.
             // Path of an image; empty for the plain background.
-            property string wallpaper: ""
+            property string wallpaper: Quickshell.shellPath("wallpapers/sunset.png")
             // With the images to choose from; empty for the one of the wallpaper.
             property string wallpaperFolder: ""
             // "bottom" or "top".
-            property string barPosition: "bottom"
+            property string barPosition: "top"
             // "full", "floating" or "islands".
-            property string barStyle: "full"
+            property string barStyle: "islands"
             // "subtle", "glass" or "accent".
             property string panelBorder: "subtle"
             property bool autoHideBar: false
@@ -167,7 +168,7 @@ Singleton {
             property bool themeInApps: true
             // What the applications had before AppTheme.qml changed it: { key: name }.
             property var appThemes: ({})
-            property bool transparency: false
+            property bool transparency: true
             // From 0 to 1.
             property real transparencyLevel: 0.25
             // Behind the text and icons, once there is little color left behind them.
