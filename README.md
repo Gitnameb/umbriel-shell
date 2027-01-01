@@ -201,3 +201,8 @@ Why things are the way they are is in [docs/decisions.md](docs/decisions.md), an
 
 Code, comments and commit messages are in English. Every visible text goes in `Translations.qml`, never in the other
 files. To add a language, copy the `en` list there and translate its values.
+
+## License
+
+[GPL-3.0](LICENSE) or later: use it, change it and share it. Whoever shares it, changed or not, has to share its code under the same license.
+It is made for [Umbriel](https://github.com/noctalia-dev/umbriel), which is a project of its own with the MIT license, and it is not official.
