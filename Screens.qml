@@ -24,7 +24,7 @@ Singleton {
         return [...announced, ...own.filter(o => !announced.some(m => m.own === o.own))];
     }
     readonly property var mode: modes.find(m => m.current) ?? null
-    readonly property var keys: [].concat(...known.map(s => ["scale", "mode", "transform", "enabled", "position"].map(option => key(s, option))))
+    readonly property var keys: [].concat(...known.map(s => ["scale", "mode", "transform", "enabled", "position", "inset"].map(option => key(s, option))))
 
     // One of each size, the largest first. Without those where the launcher does not fit, as there would be no way back
     // from here.
@@ -195,6 +195,26 @@ Singleton {
     function setResolution(size) {
         if (!sameSize(size, mode)) {
             setMode(modes.filter(m => sameSize(m, size)).sort((a, b) => b.refresh_mhz - a.refresh_mhz)[0]);
+        }
+    }
+
+    // Pixels left black at the top, right, bottom and left, where the screen is damaged or covered.
+    readonly property string edgesKey: current ? key(current, "inset") : ""
+    readonly property var edges: UmbrielSettings.chosen[edgesKey] ?? current?.inset ?? [0, 0, 0, 0]
+    // Older versions of Umbriel do not have it.
+    readonly property bool hasEdges: current?.inset !== undefined
+    // The launcher has to fit in what is left.
+    function mostEdge(index) {
+        const side = index % 2 === 0;
+        const m = isSideways(current.transform) ? { width: mode.height, height: mode.width } : mode;
+        const room = side ? m.height - (Theme.launcherHeight + Theme.barHeight + 16) * current.scale : m.width - (Theme.launcherWidth + 16) * current.scale;
+        return Math.max(4, Math.floor(Math.min(room - edges[(index + 2) % 4], (side ? m.height : m.width) * 0.45) / 4) * 4);
+    }
+    function setEdges(edges) {
+        if (edges.some(pixels => pixels > 0)) {
+            UmbrielSettings.set(edgesKey, edges);
+        } else {
+            UmbrielSettings.reset([edgesKey]);
         }
     }
 

@@ -72,10 +72,20 @@ Column {
         ListRow {
             width: parent.width
             first: false
+            last: !Screens.hasEdges
             title: Translations.t.rotation
             status: Screens.rotationText(Screens.current?.transform ?? "normal")
             endGlyph: "chevron-right"
             onClicked: root.pageRequested("rotation")
+        }
+        ListRow {
+            visible: Screens.hasEdges
+            width: parent.width
+            first: false
+            title: Translations.t.unusedEdges
+            status: Screens.edges.some(pixels => pixels > 0) ? Screens.edges.filter(pixels => pixels > 0).map(pixels => `${pixels} px`).join(" · ") : Translations.t.unusedEdgesAbout
+            endGlyph: "chevron-right"
+            onClicked: root.pageRequested("edges")
         }
     }
     Column {
