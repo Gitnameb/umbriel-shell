@@ -28,7 +28,7 @@ Singleton {
         }
         for (const notification of Notifications.ongoing) {
             tasks[`notification:${notification.id}`] = { notification, app: notification.appName, title: notification.summary, detail: notification.body,
-                icon: notification.image || Notifications.appIcon(notification), progress: Notifications.progress(notification) };
+                icon: Notifications.imageOf(notification) || Notifications.appIcon(notification), progress: Notifications.progress(notification) };
         }
         return tasks;
     }

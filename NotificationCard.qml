@@ -12,7 +12,7 @@ Rectangle {
     property bool floating: false
     // Inside a group, which already shows the application.
     property bool grouped: false
-    readonly property string imageSource: notification.image || (grouped ? "" : Notifications.appIcon(notification))
+    readonly property string imageSource: Notifications.imageOf(notification) || (grouped ? "" : Notifications.appIcon(notification))
     // Whether Tab and the arrow keys can reach it.
     property bool focusable: false
     signal opened()

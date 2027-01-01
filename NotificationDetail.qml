@@ -74,7 +74,7 @@ Rectangle {
             height: Math.round(image.implicitHeight * scaling)
             radius: 8
             color: "transparent"
-            Image { id: image; anchors.fill: parent; source: root.notification.image; asynchronous: true; fillMode: Image.PreserveAspectFit }
+            Image { id: image; anchors.fill: parent; source: Notifications.imageOf(root.notification); sourceSize: Qt.size(640, 640); asynchronous: true; fillMode: Image.PreserveAspectFit }
         }
         Flow {
             visible: actionList.count > 0

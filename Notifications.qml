@@ -161,10 +161,15 @@ Singleton {
     function appOf(notification) {
         return Apps.ofWindow(notification.desktopEntry || notification.appName);
     }
+    // Empty too when it is an icon by its name and there is none.
+    function imageOf(notification) {
+        const name = notification.image.startsWith("image://icon/") ? notification.image.slice(13).split("?")[0] : "";
+        return name === "" || name.startsWith("/") ? notification.image : Icons.path(name);
+    }
     function appIcon(notification) {
         // The one of the page, which not all of them send each time.
         const site = siteOf(notification);
-        const ofSite = site === "" ? "" : notification.image || (recent.find(n => n.image && siteOf(n) === site)?.image ?? "");
+        const ofSite = site === "" ? "" : imageOf(notification) || imageOf(recent.find(n => n.image && siteOf(n) === site) ?? notification);
         return ofSite || Icons.path(notification.appIcon) || Icons.path(appOf(notification)?.icon ?? "");
     }
     // Icon of Glyph.qml that the shell asks for in its own notifications.
