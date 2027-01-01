@@ -10,6 +10,8 @@ Rectangle {
     property int minimumLength: 0
     property int maximumLength: 60
     property var pattern: null
+    // Dots instead of the letters. What is saved is never in "value", so it is emptied once given.
+    property bool isSecret: false
     readonly property bool valid: field.length >= minimumLength && (!pattern || pattern.test(field.text.trim()))
     property bool first: true
     property bool last: true
@@ -40,13 +42,15 @@ Rectangle {
         activeFocusOnTab: true
         clip: true
         selectByMouse: true
+        echoMode: root.isSecret ? TextInput.Password : TextInput.Normal
+        inputMethodHints: root.isSecret ? Qt.ImhSensitiveData : Qt.ImhNone
         maximumLength: root.maximumLength
         color: Theme.text
         font { family: Theme.fontFamily; pixelSize: Theme.fontSize }
         Component.onCompleted: reset()
         onAccepted: {
             if (root.valid) {
-                const text = field.text.trim();
+                const text = root.isSecret ? field.text : field.text.trim();
                 if (text !== root.value) {
                     root.edited(text);
                 }

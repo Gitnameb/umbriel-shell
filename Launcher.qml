@@ -75,6 +75,10 @@ PanelWindow {
             root.show("settings");
             settings.openApp(key);
         }
+        function onVpnRequested(uuid) {
+            root.show("settings");
+            settings.openVpn(uuid);
+        }
         function onRulesRequested(windowInfo) {
             root.show("settings");
             settings.openRules(windowInfo.app_id, WindowRules.titleFor(windowInfo), windowInfo.title);

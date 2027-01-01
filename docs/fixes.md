@@ -2,6 +2,16 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## Changing the private DNS a few times left no names at all
+
+2026-12-31 · `private-dns.py`, `install/modules/packages.sh`
+
+- **What.** While it was being made: after five changes in a row, no site could be found.
+- **Why.** systemd refuses to start a service that has started too often, and systemd-resolved was left stopped.
+- **How.** The count is cleared before each change. Besides, the new server has to answer, or the one from before is put back, whatever fails.
+- **Also.** systemd-resolved takes the names over as soon as it is installed, knowing no server: the rest of the installation could not be downloaded.
+  The installer tells it, in `/run` and until the computer restarts, those there were.
+
 ## The installer could lose the names of the Internet halfway
 
 2026-12-31 · `install/modules/packages.sh`

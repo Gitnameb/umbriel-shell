@@ -83,7 +83,7 @@ set -- dbus-user-session libpam-systemd polkitd pkexec xwayland \
     libgl1-mesa-dri libegl-mesa0 libgles2 mesa-vulkan-drivers mesa-va-drivers \
     pipewire-audio libasound2-plugins wireplumber rtkit xdg-desktop-portal xdg-desktop-portal-gtk
 # Network, Bluetooth and hardware
-set -- "$@" network-manager network-manager-config-connectivity-debian wpasupplicant dnsmasq-base wireless-regdb bluez bluez-obexd rfkill ddcutil brightnessctl upower power-profiles-daemon
+set -- "$@" network-manager network-manager-openvpn network-manager-config-connectivity-debian wpasupplicant dnsmasq-base wireless-regdb bluez bluez-obexd rfkill ddcutil brightnessctl upower power-profiles-daemon
 # Memories and disks, those of Windows too
 set -- "$@" udisks2 ntfs-3g exfatprogs dosfstools
 # What the shell and its shortcuts use
@@ -99,6 +99,15 @@ if ! systemctl is-active --quiet NetworkManager; then
 [main]
 dns=none
 END
+fi
+# Private DNS needs systemd-resolved. Not where something else already takes care of the names.
+if ! dpkg -s resolvconf openresolv unbound dnsmasq stubby dnscrypt-proxy 2>/dev/null | grep -q '^Status: .* installed$'; then
+    if ! systemctl is-active --quiet systemd-resolved; then
+        # It also takes over as soon as it is installed, knowing no server yet: until the computer starts again, those there are.
+        servers=$(sed -n 's/^nameserver[[:space:]]*//p' /etc/resolv.conf 2>/dev/null | tr '\n' ' ')
+        [ -z "$servers" ] || printf '[Resolve]\nDNS=%s\n' "$servers" | put /run/systemd/resolved.conf.d/umbriel-edit-install.conf
+    fi
+    set -- "$@" systemd-resolved
 fi
 apt_install "$@"
 # Those that Debian 13 has too old, or does not have.

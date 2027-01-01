@@ -5,7 +5,12 @@ import Quickshell.Bluetooth
 Item {
     id: root
     property bool open: false
-    onOpenChanged: tiles.reset()
+    onOpenChanged: {
+        tiles.reset();
+        if (open) {
+            Vpn.refresh();
+        }
+    }
     // Key of the open page; empty for the tiles.
     property string page: ""
     // The device or network of the page about a single one.
@@ -22,6 +27,7 @@ Item {
         pairing: { title: Translations.t.pairDevice, parent: "bluetooth" },
         computer: { title: Translations.t.thisComputer, parent: "bluetooth" },
         hotspot: { title: Translations.t.hotspot, tile: hotspotTile, hasSwitch: true, toggle: Hotspot.toggle },
+        vpn: { title: "VPN", tile: vpnTile },
         virtualScreen: { title: Translations.t.virtualScreen, tile: virtualScreenTile, hasSwitch: true, toggle: VirtualScreen.toggle },
         airplane: { title: Translations.t.airplaneMode, tile: airplaneTile, hasSwitch: true, toggle: Airplane.toggle },
         nightLight: { title: Translations.t.nightLight, tile: nightLightTile, hasSwitch: true },
@@ -130,6 +136,25 @@ Item {
                 hasDetails: true
                 onToggled: Airplane.toggle()
                 onExpanded: byKeyboard => root.openPage("airplane", byKeyboard)
+            }
+            QuickTile {
+                id: vpnTile
+                visible: Vpn.available
+                glyph: "vpn"
+                title: "VPN"
+                status: active ? Vpn.connected.map(v => v.name).join(", ") : Vpn.usual ? Vpn.status(Vpn.usual) : ""
+                active: Vpn.isOn
+                isBusy: Vpn.isBusy
+                hasDetails: true
+                onToggled: {
+                    const vpn = Vpn.connected[0] ?? Vpn.usual;
+                    if (!active && Vpn.lacksLogin(vpn)) {
+                        Menus.openVpn(vpn.uuid);
+                    } else {
+                        Vpn.toggle(vpn);
+                    }
+                }
+                onExpanded: byKeyboard => root.openPage("vpn", byKeyboard)
             }
             QuickTile {
                 id: nightLightTile
@@ -363,6 +388,20 @@ Item {
             BluetoothComputer {
                 visible: root.page === "computer"
                 width: parent.width
+            }
+            VpnList {
+                visible: root.page === "vpn"
+                width: parent.width
+                hasOptions: true
+                onOptionsRequested: uuid => Menus.openVpn(uuid)
+            }
+            ListRow {
+                visible: root.page === "vpn"
+                width: parent.width
+                glyph: "gear"
+                title: Translations.t.vpn.options
+                endGlyph: "chevron-right"
+                onClicked: Menus.openSettings("network")
             }
             AirplanePage {
                 visible: root.page === "airplane"

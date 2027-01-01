@@ -22,6 +22,7 @@ Singleton {
     property alias showTraffic: values.showTraffic
     property alias showBatteryLevel: values.showBatteryLevel
     property alias showMusic: values.showMusic
+    property alias lastVpn: values.lastVpn
     property alias showLyrics: values.showLyrics
     property alias lyricsAlignment: values.lyricsAlignment
     property alias theme: values.theme
@@ -146,6 +147,8 @@ Singleton {
             property bool showBatteryLevel: false
             // What is playing, in the bar.
             property bool showMusic: true
+            // The one that the quick setting connects.
+            property string lastVpn: ""
             property bool showLyrics: true
             // Of the tab: "center" or "left".
             property string lyricsAlignment: "center"

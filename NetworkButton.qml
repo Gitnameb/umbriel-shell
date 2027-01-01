@@ -47,6 +47,9 @@ ShellButton {
         } else if (isIdleWifi) {
             connected.push({ name: "wifi-3", color: Theme.idle });
         }
+        if (Vpn.isOn) {
+            connected.push({ name: "vpn", color: Theme.text });
+        }
         if (BluetoothDevices.isOn) {
             connected.push({ name: "bluetooth", color: isIdleBluetooth ? Theme.idle : batteryColor });
         }
@@ -62,8 +65,8 @@ ShellButton {
     }
     // Each icon opens its page, and those without one, the list.
     onPartClicked: name => {
-        if (name === "hotspot") {
-            Menus.openPage("hotspot");
+        if (name === "hotspot" || name === "vpn") {
+            Menus.openPage(name);
             return;
         }
         Menus.togglePart(menu, shownPart === name);
@@ -79,7 +82,7 @@ ShellButton {
             const isUnused = (name === "hotspot" && Hotspot.isUnused) || (root.pageOf(name) === "wifi" && root.isIdleWifi) || (name === "bluetooth" && root.isIdleBluetooth)
                 || (name === "mobile" && !Mobile.isConnected);
             const [title, status] = ({
-                airplane: [Translations.t.airplaneMode], ethernet: [Translations.t.cable, root.cableStatus], "phone-cable": [Translations.t.usbInternet, root.phoneStatus],
+                airplane: [Translations.t.airplaneMode], vpn: ["VPN", Vpn.connected.map(v => v.name).join(", ")], ethernet: [Translations.t.cable, root.cableStatus], "phone-cable": [Translations.t.usbInternet, root.phoneStatus],
                 mobile: [Translations.t.mobileNetwork, Mobile.status], hotspot: [Translations.t.hotspot, root.hotspotStatus], bluetooth: ["Bluetooth", root.bluetoothStatus]
             })[name] ?? (root.pageOf(name) === "wifi" ? ["Wi-Fi", root.wifiStatus] : [Translations.t.notConnected]);
             const isInternet = root.isConnected && ["ethernet", "phone-cable", "mobile", "wifi"].includes(root.pageOf(name) === "wifi" ? "wifi" : name) && !isUnused;

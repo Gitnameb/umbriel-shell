@@ -1,7 +1,8 @@
 #!/usr/bin/python3
-"""Asks for a folder with the dialog of the system, and prints its path; nothing if it was cancelled.
+"""Asks for a folder, or for a file, with the dialog of the system, and prints its path; nothing if it was cancelled.
 
     choose-folder.py TITLE [CURRENT FOLDER]
+    choose-folder.py --file TITLE
 """
 import sys
 
@@ -11,7 +12,8 @@ PORTAL = "org.freedesktop.portal"
 
 
 def main():
-    title, current = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else ""
+    asks_file = sys.argv[1] == "--file"
+    title, current = (sys.argv[2], "") if asks_file else (sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "")
     bus = Gio.bus_get_sync(Gio.BusType.SESSION)
     loop = GLib.MainLoop()
     token = "umbriel_edit"
@@ -25,7 +27,7 @@ def main():
         loop.quit()
 
     bus.signal_subscribe(f"{PORTAL}.Desktop", f"{PORTAL}.Request", "Response", request, None, Gio.DBusSignalFlags.NONE, answered)
-    options = {"directory": GLib.Variant("b", True), "handle_token": GLib.Variant("s", token)}
+    options = {"directory": GLib.Variant("b", not asks_file), "handle_token": GLib.Variant("s", token)}
     if current:
         options["current_folder"] = GLib.Variant("ay", current.encode() + b"\0")
     bus.call_sync(f"{PORTAL}.Desktop", "/org/freedesktop/portal/desktop", f"{PORTAL}.FileChooser", "OpenFile",

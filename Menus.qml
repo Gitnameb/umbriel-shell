@@ -13,6 +13,8 @@ Singleton {
     signal settingsRequested(string page)
     // Or for what an application is allowed to do.
     signal appRequested(string key)
+    // Or for a VPN.
+    signal vpnRequested(string uuid)
     // Or for the rules of a window.
     signal rulesRequested(var windowInfo)
 
@@ -27,6 +29,10 @@ Singleton {
     function openApp(key) {
         close();
         appRequested(key);
+    }
+    function openVpn(uuid) {
+        close();
+        vpnRequested(uuid);
     }
     function openRules(windowInfo) {
         close();

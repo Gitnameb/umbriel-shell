@@ -48,6 +48,8 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `HardwareButton.qml`, `PartDetails.qml`, `StatRow.qml`: processor, graphics card and memory, with their menu; `Hardware.qml` reads the sensors (the
   graphics card needs a driver of the kernel, such as amdgpu).
 - `Workspace.qml`: the icons of the windows of the workspace on screen, and the number of the others.
+- `NetworkPage.qml`: private DNS and VPNs. `PrivateDns.qml` with `PrivateDnsPage.qml` and `private-dns.py`: an encrypted server for the whole computer, with
+  systemd-resolved. `Vpn.qml` with `VpnList.qml`, `VpnPage.qml` and `vpn.py`: those of NetworkManager, also as a quick setting and in the bar.
 - `DefaultAppsPage.qml`, `DefaultAppList.qml`: the browser, file manager, text editor and terminal to use, among the installed ones; `DefaultApps.qml` has
   them, and `default-apps.py` reads and changes them where every program looks (`mimeapps.list`, and `xdg-terminals.list` for the terminal).
 - `terminal.sh`: opens the chosen terminal, with a command inside if there is one. If it is not installed any more, foot or any other one.
