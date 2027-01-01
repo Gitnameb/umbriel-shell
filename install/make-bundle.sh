@@ -30,4 +30,6 @@ exec "$(dirname "$0")/shell/install.sh" "$@"
 END
 chmod +x "$folder/umbriel-edit/install.sh"
 tar -czf "$output" -C "$folder" --owner=0 --group=0 umbriel-edit
+# get.sh checks it.
+(cd "$(dirname "$output")" && sha256sum "$(basename "$output")" > "$(basename "$output").sha256")
 echo "$output"

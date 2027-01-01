@@ -3,19 +3,40 @@
 For a Debian 13 or testing just installed, without any desktop ("Debian desktop environment" and the like unchecked in its installer),
 or for one already in use. It needs an Internet connection, 2 GB of free space (4 to compile Umbriel) and an Intel or AMD graphics card with the free drivers.
 
+Log in as your user, not as root. There are three ways; the result is the same.
+
+**With git**, to see the code before running it:
+
     sudo apt install git
     git clone https://github.com/OWNER/REPOSITORY ~/shell
     ~/shell/install.sh
 
-Umbriel is downloaded from [its own repository](https://github.com/OWNER/umbriel), already compiled or to compile it there. Without git, the file of
-the releases has everything inside:
+**With one line.** It downloads the last release, checks that it arrived whole and runs its installer:
+
+    sudo apt install wget
+    sh -c "$(wget -qO- https://raw.githubusercontent.com/OWNER/REPOSITORY/main/get.sh)"
+
+**With the file** of the releases, `umbriel-edit-debian13.tar.gz`, which has everything inside:
 
     tar -xf umbriel-edit-debian13.tar.gz
     ./umbriel-edit/install.sh
 
+With git, Umbriel is downloaded from [its own repository](https://github.com/OWNER/umbriel), already compiled or to compile it there.
+
+### If something does not go
+
+| It says | Do this |
+|---|---|
+| `sudo: command not found`, or that you are not in the sudoers file | Debian has no `sudo` for you if you gave root a password when installing it. Use the one of root: `su - -c "apt install git"`. The installer does not need `sudo` either: it asks for that password. |
+| `Permission denied` on running `install.sh` | `sh ~/shell/install.sh`, or `chmod +x ~/shell/install.sh` and again. |
+| apt asks for the installation disc | Debian was installed without a mirror. Take the disc away from the list, `su - -c "sed -i '/cdrom:/d' /etc/apt/sources.list"`, and add a mirror, as [Debian explains](https://wiki.debian.org/SourcesList). |
+| `Unable to locate package git` | `sudo apt update`, and again. |
+| `Temporary failure resolving`, or it cannot download | There is no Internet: see it with `ping -c1 debian.org`. |
+| `~/shell` already exists | It is a previous one: to update, see below. |
+
 It is run as your user and asks for the password once: yours with `sudo`, or the one of root. When it ends, restart and log in.
 
-To update, `git -C ~/shell pull` and run it again, or run it from a newer file. Your configuration is kept.
+To update, `git -C ~/shell pull` and run it again, or use the same line or a newer file. Your configuration is kept.
 
 ## What it does
 
