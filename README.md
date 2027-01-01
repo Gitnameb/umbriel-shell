@@ -34,6 +34,12 @@ Or with one line:
     sudo apt install wget
     sh -c "$(wget -qO- https://raw.githubusercontent.com/Gitnameb/umbriel-shell/main/get.sh)"
 
+To choose the versions of Quickshell and WirePlumber, add one of these to `install.sh`, or after `sh` at the end of the one line:
+
+    ~/shell/install.sh --packages debian     # those of Debian, the most tested: these, if nothing is said
+    ~/shell/install.sh --packages release    # the last ones published; they are compiled, from 10 to 30 minutes more
+    ~/shell/install.sh --packages git-dev    # the code of today, still to be published; it may fail
+
 Then restart and log in. Tap Super to open the launcher; Super+Enter opens a terminal.
 
 [What it changes in the system, and what to do if something fails](install/README.md) · To remove it: `~/shell/uninstall.sh`
