@@ -10,7 +10,7 @@ Column {
     readonly property bool floats: chosen.opens === "floating" || (chosen.pinned ?? false)
     // An open one, to take its size.
     readonly property var openWindow: theirs.find(w => w.floating) ?? theirs[0] ?? null
-    readonly property var theirs: Umbriel.windows.filter(w => w.app_id === app && (title === "" || w.title === title))
+    readonly property var theirs: Umbriel.windows.filter(w => w.app_id === app && (title === "" || Umbriel.titles[w.id] === title))
     signal titleChosen(string title)
     signal removed()
     spacing: 10

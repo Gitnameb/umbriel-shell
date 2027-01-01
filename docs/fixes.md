@@ -2,6 +2,14 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## A title that changes made the shell work out all the windows
+
+2027-01-01 · `Umbriel.qml`, `Workspace.qml`, `WindowRulePage.qml`
+
+- **What.** With a terminal that shows something in progress in its title, the shell never rested: 3.5 % of a core with 10 changes a second.
+- **Why.** Umbriel tells all the windows again for each title, and the icons, their order and the pinned ones were worked out again each time.
+- **How.** If only titles changed, only the titles are updated, in `Umbriel.titles`. It is 1.8 % now.
+
 ## The private DNS still asked for the password after running the installer
 
 2026-12-31 · `install/modules/network.sh`

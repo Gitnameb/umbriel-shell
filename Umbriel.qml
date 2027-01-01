@@ -8,6 +8,9 @@ Singleton {
     id: root
 
     property var windows: []
+    // The title of each window, by its id. Some change it many times a second, as a terminal with something in progress, and all that depends on the
+    // windows would be worked out again: the titles of "windows" are up to date, but only this tells that they changed.
+    property var titles: ({})
     property var workspaces: []
     // Name of the screen that VirtualScreen.qml creates.
     readonly property string virtualOutput: "virtual-screen"
@@ -159,9 +162,19 @@ Singleton {
             root.isReady = connected;
         }
         parser: SplitParser {
+            property string lastUntitled: ""
             onRead: line => {
                 const message = JSON.parse(line);
                 if (message.event === "windows") {
+                    root.titles = Object.assign({}, ...message.data.map(w => ({ [w.id]: w.title })));
+                    const untitled = line.replace(/"title":"(?:[^"\\]|\\.)*"/g, "");
+                    if (untitled === lastUntitled) {
+                        for (const w of root.windows) {
+                            w.title = root.titles[w.id];
+                        }
+                        return;
+                    }
+                    lastUntitled = untitled;
                     const ids = message.data.map(v => v.id);
                     const known = root.opened.filter(id => ids.includes(id));
                     const covers = w => w.fullscreen || w.maximized || w.maximized_to_edges;

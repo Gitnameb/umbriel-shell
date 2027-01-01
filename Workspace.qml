@@ -166,7 +166,7 @@ Rectangle {
                 Tooltip {
                     anchorItem: icon
                     visible: area.containsMouse && !menu.visible
-                    text: icon.isClosed ? icon.app?.name ?? "" : icon.windowInfo.title || icon.appId
+                    text: icon.isClosed ? icon.app?.name ?? "" : Umbriel.titles[icon.modelData] || icon.appId
                     detail: !icon.sound ? "" : AppSounds.isMuted(icon.sound) ? Translations.t.muted
                         : `${Translations.t.volume}: ${Math.round(AppSounds.volume(icon.sound) * 100)}%`
                 }
