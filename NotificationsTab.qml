@@ -186,7 +186,7 @@ Item {
                 Caption { visible: Tasks.keys.length > 0 && root.rows.length > 0; text: Translations.t.tasksBefore; topPadding: 6 }
             }
             model: ScriptModel { values: root.rows; objectProp: "row" }
-            delegate: Rectangle {
+            delegate: Item {
                 id: entry
                 required property var modelData
                 required property int index
@@ -201,106 +201,114 @@ Item {
                 readonly property bool isOpen: root.expanded.includes(modelData.key)
                 readonly property color ink: isChosen ? Theme.background : Theme.text
                 readonly property color quietInk: isChosen ? Qt.alpha(Theme.background, 0.75) : Theme.mutedText
+                // Each application is a card of its own, and only what is inside a group is joined to it.
+                readonly property real gap: !isInside && index > 0 ? 6 : 0
                 width: ListView.view.width
-                height: isInside ? 36 : 62
-                topLeftRadius: index === 0 ? 14 : 4
-                topRightRadius: topLeftRadius
-                bottomLeftRadius: index === list.count - 1 ? 14 : 4
-                bottomRightRadius: bottomLeftRadius
-                color: isChosen ? Theme.accent : area.containsMouse || toggle.containsMouse ? Theme.highlight : Theme.surface
+                height: gap + card.height
+                Rectangle {
+                    id: card
+                    y: entry.gap
+                    width: parent.width
+                    height: entry.isInside ? 36 : 62
+                    topLeftRadius: entry.isInside ? 4 : 14
+                    topRightRadius: topLeftRadius
+                    bottomLeftRadius: root.rows[entry.index + 1]?.key === entry.modelData.key ? 4 : 14
+                    bottomRightRadius: bottomLeftRadius
+                    color: entry.isChosen ? Theme.accent : area.containsMouse || toggle.containsMouse ? Theme.highlight : Theme.surface
 
-                MouseArea {
-                    id: area
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    onClicked: event => {
-                        if (event.button === Qt.RightButton) {
-                            root.remove(entry.isInside ? [entry.notification] : entry.group);
-                        } else {
-                            root.press(entry.modelData);
+                    MouseArea {
+                        id: area
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: event => {
+                            if (event.button === Qt.RightButton) {
+                                root.remove(entry.isInside ? [entry.notification] : entry.group);
+                            } else {
+                                root.press(entry.modelData);
+                            }
+                        }
+                        onDoubleClicked: event => {
+                            if (event.button === Qt.LeftButton && (entry.isInside || entry.group.length === 1)) {
+                                root.open(entry.notification);
+                            }
                         }
                     }
-                    onDoubleClicked: event => {
-                        if (event.button === Qt.LeftButton && (entry.isInside || entry.group.length === 1)) {
-                            root.open(entry.notification);
-                        }
+                    NotificationPicture {
+                        id: picture
+                        // Smaller inside a group, and centered with that of the application.
+                        x: entry.isInside ? 17 : 12
+                        width: entry.isInside ? 22 : 32
+                        height: width
+                        anchors.verticalCenter: parent.verticalCenter
+                        glyph: entry.notification ? Notifications.glyph(entry.notification) : ""
+                        source: !entry.notification ? "" : entry.isInside ? Notifications.pictureOf(entry.notification) : Notifications.groupPicture(entry.notification)
                     }
-                }
-                NotificationPicture {
-                    id: picture
-                    // Smaller inside a group, and centered with that of the application.
-                    x: entry.isInside ? 17 : 12
-                    width: entry.isInside ? 22 : 32
-                    height: width
-                    anchors.verticalCenter: parent.verticalCenter
-                    glyph: entry.notification ? Notifications.glyph(entry.notification) : ""
-                    source: !entry.notification ? "" : entry.isInside ? Notifications.pictureOf(entry.notification) : Notifications.groupPicture(entry.notification)
-                }
-                Column {
-                    visible: !entry.isInside
-                    x: picture.visible ? 56 : 16
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - x - 14
-                    spacing: 1
+                    Column {
+                        visible: !entry.isInside
+                        x: picture.visible ? 56 : 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - x - 14
+                        spacing: 1
+                        Label {
+                            width: parent.width - (counter.visible ? 44 : 0)
+                            text: entry.notification ? Notifications.groupHeader(entry.notification) : ""
+                            color: entry.quietInk
+                            font.pixelSize: 11
+                        }
+                        Label { width: parent.width; text: entry.title; color: entry.ink; font.weight: Font.Medium }
+                        Label { visible: text !== ""; width: parent.width; text: entry.body; color: entry.quietInk; font.pixelSize: 11 }
+                    }
+                    // Inside a group, a single line.
                     Label {
-                        width: parent.width - (counter.visible ? 44 : 0)
-                        text: entry.notification ? Notifications.groupHeader(entry.notification) : ""
+                        id: summary
+                        visible: entry.isInside
+                        // Under the texts of its group.
+                        x: 56
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, arrivedAt.x - x - 8)
+                        text: entry.title
+                        color: entry.ink
+                        font.weight: Font.Medium
+                    }
+                    Label {
+                        visible: entry.isInside
+                        x: summary.x + summary.width + 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.max(0, arrivedAt.x - x - 8)
+                        text: entry.body
+                        color: entry.quietInk
+                    }
+                    Label {
+                        id: arrivedAt
+                        visible: entry.isInside
+                        anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                        text: entry.notification ? Notifications.time(entry.notification) : ""
                         color: entry.quietInk
                         font.pixelSize: 11
                     }
-                    Label { width: parent.width; text: entry.title; color: entry.ink; font.weight: Font.Medium }
-                    Label { visible: text !== ""; width: parent.width; text: entry.body; color: entry.quietInk; font.pixelSize: 11 }
-                }
-                // Inside a group, a single line.
-                Label {
-                    id: summary
-                    visible: entry.isInside
-                    // Under the texts of its group.
-                    x: 56
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(implicitWidth, arrivedAt.x - x - 8)
-                    text: entry.title
-                    color: entry.ink
-                    font.weight: Font.Medium
-                }
-                Label {
-                    visible: entry.isInside
-                    x: summary.x + summary.width + 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.max(0, arrivedAt.x - x - 8)
-                    text: entry.body
-                    color: entry.quietInk
-                }
-                Label {
-                    id: arrivedAt
-                    visible: entry.isInside
-                    anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                    text: entry.notification ? Notifications.time(entry.notification) : ""
-                    color: entry.quietInk
-                    font.pixelSize: 11
-                }
-                // How many there are. Pressing it opens the group without choosing it.
-                Rectangle {
-                    id: counter
-                    visible: !entry.isInside && entry.group.length > 1
-                    anchors { right: parent.right; top: parent.top; margins: 9 }
-                    width: counterRow.implicitWidth + 12
-                    height: 20
-                    radius: 10
-                    color: entry.isChosen ? Theme.background : Theme.highlight
-                    Row {
-                        id: counterRow
-                        anchors.centerIn: parent
-                        spacing: 2
-                        Label { anchors.verticalCenter: parent.verticalCenter; text: entry.group.length; color: entry.isChosen ? Theme.accent : Theme.text; font { pixelSize: 11; weight: Font.DemiBold } }
-                        Glyph { anchors.verticalCenter: parent.verticalCenter; size: 13; name: entry.isOpen ? "chevron-up" : "chevron-down"; color: entry.isChosen ? Theme.accent : Theme.text }
-                    }
-                    MouseArea {
-                        id: toggle
-                        anchors { fill: parent; margins: -6 }
-                        hoverEnabled: true
-                        onClicked: root.setExpanded(entry.modelData.key, !entry.isOpen)
+                    // How many there are. Pressing it opens the group without choosing it.
+                    Rectangle {
+                        id: counter
+                        visible: !entry.isInside && entry.group.length > 1
+                        anchors { right: parent.right; top: parent.top; margins: 9 }
+                        width: counterRow.implicitWidth + 12
+                        height: 20
+                        radius: 10
+                        color: entry.isChosen ? Theme.background : Theme.highlight
+                        Row {
+                            id: counterRow
+                            anchors.centerIn: parent
+                            spacing: 2
+                            Label { anchors.verticalCenter: parent.verticalCenter; text: entry.group.length; color: entry.isChosen ? Theme.accent : Theme.text; font { pixelSize: 11; weight: Font.DemiBold } }
+                            Glyph { anchors.verticalCenter: parent.verticalCenter; size: 13; name: entry.isOpen ? "chevron-up" : "chevron-down"; color: entry.isChosen ? Theme.accent : Theme.text }
+                        }
+                        MouseArea {
+                            id: toggle
+                            anchors { fill: parent; margins: -6 }
+                            hoverEnabled: true
+                            onClicked: root.setExpanded(entry.modelData.key, !entry.isOpen)
+                        }
                     }
                 }
             }
@@ -312,27 +320,35 @@ Item {
         // One page on its own, chosen inside the group of its browser, is told apart from the rest of them.
         readonly property bool isSite: Settings.groupsSites || (root.current?.id ?? 0) !== 0
         readonly property string app: !root.shown[0] ? "" : isSite && Notifications.siteOf(root.shown[0]) || Notifications.appKey(root.shown[0])
+        readonly property string owner: root.shown[0] ? Notifications.appKey(root.shown[0]) : ""
+        readonly property string mode: !root.shown[0] ? "" : app === owner ? Notifications.modeOf(app) : Notifications.modeFor(root.shown[0])
         visible: root.shown.length > 0
         x: root.splitAt + 10
         width: parent.width - x
         height: parent.height
         Title { x: 8; width: modes.x - 16; text: !root.shown[0] ? "" : (detail.isSite ? Notifications.nameOf(root.shown[0]) : root.shown[0].appName) || Translations.t.notifications }
         // How that application tells things from now on.
-        Row {
+        Rectangle {
             id: modes
             visible: detail.app !== ""
-            anchors { right: removeButton.left; rightMargin: 2 }
-            spacing: 2
-            Repeater {
-                model: Notifications.modes
-                HeaderButton {
-                    required property var modelData
-                    glyph: modelData.glyph
-                    isChosen: Notifications.modeOf(detail.app) === modelData.value
-                    tint: isChosen ? Theme.background : Theme.mutedText
-                    hint: modelData.name
-                    hintDetail: modelData.about
-                    onClicked: Notifications.setMode(detail.app, modelData.value)
+            anchors { right: removeButton.left; rightMargin: 6 }
+            width: modeRow.width
+            height: modeRow.height
+            radius: height / 2
+            color: Theme.highlight
+            Row {
+                id: modeRow
+                Repeater {
+                    model: Notifications.modes
+                    HeaderButton {
+                        required property var modelData
+                        glyph: modelData.glyph
+                        isChosen: detail.mode === modelData.value
+                        tint: isChosen ? Theme.background : Theme.mutedText
+                        hint: modelData.name
+                        hintDetail: modelData.about
+                        onClicked: Notifications.setMode(detail.app, modelData.value, detail.app === detail.owner ? "" : Notifications.modeOf(detail.owner))
+                    }
                 }
             }
         }

@@ -97,12 +97,13 @@ Singleton {
     }
     // A page can have its own, other than that of its browser.
     function modeFor(notification) {
-        return modeOf(siteOf(notification)) || modeOf(appKey(notification));
+        return Settings.notificationModes[siteOf(notification)] ?? modeOf(appKey(notification));
     }
-    function setMode(key, mode) {
+    // Only what differs is kept: from the usual, or from the browser for a page.
+    function setMode(key, mode, usual = "") {
         const all = Object.assign({}, Settings.notificationModes);
         delete all[key];
-        if (mode !== "") {
+        if (mode !== usual) {
             all[key] = mode;
         }
         Settings.notificationModes = all;
