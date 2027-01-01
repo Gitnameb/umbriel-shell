@@ -27,7 +27,7 @@ With git, Umbriel is downloaded from [its own repository](https://github.com/OWN
 
 | It says | Do this |
 |---|---|
-| `sudo: command not found`, or that you are not in the sudoers file | Debian has no `sudo` for you if you gave root a password when installing it. Use the one of root: `su - -c "apt install git"`. The installer does not need `sudo` either: it asks for that password. |
+| `sudo: command not found`, or that you are not in the sudoers file | Debian has no `sudo` for you if you gave root a password when installing it. To have it: `su - -c "apt install sudo && adduser $USER sudo"`, with the password of root; then log out and in again. The installer also works without it. |
 | `Permission denied` on running `install.sh` | `sh ~/shell/install.sh`, or `chmod +x ~/shell/install.sh` and again. |
 | apt asks for the installation disc | Debian was installed without a mirror. Take the disc away from the list, `su - -c "sed -i '/cdrom:/d' /etc/apt/sources.list"`, and add a mirror, as [Debian explains](https://wiki.debian.org/SourcesList). |
 | `Unable to locate package git` | `sudo apt update`, and again. |
