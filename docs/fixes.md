@@ -2,6 +2,15 @@
 
 What went wrong, why, and how it was solved, newest first. For whoever touches the same thing later.
 
+## The installer could lose the names of the Internet halfway
+
+2026-12-31 · `install/modules/packages.sh`
+
+- **What.** On a Debian just installed, the downloads failed from the second group of packages on: "Temporary failure resolving".
+- **Why.** NetworkManager starts as soon as it is installed. Without a network of its own, it writes an empty `/etc/resolv.conf` over the one of the
+  network that there was. Sometimes the other one wrote it again in time, so it did not always fail.
+- **How.** Until the computer restarts, NetworkManager is told to leave the names alone, in `/run`, which is gone by itself. Then it takes the network over.
+
 ## Resolutions of another shape were stretched
 
 2026-12-31 · Umbriel Edit, `src/output/scaling_mode.cpp`

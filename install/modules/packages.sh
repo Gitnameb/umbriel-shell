@@ -92,6 +92,14 @@ set -- "$@" python3 python3-gi libglib2.0-bin gsettings-desktop-schemas libnotif
     fonts-inter-variable fonts-noto-color-emoji breeze-icon-theme adwaita-icon-theme librsvg2-common
 # Trash, network folders and phones in the file manager
 set -- "$@" gvfs gvfs-backends
+# NetworkManager starts as soon as it is installed and, without any network of its own yet, would empty the list of name servers: the rest could not
+# be downloaded. This is gone when the computer starts again, which is when it takes the network over.
+if ! systemctl is-active --quiet NetworkManager; then
+    put /run/NetworkManager/conf.d/umbriel-edit-install.conf <<'END'
+[main]
+dns=none
+END
+fi
 apt_install "$@"
 # Those that Debian 13 has too old, or does not have.
 apt_new quickshell xdg-desktop-portal-umbriel
