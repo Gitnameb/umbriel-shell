@@ -16,10 +16,10 @@ ShellButton {
         visible: root.hasRing
         property real shown: Tasks.progress
         Behavior on shown { NumberAnimation { duration: 300 } }
-        x: root.padding + 9 - width / 2
+        x: root.padding + root.iconSize / 2 - width / 2
         anchors.verticalCenter: parent.verticalCenter
-        width: 26
-        height: 26
+        width: root.iconSize + 8
+        height: width
         preferredRendererType: Shape.CurveRenderer
         component Arc: ShapePath {
             id: arc
@@ -27,7 +27,7 @@ ShellButton {
             strokeWidth: 2
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
-            PathAngleArc { centerX: 13; centerY: 13; radiusX: 12; radiusY: 12; startAngle: -90; sweepAngle: 360 * arc.part }
+            PathAngleArc { centerX: ring.width / 2; centerY: centerX; radiusX: centerX - 1; radiusY: radiusX; startAngle: -90; sweepAngle: 360 * arc.part }
         }
         Arc { strokeColor: Qt.alpha(Theme.text, 0.25) }
         Arc { strokeColor: Theme.accent; part: Math.max(0.02, ring.shown) }
@@ -37,8 +37,8 @@ ShellButton {
         visible: Notifications.unseen > 0
         anchors { right: parent.right; top: parent.top; rightMargin: -2; topMargin: 2 }
         width: Math.max(height, number.implicitWidth + 6)
-        height: 13
-        radius: 6.5
+        height: 14
+        radius: 7
         color: Theme.accent
         Text {
             id: number

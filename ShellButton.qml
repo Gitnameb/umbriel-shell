@@ -63,6 +63,7 @@ Rectangle {
             visible: root.glyph !== ""
             anchors.verticalCenter: parent.verticalCenter
             name: root.glyph
+            size: root.iconSize
             color: root.textColor
             scale: root.iconScale
         }

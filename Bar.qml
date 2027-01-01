@@ -247,9 +247,11 @@ PanelWindow {
                 id: rightSide
                 anchors { right: parent.right; rightMargin: panel.edge; verticalCenter: parent.verticalCenter }
                 spacing: panel.gap
+                // Each one centered: they are not all as tall.
                 // System tray: background applications, grouped like the windows of a workspace.
                 Rectangle {
                     visible: SystemTray.items.values.length > 0
+                    anchors.verticalCenter: parent.verticalCenter
                     implicitWidth: trayRow.implicitWidth + 8
                     implicitHeight: 28
                     radius: Theme.radius
@@ -282,22 +284,23 @@ PanelWindow {
                         }
                     }
                 }
-                HardwareButton { shown: bar.shown && !bar.screensAreOff }
-                NetworkButton { }
-                SoundButton { }
-                BatteryButton { }
-                // What comes and goes, together.
+                HardwareButton { anchors.verticalCenter: parent.verticalCenter; shown: bar.shown && !bar.screensAreOff }
+                NetworkButton { anchors.verticalCenter: parent.verticalCenter }
+                SoundButton { anchors.verticalCenter: parent.verticalCenter }
+                BatteryButton { anchors.verticalCenter: parent.verticalCenter }
+                // What comes and goes, together. As tall as the launcher button, at the other end.
                 Rectangle {
-                    implicitWidth: newsRow.implicitWidth + 8
-                    implicitHeight: 28
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitWidth: newsRow.implicitWidth + 4
+                    implicitHeight: 34
                     radius: Theme.radius
                     color: "transparent"
                     Row {
                         id: newsRow
                         anchors.centerIn: parent
                         // As close as the icons that share a button.
-                        DisksButton { padding: 4 }
-                        NotificationButton { padding: 4; onClicked: bar.launcherRequested("notifications") }
+                        DisksButton { height: 30; padding: 4; iconSize: 22 }
+                        NotificationButton { height: 30; padding: 4; iconSize: 22; onClicked: bar.launcherRequested("notifications") }
                     }
                 }
             }
