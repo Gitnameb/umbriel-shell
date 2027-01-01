@@ -1,4 +1,5 @@
 pragma Singleton
+import QtQuick
 import Quickshell
 
 // Tracks the open menu. Umbriel closes a menu on a click in another application, but not on a click in the wallpaper or
@@ -10,6 +11,8 @@ Singleton {
     signal pageRequested(string page)
     // Or for one of the settings.
     signal settingsRequested(string page)
+    // Or for what an application is allowed to do.
+    signal appRequested(string key)
     // Or for the rules of a window.
     signal rulesRequested(var windowInfo)
 
@@ -21,6 +24,10 @@ Singleton {
         close();
         settingsRequested(page);
     }
+    function openApp(key) {
+        close();
+        appRequested(key);
+    }
     function openRules(windowInfo) {
         close();
         rulesRequested(windowInfo);
@@ -30,6 +37,23 @@ Singleton {
         if (open) {
             open.visible = false;
         }
+    }
+    // For buttons with several icons: the second click on the same one closes the menu, and another one changes what it shows.
+    function togglePart(menu, wasShown) {
+        if (justClosed !== menu) {
+            menu.visible = true;
+        } else if (!wasShown) {
+            reopening.menu = menu;
+            reopening.restart();
+        }
+        justClosed = null;
+    }
+    // A menu that opens at the very moment it closes loses its blur.
+    Timer {
+        id: reopening
+        property var menu: null
+        interval: 50
+        onTriggered: menu.visible = true
     }
     // For buttons: the second click closes the menu, and the press already did.
     function toggle(menu) {

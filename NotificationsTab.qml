@@ -319,38 +319,17 @@ Item {
         id: detail
         // One page on its own, chosen inside the group of its browser, is told apart from the rest of them.
         readonly property bool isSite: Settings.groupsSites || (root.current?.id ?? 0) !== 0
-        readonly property string app: !root.shown[0] ? "" : isSite && Notifications.siteOf(root.shown[0]) || Notifications.appKey(root.shown[0])
-        readonly property string owner: root.shown[0] ? Notifications.appKey(root.shown[0]) : ""
-        readonly property string mode: !root.shown[0] ? "" : app === owner ? Notifications.modeOf(app) : Notifications.modeFor(root.shown[0])
         visible: root.shown.length > 0
         x: root.splitAt + 10
         width: parent.width - x
         height: parent.height
-        Title { x: 8; width: modes.x - 16; text: !root.shown[0] ? "" : (detail.isSite ? Notifications.nameOf(root.shown[0]) : root.shown[0].appName) || Translations.t.notifications }
-        // How that application tells things from now on.
-        Rectangle {
-            id: modes
-            visible: detail.app !== ""
-            anchors { right: removeButton.left; rightMargin: 6 }
-            width: modeRow.width
-            height: modeRow.height
-            radius: height / 2
-            color: Theme.highlight
-            Row {
-                id: modeRow
-                Repeater {
-                    model: Notifications.modes
-                    HeaderButton {
-                        required property var modelData
-                        glyph: modelData.glyph
-                        isChosen: detail.mode === modelData.value
-                        tint: isChosen ? Theme.background : Theme.mutedText
-                        hint: modelData.name
-                        hintDetail: modelData.about
-                        onClicked: Notifications.setMode(detail.app, modelData.value, detail.app === detail.owner ? "" : Notifications.modeOf(detail.owner))
-                    }
-                }
-            }
+        Title { x: 8; width: options.x - 16; text: !root.shown[0] ? "" : (detail.isSite ? Notifications.nameOf(root.shown[0]) : root.shown[0].appName) || Translations.t.notifications }
+        HeaderButton {
+            id: options
+            anchors { right: removeButton.left; rightMargin: 2 }
+            glyph: "gear"
+            hint: Translations.t.appOptions
+            onClicked: Menus.openApp(Notifications.appKey(root.shown[0]))
         }
         HeaderButton {
             id: removeButton

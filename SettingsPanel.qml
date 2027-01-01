@@ -56,7 +56,7 @@ FocusScope {
         weather: { title: Translations.t.weather.name },
         pinnedApps: { title: Translations.t.pinnedApps, parent: "workspaces" },
         pinnedApp: { title: PinnedApps.name(PinnedApps.find(pinnedKey)), parent: "pinnedApps" },
-        windowRule: { title: Apps.ofWindow(ruleApp)?.name ?? (ruleApp || ruleTitle), parent: "windowRules" },
+        windowRule: { title: Apps.ofWindow(ruleApp)?.name ?? (ruleApp || ruleTitle), parent: rulesAreOfApp ? "app" : "windowRules" },
         screen: { title: Translations.t.screen, keys: Screens.keys },
         resolution: { title: Translations.t.resolution, parent: "screen" },
         refreshRate: { title: Translations.t.refreshRate, parent: "screen" },
@@ -88,6 +88,8 @@ FocusScope {
         autostart: { title: Translations.t.autostart.name },
         autostartApp: { title: Autostart.find(autostartId)?.name ?? "", parent: "autostart" },
         autostartAdd: { title: Translations.t.autostart.add, parent: "autostart" },
+        apps: { title: Translations.t.applications },
+        app: { title: Translations.t.applications, parent: "apps" },
         defaultApps: { title: Translations.t.defaultApps },
         defaultApp: { title: Translations.t.defaultKinds[appKind] ?? "", parent: "defaultApps" },
         about: { title: Translations.t.about }
@@ -110,6 +112,7 @@ FocusScope {
             { name: "mouse", glyph: "mouse", about: Translations.t.mouseSection },
             { name: "keyboard", glyph: "keyboard", about: Translations.t.keyboardSection },
             { name: "disks", glyph: "disk", about: Translations.t.disks.section },
+            { name: "apps", glyph: "apps", about: Translations.t.apps.section },
             { name: "defaultApps", glyph: "open", about: Translations.t.defaultAppsSection },
             { name: "autostart", glyph: "play", about: Translations.t.autostart.section },
             { name: "startup", glyph: "power", about: Translations.t.startup },
@@ -123,11 +126,20 @@ FocusScope {
     property string ruleTitle: ""
     // The title to choose; empty without a window to take it from.
     property string titleToChoose: ""
-    function openRules(app, title, windowTitle) {
+    // They were opened from the page of the application, to go back to it.
+    property bool rulesAreOfApp: false
+    function openRules(app, title, windowTitle, areOfApp = false) {
+        rulesAreOfApp = areOfApp;
         ruleApp = app;
         ruleTitle = title;
         titleToChoose = windowTitle;
         openPage("windowRule");
+    }
+    // The one of the page "app".
+    property string appKey: ""
+    function openApp(key) {
+        appKey = key;
+        openPage("app");
     }
     // The one of the page "defaultApp".
     property string appKind: ""
@@ -325,7 +337,9 @@ FocusScope {
         Page { name: "updatePackages"; UpdatePackagesPage {} }
         Page { name: "autostartApp"; AutostartAppPage { entryId: root.autostartId; onRemoved: root.back() } }
         Page { name: "autostartAdd"; height: scroll.maxHeight; AutostartSearch { onChosen: root.back() } }
-        Page { name: "notifications"; NotificationsPage {} }
+        Page { name: "notifications"; NotificationsPage { onAppsRequested: root.openPage("apps") } }
+        Page { name: "apps"; height: scroll.maxHeight; AppsPage { lastKey: root.appKey; onChosen: key => root.openApp(key) } }
+        Page { name: "app"; AppPage { appKey: root.appKey; onLeaving: root.leaving(); onRulesRequested: id => root.openRules(id, "", "", true) } }
         Page { name: "googleCalendar"; GoogleCalendarPage { onLeaving: root.leaving() } }
         Page { name: "weather"; WeatherSettings {} }
         Page {

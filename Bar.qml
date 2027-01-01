@@ -189,6 +189,7 @@ PanelWindow {
                 // Next to the workspaces, as it is the mode of the one on screen.
                 ShellButton {
                     id: layoutButton
+                    grows: true
                     anchors.verticalCenter: parent.verticalCenter
                     glyph: bar.current?.layout ?? ""
                     Tooltip {
@@ -252,10 +253,14 @@ PanelWindow {
                 // Each one centered: they are not all as tall.
                 // System tray: background applications, grouped like the windows of a workspace.
                 Rectangle {
+                    id: tray
+                    readonly property bool isGrown: trayHover.hovered
+                    HoverHandler { id: trayHover }
+                    Behavior on implicitHeight { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                     visible: SystemTray.items.values.length > 0
                     anchors.verticalCenter: parent.verticalCenter
                     implicitWidth: trayRow.implicitWidth + 8
-                    implicitHeight: 28
+                    implicitHeight: isGrown ? 34 : 28
                     radius: Theme.radius
                     color: Theme.tray
                     Row {
@@ -268,6 +273,7 @@ PanelWindow {
                                 anchors.verticalCenter: parent?.verticalCenter
                                 required property var modelData
                                 padding: 4
+                                growth: tray.isGrown ? 1.15 : 1
                                 color: hovered ? Qt.lighter(Theme.tray, 1.4) : "transparent"
                                 icon: Icons.ofTray(modelData.icon)
                                 active: trayMenu.visible
@@ -301,8 +307,8 @@ PanelWindow {
                         id: newsRow
                         anchors.centerIn: parent
                         // As close as the icons that share a button.
-                        DisksButton { height: 30; padding: 4; iconSize: 22 }
-                        NotificationButton { height: 30; padding: 4; iconSize: 22; onClicked: bar.launcherRequested("notifications") }
+                        DisksButton { grows: true; height: 30; padding: 4; iconSize: 22 }
+                        NotificationButton { grows: true; height: 30; padding: 4; iconSize: 22; onClicked: bar.launcherRequested("notifications") }
                     }
                 }
             }

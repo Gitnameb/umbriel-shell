@@ -53,20 +53,38 @@ ShellButton {
         return connected;
     }
     active: menu.visible
-    onClicked: Menus.toggle(menu)
+    isSplit: true
+    grows: true
+    property string shownPart: ""
+    activePart: page !== "" && page === pageOf(shownPart) ? shownPart : ""
+    function pageOf(name) {
+        return name.startsWith("wifi") ? "wifi" : ({ ethernet: "cable", "phone-cable": "usb", bluetooth: "bluetooth" })[name] ?? "";
+    }
+    // Each icon opens its page, and those without one, the list.
+    onPartClicked: name => {
+        if (name === "hotspot") {
+            Menus.openPage("hotspot");
+            return;
+        }
+        Menus.togglePart(menu, shownPart === name);
+        shownPart = name;
+        page = pageOf(name);
+    }
 
     Tooltip {
         anchorItem: root
         visible: root.hovered && !menu.visible
-        text: [
-            Airplane.isOn ? Translations.t.airplaneMode : root.isConnected ? Internet.text : Translations.t.notConnected,
-            root.hasCable ? `${Translations.t.cable}: ${root.cableStatus}` : "",
-            Wired.hasPhone ? `${Translations.t.usbInternet}: ${root.phoneStatus}` : "",
-            Mobile.isOn ? `${Translations.t.mobileNetwork}: ${Mobile.isConnected ? Mobile.status : Translations.t.onUnused}` : "",
-            Hotspot.isOn ? `${Translations.t.hotspot}: ${Hotspot.isUnused ? Translations.t.onUnused : root.hotspotStatus}` : Wifi.network ? `Wi-Fi: ${Wifi.network.name}`
-                : root.isIdleWifi ? `Wi-Fi: ${Translations.t.onUnused}` : "",
-            root.isIdleBluetooth ? `Bluetooth: ${Translations.t.onUnused}` : BluetoothDevices.isOn ? `Bluetooth: ${root.bluetoothStatus}` : ""
-        ].filter(text => text).join(" · ")
+        text: {
+            const name = root.partUnder?.name ?? "";
+            const isUnused = (name === "hotspot" && Hotspot.isUnused) || (root.pageOf(name) === "wifi" && root.isIdleWifi) || (name === "bluetooth" && root.isIdleBluetooth)
+                || (name === "mobile" && !Mobile.isConnected);
+            const [title, status] = ({
+                airplane: [Translations.t.airplaneMode], ethernet: [Translations.t.cable, root.cableStatus], "phone-cable": [Translations.t.usbInternet, root.phoneStatus],
+                mobile: [Translations.t.mobileNetwork, Mobile.status], hotspot: [Translations.t.hotspot, root.hotspotStatus], bluetooth: ["Bluetooth", root.bluetoothStatus]
+            })[name] ?? (root.pageOf(name) === "wifi" ? ["Wi-Fi", root.wifiStatus] : [Translations.t.notConnected]);
+            const isInternet = root.isConnected && ["ethernet", "phone-cable", "mobile", "wifi"].includes(root.pageOf(name) === "wifi" ? "wifi" : name) && !isUnused;
+            return [status ? `${title}: ${isUnused ? Translations.t.onUnused : status}` : title, isInternet ? Internet.text : ""].filter(text => text).join(" · ");
+        }
     }
     BarMenu {
         id: menu
@@ -74,6 +92,7 @@ ShellButton {
         onVisibleChanged: {
             if (visible) {
                 Mobile.refresh();
+            } else {
                 root.page = "";
             }
         }

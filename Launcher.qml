@@ -71,6 +71,10 @@ PanelWindow {
             root.show("settings");
             settings.openPage(page);
         }
+        function onAppRequested(key) {
+            root.show("settings");
+            settings.openApp(key);
+        }
         function onRulesRequested(windowInfo) {
             root.show("settings");
             settings.openRules(windowInfo.app_id, WindowRules.titleFor(windowInfo), windowInfo.title);

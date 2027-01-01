@@ -18,9 +18,10 @@ Rectangle {
         .map(id => ({ id, app: Apps.ofWindow(id) }))
 
     // The one on screen stands out: as tall as the launcher button and the clock, with room for larger icons.
-    readonly property int size: info.active ? 34 : 28
+    readonly property int size: info.active || mouse.containsMouse ? 34 : 28
     readonly property int iconSize: 22
-    implicitWidth: Math.max(size, row.implicitWidth + 10)
+    // Not wider while it is only pointed at, or the rest would move aside.
+    implicitWidth: Math.max(info.active ? 34 : 28, row.implicitWidth + 10)
     implicitHeight: size
     Behavior on implicitHeight { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
     radius: Theme.radius
@@ -54,6 +55,8 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: root.info.name ?? ""
             color: root.info.active ? Theme.accentText : root.info.occupied ? Theme.text : Theme.mutedText
+            scale: mouse.containsMouse && !root.info.active ? 1.15 : 1
+            Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
             font { family: Theme.fontFamily; pixelSize: Theme.fontSize + (root.info.active ? 3 : 0); weight: root.info.active ? Font.DemiBold : Font.Normal }
         }
         Repeater {

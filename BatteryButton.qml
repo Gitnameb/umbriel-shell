@@ -4,6 +4,7 @@ import QtQuick
 ShellButton {
     id: root
     visible: Battery.available
+    grows: true
     implicitWidth: content.implicitWidth + 2 * padding
     active: menu.visible
     buttons: Battery.preview ? Qt.LeftButton | Qt.MiddleButton : Qt.LeftButton
@@ -21,6 +22,7 @@ ShellButton {
         id: content
         anchors.centerIn: parent
         spacing: 7
+        scale: root.growth
         BatteryIcon { anchors.verticalCenter: parent.verticalCenter }
         Text {
             visible: Settings.showBatteryLevel

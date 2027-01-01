@@ -86,6 +86,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
   change one by its key. To add another one, use one of them in a page and list its key in `SettingsPanel.qml`.
 - `Apps.qml`: which application a window belongs to. `AppMenu.qml` is the menu of each one in the launcher, and
   `app-location.sh` shows where it is installed.
+- `AppsPage.qml`, `AppPage.qml`: every application, and what each one is allowed to do. `app-permissions.py` reads and changes what those from Flatpak can reach.
 - `WindowRules.qml`: window rules added to those of Umbriel, for the title bar, the opacity and each window; `WindowRulesPage.qml` and
   `WindowRulePage.qml` choose the latter, with `ChoiceRow.qml`. After changing the window rules of the configuration, restart the shell.
 - `Appearance.qml`, `AppearancePage.qml`, `ThemePage.qml`, `ColorSwatch.qml`, `ColorPicker.qml`: light or dark theme, accent color, also taken from the wallpaper and passed on to
@@ -175,7 +176,7 @@ The wallpaper can also be changed from the settings or with `qs -p ~/shell ipc c
 - `Shortcuts.qml`: the keyboard shortcuts of its configuration, shown next to what does the same.
 - `TrayMenu.qml`: menu of a program in the tray, with the options that it gives.
 - `BarMenu.qml`, `MenuPanel.qml`, `Menus.qml`, `Tooltip.qml`: menus and hover text next to the bar, which can be at the bottom or at the top.
-- `ShellButton.qml`, `IconButton.qml`, `ToggleSwitch.qml`, `KeyNav.qml`: common controls and keyboard navigation.
+- `ShellButton.qml`, `IconButton.qml`, `ToggleSwitch.qml`, `KeyNav.qml`: common controls and keyboard navigation. With `isSplit`, each icon of a `ShellButton` is pressed on its own.
 - `SmoothWheel.qml`: the wheel of the mouse. Every list that scrolls has one, or a click just after the wheel would be lost.
 - `ScreenKeyboard.qml`, `ScreenKeyboardPanel.qml`, `ScreenKeyboardKeys.qml`, `ScreenKeyboardKey.qml`, `ScreenKeyboardBar.qml`, `ScreenKeyboardClipboard.qml`, `ScreenKeyboardOptions.qml`: on-screen keyboard, with the letters
   of the layout in use. `screen-keyboard.py` presses its keys (needs `python3` and `libxkbcommon0`). It opens from the keyboard tile or

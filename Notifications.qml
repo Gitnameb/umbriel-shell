@@ -82,7 +82,7 @@ Singleton {
         return [groupName(notification), Settings.groupsSites ? "" : siteName(notification), time(notification)].filter(t => t).join(" · ");
     }
     function appKey(notification) {
-        return notification.desktopEntry || notification.appName;
+        return appOf(notification)?.id || notification.desktopEntry || notification.appName;
     }
     function groupKey(notification) {
         return Settings.groupsSites && siteOf(notification) || appKey(notification);
@@ -92,14 +92,21 @@ Singleton {
         const isSite = siteOf(notification) !== "";
         return notification.actions.filter(a => a.identifier !== "default" && !(isSite && a.identifier === "settings"));
     }
+    // Settings.notificationModes has the key of each application, and "site:" with the address of each page.
     function modeOf(key) {
         return Settings.notificationModes[key] ?? "";
     }
-    // A page can have its own, other than that of its browser.
-    function modeFor(notification) {
-        return Settings.notificationModes[siteOf(notification)] ?? modeOf(appKey(notification));
+    function modeName(key) {
+        return modes.find(m => m.value === modeOf(key)).name;
     }
-    // Only what differs is kept: from the usual, or from the browser for a page.
+    // That of its browser, unless it has its own.
+    function modeOfSite(site, browser) {
+        return Settings.notificationModes[`site:${site}`] ?? modeOf(browser);
+    }
+    function modeFor(notification) {
+        return modeOfSite(siteOf(notification), appKey(notification));
+    }
+    // Only what differs from the usual is kept.
     function setMode(key, mode, usual = "") {
         const all = Object.assign({}, Settings.notificationModes);
         delete all[key];
@@ -107,6 +114,20 @@ Singleton {
             all[key] = mode;
         }
         Settings.notificationModes = all;
+    }
+    function setSiteMode(site, browser, mode) {
+        setMode(`site:${site}`, mode, modeOf(browser));
+    }
+    // The pages with something chosen, and those that sent something through that browser.
+    function sitesOf(browser) {
+        const chosen = Object.keys(Settings.notificationModes).filter(key => key.startsWith("site:")).map(key => key.slice(5));
+        const sent = all.filter(n => appKey(n) === browser).map(siteOf).filter(site => site);
+        return [...new Set([...chosen, ...sent])].sort();
+    }
+    // Who sends notifications without being in the menu, such as the shell.
+    readonly property var strangers: {
+        const keys = [...Object.keys(Settings.notificationModes).filter(key => !key.startsWith("site:")), ...all.map(appKey)];
+        return [...new Set(keys)].filter(key => key && !DesktopEntries.applications.values.some(app => app.id === key));
     }
     // Neither a popup nor a sound. What is important is always told, but not by an application that was silenced. An alarm that
     // rings always is.

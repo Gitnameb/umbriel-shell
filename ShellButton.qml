@@ -14,6 +14,27 @@ Rectangle {
     // Two short lines, one above the other, such as a number and its unit. They always take the same space.
     property var lines: []
     property bool active: false
+    // Each icon is pressed on its own, and partClicked() says which: its name, or "lines".
+    property bool isSplit: false
+    // The one whose menu is open; empty for all of them.
+    property string activePart: ""
+    // In the bar: as tall as the workspace on screen while it is pointed at.
+    property bool grows: false
+    readonly property bool isGrown: grows && (active || mouse.containsMouse)
+    // { name, start, end } of the one under the pointer. Between two of them, the nearest.
+    readonly property var partUnder: isSplit && mouse.containsMouse ? parts.find(p => mouse.mouseX < p.end) ?? null : null
+    readonly property var parts: {
+        if (!isSplit) {
+            return [];
+        }
+        const all = Array.from({ length: several.count }, (_, i) => several.itemAt(i)).filter(item => item).map(item => ({ name: item.modelData.name, item }));
+        if (twoLines.visible) {
+            all.push({ name: "lines", item: twoLines });
+        }
+        const ends = all.map((p, i) => i === all.length - 1 ? width : row.x + p.item.x + p.item.width + row.spacing / 2);
+        return all.map((p, i) => ({ name: p.name, start: i === 0 ? 0 : ends[i - 1], end: ends[i] }));
+    }
+    signal partClicked(string name)
     // The keys that do the same: on the other side, only while it is pointed at. For the options of a menu.
     property string shortcut: ""
     // On the other side, quieter.
@@ -31,17 +52,32 @@ Rectangle {
     // Whether Tab and the arrow keys can reach it.
     property bool focusable: false
     readonly property bool hovered: mouse.containsMouse
+    // Of the icons, in the same space for nothing to move aside.
+    property real growth: isGrown ? (isSplit && parts.length > 1 ? 1.08 : 1.15) : 1
+    Behavior on growth { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
     signal clicked(var event)
     signal scrolled(int steps)
 
-    implicitHeight: 28
+    implicitHeight: isGrown ? 34 : 28
+    Behavior on implicitHeight { enabled: root.grows; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
     implicitWidth: Math.min(maxWidth, row.implicitWidth + 2 * padding)
     radius: Theme.radius
-    color: active || mouse.containsMouse ? Theme.highlight : "transparent"
+    color: (active && activePart === "") || mouse.containsMouse && !isSplit ? Theme.highlight : "transparent"
     border { width: activeFocus ? 2 : 0; color: Theme.accent }
     activeFocusOnTab: focusable && enabled
     Keys.onPressed: event => KeyNav.handle(root, event, () => root.clicked({ button: Qt.LeftButton }))
 
+    Repeater {
+        model: root.isSplit ? [root.partUnder, root.active ? root.parts.find(p => p.name === root.activePart) : null].filter((p, i, all) => p && all.indexOf(p) === i) : []
+        Rectangle {
+            required property var modelData
+            x: modelData.start
+            width: modelData.end - x
+            height: root.height
+            radius: root.radius
+            color: Theme.raise(Theme.highlight, 1.4)
+        }
+    }
     Row {
         id: row
         anchors.verticalCenter: parent.verticalCenter
@@ -51,6 +87,7 @@ Rectangle {
             visible: root.icon !== ""
             anchors.verticalCenter: parent.verticalCenter
             source: root.icon
+            scale: root.growth
             width: root.iconSize
             height: root.iconSize
             sourceSize: Qt.size(2 * root.iconSize, 2 * root.iconSize)
@@ -65,19 +102,25 @@ Rectangle {
             name: root.glyph
             size: root.iconSize
             color: root.textColor
-            scale: root.iconScale
+            scale: root.iconScale * root.growth
         }
         Repeater {
+            id: several
             model: root.glyphs
             Glyph {
                 required property var modelData
+                // The one that would be pressed, more than the rest.
+                scale: root.growth * (root.partUnder?.name === modelData.name ? 1.15 : 1)
+                Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                 anchors.verticalCenter: parent.verticalCenter
                 name: modelData.name
                 color: modelData.color
             }
         }
         Column {
+            id: twoLines
             visible: root.lines.length > 0
+            scale: root.growth
             anchors.verticalCenter: parent.verticalCenter
             width: 22
             Repeater {
@@ -126,7 +169,12 @@ Rectangle {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        onClicked: event => root.clicked(event)
+        onClicked: event => {
+            root.clicked(event);
+            if (root.partUnder && event.button === Qt.LeftButton) {
+                root.partClicked(root.partUnder.name);
+            }
+        }
         onWheel: event => {
             event.accepted = root.scrollable;
             if (root.scrollable) {

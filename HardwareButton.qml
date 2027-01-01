@@ -45,19 +45,31 @@ ShellButton {
     glyphs: icons.length > 0 ? icons : [{ name: "gauge", color: Theme.text }]
     lines: hasTraffic && Settings.showTraffic ? Translations.speed(Traffic.received + Traffic.sent) : []
     active: menu.visible
-    onClicked: Menus.toggle(menu)
+    isSplit: true
+    grows: true
+    property string shownPart: ""
+    activePart: chosen?.glyph ?? (shownPart === "cpu" || shownPart === "gpu" ? "" : shownPart)
+    // The processor and the graphics card have their own page, and the rest is in the first one.
+    onPartClicked: name => {
+        Menus.togglePart(menu, shownPart === name);
+        shownPart = name;
+        chosen = parts.find(p => p.glyph === name) ?? null;
+    }
 
     Tooltip {
         anchorItem: root
         visible: root.hovered && !menu.visible
-        text: [...root.parts.map(p => `${p.title}: ${root.degrees(p.part)}`), `${Translations.t.memory}: ${root.percent(root.memoryUse)}`].join(" · ")
+        text: {
+            const part = root.parts.find(p => p.glyph === root.partUnder?.name);
+            return part ? `${part.title}: ${root.degrees(part.part)}` : root.partUnder?.name === "lines" ? root.traffic : `${Translations.t.memory}: ${root.percent(root.memoryUse)}`;
+        }
     }
     BarMenu {
         id: menu
         anchorItem: root
         onVisibleChanged: {
             Hardware.closeViewers += visible ? 1 : -1;
-            if (visible) {
+            if (!visible) {
                 root.chosen = null;
             }
         }

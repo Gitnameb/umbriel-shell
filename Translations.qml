@@ -112,6 +112,14 @@ Singleton {
                 remove: "Remove from the list"
             },
             unusedParts: "Remove what nobody uses any more", unusedPartsAbout: "Parts of Flathub: %1", removeToo: "Remove", cleaning: "Removing…", cleaned: "Space freed",
+            apps: {
+                section: "What each one is allowed to do", fromDebian: "Debian package", autostart: "Opens at login",
+                defaults: ({ browser: "Default browser", files: "Default file manager", editor: "Default text editor", terminal: "Default terminal" }),
+                windows: "Its windows", windowsAbout: "Workspace, size, floating",
+                files: "Your files", filesAbout: "If not, only those you open with it", devices: "Camera and other devices", devicesAbout: "Also controllers and USB",
+                noWall: "Internet, files and camera can only be limited in Flatpak programs.", nextTime: "Permissions change the next time it opens.",
+                escapes: "This one can run things out of its limits, so permissions do not fully hold it."
+            },
             uninstall: "Uninstall", removing: "Removing %1", removed: "Uninstalled", removedAbout: "It is not in your computer any more", removeQuestion: "Uninstall this program?", removeOthers: "Others need it, and would go with it.", removeWith: "Would go too", removeFreed: "Frees", removeUnused: "Parts nobody else uses", removeKeeps: "Your files and your settings stay.", removeData: "Delete its data too", removeDataAbout: "Its settings and files: %1", removeAll: "Remove all %1", removeFailed: "It could not be uninstalled", removeNeeded: "The system needs it to work: it cannot be removed from here.", removeTerminal: "It is your only terminal. Install another one before removing it.", removeUnknown: "It did not come from a .deb file nor from Flatpak: it cannot be removed from here.",
             noneInstalled: "None installed", defaultApps: "Default apps", defaultAppsSection: "Browser, files, text editor and terminal", defaultKinds: ({ browser: "Browser", files: "Files", editor: "Text editor", terminal: "Terminal" }),
             appearance: "Appearance", colors: "Colors", fromPalette: "Palette", pickFromWallpaper: "Choose from the wallpaper", automaticFromWallpaper: "Automatic, from the wallpaper", accentColor: "Accent color", accentLightened: "It is used a little lighter, for it to be seen and read well.", accentDarkened: "It is used a little darker, for it to be seen and read well.", panelColor: "Color of the panels", noPanelColor: "No color", sameAsAccent: "Same as the accent", panelColorNote: "With all the intensity, the panels have this very color.", intensity: "Intensity", accentInText: "Color in texts and icons", accentInTextAbout: "Without it they are easier to read over any background", transparency: "Transparency", blur: "Blur",
@@ -162,7 +170,7 @@ Singleton {
             fixedResolution: "Fixed resolution", turnOffFixedResolution: "Turn off fixed resolution",
             until: "Until %1", untilTurnedOff: "Until you turn it off", quietTimes: { half: "30 min", hour: "1 h", tomorrow: "Tomorrow", always: "Always" },
             modeNormal: "Normal", modeNormalAbout: "With a popup and sound", modeListed: "Only in the list", modeListedAbout: "No popup or sound", modeBlocked: "Blocked", modeBlockedAbout: "They are not kept either. It can be undone in Settings",
-            groupSites: "Group by website", groupSitesAbout: "Instead of all together in the browser",
+            appOptions: "Options of this application", ofEachApp: "Silence or block each one", groupSites: "Group by website", groupSitesAbout: "Instead of all together in the browser",
             quietInFullscreen: "Quiet in fullscreen", quietInFullscreenAbout: "They go to the list, except the important ones",
             notificationsSection: "How long they stay, sound", popupTime: "Time on screen", keepImportant: "Important ones stay until closed",
             keepImportantAbout: "Such as low battery or too much heat", importantLeave: "They go after %1 seconds, except an alarm that rings",
@@ -357,6 +365,14 @@ Singleton {
                 remove: "Quitar de la lista"
             },
             unusedParts: "Quitar lo que ya nadie usa", unusedPartsAbout: "Piezas de Flathub: %1", removeToo: "Quitar", cleaning: "Quitando…", cleaned: "Espacio liberado",
+            apps: {
+                section: "Qué puede hacer cada una", fromDebian: "Paquete de Debian", autostart: "Se abre al iniciar sesión",
+                defaults: ({ browser: "Navegador por defecto", files: "Gestor de archivos por defecto", editor: "Editor de texto por defecto", terminal: "Terminal por defecto" }),
+                windows: "Sus ventanas", windowsAbout: "Escritorio, tamaño, flotante",
+                files: "Tus archivos", filesAbout: "Si no, solo los que abras con ella", devices: "Cámara y otros dispositivos", devicesAbout: "También mandos y USB",
+                noWall: "Internet, archivos y cámara solo se pueden limitar en los programas de Flatpak.", nextTime: "Los permisos cambian la próxima vez que se abra.",
+                escapes: "Esta puede ejecutar cosas fuera de sus límites, así que los permisos no la frenan del todo."
+            },
             uninstall: "Desinstalar", removing: "Quitando %1", removed: "Desinstalado", removedAbout: "Ya no está en tu PC", removeQuestion: "¿Desinstalar este programa?", removeOthers: "Otros lo necesitan y se irían con él.", removeWith: "Se iría también", removeFreed: "Se libera", removeUnused: "Piezas que nadie más usa", removeKeeps: "Tus archivos y tus ajustes se quedan.", removeData: "Borrar también sus datos", removeDataAbout: "Sus ajustes y archivos: %1", removeAll: "Quitar los %1", removeFailed: "No se pudo desinstalar", removeNeeded: "El sistema lo necesita para funcionar: no se puede quitar desde aquí.", removeTerminal: "Es tu única terminal. Instala otra antes de quitarla.", removeUnknown: "No vino de un archivo .deb ni de Flatpak: no se puede quitar desde aquí.",
             noneInstalled: "Ninguno instalado", defaultApps: "Programas por defecto", defaultAppsSection: "Navegador, archivos, editor de texto y terminal", defaultKinds: ({ browser: "Navegador", files: "Archivos", editor: "Editor de texto", terminal: "Terminal" }),
             appearance: "Apariencia", colors: "Colores", fromPalette: "Paleta", pickFromWallpaper: "Elegir del fondo de pantalla", automaticFromWallpaper: "Automático, según el fondo", accentColor: "Color de acento", accentLightened: "Se usa un poco más claro, para que se vea y se lea bien.", accentDarkened: "Se usa un poco más oscuro, para que se vea y se lea bien.", panelColor: "Color de los paneles", noPanelColor: "Sin color", sameAsAccent: "Igual que el acento", panelColorNote: "Con toda la intensidad, los paneles son de este mismo color.", intensity: "Intensidad", accentInText: "Color en textos e iconos", accentInTextAbout: "Sin él se leen mejor sobre cualquier fondo", transparency: "Transparencia", blur: "Desenfoque",
@@ -407,7 +423,7 @@ Singleton {
             fixedResolution: "Resolución fija", turnOffFixedResolution: "Quitar resolución fija",
             until: "Hasta %1", untilTurnedOff: "Hasta que lo apagues", quietTimes: { half: "30 min", hour: "1 h", tomorrow: "Mañana", always: "Siempre" },
             modeNormal: "Normal", modeNormalAbout: "Con ventanita y sonido", modeListed: "Solo en la lista", modeListedAbout: "Sin ventanita ni sonido", modeBlocked: "Bloqueada", modeBlockedAbout: "Tampoco se guardan. Se deshace en Ajustes",
-            groupSites: "Agrupar por web", groupSitesAbout: "En vez de todas juntas en el navegador",
+            appOptions: "Opciones de esta aplicación", ofEachApp: "Silenciar o bloquear cada una", groupSites: "Agrupar por web", groupSitesAbout: "En vez de todas juntas en el navegador",
             quietInFullscreen: "Sin avisos en pantalla completa", quietInFullscreenAbout: "Van a la lista, salvo las importantes",
             notificationsSection: "Cuánto duran, sonido", popupTime: "Tiempo en pantalla", keepImportant: "Las importantes esperan a que las cierres",
             keepImportantAbout: "Como batería baja o demasiado calor", importantLeave: "Se van a los %1 segundos, salvo una alarma que suena",
