@@ -3,6 +3,8 @@
 A desktop for [Umbriel](https://github.com/noctalia-dev/umbriel) on Debian: bar, launcher, quick settings, notifications, calendar, lock screen and
 settings, in one shell built with [Quickshell](https://quickshell.org). The look follows Android; the computer goes on being Debian.
 
+**[Try it in your browser](https://gitnameb.github.io/umbriel-shell-demo/)**, without installing anything · **[Pruébalo en tu navegador](https://gitnameb.github.io/umbriel-shell-demo/)**, sin instalar nada
+
 > [!WARNING]
 > **This is a beta**, made by one person for their own computer and shared as it is. It is not an official project of Umbriel, Noctalia or Debian.
 
