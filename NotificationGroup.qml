@@ -71,7 +71,7 @@ Rectangle {
             spacing: 4
             Text {
                 width: parent.width - 76
-                text: root.latest ? `${root.latest.appName} · ${Notifications.time(root.latest)}` : ""
+                text: root.latest ? `${Notifications.nameOf(root.latest)} · ${Notifications.time(root.latest)}` : ""
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: Theme.mutedText
@@ -95,7 +95,7 @@ Rectangle {
                     }
                     Text {
                         width: Math.max(0, line.width - summary.width - line.spacing)
-                        text: line.modelData.body.replace(/\s+/g, " ")
+                        text: Notifications.textOf(line.modelData).replace(/\s+/g, " ")
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: Theme.mutedText

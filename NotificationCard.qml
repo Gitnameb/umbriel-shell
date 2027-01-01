@@ -65,7 +65,7 @@ Rectangle {
         spacing: 4
         Text {
             width: parent.width - 22
-            text: [root.grouped ? "" : root.notification.appName, Notifications.time(root.notification)].filter(t => t).join(" · ")
+            text: [root.grouped ? "" : Notifications.nameOf(root.notification), Notifications.time(root.notification)].filter(t => t).join(" · ")
             textFormat: Text.PlainText
             elide: Text.ElideRight
             color: Theme.mutedText
@@ -83,7 +83,7 @@ Rectangle {
         Text {
             visible: text !== ""
             width: parent.width
-            text: root.notification.body
+            text: Notifications.textOf(root.notification)
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             maximumLineCount: 6
@@ -97,7 +97,7 @@ Rectangle {
             spacing: 6
             Repeater {
                 id: actionList
-                model: root.notification.actions.filter(a => a.identifier !== "default")
+                model: Notifications.actionsOf(root.notification)
                 ShellButton {
                     required property var modelData
                     text: modelData.text

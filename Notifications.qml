@@ -57,8 +57,26 @@ Singleton {
         { value: "listed", glyph: "bell-off", name: Translations.t.modeListed, about: Translations.t.modeListedAbout },
         { value: "blocked", glyph: "forbidden", name: Translations.t.modeBlocked, about: Translations.t.modeBlockedAbout }
     ]
+    // Browsers write the address of the page as a first line, apart from the text. Each page counts as an application, and its
+    // address is always shown: the page chooses everything else.
+    function siteOf(notification) {
+        const [line, next] = notification.body.split("\n");
+        const isAddress = /^(localhost|[^\s\/@:]+\.[^\s\/@:]+)(:\d+)?$/.test(line) && !next;
+        return isAddress && appOf(notification)?.categories.includes("WebBrowser") ? line : "";
+    }
+    function textOf(notification) {
+        return siteOf(notification) === "" ? notification.body : notification.body.split("\n").slice(2).join("\n");
+    }
+    function nameOf(notification) {
+        return siteOf(notification).replace(/^www\./, "") || notification.appName;
+    }
     function appKey(notification) {
-        return notification.desktopEntry || notification.appName;
+        return siteOf(notification) || notification.desktopEntry || notification.appName;
+    }
+    // Not the one of the browser for its own settings, as how each page tells things is chosen here.
+    function actionsOf(notification) {
+        const isSite = siteOf(notification) !== "";
+        return notification.actions.filter(a => a.identifier !== "default" && !(isSite && a.identifier === "settings"));
     }
     function modeOf(key) {
         return Settings.notificationModes[key] ?? "";
@@ -144,7 +162,10 @@ Singleton {
         return Apps.ofWindow(notification.desktopEntry || notification.appName);
     }
     function appIcon(notification) {
-        return Icons.path(notification.appIcon) || Icons.path(appOf(notification)?.icon ?? "");
+        // The one of the page, which not all of them send each time.
+        const site = siteOf(notification);
+        const ofSite = site === "" ? "" : notification.image || (recent.find(n => n.image && siteOf(n) === site)?.image ?? "");
+        return ofSite || Icons.path(notification.appIcon) || Icons.path(appOf(notification)?.icon ?? "");
     }
     // Icon of Glyph.qml that the shell asks for in its own notifications.
     function glyph(notification) {

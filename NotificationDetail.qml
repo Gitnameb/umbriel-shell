@@ -7,6 +7,8 @@ Rectangle {
     id: root
     required property var notification
     readonly property bool hovered: mouse.containsMouse || closeButton.hovered
+    // Square, or nearly: a face or an icon, which go small next to the title.
+    readonly property bool isPicture: Notifications.siteOf(notification) !== "" || Math.abs(image.implicitWidth - image.implicitHeight) < 0.1 * image.implicitWidth
     signal opened()
     // One of its buttons was pressed.
     signal leaving()
@@ -44,12 +46,29 @@ Rectangle {
         y: 13
         width: parent.width - 32
         spacing: 6
-        Label { text: Notifications.time(root.notification); color: Theme.mutedText; font.pixelSize: 11 }
-        Label { text: root.notification.summary; font { pixelSize: 15; weight: Font.DemiBold } }
-        Label { text: root.notification.body; lineHeight: 1.2 }
-        // Such as the picture of who writes, or a screenshot.
+        Row {
+            width: parent.width
+            spacing: 12
+            // Who writes, or the icon of the page.
+            ClippingRectangle {
+                visible: image.status === Image.Ready && root.isPicture
+                width: 40
+                height: 40
+                radius: 10
+                color: "transparent"
+                Image { anchors.fill: parent; source: root.isPicture ? image.source : ""; sourceSize: Qt.size(80, 80); fillMode: Image.PreserveAspectCrop }
+            }
+            Column {
+                width: parent.width - x
+                spacing: 4
+                Label { text: Notifications.time(root.notification); color: Theme.mutedText; font.pixelSize: 11 }
+                Label { text: root.notification.summary; font { pixelSize: 15; weight: Font.DemiBold } }
+            }
+        }
+        Label { text: Notifications.textOf(root.notification); lineHeight: 1.2 }
+        // Such as a screenshot.
         ClippingRectangle {
-            visible: image.status === Image.Ready
+            visible: image.status === Image.Ready && !root.isPicture
             readonly property real scaling: Math.min(1, parent.width / Math.max(1, image.implicitWidth), 180 / Math.max(1, image.implicitHeight))
             width: Math.round(image.implicitWidth * scaling)
             height: Math.round(image.implicitHeight * scaling)
@@ -64,7 +83,7 @@ Rectangle {
             topPadding: 4
             Repeater {
                 id: actionList
-                model: root.notification.actions.filter(a => a.identifier !== "default")
+                model: Notifications.actionsOf(root.notification)
                 PillButton {
                     required property var modelData
                     required property int index

@@ -194,6 +194,7 @@ Item {
                 readonly property bool isInside: modelData.id !== 0
                 // It can be gone while the row is still there.
                 readonly property var notification: isInside ? group.find(n => n.id === modelData.id) ?? null : group[0] ?? null
+                readonly property string body: notification ? Notifications.textOf(notification).replace(/\s+/g, " ") : ""
                 readonly property bool isChosen: root.current?.row === modelData.row
                 readonly property bool isOpen: root.expanded.includes(modelData.key)
                 readonly property color ink: isChosen ? Theme.background : Theme.text
@@ -239,12 +240,12 @@ Item {
                     spacing: 1
                     Label {
                         width: parent.width - (counter.visible ? 44 : 0)
-                        text: entry.notification ? [entry.notification.appName, Notifications.time(entry.notification)].filter(t => t).join(" · ") : ""
+                        text: entry.notification ? [Notifications.nameOf(entry.notification), Notifications.time(entry.notification)].filter(t => t).join(" · ") : ""
                         color: entry.quietInk
                         font.pixelSize: 11
                     }
                     Label { width: parent.width; text: entry.notification?.summary ?? ""; color: entry.ink; font.weight: Font.Medium }
-                    Label { visible: text !== ""; width: parent.width; text: (entry.notification?.body ?? "").replace(/\s+/g, " "); color: entry.quietInk; font.pixelSize: 11 }
+                    Label { visible: text !== ""; width: parent.width; text: entry.body; color: entry.quietInk; font.pixelSize: 11 }
                 }
                 // Inside a group, a single line.
                 Label {
@@ -263,7 +264,7 @@ Item {
                     x: summary.x + summary.width + 8
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.max(0, arrivedAt.x - x - 8)
-                    text: (entry.notification?.body ?? "").replace(/\s+/g, " ")
+                    text: entry.body
                     color: entry.quietInk
                 }
                 Label {
@@ -308,7 +309,7 @@ Item {
         x: root.splitAt + 10
         width: parent.width - x
         height: parent.height
-        Title { x: 8; width: modes.x - 16; text: root.shown[0]?.appName || Translations.t.notifications }
+        Title { x: 8; width: modes.x - 16; text: root.shown[0] ? Notifications.nameOf(root.shown[0]) || Translations.t.notifications : "" }
         // How that application tells things from now on.
         Row {
             id: modes
