@@ -216,7 +216,6 @@ Singleton {
         }
     }
     function record(notification) {
-        SiteIcons.look(siteOf(notification));
         const alive = all.map(a => a.id);
         const append = ids => [...ids.filter(id => id !== notification.id && alive.includes(id)), notification.id];
         const times = { [notification.id]: Date.now() };
@@ -257,7 +256,6 @@ Singleton {
             live.popups = e;
             live.unseen = s;
             live.times = h;
-            Qt.callLater(() => root.all.forEach(n => SiteIcons.look(root.siteOf(n))));
         }
     }
     NotificationServer {
@@ -296,6 +294,9 @@ Singleton {
         model: server.trackedNotifications
         Connections {
             required property var modelData
+            readonly property string site: root.siteOf(modelData)
+            onSiteChanged: SiteIcons.look(site)
+            Component.onCompleted: SiteIcons.look(site)
             target: modelData
             function onSummaryChanged() { root.record(modelData); }
             function onBodyChanged() { root.record(modelData); }
