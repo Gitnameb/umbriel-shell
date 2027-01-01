@@ -72,20 +72,35 @@ Column {
         ListRow {
             width: parent.width
             first: false
-            last: !Screens.hasEdges
             title: Translations.t.rotation
             status: Screens.rotationText(Screens.current?.transform ?? "normal")
             endGlyph: "chevron-right"
             onClicked: root.pageRequested("rotation")
         }
-        ListRow {
-            visible: Screens.hasEdges
-            width: parent.width
-            first: false
-            title: Translations.t.unusedEdges
-            status: Screens.edges.some(pixels => pixels > 0) ? Screens.edges.filter(pixels => pixels > 0).map(pixels => `${pixels} px`).join(" · ") : Translations.t.unusedEdgesAbout
-            endGlyph: "chevron-right"
-            onClicked: root.pageRequested("edges")
+    }
+    // Out of the middle of its black bars, as to avoid a damaged part of the screen.
+    QuickSlider {
+        id: place
+        // Applied once it stops, as the menu moves with it.
+        property real wanted: Screens.position ?? 0.5
+        visible: Screens.canMove && !root.isVirtual
+        width: parent.width
+        glyph: "computer"
+        title: Translations.t.picturePosition
+        value: wanted
+        stepSize: 0.1
+        valueText: wanted === 0.5 ? Translations.t.centered
+            : wanted === 0 ? (Screens.movesUpAndDown ? Translations.t.edgeTop : Translations.t.edgeLeft)
+            : wanted === 1 ? (Screens.movesUpAndDown ? Translations.t.edgeBottom : Translations.t.edgeRight)
+            : `${Math.round(wanted * 100)}%`
+        onMoved: newValue => {
+            wanted = Math.round(newValue * 20) / 20;
+            apply.restart();
+        }
+        Timer { id: apply; interval: 500; onTriggered: Screens.setPosition(place.wanted) }
+        Connections {
+            target: Screens
+            function onPositionChanged() { place.wanted = Screens.position ?? 0.5; }
         }
     }
     Column {

@@ -120,7 +120,7 @@ Why things are the way they are, to know it before changing them. What went wron
 - **The text has a shadow when the panels are transparent.** Without a color behind, it could not be read over some wallpapers. It can be turned off.
 - **The chosen one has the color of the accent.** In the lists where only one can be. A check mark at the end moved the text that was there. It stays where several can be chosen at once.
 - **A resolution can be typed, and is saved only once it is seen.** Umbriel tries those that the screen does not announce, and goes to the recommended one if it is not taken, which is told. Up to twice the largest of the screen: one of 8000 × 8000 closed the shell in a virtual machine.
-- **A damaged edge of the screen can be left unused.** The graphics card always centers a smaller picture. Umbriel keeps the native signal instead and leaves the edge black, over everything, so it works with any card. The bar, the windows, the games and the pointer stay in the rest, and X11 games are told of that size. Meanwhile a game in full screen cannot go straight to the screen.
+- **The picture can be moved between its black bars.** With a resolution of another shape, graphics cards only center it. In any other place Umbriel keeps the native signal and puts there a desktop of the chosen size, so nothing changes its size and it works with any card. It takes the picture away from a damaged part. Before, there were unused edges to choose, which only shrank the desktop more.
 - **Everything takes the same part of any screen.** The scale follows the resolution, unless one is written in the configuration of Umbriel.
 
 ## On-screen keyboard

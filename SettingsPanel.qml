@@ -60,7 +60,6 @@ FocusScope {
         resolution: { title: Translations.t.resolution, parent: "screen" },
         refreshRate: { title: Translations.t.refreshRate, parent: "screen" },
         rotation: { title: Translations.t.rotation, parent: "screen" },
-        edges: { title: Translations.t.unusedEdges, parent: "screen" },
         lock: { title: Translations.t.lockScreen },
         lockAfter: { title: Translations.t.lockAutomatically, parent: "lock" },
         screenOffAfter: { title: Translations.t.turnOffScreen, parent: "lock" },
@@ -276,7 +275,6 @@ FocusScope {
         Page { name: "resolution"; ScreenModeList {} }
         Page { name: "refreshRate"; ScreenModeList { isRate: true } }
         Page { name: "rotation"; ScreenRotationList {} }
-        Page { name: "edges"; ScreenEdgesPage {} }
         Page { name: "lock"; LockPage { onPageRequested: page => root.openPage(page) } }
         Page { name: "lockAfter"; MinutesList { key: "lockAfter" } }
         Page { name: "screenOffAfter"; MinutesList { key: "screenOffAfter" } }
